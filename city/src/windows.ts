@@ -112,16 +112,20 @@ const windowShader=`
   vec3 n=normalize(glassNormal+tangent*wobble.x+vec3(0.,wobble.y,0.));
   vec3 reflected=reflect(-wEye,n);
   float facing=clamp(dot(wEye,n),0.,1.);
-  float fresnel=(.065+.615*pow(1.-facing,3.8))*(.84+.32*randPane(salt+2.));
+  float fresnel=(.11+.673*pow(1.-facing,3.81))*(.84+.32*randPane(salt+2.));
   vec3 point=cameraPosition-vViewPosition*mat3(viewMatrix);
-  vec3 outside=vec3(.209,.24,.286);
-  if(length(vViewPosition)<46.){
+  vec3 outside=vec3(.165,.202,.258);
+  if(length(vViewPosition)<68.){
     outside=reflectedStreet(point+glassNormal*.16,reflected,.077+.082*privacy);
   }
+  // Upper panes see sky above the opposite roof. The probe at street
+  // height cannot see this part of the vault in a narrow lane.
+  float sky=smoothstep(.089,.49,reflected.y)*smoothstep(4.,12.6,point.y);
+  outside=mix(outside,vec3(.869,1.308,1.87)*(.736+.567*privacy),sky*.65);
   if(open)outside=vec3(0.);
   float dust=clamp(.65-scratch+.22*(1.-smoothstep(.038,.145,line)),0.,1.);
-  vec3 glass=inside*(1.-fresnel)+outside*fresnel*vec3(.931,1.03,1.045);
-  glass+=dust*vec3(.024,.022,.017);
+  vec3 glass=inside*(1.-fresnel)+outside*fresnel*vec3(.795,1.,1.132);
+  glass+=dust*vec3(.011,.013,.014);
   glass*=.5+.5*smoothstep(.0,.017,line);
   if(open)glass=inside;
   float grain=texture2D(stains,vec2(4.*p.x,.94*p.y)+seed).r;

@@ -60,20 +60,20 @@ function start() {
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   const scene = new T.Scene()
-  const fog = new T.Fog(0xd3dadb, 32, 616)
+  const fog = new T.Fog(0xc0cddb, 19, 584)
   scene.fog = fog
   const camera = new T.PerspectiveCamera(59, 1, 0.065, 681)
   const dome = sky(scene,renderer)
-  const sun = new T.DirectionalLight(0xfff0df, 4.82)
+  const sun = new T.DirectionalLight(0xfff2e7, 7.7)
   const relight = reflectedLight(renderer,scene,sun,daylight)
   const view = streetView(renderer, scene, camera, relight.uniforms)
   const tide=canals(renderer,scene,camera)
   function resize() {
-    renderer.setPixelRatio(Math.min(1.6, devicePixelRatio, 1900 / Math.max(1, innerWidth)))
+    renderer.setPixelRatio(Math.min(1.65, devicePixelRatio, 2144 / Math.max(1, innerWidth)))
     renderer.setSize(innerWidth, innerHeight, false)
     camera.aspect = innerWidth / innerHeight
-    // Hold the street view near 72 degrees horizontally on a desktop.
-    camera.fov = clamp(T.MathUtils.radToDeg(2 * Math.atan(Math.tan(Math.PI / 5) / camera.aspect)), 38, 66)
+    // Hold the street view near 66 degrees horizontally on a desktop.
+    camera.fov = clamp(T.MathUtils.radToDeg(2 * Math.atan(Math.tan(Math.PI * .1833333) / camera.aspect)), 38, 66)
     camera.updateProjectionMatrix()
     view.resize()
   }
@@ -87,7 +87,7 @@ function start() {
   sun.shadow.normalBias = 0.014
   sun.shadow.bias = -0.000021
   sun.shadow.radius = .873
-  scene.add(sun, sun.target, new T.HemisphereLight(0xc3deff, 0xdbc2ae, 1.52))
+  scene.add(sun, sun.target, new T.HemisphereLight(0xb6d5ff, 0xffe6c6, 1.42))
   const land=terrain()
   const bors=exchange()
   scene.add(land.group, square(), quayside(), fishmarket(), streetWork(), backGates(),postOffice(),breweryYard(),weighYard(),canalHouses(),bors.group,nationalBank(),watchhouse(),portTrade(),createLandmarks())
@@ -120,7 +120,7 @@ function start() {
   const audio = footsteps(el('sound'))
   const horses=teams(scene)
   const crowd = neighbours(addPerson,horses,camera.position)
-  const defaultRange = 4.35
+  const defaultRange = 4.911
   let firstPerson = false
   let pos: P = route[0],
     yaw = stops[0].angle,
@@ -439,7 +439,6 @@ function start() {
     updateCraft(pos)
     land.update(pos)
     bors.enter(!overhead&&hallLevel(pos)!==undefined)
-    moveGround(pos,overhead||player.root.position.y>3.7)
     updateStock(pos)
     ships(clock,pos)
     const dx = -Math.sin(yaw),
@@ -457,14 +456,14 @@ function start() {
       camera.lookAt(pos[0] - dx, camera.position.y - Math.tan(pitch), pos[1] - dz)
     } else {
       const back = range * Math.cos(pitch)
-      const shoulder = Math.min(0.45, back * 0.12)
+      const shoulder = Math.min(.806,back*.186)
       const length = Math.hypot(back, shoulder)
       const ax = (dx * back + dz * shoulder) / length
       const az = (dz * back - dx * shoulder) / length
       const slope=range*Math.sin(pitch)/length
       arm = Math.min(horses.arm(pos,ax,az,boom(pos, ax, az, length,slope),slope), arm + dt * 9)
       if (arm <= 1.18) player.actor.layers.disable(0)
-      const eye = ground + 1.28
+      const eye = ground + 1.186
       camera.position.set(
         pos[0] + ax * arm,
         Math.max(ground + 0.35, eye + (range * Math.sin(pitch) * arm) / length),
@@ -476,6 +475,7 @@ function start() {
     crowd.update(clock,dt,pos,(p,v)=>{
       if(!overhead)audio.play(p,false,v)
     },audio.splash)
+    moveGround(pos,overhead||player.root.position.y>3.7,camera.position)
     view.adapt(dt)
     dome.position.copy(camera.position)
     const sx = Math.round(pos[0] / 4) * 4,

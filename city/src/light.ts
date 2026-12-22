@@ -38,8 +38,10 @@ export function sky(scene: T.Scene, renderer:T.WebGLRenderer) {
           // Keep the horizon fixed while moving the photographed sun down from 48°.
           float h=asin(max(0.,d.y));
           vec2 uv=vec2(1218./2048.+(atan(d.z,d.x)-azimuth)/6.283185, .5+(h+.12*sin(2.*h))/3.141593);
-          vec3 col=texture2D(clouds,uv).rgb*1.78;
-          col=mix(vec3(.65,.70,.71),col,smoothstep(0.,.16,d.y));
+          vec3 cloud=texture2D(clouds,uv).rgb;
+          float y=dot(cloud,vec3(.21,.72,.07));
+          vec3 col=max(vec3(.01),mix(vec3(y),cloud,1.274))*3.12;
+          col=mix(vec3(1.624,1.898,2.212),col,smoothstep(-.032,.29,d.y));
           gl_FragColor=vec4(min(col,vec3(16.)),1.);
         }`,
     })
@@ -52,7 +54,7 @@ export function sky(scene: T.Scene, renderer:T.WebGLRenderer) {
     // contains modern buildings and is deliberately never sampled.
     const pmrem=new T.PMREMGenerator(renderer)
     scene.environment=pmrem.fromScene(scene,0,.1,500,{size:128}).texture
-    scene.environmentIntensity=.21
+    scene.environmentIntensity=.138
     pmrem.dispose()
   }
   return sphere
@@ -82,24 +84,51 @@ const resolve = `
   vec3 unproject(vec2 uv) {
     return vec3((2.*uv-1.)*slope,-1.)*metres(texture2D(depthMap,uv).x);
   }
+  // Reconstruct from the nearer neighbour on each axis at silhouettes.
+  vec3 normalAt(vec3 p){
+    vec3 a=p-unproject(coord-vec2(pixel.x,0.));
+    vec3 b=unproject(coord+vec2(pixel.x,0.))-p;
+    vec3 c=p-unproject(coord-vec2(0.,pixel.y));
+    vec3 d=unproject(coord+vec2(0.,pixel.y))-p;
+    return normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
+  }
   float contact(vec3 p,float seed){
-    vec3 n=normalize(cross(dFdx(p),dFdy(p)));
-    if(-p.z>50.)return 1.;
+    if(-p.z>64.)return 1.;
+    vec3 n=normalAt(p);
     float theta=6.283185*seed;
     vec2 dir=vec2(cos(theta),sin(theta));
     float shade=0.;
-    vec2 radius=min(.23,.72/-p.z)/slope;
-    for(int i=0;i<12;i++){
-      float t=(float(i)+.33+.67*fract(seed*6.023))/12.;
-      vec3 delta=unproject(coord+dir*radius*t*t)-p;
+    vec2 radius=min(.16,.88/-p.z)/slope;
+    for(int i=0;i<13;i++){
+      float t=(float(i)+.46+.47*fract(seed*6.023))/13.;
+      vec2 uv=coord+dir*(radius*t*t+pixel);
+      vec3 delta=unproject(uv)-p;
       float d2=dot(delta,delta);
       float angle=dot(n,delta)*inversesqrt(d2+.00008);
-      shade+=max(0.,angle-.068)*max(0.,1.-d2*.48);
+      shade+=max(0.,angle-.061)*max(0.,1.-d2*.317);
       dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
     }
-    return max(.32,1.-shade*.23*(1.-smoothstep(27.,50.,-p.z)));
+    float strength=1.-smoothstep(37.,64.,-p.z);
+    return max(.218,exp2(-shade*.517*strength));
   }
-
+  // Recover the short contact shadow at the foot of a wall or wheel
+  // where the depth bias of the sun map would cause a halo of daylight.
+  float shortShadow(vec3 p,vec3 sun,float seed){
+    if(-p.z>32.)return 1.;
+    float blocked=0.;
+    float bias=max(.003,-p.z*.00098);
+    float reach=min(.41,-p.z*.056);
+    for(int i=0;i<7;i++){
+      float t=(float(i)+.29+.695*seed)/7.;
+      vec3 q=p+sun*(reach*t*t+bias*1.56);
+      vec2 at=.5-.5*q.xy/(q.z*slope);
+      float outOfView=max(abs(at.x-.5),abs(at.y-.5));
+      float delta=-q.z-metres(texture2D(depthMap,at).x);
+      float hit=step(bias,delta)*(1.-smoothstep(.028,.149,delta));
+      blocked=max(blocked,hit*(1.-t*t)*(1.-smoothstep(.43,.5,outOfView)));
+    }
+    return 1.-blocked*(1.-smoothstep(19.,32.,-p.z))*.517;
+  }
   // Integrate light through the sun map along the first part of the ray.
   vec3 air(vec3 p,float seed){
     vec3 dir=mat3(worldFromView)*p;
@@ -115,9 +144,9 @@ const resolve = `
       s+=stepRay;
     }
     float mu=dot(dir,normalize(vec3(85.,81.,34.)));
-    float halo=.65*pow(max(0.,mu),8.)+2.6*pow(max(0.,mu),64.);
-    vec3 shaft=vec3(1.,.88,.64)*(.55+halo)*inSun*.125;
-    return (shaft+vec3(.096,.124,.201))*distance*.00061;
+    float halo=1.848*pow(max(0.,mu),7.)+8.2*pow(max(0.,mu),61.);
+    vec3 shaft=vec3(1.,.85,.619)*(.363+halo)*inSun*.125;
+    return (shaft+vec3(.028,.059,.127))*(1.+.54*exp(-abs(dir.y)*11.))*distance*.000755;
   }
   vec3 opponent(vec3 c){
     return vec3(dot(c,vec3(.25,.5,.25)),.5*(c.r-c.b),.5*c.g-.25*(c.r+c.b));
@@ -146,7 +175,8 @@ const resolve = `
     float depth=texture2D(depthMap,coord).x;
     vec3 p=vec3((2.*coord-1.)*slope,-1.)*metres(depth);
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))+cycle*.618034);
-    float occlusion=contact(p,seed);
+    vec3 sun=normalize(vec3(85.,81.,34.))*mat3(worldFromView);
+    float occlusion=contact(p,seed)*shortShadow(p,sun,seed);
     vec3 haze=air(p,seed);
     vec4 raw=texture2D(frame,coord);
     vec3 colour=raw.rgb;
@@ -157,7 +187,7 @@ const resolve = `
     vec4 old=sampleHistory(oldPos.xy);
     // Animated bodies do not share the street's motion vector. Give
     // them a short trail and discard it as soon as the street reappears.
-    float history=moving?feedback*.35:feedback;
+    float history=moving?feedback*.338:feedback;
     if(!moving&&old.a<.009)history=0.;
     if(any(greaterThan(abs(oldPos.xy-.5),vec2(.4999)))||projected.w<=0.) history=0.;
     float D=abs(old.a-log2(metres(clamp(oldPos.z,0.,1.))+1.)/10.);
@@ -172,7 +202,7 @@ const resolve = `
       lo=min(lo,q);
       hi=max(hi,q);
     }
-    vec3 margin=vec3(.014,.004,.004)+abs(opponent(current))*.12;
+    vec3 margin=vec3(.014,.004,.004)+abs(opponent(current))*.112;
     vec3 filtered=rgb(clamp(opponent(old.rgb-haze),lo*occlusion-margin,hi*occlusion+margin))+haze;
     float delta=abs(opponent(filtered-current).x);
     history*=1.-.52*smoothstep(.05,.46,delta/(.1+opponent(current).x))*smoothstep(1.,7.,movement);
@@ -201,21 +231,32 @@ const film=`
   varying vec2 coord;
   vec3 printCurve(vec3 c) {
     // Smooth toe and low-contrast roll-off for whites in direct sunlight.
-    vec3 p=c*1.36;
-    return (p*(1.68*p+.09))/(p*(1.68*p+1.01)+.234);
+    vec3 p=c*1.129;
+    return (p*(2.044*p+.065))/(p*(2.019*p+.955)+.196);
   }
   void main(){
-    vec3 rgb=texture2D(resolved,coord).rgb;
+    vec4 centre=texture2D(resolved,coord);
+    vec3 rgb=centre.rgb;
+    float depth=exp2(centre.a*10.)-1.;
+    float blur=smoothstep(8.,42.,depth)*min(.51,.00029/pixel.x);
     vec2 a=pixel*1.21;
     vec3 avg=.25*(texture2D(resolved,coord+vec2(a.x,0.)).rgb+texture2D(resolved,coord-vec2(a.x,0.)).rgb+
        texture2D(resolved,coord+vec2(0.,a.y)).rgb+texture2D(resolved,coord-vec2(0.,a.y)).rgb);
-    rgb+=clamp((rgb-avg)*.48,-rgb*.19,rgb*.22);
+    float detail=mix(.235,-.751,blur);
+    rgb+=clamp((rgb-avg)*detail,-rgb*.174,rgb*.243);
     vec3 bloom=.31*textureLod(glow,coord,.6).rgb+.39*textureLod(glow,coord,2.1).rgb+.30*textureLod(glow,coord,4.1).rgb;
     rgb+=bloom*.049;
+    float luminance=dot(rgb,vec3(.297,.579,.124));
+    rgb*=mix(vec3(.914,1.,1.099),vec3(1.051,1.024,.957),smoothstep(.02,.486,luminance));
     vec2 offset=coord-.5;
     rgb*=exposure*(1.-.39*dot(offset,offset));
     float grey=dot(rgb,vec3(.2126,.7152,.0722));
-    vec3 c=printCurve(max(mix(vec3(grey),rgb,.94)-.003,0.));
+    vec3 signal=max(mix(vec3(grey),rgb,1.027),0.);
+    vec3 c=printCurve(signal);
+    float neutral=printCurve(vec3(grey)).r;
+    c=mix(c,signal*(neutral/max(grey,.0001)),.47*(1.-smoothstep(.31,1.36,grey)));
+    c=clamp(c,0.,1.);
+    c=c*.989+vec3(.0033,.004,.0043);
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
     gl_FragColor.rgb+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))-.5)/255.;

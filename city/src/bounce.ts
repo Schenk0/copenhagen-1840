@@ -8,7 +8,7 @@ import type { P } from './geometry'
 // neighbourhood around the walker. Moving people still use the near shadow.
 const span = 160
 const cell = 24
-const resolution = 320
+const resolution = 352
 const depth = (size:number) => new T.DepthTexture(size,size,T.UnsignedIntType)
 const capture = new T.ShaderMaterial({
   vertexColors:true,
@@ -46,37 +46,44 @@ const probeShader = `
     float h = exp2(layer*.625)-1.;
     vec2 st = fract(grid);
     vec2 here = (st-.5) * vec2(span,-span) + neighbourhood;
-    vec2 ray = vec2(.97367,.22797);
-    vec3 incoming = vec3(0.);
-    for(int i=0;i<12;i++){
-      float slope=0., reach=0.;
+    float opening=0.,reflected=0.;
+    vec2 escape=vec2(0.);
+    // The projected area above each local horizon gives the diffuse
+    // skylight on a horizontal patch. Keep the first azimuthal moment so
+    // a face turned towards a square sees more sky than a face in a corner.
+    vec2 ray=vec2(.97785,.2093);
+    for(int i=0;i<16;i++){
+      float slope=0.,reach=0.;
       vec2 hit=st;
-      float r=.61;
-      for(int j=0;j<7;j++){
+      float r=.39;
+      for(int j=0;j<8;j++){
         vec2 q=st+ray*r*vec2(1.,-1.)/span;
         float top=70.-texture2D(roof,q).x*72.;
-        float grade=(top-h-.12)/r;
+        float grade=(top-h-.123)/r;
         if(grade>slope){
           reach=r;
           slope=grade;
           hit=q;
         }
-        r*=1.91;
+        r*=1.917;
       }
-      float visibility=inversesqrt(1.+slope*slope);
-      // The centre of the visible wall segment supplies diffuse bounce.
+      float projected=1./(1.+slope*slope);
       vec3 albedo=texture2D(palette,hit).rgb;
-      vec3 sampleAt=vec3(here.x,h,here.y)+vec3(ray.x,slope*.43,ray.y)*reach-vec3(ray.x,0.,ray.y)*.39;
+      float luminance=dot(albedo,vec3(.29,.59,.12));
+      vec2 wall=ray*(reach*.772-.167);
+      float y=h+slope*reach*.47;
+      vec3 sampleAt=vec3(here.x+wall.x,y,here.y+wall.y);
       vec3 lightUV=(sunSpace*vec4(sampleAt,1.)).xyz*.5+.5;
       float sun=texture(sunlight,vec3(lightUV.xy,lightUV.z-.0005));
       float cosine=max(0.,dot(-ray,vec2(.702,.281)));
-      float power=sun*cosine;
-      vec3 plaster=mix(vec3(.58,.42,.29),clamp(albedo,0.,.86),.33);
-      vec3 bounced=plaster*(.41+power*1.72)*vec3(1.16,1.015,.82);
-      incoming+=mix(bounced,vec3(1.),visibility);
-      ray=mat2(.8660254,.5,-.5,.8660254)*ray;
+      float power=(.27+sun*cosine*1.72)*(.25+.55*clamp(luminance,.08,.72));
+      float bounced=(1.-projected)*power*smoothstep(.04,1.3,reach);
+      reflected+=bounced;
+      opening+=projected;
+      escape+=ray*(projected+bounced);
+      ray=mat2(.9238795,.3826834,-.3826834,.9238795)*ray;
     }
-    gl_FragColor=vec4(incoming/12.,1.);
+    gl_FragColor=vec4(opening/16.,reflected/16.,.5+escape*.086);
   }`
 
 const lightHelpers=`
@@ -87,35 +94,45 @@ const lightHelpers=`
   uniform vec3 lightAnchor;
   uniform mat4 laneSpace;
   uniform sampler2DShadow laneSun;
+  float penumbra(sampler2DShadow depth,vec3 q,float radius){
+    vec2 a=radius*vec2(.92388,.38268);
+    vec2 b=vec2(a.y,-a.x);
+    return .25*(texture(depth,q+vec3(a,0.))+texture(depth,q-vec3(a,0.))+
+                texture(depth,q+vec3(b,0.))+texture(depth,q-vec3(b,0.)));
+  }
   float sunlightAt(vec3 p,vec3 n){
     vec3 q=(laneSpace*vec4(p+n*.013,1.)).xyz*.5+.5;
-    q.z-=.000021;
-    vec2 a=vec2(1.03,.51)/3072.;
-    vec2 b=vec2(a.y,-a.x);
-    return .25*(texture(laneSun,q+vec3(a,0.))+texture(laneSun,q-vec3(a,0.))+
-                texture(laneSun,q+vec3(b,0.))+texture(laneSun,q-vec3(b,0.)));
+    q.z-=.000016;
+    return penumbra(laneSun,q,.833/4096.);
   }
-  vec3 probe(vec2 q,float layer){
-    return texture2D(probeAtlas,(vec2(mod(layer,4.),floor(layer*.25))+q)*vec2(.25,.5)).rgb;
+  vec4 probe(vec2 q,float layer){
+    return texture2D(probeAtlas,(vec2(mod(layer,4.),floor(layer*.25))+q)*vec2(.25,.5));
   }
   vec3 skyAt(vec3 p,vec3 n) {
-    vec3 at=p+n*.52;
+    vec3 at=p+n*.418;
     vec2 delta=(at.xz-neighbourhood)*vec2(1.,-1.)/${span}.;
-    float coverage=(1.-smoothstep(.335,.475,max(abs(delta.x),abs(delta.y))))*(1.-smoothstep(15.,23.,at.y));
+    float coverage=(1.-smoothstep(.325,.467,max(abs(delta.x),abs(delta.y))))*(1.-smoothstep(15.,23.,at.y));
     if(coverage<=0.)return vec3(1.);
     float f=clamp(log2(1.+max(0.,at.y))*1.6,0.,6.999);
     vec2 q=delta+.5;
-    vec3 indirect=mix(probe(q,floor(f)),probe(q,floor(f)+1.),fract(f));
-    return mix(vec3(1.),indirect,coverage);
+    vec4 irradiance=mix(probe(q,floor(f)),probe(q,floor(f)+1.),fract(f));
+    float diffuse=clamp(irradiance.r+dot(irradiance.ba-.5,n.xz)*.86,0.,1.);
+    float up=n.y*.5+.5;
+    float bounce=irradiance.g*(1.576-.83*up);
+    // Lime, clay and granite pass warm light back into shaded streets.
+    vec3 incoming=mix(vec3(.091,.109,.147),vec3(.94,1.,1.092),diffuse);
+    incoming*=.574+.426*up;
+    incoming+=vec3(1.43,1.06,.71)*(bounce+.083*(1.-up));
+    return mix(vec3(1.),min(incoming,vec3(1.46)),coverage);
   }
   float streetShadow(float local,vec3 p,vec3 normal){
     float d=distance(lightAnchor,p);
-    float t=smoothstep(10.,14.,d);
+    float t=smoothstep(19.,24.,d);
     float buildings=t<1.?sunlightAt(p,normal):1.;
     if(t==0.)return min(local,buildings);
-    vec3 s=(sunSpace*vec4(p+normal*.092,1.)).xyz*.5+.5;
+    vec3 s=(sunSpace*vec4(p+normal*.048,1.)).xyz*.5+.5;
     float farEdge=max(abs(s.x-.5),abs(s.y-.5));
-    float vis=texture(sunlight,vec3(s.xy,s.z-.00034));
+    float vis=penumbra(sunlight,vec3(s.xy,s.z-.000073),.817/4096.);
     return min(local,mix(buildings,mix(vis,1.,smoothstep(.43,.5,farEdge)),t));
   }
 `
@@ -128,21 +145,21 @@ const startLight=T.ShaderChunk.lights_fragment_begin.replace(
 export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.DirectionalLight, direction:T.Vector3){
   // Layer 1 casts fresh silhouettes every frame. All other casters are
   // fixed. Their cached depth maps refresh with the street and district.
-  const lane=new T.OrthographicCamera(-16,16,16,-16,8,232)
-  const laneSun=depth(3072)
+  const lane=new T.OrthographicCamera(-27,27,27,-27,8,232)
+  const laneSun=depth(4096)
   laneSun.compareFunction=T.LessEqualCompare
   laneSun.minFilter=laneSun.magFilter=T.LinearFilter
-  const nearby=new T.WebGLRenderTarget(3072,3072,{format:T.RedFormat,depthTexture:laneSun})
+  const nearby=new T.WebGLRenderTarget(4096,4096,{format:T.RedFormat,depthTexture:laneSun})
   const laneSpace=new T.Matrix4()
   const laneCentre=new T.Vector3(Infinity,0,Infinity)
   const overhead = new T.OrthographicCamera(-span/2,span/2,span/2,-span/2,1,73)
   overhead.up.set(0,0,-1)
-  const wide = new T.OrthographicCamera(-205,205,205,-205,9,518)
+  const wide = new T.OrthographicCamera(-149,149,149,-149,9,518)
   const roofs=new T.WebGLRenderTarget(1536,1536,{depthTexture:depth(1536)})
-  const sunlight=depth(3072)
+  const sunlight=depth(4096)
   sunlight.compareFunction=T.LessEqualCompare
   sunlight.minFilter=sunlight.magFilter=T.LinearFilter
-  const streets=new T.WebGLRenderTarget(3072,3072,{format:T.RedFormat,depthTexture:sunlight})
+  const streets=new T.WebGLRenderTarget(4096,4096,{format:T.RedFormat,depthTexture:sunlight})
   const field=new T.WebGLRenderTarget(4*resolution,2*resolution,{depthBuffer:false})
   const neighbourhood=new T.Vector2(Infinity,Infinity)
   const sunSpace=new T.Matrix4()
@@ -182,7 +199,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
             float eyeDistance=length(vViewPosition);
             float airDistance=max(0.,eyeDistance-fogNear);
             float horizon=smoothstep(fogFar*.612,fogFar,eyeDistance);
-            float fogAmount=1.-exp(-.000517*airDistance)*(1.-horizon);
+            float fogAmount=1.-exp(-.00079*airDistance)*(1.-horizon);
             ${indoor?'fogAmount*=1.-.94*shelter(roomLocation(streetPoint));':''}
             gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogAmount);
           #endif
