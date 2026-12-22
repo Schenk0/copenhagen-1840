@@ -1,3 +1,4 @@
+import {span} from './skylight'
 import * as T from 'three'
 import type { Batch, V } from './geometry'
 import { texture } from './surfaces'
@@ -21,7 +22,51 @@ export function glass(batch:Batch,colour:number,id:number,a:V,b:V,c:V,d:V,room=-
 }
 
 const roomShader=`
-  uniform sampler2D furnishings, stains;
+  uniform sampler2D furnishings, stains, roofPlan;
+
+  // A ray leaving an upstairs pane can see over an opposing eave even
+  // when the eye-level reflection probe sees only a wall. Locate the
+  // surface on the height map before projecting it into the street view.
+  bool inBuilding(vec3 point){
+    vec2 uv=.5+(point.xz-neighbourhood)*vec2(1.,-1.)/${span}.;
+    if(any(greaterThan(abs(uv-.5),vec2(.497))))return false;
+    return point.y<70.-72.*textureLod(roofPlan,uv,0.).x;
+  }
+  vec3 reflection(vec3 point,vec3 ray,float f,float rough){
+    if(photographing||fadeEnv<0.)return vec3(.14,.155,.171);
+    float a=.613/max(.044,f),b=a+.669;
+    bool found=false;
+    for(int i=0;i<13;i++){
+      if(inBuilding(point+ray*b)){
+        found=true;
+        break;
+      }
+      a=b;
+      b=b*1.286+.624;
+      if(b>89.)break;
+    }
+    if(found){
+      for(int i=0;i<5;i++){
+        float t=(a+b)*.5;
+        if(inBuilding(point+ray*t))b=t;
+        else a=t;
+      }
+    }
+    vec3 surface=point+ray*(b+.181);
+    vec3 look=surface-probeOrigin;
+    vec3 previous=surface-lastOrigin;
+    float lod=.059+7.*rough;
+    vec3 exterior=textureLod(streetEnv,look,lod).rgb;
+    if(fadeEnv<1.)exterior=mix(textureLod(lastEnv,previous,lod).rgb,exterior,fadeEnv);
+    if(!found){
+      vec3 sky=vec3(.988,1.392,1.82);
+      vec3 east=normalize(vec3(85.,81.,34.));
+      float angle=max(.0,dot(east,ray));
+      sky=mix(sky,vec3(3.43,3.015,2.184),pow(angle,11.));
+      exterior=mix(exterior,sky,smoothstep(.011,.29,ray.y));
+    }
+    return min(exterior,vec3(4.));
+  }
   float randPane(float i){
     vec3 q=fract(vec3(i,i+.734,i+.117)*vec3(.1031,.103,.09731));
     q+=dot(q,q.yzx+33.33);
@@ -88,17 +133,17 @@ const windowShader=`
   // A separate plane of folded muslin, drawn back near the middle.
   vec2 cloth=p-ray*vec2(.144,.098);
   float side=min(cloth.x,1.-cloth.x);
-  float pct=smoothstep(.18,1.,privacy);
-  float parted=(.063+.357*pct)*(.7+.43*cos((cloth.y-.031)*5.62));
+  float pct=smoothstep(.27,1.,privacy);
+  float parted=(.072+.304*pct)*(.7+.43*cos((cloth.y-.031)*5.62));
   float folds=side-side*.335*sin(cloth.y*3.1)+cloth.y*.031;
   float weave=.64+.24*sin(folds*96.)+.1*cos(folds*151.+.22)+.04*sin(folds*493.);
-  float curtain=(1.-smoothstep(parted-.009,parted+.009,side))*step(.29,privacy);
+  float curtain=(1.-smoothstep(parted-.009,parted+.009,side))*step(.39,privacy);
   float blindHeight=.33+.22*randPane(id+55.);
-  float blind=step(.867,privacy)*(1.-smoothstep(blindHeight-.004,blindHeight+.004,cloth.y));
+  float blind=step(.895,privacy)*(1.-smoothstep(blindHeight-.004,blindHeight+.004,cloth.y));
   float clothHem=paneBar(abs(cloth.y-blindHeight+.022),.005,aa.y);
   float eyelet=.84+.16*step(.45,fract(cloth.x*154.));
   vec3 fabric=mix(vec3(.045,.069,.061),vec3(.21,.194,.154),step(.28,seed));
-  fabric*=weave*mix(1.,1.43+.4*clothHem,blind)*mix(1.,eyelet,1.-smoothstep(.006,.026,aa.x));
+  fabric*=weave*(.66+.36*seed)*mix(1.,1.43+.4*clothHem,blind)*mix(1.,eyelet,1.-smoothstep(.006,.026,aa.x));
   if(!display)inside=mix(inside,fabric,max(curtain,blind)*.92);
   inside*=.43+.57*smoothstep(.02,.224,edge);
 
@@ -107,25 +152,23 @@ const windowShader=`
   vec3 wEye=normalize(vViewPosition*mat3(viewMatrix));
   vec3 tangent=vec3(-glassNormal.z,0.,glassNormal.x);
   float scratch=texture2D(stains,p*.413+seed).r;
-  vec2 wobble=(vec2(randPane(salt),randPane(salt+12.64))-.5)*.043
-      +vec2(sin(29.*p.x+scratch*2.),cos(p.y*18.-p.x*5.))*.0038;
+  vec2 wobble=(vec2(randPane(salt),randPane(salt+12.64))-.5)*.061
+      +vec2(sin(29.*p.x+scratch*2.),cos(p.y*18.-p.x*5.))*.0047;
   vec3 n=normalize(glassNormal+tangent*wobble.x+vec3(0.,wobble.y,0.));
   vec3 reflected=reflect(-wEye,n);
   float facing=clamp(dot(wEye,n),0.,1.);
-  float fresnel=(.11+.673*pow(1.-facing,3.81))*(.84+.32*randPane(salt+2.));
+  float fresnel=(.089+.724*pow(1.-facing,4.33))*(.68+.639*randPane(salt+2.));
   vec3 point=cameraPosition-vViewPosition*mat3(viewMatrix);
   vec3 outside=vec3(.165,.202,.258);
-  if(length(vViewPosition)<68.){
-    outside=reflectedStreet(point+glassNormal*.16,reflected,.077+.082*privacy);
+  float glassDistance=length(vViewPosition);
+  if(glassDistance<75.){
+    vec3 local=reflection(point+glassNormal*.16,reflected,facing,.052+.062*privacy);
+    outside=mix(local,outside,smoothstep(52.,75.,glassDistance));
   }
-  // Upper panes see sky above the opposite roof. The probe at street
-  // height cannot see this part of the vault in a narrow lane.
-  float sky=smoothstep(.089,.49,reflected.y)*smoothstep(4.,12.6,point.y);
-  outside=mix(outside,vec3(.869,1.308,1.87)*(.736+.567*privacy),sky*.65);
   if(open)outside=vec3(0.);
   float dust=clamp(.65-scratch+.22*(1.-smoothstep(.038,.145,line)),0.,1.);
-  vec3 glass=inside*(1.-fresnel)+outside*fresnel*vec3(.795,1.,1.132);
-  glass+=dust*vec3(.011,.013,.014);
+  vec3 glass=inside*(1.-fresnel)+outside*fresnel*vec3(.922,1.,1.045);
+  glass+=dust*vec3(.017,.018,.016);
   glass*=.5+.5*smoothstep(.0,.017,line);
   if(open)glass=inside;
   float grain=texture2D(stains,vec2(4.*p.x,.94*p.y)+seed).r;

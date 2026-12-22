@@ -1,5 +1,6 @@
 import type {reflectedLight} from './bounce'
 import {fires} from './smoke'
+import {lines} from './washing'
 import type * as T from 'three'
 import type {P} from './geometry'
 
@@ -23,8 +24,10 @@ type UpdateBreeze = (time:number, dt:number, pos:P, camera:T.PerspectiveCamera)=
 
 export function breeze(scene:T.Scene, light:ReturnType<typeof reflectedLight>['uniforms']):UpdateBreeze {
   const smoke=fires(scene,light,windTime)
+  const wash=lines(scene)
   return (time,dt,pos,camera) => {
     windTime.value = time
     smoke(camera)
+    wash(time,dt,pos)
   }
 }

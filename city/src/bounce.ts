@@ -130,7 +130,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
   const field=skylight(roofs.depthTexture!,streets.texture,common)
   const reflections=probes(renderer,scene)
   const phase={value:0}
-  const uniforms={diskPhase:phase,roomLight:{value:volume},...common,...reflections.uniforms,laneSpace:{value:laneSpace},laneSun:{value:laneSun},lightAnchor:{value:sun.target.position},probeAtlas:{value:field.texture}}
+  const uniforms={roofPlan:{value:roofs.depthTexture},diskPhase:phase,roomLight:{value:volume},...common,...reflections.uniforms,laneSpace:{value:laneSpace},laneSun:{value:laneSun},lightAnchor:{value:sun.target.position},probeAtlas:{value:field.texture}}
   const lit=new WeakSet<T.Material>()
   function attach(material:T.Material){
     if(lit.has(material))return

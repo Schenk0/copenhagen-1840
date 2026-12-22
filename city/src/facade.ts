@@ -71,11 +71,16 @@ export function elevation(
   const half = windowWidth(bay)
   const deep = door !== undefined
   const glassAt = inset + (deep ? -0.143 : 0.018)
+  // Pack the extent into the same UV as the bay and floor. This lets
+  // rain gather where the roof or a party wall actually meets the face.
+  const extent = count*256+.004
+  const course = floors*100+kind*10+.001
   function section(x: number, y: number, u: number, v: number) {
     const wall=[pos(x,y,inset),pos(x,v,inset),pos(u,v,inset),pos(u,y,inset)]
-    const t0=(y-base)/storey+kind*10+.0001,t1=(v-base)/storey+kind*10+.0001
-    stucco.tri(colour,wall[0],wall[1],wall[2],[x/bay,t0],[x/bay,t1],[u/bay,t1])
-    stucco.tri(colour,wall[0],wall[2],wall[3],[x/bay,t0],[u/bay,t1],[u/bay,t0])
+    const t0=(y-base)/storey+course,t1=(v-base)/storey+course
+    const s0=x/bay+extent,s1=u/bay+extent
+    stucco.tri(colour,wall[0],wall[1],wall[2],[s0,t0],[s0,t1],[s1,t1])
+    stucco.tri(colour,wall[0],wall[2],wall[3],[s0,t0],[s1,t1],[s1,t0])
   }
   function panel(x:number,y:number,u:number,v:number){
     if(!entry||y>=entry.top||x>=entry.x+entry.half||u<=entry.x-entry.half){
