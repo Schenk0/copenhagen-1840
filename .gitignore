@@ -1,0 +1,23 @@
+# Large local research library. Track the inputs the player and map tools use.
+/research/*
+!/research/1806.geojson
+!/research/1860.geojson
+!/research/sterm.json
+!/research/berggreen.csv
+!/research/other-maps.json
+!/research/views/
+/research/views/*
+!/research/views/1840-Faber.jpg
+!/research/views/1839-Petersen.jpg
+!/research/views/1840-Neubourg.jpg
+!/research/views/1844-Henriques.jpg
+/records.pdf
+/*-research.zip
+/Copenhagen-1840.zip
+/README.local.md
+/eighteenth.json
+/goldenage.json
+/photographic.json
+/city/dist/
+.DS_Store
+*.blend1

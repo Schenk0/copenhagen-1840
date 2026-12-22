@@ -1,0 +1,30 @@
+# Copenhagen, 10 June 1840
+
+It is Wednesday morning. Walk from the bookshop and butchers’ booths on Ulfeldts Plads through Løvstræde towards an advertised nine o’clock auction. Take a detour to the fish sellers on Gammel Strand or cross the canal to walk through Børsen.
+
+**[Download the latest playable build](https://github.com/Schenk0/copenhagen-1840/releases/latest)**. Save `Copenhagen-1840.html` and open it in a browser with WebGL 2 and hardware acceleration. All models, textures, sounds and field notes are included. The file works offline.
+
+Drag to look around, walk with **WASD** or press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** for the map and excursions. **6** takes you to the west entrance of Børsen.
+
+## Build locally
+
+With Node.js 24 and pnpm installed, run the following from the repository root.
+
+```sh
+cd city
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm build
+pnpm play
+```
+
+Open [localhost on port 1840](http://127.0.0.1:1840/) or copy `city/dist/Copenhagen-1840.html` anywhere. The build uses the checked-in assets. Blender and Python are optional tools for making changes to the art and historical map data. Run `bun scripts/check.ts` from the city folder to test the route, entrances and bridges.
+
+## Explore the project
+
+- [Playing, scale, evidence and build notes](city/README.md)
+- [Three.js scene and simulation](city/src) and [Blender and audio scripts](city/scripts/art)
+- [The 1839–43 plan index](research/sterm.json), [1806 parcels](research/1806.geojson), [1860 parcels](research/1860.geojson) and [proposed walk](walk.geojson)
+- [Research guide](https://7lwcnzl5tlgn.rune.page/), [offline guide](copenhagen.html), [annotated source register](sources.csv) and [archival inventory with links and checksums](inventory.csv)
+
+The property boundaries are reconstructions. The time of day, weather, people and goods are staged. Detail varies by neighbourhood. Many buildings outside the principal walk still have estimated footprints and façades. Reference books and high resolution archive scans are kept separately for local research. Check the original source terms before redistributing assets.

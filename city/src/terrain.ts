@@ -1,0 +1,76 @@
+import {bourseTrees} from './boursePlan'
+import * as T from 'three'
+import { type P, Batch, along, dist, random } from './geometry'
+import {harbourWalls} from './bulwark'
+import {crossings} from './bridges'
+import { grass } from './materials'
+import { createTrees } from './trees'
+import { paving } from './paving'
+import { barrier, bridge, green, inside, ridges, water } from './world'
+
+export function terrain() {
+  const g = new T.Group(),
+    turf = new Batch()
+  g.add(paving)
+  for (const p of green) turf.surface(0xe4e1c4, p, () => 0.012)
+  for (const line of ridges) {
+    // Sloping grass faces of the earthen defences.
+    for (let i = 1; i < line.length; i++) {
+      const a = line[i - 1],
+        b = line[i],
+        f = along(a, b),
+        l = dist(a, b)
+      for (const s of [-1, 1]) {
+        turf.quad(
+          0xd0d5aa,
+          f.pos(0, 0.01, 12 * s),
+          f.pos(0, 4.3, 1 * s),
+          f.pos(l, 4.3, 1 * s),
+          f.pos(l, 0.01, 12 * s),
+          l / 6,
+          2
+        )
+      }
+      turf.quad(0xe0deb4, f.pos(0, 4.3, 1), f.pos(0, 4.3, -1), f.pos(l, 4.3, -1), f.pos(l, 4.3, 1), l / 5, 1)
+      if (!bridge(f.point(l / 2, 0))) barrier([a, b])
+    }
+  }
+  turf.mesh(g, grass)
+  harbourWalls(g)
+  const rnd = random(1645)
+  crossings(g)
+  // Clumps of pollarded trees and park avenues
+  const treePoints: P[] = []
+  for (const p of green) {
+    const X = p.map((q) => q[0]),
+      Z = p.map((q) => q[1])
+    const spacing = Math.max(...X) - Math.min(...X) > 630 ? 65 : 20
+    for (let x = Math.min(...X) + 8; x < Math.max(...X); x += spacing) {
+      for (let z = Math.min(...Z) + 6; z < Math.max(...Z); z += spacing) {
+        const q: P = [x + rnd() * 7, z + rnd() * 8]
+        if (
+          Math.abs(x - 400) > 1550 ||
+          Math.abs(z + 460) > 1600 ||
+          !inside(q, p) ||
+          rnd() < 0.48 ||
+          bridge(q) ||
+          water.some((poly) => inside(q, poly))
+        )
+          continue
+        treePoints.push(q)
+        barrier([
+          [q[0] - 0.18, q[1]],
+          [q[0], q[1] - 0.18],
+          [q[0] + 0.18, q[1]],
+          [q[0], q[1] + 0.18],
+        ])
+      }
+    }
+  }
+  for(const {point:[x,z]} of bourseTrees){
+    barrier([[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]])
+  }
+  const trees=createTrees(treePoints)
+  g.add(trees.group)
+  return {group:g,update:trees.update}
+}

@@ -1,0 +1,97 @@
+# København on foot
+
+**Wednesday 10 June 1840, 08.45.** Open the [playable release](https://github.com/Schenk0/copenhagen-1840/releases/latest) or the locally built `dist/Copenhagen-1840.html` in a browser with WebGL 2 and hardware acceleration. That file contains the entire demo. It works offline and can be copied anywhere. Press **6** for the Børsen ramp. You can cross the exchange on foot and leave by the stairs at the far end. The map menu also takes you directly to the auction hall and Schubothe’s bookshop.
+
+Start at the south end of Ulfeldts Plads. Press **2** to try a narrow street, **V** for eye level, **F** for footfalls, and **H** for an unobstructed view. Press **I** to see Faber’s summer view alongside the square. **G** follows the walk to the advertised nine o’clock textile auction. Move at any time to take over. **B** lifts the camera above the roofs for a close look at the layout. Use **M** and **Whole city** for the complete plan.
+
+| Input | Effect |
+| --- | --- |
+| W A S D | Walk relative to the camera |
+| Shift | Run, including during the guided walk |
+| Drag and scroll | Turn and tilt, scroll to zoom in third person or above the roofs |
+| V | Switch between third person and eye level |
+| F | Enable or mute spatial sound |
+| Arrow keys | Move forwards or back and turn |
+| G | Join the route within 3 m, otherwise restart at Ulfeldts Plads |
+| I | Toggle local notes and available historical views |
+| M | Open or close the map, which pauses the walk |
+| 1 to 5 | Go to a stop on the walk |
+| 6 | Go to the ramp at Børsen |
+| B | Switch between the rooftop and street views |
+| R | Return to the start |
+| H | Hide or restore the display |
+| Escape | Close the map or leave the walk and restore the display |
+
+On a touchscreen, use the lower left stick and drag the scene with another finger. Tap the compass to open the map. Choose a stop, pick a place from the menu, or click a clear space. Drag to pan and use the zoom buttons for narrow streets. A walled yard can have no street exit. Use the map or R to leave one.
+
+## Reading the reconstruction
+
+The walk is a proposed route, including an 18 m approach to the first viewing point. The newspaper advertised the sale for this morning. It does not establish that the sale took place. The hour, weather, crowd, clothing, goods, shop signs and mooring positions are staged. The lighting stays fixed.
+
+The plan covers the town within the ramparts, Christianshavn and the harbour islands. Houses follow 3,195 named property IDs from the 1806 reconstruction. Estimated street wings and additional rows on public land give 4,162 ordinary building masses. These are geometric components, not a census of buildings. The model also includes 19 separately drawn sites, 23 bridge decks and 19 vessels.
+
+The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand and Børsen. Use **M** to visit the flower sellers, the pump, the live fish tubs or the landing steps. Many rear wings and smaller structures are absent. Roofs, facade colours, quay heights, outer earthworks and the edges of the city are approximate. You can explore the interior of Børsen, including the bookshop and auction hall. Most other doors are closed. Boats cannot be boarded. Small props and passers-by may overlap you. The simplified camera may move very close to the character on narrow streets.
+
+### How wide was the street?
+
+Compare **1** (Ulfeldts Plads) and **2** (Løvstræde) at **V** eye level. Ulfeldts Plads opens into a market square. Two rows of stalls, a cart and the monument break up that expanse. At the brewery stop, look left at the yellow frontage and right at the recessed yard gate. The open gutters, stacks of wood and doorsteps show how little of the span might be easy to walk on.
+
+[Villads Christensen’s history of Copenhagen in 1840–57, pp. 37–38 of the scan](https://www.kb.dk/e-mat/dod/130018785952-bw.pdf#page=37) describes ordinary streets as 12–20 Danish alen across, about **7.5–12.6 m** at [0.6277 m per alen](https://lex.dk/alen). He mentions projecting shop windows, woodcutting and artisans working on the footway. This is a retrospective description and a useful check on scale.
+
+| Cross section | 1806 parcels | 1860 parcels | Model |
+| --- | ---: | ---: | ---: |
+| Ulfeldts Plads at the first bend of the walk | 38.95 m | 38.95 m | 39.02 m |
+| Løvstræde, median of 103 sections | 7.83 m | 7.82 m | 7.86 m |
+| Løvstræde across from the brewery | 7.52 m | 7.51 m | 8.77 m |
+
+The two decimal places make the calculations repeatable. Historical accuracy is much coarser. Both archive layers reconstruct property lines and share underlying evidence. Neither provides a direct 1840 survey of building faces or the width between gutters. [Sterm’s 1840 Frimands sheet](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70160/da/) supplies the period context. The linework is too schematic for metre-level widths.
+
+The model column measures the uninterrupted segment between masonry or gates at ground level, excluding market huts, steps, gutters and movable objects. The previous version allowed a roughly 50 m line through the post yard. The [postal history, scan pp. 67–68](https://www.kb.dk/e-mat/dod/11341404808A-color.pdf#page=68) describes a narrow exit before the 1843 changes. The model keeps the exit and assumes a closed gate set 1.25 m back. The illustration of the replacement buildings dates from 1844.
+
+Run [widths.py](scripts/widths.py) with Shapely 2.1 or later. It takes perpendicular cuts at 1 m intervals along the 106 m Løvstræde segment, from 2 m through 104 m. It flags a model span exceeding the older parcel span by more than 1.6 m in the interior of the street, allowing for the estimated gate recess and mesh rounding. That threshold is an engineering check for missing frontage.
+
+### Evidence and staging
+
+[Marie-Louise Berner’s study of the square](https://tidsskrift.dk/fundogforskning/article/download/40779/46158#page=9) includes the 1842 count of 29 booths, 13 of them butchers. The positions, goods, trading activity, firewood stacks, pedestrian movements and weather are reconstructions. The 1840 photograph shows shutters closed. Some details, including the bookshop name and the relationship between the stalls and monument, draw directly on the historical image and the study.
+
+The eye height of 1.62 m, ordinary walking speed of 1.4 m/s and approximately 72° horizontal field of view on common landscape screens are viewing choices. The fixed morning sun assumes local solar time. The high dynamic range sky is a modern lighting reference. The game uses local surface scans, reflections on the glass, contact shading and directional shadows. The sky, figures, ground and building details remain approximations. The more distant streets have less detail, and most houses use variants of the same façade system.
+
+All new assets are bundled in the HTML. See the CC0 credits for [walls, roofs and wood](assets/fronts/README.md), [paving](assets/paving/README.md), [market](assets/market/README.md), [vegetation](assets/trees/README.md), [sky](assets/sky/README.md) and [footsteps](assets/sound/README.md). Footfalls follow the gait cycle and change with the surface. The audio setting starts off each time the file opens.
+
+### Sources
+
+The [illustrated research guide](https://7lwcnzl5tlgn.rune.page/) and [source register](../sources.json) document the evidence and its limits. The guide is a separate publication. The playable file never connects to it.
+
+- The [Copenhagen City Archives parcel reconstructions](https://static.kbharkiv.dk/matrikelkort/) by Peder Dam and collaborators provide 1806 and 1860 property boundaries. The [1839 city plan and 1840–41 Sterm district sheets](../research/sterm.json) guide the historic corrections. The parcel files do not describe the exact 1840 footprints.
+- The [walk](../walk.geojson), February census entries and Adresseavisen notices are indexed under F101, F123, N, BRE, AUC and COR. Strand 16 uses the old numbering. It corresponds to the corner of Gammel Strand 52 and Naboløs 5.
+- The embedded images are [Ulfeldts Plads, attributed to Peter Faber, 1840](https://commons.wikimedia.org/wiki/File:Peter_Faber_Ulfeldts_Plads_1840.jpg), [Højbro by Vilhelm Petersen, 1839](https://commons.wikimedia.org/wiki/File:Wilhelm_Petersen_-_H%C3%B8jbro,_1839.jpg), and [Højbro Plads by Sally Henriques, 1844, SMK KMS502](https://commons.wikimedia.org/wiki/File:Sally_Henriques_-_H%C3%B8jbro_Plads,_a_Market_Place_in_Copenhagen_-_KMS502_-_Statens_Museum_for_Kunst.jpg). The photograph dates to summer, with the month disputed.
+- Additional landmark references include [Hansen’s second Christiansborg](https://arkivet.thorvaldsensmuseum.dk/articles/commission-for-christiansborg), [the observatory at Rundetårn](https://www.rundetaarn.dk/en/article/the-observatory-through-time/), [Nikolaj](https://kataloget.thorvaldsensmuseum.dk/D837), [Gammel Strand excavations](https://cphmuseum.kk.dk/sites/default/files/2021-10/131_PDFsam_Gammel%20Strand%20Excavation%20report_0.pdf#page=3) and [Danmarks Kirker](https://nmdanmarkskirkerprod.blob.core.windows.net/files/KobenhavnBy4_075-287.pdf#page=19).
+- The archive is for local study. Check source terms before public distribution. Three.js and earcut licence texts are in the standalone file.
+
+## Building and extending
+
+The project uses TypeScript, Three.js, earcut and esbuild. From the city folder run the following commands. The generated geography in data is already included.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm typecheck
+pnpm build
+pnpm play
+```
+
+With Bun installed, `bun scripts/check.ts` compares the landmark geometry with its saved outlines and tests the walk, six starting points, interior paths and every bridge centre line against the base collision map.
+
+The X and Z coordinates are metres east and south of (725000, 6176000) in ETRS89 / UTM zone 32N, EPSG:25832. Y is height above the street. The gameplay coordinate conversion is x = easting − 725000 and z = 6176000 − northing.
+
+- For an individual shop, edit the frontage exceptions in [buildings.ts](src/buildings.ts) or the traders in [stalls.ts](src/stalls.ts) and carts in [square.ts](src/square.ts).
+- For a new landmark, extend [landmarks.ts](src/landmarks.ts) and its site record. List the displaced property IDs in the omit array to remove ordinary housing. Refresh the footprints after changing the massing.
+- To regenerate everything from the included map inputs, install Python with Shapely 2.1 or later and pyproj, plus Bun. Run the following in the city folder. The estimates in [estates.py](scripts/estates.py) refer to district scans scaled to 1,130 pixels wide. The original scans are only needed for reinterpreting the controls.
+
+```sh
+bun -e "import {landmarkPlans} from './src/landmarks.ts'; await Bun.write('data/landmarks.json',JSON.stringify(landmarkPlans()))"
+python scripts/waters.py
+python scripts/parcels.py
+python scripts/widths.py
+bun scripts/check.ts
+pnpm build
+```

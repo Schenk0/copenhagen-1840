@@ -1,0 +1,148 @@
+import { along,clamp,dist, random,type P } from './geometry'
+import { dress } from './models'
+import { houses } from './world'
+
+const plaster = [
+  0xcba05e, 0xdbb87e, 0xb87754, 0xd4c0a3, 0xe5d6b7, 0xb7b8ac, 0xcfa872, 0xd6c6af, 0xe9dbbf, 0xc58b66,
+  0xe3d3bd, 0xb18676, 0xdab685, 0xabb0a1, 0xc6b49b, 0xe7d8b8,
+]
+const pale=[0xd6d0bc,0xe3dccb,0xe5e0d1,0xccc6b5,0xd7cfba,0xbfbeb0,0xf0e3c9,0xcac8c0,0xe9e8d9,0xe2d6c6]
+const pantiles=[0x9c503a,0xac5836,0xb45c3d,0x874936,0xaa6546,0x5c544e,0x535052,0x534c48]
+const doors = [0x3c5044, 0x3d3e3a, 0x5c3c2b, 0x584133, 0x53332d]
+export const trades=['Urmager','Skomager','Skrædder','Bogbinder','Parykmager','Klæder','Urtekræmmer','Kaffe','Hatte','Silke','Porcelain','Brændeviin','Viin','Handsker','Gjørtler','Sadelmager'].map(s=>s.toUpperCase())
+const special: Record<string, [number, number, number]> = {
+  Nyboder: [2, 0xd7a041, 0xb45639],
+  Holmen: [2, 0xa65e47, 0x524e4b],
+  Kastellet: [2, 0xa54d36, 0xb65a41],
+  Gammelholm: [2, 0xcf9e6d, 0xac583a],
+  'Frimands:99': [4, 0xf2dfb6, 0x644d43],
+  'Frimands:112': [4, 0xe8c884, 0x99432a],
+  'Frimands:113': [3, 0xcba574, 0x8c4838],
+  'Frimands:114': [4, 0xe0d5bd, 0x544d48],
+  'Frimands:106': [4, 0xcd7955, 0xa1432e],
+  'Frimands:107': [3, 0xe6cc8b, 0xa7523a],
+  'Frimands:108': [4, 0xe6d7bb, 0x4c4946],
+  'Frimands:109': [3, 0xb76041, 0x924335],
+  'Frimands:110': [4, 0xd5a45a, 0x564744],
+  'Frimands:111': [4, 0xe1ccaa, 0x564744],
+  'Frimands:123': [3, 0xd4a46a, 0x954225],
+}
+// House numbers are the Strand quarter's 1806 plot numbers. The present
+// street numbers are 22 to 52, even only. The far end includes two later
+// fourth storeys (44 in 1855 and 50 in 1853) deliberately omitted here.
+// First six fronts, paint and roof pitches are readings of the views.
+type Survey=[bays:number,storeys:number,cornice:number,colour:number,tile:number,door:number,brick?:boolean]
+const waterfront:Record<string,Survey>={
+  'Strand:1': [6,4,14.301,0xd3b88a,0x6a4839,1],
+  'Strand:2': [3,3,11.802,0xbca488,0x804332,2],
+  'Strand:3': [3,4,13.473,0xac8d69,0x80402a,2],
+  'Strand:4': [5,4,15.019,0xc0ad8e,0x624838,0],
+  'Strand:5': [3,3,12.312,0xdac5ac,0x63473b,0],
+  'Strand:6': [3,3,12.138,0xbbab97,0x794832,2],
+  'Strand:7': [8,4,13.207,0xad6d50,0x70402f,7,true],
+  'Strand:8': [3,4,14.806,0xe2d6c6,0x8e4a31,2],
+  'Strand:9': [3,4,14.803,0xb68863,0x573f34,2,true],
+  'Strand:10': [4,4,15.536,0xb0a899,0x8c4c35,3],
+  'Strand:11': [4,4,14.305,0xaa654e,0x714338,3,true],
+  'Strand:12': [7,3,12.136,0xbda993,0x9b5638,4],
+  'Strand:13': [6,4,14.659,0xb3a282,0x8a4c33,5],
+  'Strand:14': [6,3,11.821,0xd6c197,0x705048,2],
+  'Strand:15': [5,3,11.696,0xceac77,0x8b523d,1],
+  'Strand:16': [7,4,14.297,0xad7559,0x664636,0,true]
+}
+
+export function atVedStranden(key:string,[,z]:P){
+  return key==='Øster:47'||key==='Øster:152'||(z>-20&&/^Øster:15[3-6]$/.test(key))
+}
+
+export const designs=houses.map(([key,p,seed])=>{
+    const r = random(799 + seed * 2707),
+      pick = (list: number[]) => list[Math.floor(r() * list.length)]
+    const face = along(p[0], p[1]),
+      w = dist(p[0], p[1])
+    // Pale lime and sandstone details were common after the fires.
+    // These are neighbourhood tendencies, not a reconstruction of paint samples.
+    const [quarter]=key.split(':')
+    const rebuilt=['Snarens','Vester','Nørre','Øster','Strand'].includes(quarter)||
+      quarter==='Klædeboe'&&face.z>-524||
+      quarter==='Købmager'&&face.z>-248||
+      quarter==='Frimands'&&face.z>-273&&face.x<-204
+    const madeByHand=atVedStranden(key,p[0])
+    const survey=face.z > -60 && (key!=='Strand:14'||face.z>0)?waterfront[key]:undefined
+    const service=key==='Kastellet'||key==='Holmen'||(quarter==='Christianshavns Kvarter' && seed%4===0)
+    const classical=rebuilt&&seed%7!==3 || key==='Frimands:114'||quarter==='Sankt Annæ Øster'&&w>13
+    const kind=survey?.[6]?5:survey?3:service?4:classical&&w>7&&seed%5!==1?3:2
+    const [floors, color, tile] = survey?[survey[1],survey[3],survey[4]]:special[key] ?? [
+      r() < 0.21 ? 2 : r() < 0.6 ? 3 : 4,
+      service?pick([0xa5694c,0xa36954,0xc28b5a,0xd8b887]):pick(classical||seed%4===2?pale:plaster),
+      pick(pantiles),
+    ]
+    const usual = 3.03 + r() * 0.39
+    const base=survey ? 1.075+.318*r() : .52+.52*r()
+    const y=survey?(survey[2]-base-.2)/floors:usual
+    const h=survey?.[2]??base+y*floors+.2
+    const style = r() < 0.27 ? 1 : 0,
+      join = pick(doors),
+      edge = r() > 0.35 ? (classical?0xcbbca3:0xe4d6be) : 0xceb894
+    const sash = style === 0 || survey || key === 'Frimands:114' ? [0xe8e5d7,0xf2eed9,0xd8d5ca,0xdad1b7][seed%4] : [0x424739,0x584336,0x464846][seed%3]
+    const depth = ([x, z]: P) => (z - face.z) * face.dx - (x - face.x) * face.dz
+    const span = clamp(Math.max(...p.map(depth)), 3, 14)
+    const high = span * 0.5,
+      rise = Math.min(5.35, high * (0.76 + r() * 0.22))
+    const bays = survey?survey[0]:
+      key === 'Frimands:114'
+        ? 5
+        : key === 'Frimands:113'
+          ? 8
+          : Math.max(1, Math.round(w / (key === 'Strand:16' ? 2.23 : 2.55)))
+    const bw = w / bays
+    const door = survey?bw*(survey[5]+.5): r() < 0.5 ? bw / 2 : w - bw / 2
+    const commerce = face.x > -145 && face.x < 96 && face.z > -294 && face.z < 32
+    const hasBay = !survey&&(commerce && seed % 3 === 0 && w > 6 && bw > 2.14) || key === 'Frimands:113'
+    const shutter=survey?false:seed%5===1||key==='Frimands:113'||key==='Frimands:109'
+    const bottom=Math.min(.57,base-.12)
+    const narrow = key==='Nyboder'||key==='Kastellet'||key==='Holmen'
+    const hasSign=w>4.5&&!narrow && ((commerce && seed%4===0) || seed%14===3 || key==='Frimands:109'||key==='Frimands:124')
+    const trade=hasSign?(key==='Frimands:109'?2:(Math.imul(seed,25513)>>>3)%trades.length):-1
+    const awning=survey?['Strand:2','Strand:6','Strand:8','Strand:11'].includes(key):(commerce||face.x>566&&face.x<827&&face.z<-306&&face.z>-429)&&w>6&&seed%5<2
+    const fitting: 'keySign'|'baker'|'oil'|'boardSign'|null =key==='Frimands:101'?'keySign':key==='Frimands:108'||seed%131===21?'baker':
+      key==='Frimands:123'?'oil':trade>=0?'boardSign':seed%9<3&&w>4?'oil':null
+    const room=key==='Frimands:123'?8:key==='Frimands:113'?7:key==='Strand:16'?6:commerce&&seed%5===1?4:seed%7===2?5:-1
+    const portico=survey?key==='Strand:4':classical&&bays>=4&&seed%5<2
+    const gable = survey?false:
+      key === 'Frimands:113' || (w < 10 && w > 5 && (r() < 0.28 || /^Frimands:10[789]$/.test(key)))
+    return {key,seed,kind,madeByHand,survey,trade,awning,fitting,portico,shutter,commerce,bottom,hasBay,room,w,face,floors,color,tile,y,base,h,edge,sash,join,high,rise,bays,bw,door,gable}
+})
+
+export function fittings(){
+  for(const {face,seed,y,base,bw,w,door,bottom,fitting,madeByHand} of designs){
+    if(madeByHand)continue
+    if(w<2.1||bw<1.58)continue
+    const set=dress(face)
+    set('latch',door+.051,bottom+1,.151)
+    if(seed%4!==1) set('knocker',door-.32,bottom+1.49,.144,0,.92)
+    if(w>3&&seed%3) {
+      const side=door>w*.5?-1:1
+      set('scraper',door+1.139*side,.006,.596,side*.12)
+      if(seed%4!==3 && bottom>.412) {
+        set('stoopRail',door+side*.891,0,.096,0,[1,(bottom+.70)/1.14,.91])
+      }
+    }
+    const r=random(seed*20391+711)
+    if(seed%4!==2){
+      set('sorrel',w*.45,.0,.08,-.13,.37+.528*r())
+      if(w>6) {
+        const a=w*r()
+        set('sorrel',a,-.004,1.085,.15,.38+r()*.62)
+        if(r()>.65)set('sorrel',a+.19,-.004,1.127,-.12,.33)
+      }
+    }
+    const direction=door>w*.5?-1:1
+    const x=door+direction*bw*.5
+    const h=base+y-.14
+    if(fitting)set(fitting,x,h,.078,0,fitting==='oil'?.92:1)
+  }
+}
+
+
+export type Front=typeof designs[number]

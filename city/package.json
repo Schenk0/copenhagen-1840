@@ -1,0 +1,19 @@
+{
+  "name": "copenhagen-1840",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "play": "node scripts/serve.mjs",
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "earcut": "^3.2.4",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}

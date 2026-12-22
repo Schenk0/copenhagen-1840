@@ -1,0 +1,518 @@
+import script from '../assets/papers/HerrVonMuellerhoff-Regular.ttf'
+import fraktur from '../assets/papers/UnifrakturMaguntia-Book.ttf'
+import {hallLevel,auctionFloor,roomCoords,hallStart,auctionStart,auctionEnd,bureau,rampLevel} from './boursePlan'
+import {watchhouse} from './watchhouse'
+import {nationalBank} from './bank'
+import {portTrade} from './stockyard'
+import {exchange} from './exchange'
+import {canalHouses} from './vedStranden'
+import {weighYard} from './customs'
+import * as T from 'three'
+import { type P, clamp, dist } from './geometry'
+import {paceLimit} from './steps'
+import {paint} from './materials'
+import {landing} from './landing'
+import {canals} from './sea'
+import { fishmarket } from './fishmarket'
+import { quayside } from './quayside'
+import { loadStock,arrangeStock } from './models'
+import { moveGround } from './paving'
+import {buildGarden} from './trees'
+import { terrain } from './terrain'
+import { postOffice } from './post'
+import { breweryYard } from './brewery'
+import { updateCraft } from './mason'
+import { backGates } from './passage'
+import { reflectedLight } from './bounce'
+import { sky, daylight, streetView } from './light'
+import { streetWork } from './yard'
+import { square } from './square'
+import { fittings } from './designs'
+import { updateHouses } from './buildings'
+import { createLandmarks } from './landmarks'
+import { buildBoats,harbour } from './harbour'
+import { footsteps } from './sound'
+import { createPerson } from './people'
+import {teams} from './teams'
+import {makeHorses} from './draught'
+import {neighbours} from './crowd'
+import {makeCostumes} from './costume'
+import { bindMap, el, updateMini } from './map'
+import {
+  boom,
+  footing,
+  bridge,
+  distances,
+  landmarks,
+  length,
+  move,
+  nearest,
+  onWalk,
+  projection,
+  route,
+  stops,
+} from './world'
+
+const canvas = el('world') as HTMLCanvasElement
+const loading = el('load')
+function start() {
+  const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = T.PCFShadowMap
+  const scene = new T.Scene()
+  const fog = new T.Fog(0xd3dadb, 32, 616)
+  scene.fog = fog
+  const camera = new T.PerspectiveCamera(59, 1, 0.065, 681)
+  const dome = sky(scene,renderer)
+  const sun = new T.DirectionalLight(0xfff0df, 4.82)
+  const relight = reflectedLight(renderer,scene,sun,daylight)
+  const view = streetView(renderer, scene, camera, relight.uniforms)
+  const tide=canals(renderer,scene,camera)
+  function resize() {
+    renderer.setPixelRatio(Math.min(1.6, devicePixelRatio, 1900 / Math.max(1, innerWidth)))
+    renderer.setSize(innerWidth, innerHeight, false)
+    camera.aspect = innerWidth / innerHeight
+    // Hold the street view near 72 degrees horizontally on a desktop.
+    camera.fov = clamp(T.MathUtils.radToDeg(2 * Math.atan(Math.tan(Math.PI / 5) / camera.aspect)), 38, 66)
+    camera.updateProjectionMatrix()
+    view.resize()
+  }
+  resize()
+  addEventListener('resize', resize)
+  sun.castShadow = true
+  Object.assign(sun.shadow.camera, { near: 8, far: 240, left: -36, right: 36, top: 36, bottom: -36 })
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.shadow.mapSize.set(2304, 2304)
+  sun.shadow.camera.layers.set(1)
+  sun.shadow.normalBias = 0.014
+  sun.shadow.bias = -0.000021
+  sun.shadow.radius = .873
+  scene.add(sun, sun.target, new T.HemisphereLight(0xc3deff, 0xdbc2ae, 1.52))
+  const land=terrain()
+  const bors=exchange()
+  scene.add(land.group, square(), quayside(), fishmarket(), streetWork(), backGates(),postOffice(),breweryYard(),weighYard(),canalHouses(),bors.group,nationalBank(),watchhouse(),portTrade(),createLandmarks())
+  const ships=harbour(scene)
+  fittings()
+  const updateStock = arrangeStock(scene)
+  const player = createPerson(10, 0)
+  const shadowMat = new T.MeshBasicMaterial({
+    transparent: true,
+    opacity: 0.66,
+    depthWrite: false,
+    map: paint(64, 64, (c) => {
+      const radial = c.createRadialGradient(32, 32, 1, 32, 32, 31)
+      radial.addColorStop(0, '#020100ff')
+      radial.addColorStop(1, '#02010000')
+      c.fillStyle = radial
+      c.fillRect(0, 0, 64, 64)
+    }),
+  })
+  const shadowGeo = new T.PlaneGeometry(1.36, 0.97)
+  function addPerson(root: T.Group) {
+    const shade = new T.Mesh(shadowGeo, shadowMat)
+    shade.rotation.x = -Math.PI * 0.5
+    shade.position.y = 0.018
+    root.userData.moving=true
+    root.add(shade)
+    scene.add(root)
+  }
+  addPerson(player.root)
+  const audio = footsteps(el('sound'))
+  const horses=teams(scene)
+  const crowd = neighbours(addPerson,horses)
+  const defaultRange = 4.35
+  let firstPerson = false
+  let pos: P = route[0],
+    yaw = stops[0].angle,
+    pitch = 0.088,
+    range = defaultRange,
+    arm = range
+  let overhead = false,
+    altitude = 125,
+    tilt = 0.99
+  let vx = 0,
+    vz = 0,
+    guide = false,
+    progress = 0,
+    pan = 0,
+    clock = 0,
+    miniAt = -1
+  const keys = new Set<string>(),
+    pad = el('pad'),
+    knob = el('knob')
+  const stick: P = [0, 0]
+  let drag: { id: number; x: number; y: number } | undefined
+  const turn = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
+  function label() {
+    let title = 'København',
+      distance = Infinity
+    let text =
+      'This reconstruction uses the 1806 property map, checked against Sterm’s 1839–41 plans. Street fronts, courtyards, people and weather are interpretations. Open the map to choose a stop.'
+    for (const l of landmarks) {
+      const d = dist([l.x, l.z], pos)
+      if (d < 95 && d < distance) {
+        title = l.name
+        distance = d
+      }
+    }
+    for (const s of stops) {
+      const d = dist(s.pos, pos)
+      if (d < 60 && d < distance) {
+        title = s.name
+        text = s.detail
+        distance = d
+      }
+    }
+    if(title==='Den Kongelige Postgaard'){
+      text='Step through the carriage arch on Kjøbmagergade. Cross both yards and turn right to reach Løvstræde. The clock dates from 1840. Its installation month and the presence of the kuglepost carriage this morning are unknown.'
+    }else if(title==='Bryggergaarden'){
+      text='Frimands 123 was a brewery. The February census lists 22 people in three households here. The June newspapers on the wall are genuine. The yard and brewing work are imagined from the trades on this plot.'
+    }
+    if (pos[0] < 50 && pos[0] > -53 && Math.abs(pos[1] + pos[0] * 0.43 + 6) < 18) {
+      title = 'Gammel Strand'
+      text =
+        'An advertisement on 21 May offered live eels and cod here every morning from seven. Look for the wooden tubs near the steps. Petersen painted the sellers facing customers along this bank in 1839.'
+    }
+    if (dist(pos,[83.45,-41.37])<13.7) {
+      title='Højbro Plads'
+      text='Households sent someone to draw water and carry it home. Højbro Plads had two pumps. Sally Henriques painted a woman at work with both hands on the handle in 1844. The pump fittings and individual market scenes here are interpretations.'
+    }
+    if (hallLevel(pos)!==undefined){
+      const [x,n]=roomCoords(pos)
+      if(x<hallStart){
+        title='Børsen · Forstuen'
+        text='The vestibule stood between two small offices. A woman sold fruit and cakes here. In winter she also hired out rush shoes to keep customers’ feet warm.'
+      }else if(x<auctionStart){
+        title='Børssalen'
+        text='The exchange room was dark even in daytime. Eight wooden posts supported the flat ceiling. An 1831 print stands in here for Høyer’s painting of Christian IV visiting Tycho Brahe.'
+      }else if(x<auctionEnd && auctionFloor(x,n)){
+        title='Auktionssalen'
+        text='An 1816 auction of cargo from China inaugurated this room. Its stepped floor, curved row of columns and skylight follow the old plans and a watercolour of the interior.'
+      }else if(x<auctionEnd){
+        title='Børsen · Gangen'
+        text='There were two routes through Børsen. This passage follows the curve of the auction room, bringing you out among the bookstalls.'
+      }else if(x<bureau){
+        title='Børsen · Boderne'
+        text='The 1840 directory identifies these traders and their booth numbers. The position of each shop, the displays and the people you meet here are estimates.'
+        if(x>9.717&&x<16.239&&n>0){
+          title='Børsen 9 · Schubothes Boghandel'
+          text='A new play is out. Today’s Berlingske Tidende advertises Trælternen, translated from the Swedish. The shop notice recreates the announcement. The ledger entries are imagined, and the position of No. 9 is approximate.'
+        }else if(x>1.418&&x<7.508&&n>0){
+          title='Børsen 4 · H. W. Richter'
+          text='Richter sold silk and cloth and handled orders for the Frederiksværk works. The directory also lists a seller of wax candles at this booth. Its position here is approximate.'
+        }else if(x>14.572&&x<21.926&&n<0){
+          title='Børsen 14 · Hermann Jensen'
+          text='Jensen sold furniture and fancy goods here. The displays take their cue from a later drawing of the stalls. His exact position in the room is unknown.'
+        }else if(x<-.823){
+          text='The committee for Thorvaldsens Museum had a booth here in 1839. An April 1840 advertisement directs buyers of its plaster casts to the widow Antonetti at Østergade 13.'
+        }
+      }else{
+        title='Børsen · Østtrappen'
+        text='In 1829 the stairs at this end moved inside. Walk down towards Christianshavn, or go back through the stalls to the palace square.'
+      }
+    }else if(rampLevel(pos)!==undefined){
+      title=stops[5].name
+      text=stops[5].detail
+    }else if (landing(pos)) {
+      title = 'Fiskegangen'
+      text = 'Fish sellers came down these steps to boats holding live fish. Excavators found 74 square pine posts in 26 rows under this walkway. The timber dates to the winter of 1822–23. The stairs and water level are estimates.'
+    } else if (bridge(pos) && dist(pos,[61,-9])<23) {
+      title = 'Højbro'
+      text = 'Face west along the canal. You can trace the two leaves of the lifting bridge, the mooring posts and the weigh house in this view from the hotel. Neubourg made his photograph later this summer.'
+    }
+    if (title === 'København') {
+      if (dist(pos, [-50, -755]) < 198) title = 'Kongens Have'
+      if (dist(pos, [433, -1219]) < 217) title = 'Nyboder'
+      if (dist(pos, [937, -1598]) < 204) title = 'Kastellet'
+      if (pos[0] > 1160 && pos[1] < -142) title = 'Holmen'
+      if (dist(pos, [725, -331]) < 202) title = 'Nyhavn'
+      else if (dist(pos, [447, -433]) < 147) title = 'Kongens Nytorv'
+      else if (pos[0] > 735 && pos[1] > 75) title = 'Christianshavn'
+      else if (pos[0] > 39 && pos[0] < 411 && pos[1] > 49 && pos[1] < 405) title = 'Slotsholmen'
+    }
+    if (el('place').textContent !== title) el('place').textContent = title
+    if (el('copy').textContent !== text) {
+      el('copy').textContent = text
+      el('faber').hidden = title !== 'Ulfeldts Plads'
+      el('henriques').hidden = title !== 'Højbro Plads'
+      el('petersen').hidden = title !== 'Gammel Strand' && title !== 'Fiskegangen'
+      el('neubourg').hidden = title !== 'Højbro'
+      el('note').scrollTop = 0
+    }
+  }
+  function joinPoint() {
+    let best = Infinity,
+      at = 0
+    for (let i = 1; i < route.length; i++) {
+      const a = route[i - 1],
+        b = route[i],
+        d = dist(pos, nearest(pos, a, b))
+      if (d < best) {
+        best = d
+        at = distances[i - 1] + projection(pos, a, b) * (distances[i] - distances[i - 1])
+      }
+    }
+    return best > 3 || at > length - 1 ? null : at
+  }
+  function guideLabel() {
+    const text = guide ? 'Leave walk' : joinPoint() === null ? 'Restart walk' : 'Follow walk'
+    if (el('walk').dataset.label !== text) {
+      el('walk').innerHTML = '<b>G</b> ' + text
+      el('walk').dataset.label = text
+    }
+  }
+  function guiding(state: boolean) {
+    guide = state
+    guideLabel()
+    el('walk').classList.toggle('accent', state)
+  }
+  function bird(active: boolean) {
+    overhead = active
+    el('bird').innerHTML = active ? '<b>B</b> Street' : '<b>B</b> Above'
+    fog.near = active ? 142 : 32
+  }
+  function toggleView() {
+    bird(false)
+    firstPerson = !firstPerson
+    pitch = firstPerson ? 0.012 : 0.088
+    el('view').innerHTML = firstPerson ? '<b>V</b> Third person' : '<b>V</b> Eye level'
+  }
+  function go(p: P, a: number) {
+    bird(false)
+    pos = [...p]
+    yaw = a
+    pitch = firstPerson ? 0.012 : 0.088
+    range = arm = defaultRange
+    vx = vz = 0
+    player.root.rotation.y = Math.PI - yaw
+    guiding(false)
+    miniAt = -1
+    keys.clear()
+    label()
+  }
+  go(pos, yaw)
+  const toggleMap = bindMap(go)
+  function walk() {
+    if (guide) {
+      guiding(false)
+      return
+    }
+    const join = joinPoint()
+    if (join === null) go(route[0], stops[0].angle)
+    progress = join ?? 0
+    pos = onWalk(progress)
+    guiding(true)
+    vx = vz = 0
+    pan = 0
+  }
+  const note = () => {
+    el('note').hidden = !el('note').hidden
+  }
+  const hide = () => {
+    el('hud').hidden = !el('hud').hidden
+  }
+  el('view').onclick = toggleView
+  el('bird').onclick = () => bird(!overhead)
+  el('walk').onclick = walk
+  el('info').onclick = note
+  el('hide').onclick = hide
+  addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+    if (e.code === 'KeyM' || (e.code === 'Escape' && !el('atlas').hidden)) {
+      toggleMap()
+      keys.clear()
+      return
+    }
+    if (!el('atlas').hidden) return
+    keys.add(e.code)
+    if (e.code === 'KeyF') void audio.toggle()
+    if (e.code === 'KeyV') toggleView()
+    if (e.code === 'KeyB') bird(!overhead)
+    if (e.code === 'KeyG') walk()
+    if (e.code === 'KeyR') go(route[0], stops[0].angle)
+    if (e.code === 'KeyI') note()
+    if (e.code === 'KeyH') hide()
+    if (e.code === 'Escape') {
+      guiding(false)
+      el('note').hidden = true
+      el('hud').hidden = false
+    }
+    if (e.code.startsWith('Digit')) {
+      const s = stops[Number(e.key) - 1]
+      if (s) go(s.pos, s.angle)
+    }
+  })
+  addEventListener('keyup', (e) => keys.delete(e.code))
+  function resetStick() {
+    stick[0] = stick[1] = 0
+    knob.style.transform = ''
+  }
+  addEventListener('blur', () => {
+    keys.clear()
+    resetStick()
+    drag = undefined
+  })
+  canvas.onpointerdown = (e) => {
+    canvas.setPointerCapture(e.pointerId)
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY }
+  }
+  canvas.onpointermove = (e) => {
+    if (!drag || drag.id !== e.pointerId) return
+    const scale = e.pointerType === 'touch' ? 0.006 : 0.0042
+    yaw += (e.clientX - drag.x) * scale
+    const dy = (e.clientY - drag.y) * scale
+    if (overhead) tilt = clamp(tilt + dy, 0.56, 1.51)
+    else pitch = clamp(pitch + dy, firstPerson ? -1.35 : -0.37, 1.25)
+    drag.x = e.clientX
+    drag.y = e.clientY
+    pan = 2.2
+  }
+  canvas.onlostpointercapture = () => {
+    drag = undefined
+  }
+  canvas.onwheel = (e) => {
+    if (overhead) altitude = clamp(altitude + e.deltaY * 0.12, 72, 206)
+    else if (!firstPerson) range = clamp(range + e.deltaY * 0.005, 2.2, 9)
+  }
+  function joystick(e: PointerEvent) {
+    const rect = pad.getBoundingClientRect()
+    const x = e.clientX - rect.x - rect.width * 0.5,
+      y = e.clientY - rect.y - rect.height * 0.5
+    const d = Math.max(42, Math.hypot(x, y))
+    stick[0] = x / d
+    stick[1] = -y / d
+    knob.style.transform = 'translate(' + 42 * stick[0] + 'px,' + -42 * stick[1] + 'px)'
+  }
+  pad.onpointerdown = (e) => {
+    pad.setPointerCapture(e.pointerId)
+    joystick(e)
+  }
+  pad.onpointermove = (e) => {
+    if (pad.hasPointerCapture(e.pointerId)) joystick(e)
+  }
+  pad.onlostpointercapture = resetStick
+  const key = (name: string) => Number(keys.has(name))
+  function update(dt: number) {
+    const roll = key('ArrowRight') - key('ArrowLeft')
+    yaw += roll * dt * 1.86
+    if (roll) pan = 2
+    pan -= dt
+    const x = key('KeyD') - key('KeyA') + stick[0],
+      z = key('KeyW') - key('KeyS') + key('ArrowUp') - key('ArrowDown') + stick[1]
+    const before = pos
+    audio.update(clock,pos,yaw,overhead)
+    horses.update(clock,dt,pos,audio.wheel)
+    if (guide && (x || z)) guiding(false)
+    const sprint = key('ShiftLeft') || key('ShiftRight')
+    if (guide) {
+      progress = Math.min(length, progress + dt * (sprint ? 4.4 : 1.4))
+      const centre=onWalk(progress)
+      const desired=horses.pass(centre,before)
+      const ratio=Math.min(1,dt*(sprint?5.86:2.06)/Math.max(.0001,dist(before,desired)))
+      pos=move(before,(desired[0]-before[0])*ratio,(desired[1]-before[1])*ratio)
+      const next = onWalk(progress + 3.1)
+      if (pan < 0 && progress < length - 0.5)
+        yaw += turn(yaw, Math.atan2(next[0] - centre[0], centre[1] - next[1])) * (1 - Math.exp(-dt * 5))
+      if (progress >= length) {
+        guiding(false)
+        el('note').hidden = false
+        yaw = stops[4].angle
+        player.root.rotation.y = Math.PI - yaw
+      }
+    } else {
+      const k = paceLimit(pos,sprint ? 4.4 : stick[0] || stick[1] ? 2.8 : 1.4) / Math.max(1, Math.hypot(x, z))
+      const mix = 1 - Math.exp(-dt * 14)
+      vx += ((x * Math.cos(yaw) + z * Math.sin(yaw)) * k - vx) * mix
+      vz += ((x * Math.sin(yaw) - z * Math.cos(yaw)) * k - vz) * mix
+      if (Math.abs(vx) + Math.abs(vz) > 0.002) pos = move(pos, vx * dt, vz * dt)
+    }
+    pos=horses.separate(crowd.pass(pos,before))
+    const speed = dist(before, pos) / dt
+    if (speed > 0.05) {
+      const a = Math.atan2(pos[0] - before[0], pos[1] - before[1])
+      player.root.rotation.y += turn(player.root.rotation.y, a) * (1 - Math.exp(-dt * 14))
+    }
+    player.root.position.set(pos[0], footing(pos), pos[1])
+    const gait = player.update(clock, speed, dt)
+    if (gait.step && !overhead) audio.play(pos,true,speed)
+    crowd.update(clock,dt,pos,(p,v)=>{
+      if(!overhead)audio.play(p,false,v)
+    },audio.splash)
+    updateHouses(scene, pos)
+    updateCraft(pos)
+    land.update(pos)
+    bors.enter(!overhead&&hallLevel(pos)!==undefined)
+    moveGround(pos,overhead||player.root.position.y>3.7)
+    updateStock(pos)
+    ships(clock,pos)
+    const dx = -Math.sin(yaw),
+      dz = Math.cos(yaw)
+    const ground = player.root.position.y
+    // Keep the walker casting a shadow in first person and tight passages.
+    player.actor.layers.enable(0)
+    if (overhead) {
+      const offset = altitude / Math.tan(tilt)
+      camera.position.set(pos[0] + dx * offset, altitude, pos[1] + dz * offset)
+      camera.lookAt(pos[0], ground + 1.3, pos[1])
+    } else if (firstPerson) {
+      player.actor.layers.disable(0)
+      camera.position.set(pos[0], ground + 1.62 + gait.bob, pos[1])
+      camera.lookAt(pos[0] - dx, camera.position.y - Math.tan(pitch), pos[1] - dz)
+    } else {
+      const back = range * Math.cos(pitch)
+      const shoulder = Math.min(0.45, back * 0.12)
+      const length = Math.hypot(back, shoulder)
+      const ax = (dx * back + dz * shoulder) / length
+      const az = (dz * back - dx * shoulder) / length
+      const slope=range*Math.sin(pitch)/length
+      arm = Math.min(horses.arm(pos,ax,az,boom(pos, ax, az, length,slope),slope), arm + dt * 9)
+      if (arm <= 1.18) player.actor.layers.disable(0)
+      const eye = ground + 1.28
+      camera.position.set(
+        pos[0] + ax * arm,
+        Math.max(ground + 0.35, eye + (range * Math.sin(pitch) * arm) / length),
+        pos[1] + az * arm
+      )
+      const shift = (shoulder * arm) / length
+      camera.lookAt(pos[0] + dz * shift, eye, pos[1] - dx * shift)
+    }
+    view.adapt(dt)
+    dome.position.copy(camera.position)
+    const sx = Math.round(pos[0] / 4) * 4,
+      sz = Math.round(pos[1] / 4) * 4
+    sun.position.set(sx, 0, sz).add(daylight)
+    sun.target.position.set(sx, 0, sz)
+    relight.update(pos)
+    if(sun.shadow.map && !overhead)relight.reflect(pos,dt)
+    tide(pos,clock,overhead)
+    if (clock - miniAt > 0.1) {
+      label()
+      guideLabel()
+      updateMini(pos, yaw)
+      miniAt = clock
+    }
+  }
+  let previous = performance.now()
+  function frame(now: number) {
+    const dt = clamp((now - previous) / 1000, 0.001, 0.1)
+    previous = now
+    if (el('atlas').hidden && !document.hidden) {
+      clock += dt
+      update(dt)
+      view.render()
+    }
+    requestAnimationFrame(frame)
+  }
+  update(0.001)
+  view.render()
+  loading.hidden = true
+  requestAnimationFrame(frame)
+}
+
+const movableType=Promise.all([new FontFace('Maguntia',fraktur),new FontFace('Muellerhoff',script)]
+  .map(font=>font.load().then(face=>document.fonts.add(face)).catch(()=>undefined)))
+Promise.all([movableType.then(loadStock),makeCostumes(),makeHorses(),buildBoats(),buildGarden()]).then(start).catch((e) => {
+  loading.textContent =
+    'The 3D view could not start. Open this file in a browser with WebGL 2 and hardware acceleration enabled.'
+  throw e
+})

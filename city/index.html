@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>København · 10 June 1840</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        color-scheme: dark;
+        --paper: #fff9e8;
+        --gold: #efd197;
+        --ink: #171b1b;
+      }
+      body {
+        margin: 0;
+        background: var(--ink);
+        color: var(--paper);
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+        overflow: hidden;
+        user-select: none;
+        touch-action: none;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      button {
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+        background: none;
+        border: 0;
+        padding: 0;
+        text-align: left;
+      }
+      button:hover,
+      button:focus-visible {
+        color: var(--gold);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #world,
+      #hud,
+      #atlas,
+      #veil {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #world {
+        cursor: grab;
+      }
+      #world:active {
+        cursor: grabbing;
+      }
+      #veil {
+        pointer-events: none;
+        background: radial-gradient(ellipse at center, transparent 58%, #160e052b 110%);
+        mix-blend-mode: multiply;
+      }
+      #hud {
+        pointer-events: none;
+        background: linear-gradient(180deg, #16191b6b, transparent 18%, transparent 79%, #0a1116a6);
+        text-shadow: 0 1px 5px #0009;
+      }
+      #hud button {
+        pointer-events: auto;
+        text-shadow: inherit;
+      }
+      #title {
+        position: absolute;
+        top: 27px;
+        left: 34px;
+      }
+      .date {
+        font-size: 11px;
+        letter-spacing: 2.1px;
+        font-weight: 650;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .date i {
+        width: 3px;
+        height: 3px;
+        background: var(--gold);
+        border-radius: 50%;
+      }
+      h1 {
+        font:
+          normal clamp(30px, 3vw, 48px)/1.16 Georgia,
+          serif;
+        letter-spacing: -0.7px;
+        margin-top: 3px;
+      }
+      #dial {
+        position: absolute;
+        right: 31px;
+        top: 26px;
+        width: 144px;
+        height: 144px;
+        border-radius: 50%;
+        box-shadow: 0 2px 10px #170e0270;
+        background: #f1dfbd;
+      }
+      #mini {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #bar {
+        position: absolute;
+        bottom: 26px;
+        left: 34px;
+        right: 34px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 18px;
+        align-items: center;
+        font-size: 13px;
+        font-weight: 520;
+      }
+      #bar span,
+      #bar button {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+      }
+      #bar b {
+        font-size: 11px;
+        letter-spacing: 0.5px;
+        padding: 3px 6px;
+        border: 1px solid #fff9e89c;
+        border-radius: 3px;
+        box-shadow: 0 1px 3px #20150725;
+        background: #17161540;
+        font-weight: 600;
+        line-height: 1.35;
+      }
+      #walk {
+        margin-left: auto;
+      }
+      #bar .accent {
+        color: var(--gold);
+      }
+      #note {
+        position: absolute;
+        left: 34px;
+        top: 116px;
+        max-width: min(360px, calc(100% - 68px));
+        border-left: 2px solid var(--gold);
+        background: #121917ec;
+        padding: 16px 21px;
+        font:
+          18px/1.52 Georgia,
+          serif;
+        text-shadow: none;
+      }
+      #atlas {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        background: #e5d6b3;
+      }
+      aside {
+        background: #181c1c;
+        display: flex;
+        flex-direction: column;
+        gap: 23px;
+        padding: 30px 25px;
+        z-index: 1;
+        overflow: auto;
+        touch-action: pan-y;
+      }
+      h2 {
+        font:
+          36px/1 Georgia,
+          serif;
+      }
+      aside p {
+        color: #d1cbbd;
+        font-size: 14px;
+        line-height: 1.5;
+      }
+      #list {
+        border-top: 1px solid #ffffff33;
+      }
+      #list button {
+        display: flex;
+        width: 100%;
+        align-items: center;
+        gap: 15px;
+        font:
+          20px/1.3 Georgia,
+          serif;
+        padding: 14px 0;
+        border-bottom: 1px solid #ffffff30;
+      }
+      #list b {
+        font: 500 11px system-ui;
+        color: var(--gold);
+        letter-spacing: 1.5px;
+      }
+      #sheet {
+        position: relative;
+        min-width: 0;
+        min-height: 0;
+      }
+      #plan {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+      }
+      #zoom {
+        position: absolute;
+        display: flex;
+        right: 20px;
+        bottom: 20px;
+        background: #1a201f;
+        align-items: center;
+      }
+      #zoom button {
+        padding: 10px 15px;
+        font: 20px system-ui;
+      }
+      #zoom #fit {
+        font-size: 14px;
+      }
+      #close {
+        margin-top: auto;
+        color: var(--gold);
+        font-size: 15px;
+      }
+      #message {
+        position: absolute;
+        color: #202322;
+        left: 14px;
+        bottom: 16px;
+        background: #f8efd9ed;
+        padding: 8px 12px;
+        max-width: 45%;
+        font-size: 13px;
+      }
+      #load {
+        position: absolute;
+        inset: 0;
+        background: #191e1d;
+        display: grid;
+        place-items: center;
+        padding: 34px;
+        font:
+          26px Georgia,
+          serif;
+        text-align: center;
+      }
+      #pad {
+        display: none;
+        pointer-events: auto;
+        position: absolute;
+        bottom: 83px;
+        left: 29px;
+        height: 111px;
+        width: 111px;
+        border-radius: 50%;
+        border: 1px solid #ffffff96;
+        background: #0002;
+      }
+      #knob {
+        height: 39px;
+        width: 39px;
+        border-radius: 50%;
+        background: #fffa;
+        position: absolute;
+        left: 35px;
+        top: 35px;
+      }
+      @media (max-width: 900px), (pointer: coarse) {
+        #title {
+          left: 18px;
+          top: 20px;
+        }
+        #dial {
+          right: 18px;
+          top: 18px;
+          width: 108px;
+          height: 108px;
+        }
+        #bar {
+          left: 19px;
+          right: 19px;
+          bottom: 19px;
+          gap: 14px;
+        }
+        #bar .minor {
+          display: none;
+        }
+        .date {
+          font-size: 10px;
+          letter-spacing: 1px;
+          gap: 7px;
+        }
+        #note {
+          left: 18px;
+          top: 105px;
+          max-width: 70%;
+        }
+        #atlas {
+          grid-template-columns: 252px 1fr;
+        }
+        aside {
+          padding: 20px;
+          gap: 13px;
+        }
+        #list button {
+          padding: 8px 0;
+          font-size: 18px;
+        }
+        #zoom {
+          right: 10px;
+          bottom: 10px;
+        }
+      }
+      @media (max-width: 1030px) {
+        #bar .input:nth-child(2) {display:none}
+      }
+      @media (max-width: 840px) {
+        #bar .input {display:none}
+      }
+      @media (pointer: coarse) {
+        #pad {display: block}
+      }
+      @media (max-width: 640px), (pointer: coarse) {
+        #bar .input,
+        #bar b {
+          display: none;
+        }
+        #bar button {
+          font-size: 15px;
+          padding: 7px 0;
+        }
+      }
+      @media (max-width: 640px) {
+        #dial {
+          width: 87px;
+          height: 87px;
+          right: 12px;
+          top: 12px;
+        }
+        h1 {
+          font-size: 26px;
+          max-width: 65vw;
+        }
+        .date {
+          font-size: 9px;
+        }
+        #atlas {
+          grid-template-columns: 1fr;
+          grid-template-rows: 35% 65%;
+        }
+        aside {
+          display: block;
+          padding: 15px;
+        }
+        #list {
+          margin-top: 12px;
+        }
+        aside h2 {
+          font-size: 25px;
+        }
+        aside .date {
+          display: none;
+        }
+        #list button {
+          width: 50%;
+          display: inline-flex;
+          gap: 7px;
+          font-size: 16px;
+        }
+        #close {
+          position: absolute;
+          top: 14px;
+          right: 15px;
+        }
+        #message {
+          left: 8px;
+          bottom: 8px;
+          font-size: 11px;
+        }
+      }
+      #note {
+        max-height: calc(100% - 207px);
+        overflow: auto;
+        pointer-events: auto;
+        touch-action: pan-y;
+      }
+      figure {
+        margin: 14px 0 0;
+      }
+      #note img {
+        width: 100%;
+        max-height: 33vh;
+        display: block;
+        object-fit: contain;
+        object-position: left;
+      }
+      figcaption {
+        font: 12px/1.45 system-ui;
+        color: var(--gold);
+        margin-top: 8px;
+      }
+      select {
+        font: 15px system-ui;
+        color: var(--paper);
+        background: #222929;
+        border: 1px solid #fff4;
+        padding: 8px 10px;
+        width: 100%;
+        cursor: pointer;
+      }
+      @media (max-width: 640px) {
+        #desc {
+          display: none;
+        }
+        select {
+          margin: 9px 0;
+        }
+        #note {
+          font-size: 15px;
+          max-height: calc(100% - 230px);
+          top: 108px;
+          padding: 13px 15px;
+          left: 14px;
+        }
+      }
+      @media (max-height: 500px) {
+        #note {
+          max-height: calc(100% - 154px);
+          top: 85px;
+        }
+        #dial {
+          width: 82px;
+          height: 82px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="world" aria-label="Three-dimensional walk through Copenhagen"></canvas>
+    <div id="veil"></div>
+    <div id="hud">
+      <div id="title">
+        <div class="date">København<i></i>10 June 1840<i></i>08.45</div>
+        <h1 id="place">Ulfeldts Plads</h1>
+      </div>
+      <div id="note" hidden>
+        <div id="copy"></div>
+        <figure id="faber" hidden>
+          <img alt="Shop fronts, stalls and the stone pillar in Faber’s photograph" src="1840-Faber.jpg" />
+          <figcaption>Ulfeldts Plads, summer 1840. Attributed to Peter Faber.</figcaption>
+        </figure>
+        <figure id="henriques" hidden>
+          <img alt="The market on Højbro Plads" src="1844-Henriques.jpg" />
+          <figcaption>Højbro Plads, Sally Henriques, 1844. SMK, KMS502.</figcaption>
+        </figure>
+        <figure id="neubourg" hidden>
+          <img alt="Højbro and the Gammel Strand waterfront from Ved Stranden" src="1840-Neubourg.jpg" />
+          <figcaption>From Hotel Royal, A. C. T. Neubourg, summer 1840. Københavns Museum.</figcaption>
+        </figure>
+        <figure id="petersen" hidden>
+          <img alt="Fish trade and Højbro seen from Gammel Strand" src="1839-Petersen.jpg" />
+          <figcaption>Højbro from Gammel Strand, Vilhelm Petersen, 1839.</figcaption>
+        </figure>
+      </div>
+      <button id="dial" title="Open city map (M)" aria-label="Open city map">
+        <canvas id="mini" width="360" height="360"></canvas>
+      </button>
+      <div id="pad"><div id="knob"></div></div>
+      <div id="bar">
+        <span class="input"><b>W A S D</b> Move</span><span class="input"><b>Shift</b> Run</span
+        ><span class="input"><b>Drag</b> Look</span> <button id="map"><b>M</b> Map</button
+        ><button id="info"><b>I</b> Field notes</button>
+        <button id="view"><b>V</b> Eye level</button>
+        <button id="bird"><b>B</b> Above</button>
+        <button id="sound" aria-pressed="false"><b>F</b> Sound</button>
+        <button id="hide" class="minor"><b>H</b> Hide</button>
+        <button id="walk"><b>G</b> Follow walk</button>
+      </div>
+    </div>
+    <section id="atlas" hidden>
+      <aside>
+        <h2>København</h2>
+        <div class="date">Wednesday<i></i>10 June 1840</div>
+        <p>Choose a stop or click an open street to go there.</p>
+        <div id="list"></div>
+        <select aria-label="Visit another part of the city" id="excursion">
+          <option value="">Explore beyond the walk</option>
+        </select>
+        <p id="desc">
+          The red line follows the morning walk to Gammel Strand. Visit Børsen separately for the trade halls and the harbour.
+        </p>
+        <button id="close">← Return to street</button>
+      </aside>
+      <div id="sheet">
+        <canvas id="plan" aria-label="City map"></canvas>
+        <div id="zoom">
+          <button id="out" aria-label="Zoom out">−</button><button id="fit">Whole city</button
+          ><button id="in" aria-label="Zoom in">+</button>
+        </div>
+        <div id="message" hidden></div>
+      </div>
+    </section>
+    <div id="load">Preparing København, 1840…</div>
+    <script>
+      /* BUNDLE */
+    </script>
+  </body>
+</html>

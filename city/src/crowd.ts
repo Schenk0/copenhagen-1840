@@ -1,0 +1,153 @@
+import {harbourTraffic,passersBy,circuits} from './errands'
+import * as T from 'three'
+import {type P,clamp,dist} from './geometry'
+import type {teams} from './teams'
+import {footing,length,move,onWalk,pedestrian} from './world'
+import {createPerson,type Activity} from './people'
+
+export const locals: [number, number, number][] = [
+  [-201.89, -220.98, 1.38],
+  [-205.82, -231.59, -2.11],
+  [-191.12, -230.93, 1.48],
+  [-196.65, -237.6, -2.15],
+  [-192.64, -242.19, -2.31],
+  [-182.44, -252.13, -2.27],
+  [-203.84, -246.96, -3.65],
+  [-198.38, -224.52, 1.43],
+  [-122.5, -306.5, -0.7],
+  [-93, 25, 1.4],
+  [-92, 26, 4.2],
+  [13, -147, 3.2],
+  [11, -148, 1.2],
+  [28, -148, -0.1],
+  [6, -141, 1.5],
+  [592, -370, 2.6],
+  [593, -369, -0.6],
+  [611, -365, 2.8],
+  [623, -357, 1.9],
+  [640, -350, 2.14],
+  [658, -344, 1.94],
+  [652, -345, 0.64],
+  [645, -349, -0.4],
+  [407, -441, 2.1],
+  [406, -442, 1.5],
+]
+
+type SceneFigure={p:P;a:number;costume:number;action:Activity}
+const cast:SceneFigure[]=[]
+export function resident(p:P,a:number,costume:number,action:Activity='wait'){
+  cast.push({p,a,costume,action})
+}
+
+const outfits=[7,5,8,2,10,3,11,6,9,5,3,7,10,2,6,11,8,3,7,9]
+const walkers=[7,5,3,8,11,2,10,5,6,7,3,9,11,10,3,5,2,6,8,4,11]
+function angle(a:number){
+  return Math.atan2(Math.sin(a),Math.cos(a))
+}
+
+type Walker=ReturnType<typeof createPerson>
+type Neighbour={person:Walker; p:P; a:number; gaze:number;stamp:number}
+
+export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof teams>){
+  for(const [i,[x,z,a]] of locals.entries()){
+    const sailor=i>=15&&i<23
+    const costume=sailor?[4,3,5,8,3,2,11,3][i-15]:outfits[(i*13+2)%outfits.length]
+    resident([x,z],a,costume,i%3?'talk':'watch')
+  }
+  harbourTraffic()
+  const people=new Map<number,Neighbour>()
+  const moving=64
+  const nearby:P[]=[]
+  const standing:P[]=[]
+  // Let the walker slide past a stationary buyer's shoulder. Travellers
+  // have their own avoidance below, so they never shove a stationary player.
+  function pass(p:P,last:P){
+    for(const q of standing){
+      const x=p[0]-q[0],z=p[1]-q[1]
+      const r=x*x+z*z
+      if(r>.344||r<1e-8||Math.abs(footing(p)-footing(q))>.93)continue
+      const d=Math.sqrt(r)
+      const prev=dist(last,q)
+      if(prev<=d)continue
+      const k=(Math.min(.586,prev)-d)/d
+      if(k>0)p=move(p,x*k,z*k)
+    }
+    return p
+  }
+  let frame=0
+
+  function update(clock:number,dt:number,eye:P,footstep:(p:P,v:number)=>void,splash:(p:P)=>void){
+    frame++
+    nearby.length=standing.length=0
+    nearby.push(eye)
+    function show(i:number,p:P,a:number,costume:number,action:Activity,speed=0){
+      const distance=dist(p,eye)
+      if(distance>64)return
+      if(i<cast.length&&distance<2.8)standing.push(p)
+      let actor=people.get(i)
+      if(!actor){
+        const person=createPerson(i+132,costume,action)
+        add(person.root)
+        actor={person,p,a,gaze:0,stamp:-1}
+        people.set(i,actor)
+      }
+      const {person}=actor
+      if(speed&&actor.stamp===frame-1){
+        // Pass a companion's shoulder before reaching the foot they stand on.
+        let shift=0
+        const sn=Math.sin(a),cs=Math.cos(a)
+        for(const q of nearby){
+          const x=q[0]-p[0],z=q[1]-p[1]
+          const along=x*sn+z*cs,side=x*cs-z*sn
+          if(along<-.36||along>2.65||Math.abs(side)>.84)continue
+          const amount=(.84-Math.abs(side))*clamp(1.63-along,0,1)*clamp((along+.36)*3.2,0,1)
+          if(amount>Math.abs(shift))shift=side>0?-amount:amount
+        }
+        const target=horses.pass(shift?move(p,cs*shift,-sn*shift):p,actor.p)
+        const old=actor.p
+        const dx=target[0]-old[0],dz=target[1]-old[1]
+        const d=Math.hypot(dx,dz)
+        const mix=Math.min(1,1-Math.exp(-dt*13),dt*(speed+.56)/Math.max(.0001,d))
+        if(d<3.6){
+          p=move(old,dx*mix,dz*mix)
+          speed=Math.min(1.85,dist(p,old)/dt)
+          if(speed>.29)a=Math.atan2(dx,dz)
+          a=actor.a+angle(a-actor.a)*(1-Math.exp(-dt*9))
+        }
+      }
+      if(speed||action==='walk'||action==='haul')p=horses.separate(p,horses.obstacles)
+      const towards=angle(Math.atan2(eye[0]-p[0],eye[1]-p[1])-a)
+      const notice=distance<4.2&&Math.abs(towards)<1.17&&i%3!==2
+      const gaze=notice?towards*clamp(1.19-distance*.19,.12,.87):0
+      actor.gaze+=(gaze-actor.gaze)*(1-Math.exp(-dt*5.2))
+      actor.stamp=frame
+      actor.p=p
+      actor.a=a
+      nearby.push(p)
+      person.root.visible=true
+      person.root.position.set(p[0],footing(p),p[1])
+      person.root.rotation.y=a
+      const motion=person.update(clock,speed,dt,distance,actor.gaze)
+      if(motion.step)footstep(p,speed)
+      if(motion.splash&&actor.stamp>1&&distance<7)splash(p)
+    }
+    for(const [i,{p,a,costume,action}] of cast.entries())show(i,p,a,costume,action)
+    for(let i=0;i<moving;i++){
+      const speed=1.006+(i%7)*.069
+      const t=((i*length)/moving+(i%2?length:0)+clock*speed+15.94)%(2*length)
+      const direction=t<length?1:-1
+      const d=t<length?t:length*2-t
+      if(dist(eye,onWalk(d))>68)continue
+      const offset=direction*(1.07+(i%4)*.26)
+      const p=pedestrian(d,offset)
+      const ahead=pedestrian(d+direction*.48,offset)
+      const heading=Math.atan2(ahead[0]-p[0],ahead[1]-p[1])
+      show(cast.length+i,p,heading,i===0?5:walkers[i%walkers.length],'walk',speed)
+    }
+    passersBy(clock,eye,cast.length+moving,show)
+    for(const neighbour of people.values()){
+      if(neighbour.stamp!==frame)neighbour.person.root.visible=false
+    }
+  }
+  return {update,people,cast,circuits,pass}
+}

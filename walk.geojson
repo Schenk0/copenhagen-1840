@@ -1,0 +1,174 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "10 June 1840 · proposed route",
+        "status": "Interpretive walk along period streets. The short excursion west onto Amagertorv doubles back.",
+        "sketch_length_m": 810.0
+      },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            12.575729,
+            55.6797229
+          ],
+          [
+            12.576169,
+            55.6798359
+          ],
+          [
+            12.5764861,
+            55.6799975
+          ],
+          [
+            12.5775406,
+            55.6807401
+          ],
+          [
+            12.5779769,
+            55.6806374
+          ],
+          [
+            12.5784541,
+            55.6804616
+          ],
+          [
+            12.5787519,
+            55.6802371
+          ],
+          [
+            12.5790423,
+            55.6799319
+          ],
+          [
+            12.579342,
+            55.6795545
+          ],
+          [
+            12.5796895,
+            55.6790049
+          ],
+          [
+            12.5790074,
+            55.6788539
+          ],
+          [
+            12.5796895,
+            55.6790049
+          ],
+          [
+            12.5799266,
+            55.6786383
+          ],
+          [
+            12.5801179,
+            55.6781202
+          ],
+          [
+            12.5797567,
+            55.677825
+          ],
+          [
+            12.5791788,
+            55.6777699
+          ],
+          [
+            12.5784849,
+            55.6776643
+          ],
+          [
+            12.5778353,
+            55.6775214
+          ],
+          [
+            12.57723,
+            55.6773412
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Ulfeldts Plads",
+        "order": 1,
+        "sources": "G11 F101 G14 G15",
+        "status": "Approximate viewing point"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.575729,
+          55.6797229
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Løvstræde · Frimands 123",
+        "order": 2,
+        "sources": "G11 F123 BRE N",
+        "status": "Approximate viewing point"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.5771143,
+          55.6804288
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Amagertorv",
+        "order": 3,
+        "sources": "G11 G13",
+        "status": "Approximate viewing point"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.5790074,
+          55.6788539
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Højbro Plads",
+        "order": 4,
+        "sources": "HP SAL NEW",
+        "status": "Approximate viewing point"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.5800407,
+          55.6783202
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "name": "Gammel Strand · Strand 16",
+        "order": 5,
+        "sources": "AUC COR N",
+        "status": "Approximate viewing point"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.57723,
+          55.6773412
+        ]
+      }
+    }
+  ]
+}

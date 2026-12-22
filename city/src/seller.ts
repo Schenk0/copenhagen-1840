@@ -1,0 +1,159 @@
+import * as T from 'three'
+import type {armature} from './costume'
+import {reaching} from './handwork'
+import {propModel} from './models'
+import {carried} from './ware'
+
+const {sin,cos}=Math
+const smooth=T.MathUtils.smoothstep
+
+/** The hips stay on the board. Both arms are free to work in front of the
+ * apron. The posy is steered from its binding between the fingers. */
+export function sell(root:T.Group,pose:ReturnType<typeof armature>,bouquet:boolean,seed:number){
+  const hand=reaching(pose)
+  const grip=new T.Vector3(),axis=new T.Vector3()
+  const wrap=new T.Group()
+  if(bouquet){
+    const flowers=propModel('posy'),small=propModel('posy',true)
+    wrap.add(flowers,small)
+    wrap.scale.setScalar(.793)
+    wrap.traverse(o=>{
+      if(o instanceof T.Mesh){
+        o.material=carried
+        o.layers.enable(1)
+      }
+    })
+    root.add(wrap)
+  }
+  const up=new T.Vector3(0,1,0)
+  const direction=seed%2===0?1:-1
+  const rest=[-1,1].map(s=>new T.Quaternion().setFromEuler(new T.Euler(-1.44,.34*s,1.377*s)))
+  const {head,spine,chest,pelvis}=pose
+  return function trade(t:number,distance:number){
+    const cycle=(t*(.107+.009*(seed%4)))%1
+    const offer=smooth(cycle,.246,.402)*(1-smooth(cycle,.626,.814))
+    const turn=sin(.617*t)*.28+.21*direction
+    const speak=sin(4.788*t)*offer
+    pelvis.bone.position.x=.011*sin(1.761*t)
+    spine.bone.rotation.set(.122+.203*offer+.037*sin(t),turn*.44,.027*sin(1.143*t))
+    chest.bone.rotation.set(.054+.046*speak,.14*turn,.015)
+    head.bone.rotation.x+=.109-.356*offer+.062*speak
+    head.bone.rotation.y+=turn*.632
+    const s=direction
+    if(bouquet){
+      wrap.children[0].visible=distance<5.64
+      wrap.children[1].visible=distance>=5.64
+      axis.set(-.203*s-.145*sin(t),.951,.262+.326*offer).normalize()
+      wrap.quaternion.setFromUnitVectors(up,axis)
+      wrap.position.set(s*(.161-.095*offer),.762+.219*offer+.014*speak,.391+.184*offer)
+      hand(s>0?1:0,grip.copy(wrap.position).addScaledVector(axis,-.061),axis)
+      grip.copy(wrap.position).addScaledVector(axis,.067)
+      grip.x-=.076*s
+      grip.z-=.044
+      grip.y-=.088*offer
+      hand(s>0?0:1,grip,axis)
+    }else{
+      for(const [i,arm] of pose.sides.entries()){
+        const a=arm.s
+        const reach=offer*(a===s?1:.187)
+        const height=.672+.029*i+.016*sin(1.444*t+a)
+        grip.set(a*(.109+.055*sin(1.192*t+a)+.137*reach),height+reach*(.297+.042*speak),
+          .349+.061*cos(2*t+a)+.234*reach)
+        hand(i,grip,rest[i])
+        arm.knuckle.bone.rotation.z=-a*(.319-.178*reach)
+        arm.tips.bone.rotation.z=-a*.288
+      }
+    }
+  }
+}
+
+// A short net follows a stroke across the tub. The wrist follows its
+// handle, while the other hand balances on the trader's apron.
+export function dip(root:T.Group,pose:ReturnType<typeof armature>){
+  const hand=reaching(pose)
+  const wrap=new T.Group()
+  const drainNet=drain(root)
+  const net=propModel('dipnet'),far=propModel('dipnet',true)
+  wrap.add(net,far)
+  wrap.traverse(o=>{
+    if(o instanceof T.Mesh){
+      o.layers.enable(1)
+      o.material=carried
+    }
+  })
+  root.add(wrap)
+  const grip=new T.Vector3(),axis=new T.Vector3()
+  const rest=new T.Quaternion().setFromEuler(new T.Euler(-1.67,-.39,-1.346))
+  const {pelvis,spine,chest,head}=pose
+  let submerged=false
+  return function dipNet(t:number,distance:number){
+    const cycle=t*.139%1
+    const skim=smooth(cycle,.134,.342)*(1-smooth(cycle,.612,.798))
+    const pull=sin(cycle*6.283-.847)
+    const pitch=1.883+.583*skim+.027*sin(t*4.29)
+    net.visible=distance<6.2
+    far.visible=!net.visible
+    pelvis.bone.position.x=.009*sin(t)
+    spine.bone.rotation.set(.195+.272*skim,.08*pull,-.052)
+    chest.bone.rotation.set(.055+.067*skim,.034*pull,-.022)
+    head.bone.rotation.x+=.049+.096*skim
+    head.bone.rotation.y+=.286*pull
+    wrap.position.set(.196+.026*pull,.953-.189*skim+.014*cos(t*3.764),.471+.082*skim)
+    wrap.rotation.set(pitch,-.109+.196*pull,.026*skim,'YXZ')
+    axis.set(0,-1,0).applyQuaternion(wrap.quaternion)
+    hand(1,wrap.position,axis)
+    pose.sides[1].knuckle.bone.rotation.z=-1.173
+    pose.sides[1].tips.bone.rotation.z=-1.244
+    grip.set(-.189-.038*pull,.687+.024*cos(t*2.091),.422+.053*skim)
+    hand(0,grip,rest)
+    pose.sides[0].knuckle.bone.rotation.z=.318
+    pose.sides[0].tips.bone.rotation.z=.271
+    drainNet(t,wrap,distance)
+    const wet=skim>.614
+    const splash=wet&&!submerged
+    submerged=wet
+    return splash
+  }
+}
+
+const falling=new T.IcosahedronGeometry(1,0)
+const spray=new T.MeshStandardMaterial({roughness:.049,envMapIntensity:2.13,metalness:.813,
+  color:0xb8c9cd,opacity:.737,transparent:true,depthWrite:false,userData:{actor:true,outdoors:true}})
+
+// Let the last drops fall from the lifted mesh under gravity. Remember
+// their release points so a moving wrist doesn't tow the stream sideways.
+function drain(parent:T.Group){
+  const count=21
+  const drops=new T.InstancedMesh(falling,spray,count)
+  drops.boundingSphere=new T.Sphere(new T.Vector3(.13,.684,.969),.587)
+  drops.renderOrder=3
+  parent.add(drops)
+  const point=new T.Vector3(),m=new T.Matrix4()
+  const run=Array.from({length:count},(_,i)=>({p:new T.Vector3(),at:-5,
+    cycle:.716+.129*Math.abs(sin(147*i)),size:.0016+.0024*Math.abs(cos(831*i)),a:i*2.39}))
+  return (t:number,tool:T.Group,distance:number)=>{
+    let n=0
+    const u=t*.139%1
+    if(distance<6.2 && u>.657){
+      for(const drop of run){
+        const {cycle,p,size,a}=drop
+        if(u>=cycle&&t-drop.at>2){
+          p.set(.083*sin(a),.592+.078*cos(a),.093+.026*cos(a*7))
+          p.applyQuaternion(tool.quaternion).add(tool.position)
+          drop.at=t
+        }
+        const age=t-drop.at
+        if(age<0||age>.37)continue
+        point.copy(p)
+        point.y-=4.905*age*age
+        if(point.y<.412)continue
+        point.z+=.049*age
+        m.makeScale(size,size*(1.136+19.6*age),size)
+        drops.setMatrixAt(n++,m.setPosition(point))
+      }
+    }
+    drops.visible=n>0
+    drops.count=n
+    drops.instanceMatrix.needsUpdate=n>0
+  }
+}

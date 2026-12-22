@@ -1,0 +1,266 @@
+"""Fit the parts of the CC0 MakeHuman core needed for faces and hands.
+The rest of the figures, including hair, are modelled for this street."""
+from functools import lru_cache
+import numpy as np
+from sewing import *
+
+# Skin atlas slot, interpolation from young adult to old, additional shapes,
+# hair colour, iris (blue/brown), whiskers. These are fictional passers-by.
+portraits = [
+    (0,.09,{'chin-width-incr':.4,'nose-curve-convex':.36,'head-rectangular':.37,'mouth-angles-up':.12},'433328',0,1),
+    (1,.31,{'chin-cleft-incr':.71,'head-round':.45,'cheek-volume-incr':.22,'nose-scale-horiz-incr':.28},'75563b',0,2),
+    (2,.85,{'head-fat-decr':.29,'nose-hump-incr':.52,'mouth-laugh-lines-in':.3,'eye-bag-incr':.47},'b2a693',0,1),
+    (1,.47,{'chin-prominent-incr':.22,'head-fat-incr':.53,'nose-point-up':.29,'cheek-volume-incr':.35},'48382b',1,0),
+    (3,.24,{'mouth-angles-up':.31,'head-oval':.23,'chin-prominent-incr':.46},'2c211c',1,1),
+    (0,.02,{'chin-width-decr':.34,'cheek-bones-incr':.41,'nose-scale-vert-decr':.17},'b08c54',0,0),
+    (4,.19,{'mouth-angles-up':.16,'head-oval':.17,'nose-scale-horiz-decr':.17},'5a3524',1,0),
+    (7,.06,{'head-round':.38,'mouth-upperlip-volume-incr':.33,'nose-point-up':.45,'cheek-volume-incr':.37},'976b3c',0,0),
+    (5,.4,{'head-fat-incr':.44,'cheek-bones-incr':.31,'chin-height-incr':.36,'nose-scale-vert-incr':.21},'5b493a',1,0),
+    (6,.9,{'eye-bag-incr':.26,'mouth-angles-down':.16,'nose-point-down':.25,'head-fat-decr':.25},'c5b9ab',0,0),
+    (4,.23,{'nose-hump-incr':.51,'head-square':.31,'mouth-scale-horiz-incr':.25},'34271f',1,0),
+    (5,.52,{'head-rectangular':.45,'nose-scale-vert-decr':.24,'eye-corner1-up':.18,'mouth-laugh-lines-in':.51},'8c785f',0,0),
+    (1,.073,{'chin-width-incr':.26,'head-oval':.18,'nose-curve-convex':.257,'nose-scale-vert-incr':.16},'73513a',0,1),
+    (0,.162,{'chin-cleft-incr':.52,'head-rectangular':.56,'cheek-volume-incr':.21,'nose-hump-incr':.35},'433021',1,2),
+    (6,.835,{'head-fat-incr':.52,'mouth-laugh-lines-in':.62,'chin-cleft-incr':.21,'nose-hump-incr':.43},'ab9f8c',0,0),
+    (7,.22,{'chin-width-incr':.38,'head-square':.19,'nose-hump-incr':.191,'mouth-angles-up':.51},'52301b',1,0),
+    (4,.385,{'head-round':.35,'eye-corner1-down':.293,'cheek-volume-incr':.53,'nose-curve-convex':.41},'5b3a23',0,0),
+    (5,.325,{'head-rectangular':.26,'nose-point-up':.38,'mouth-upperlip-volume-incr':.24,'chin-height-incr':.54},'493225',0,0),
+    (6,.721,{'cheek-volume-incr':.63,'eye-bag-incr':.52,'nose-scale-horiz-incr':.61,'mouth-angles-up':.21},'837564',1,0),
+]
+complexions=['d8a384','c69373','d8a888','855640','e6b69b','d7a88a','bc9279','dbaf96']
+
+
+@lru_cache(None)
+def source(file):
+    points=[]
+    faces={}
+    group='base'
+    uv=[]
+    for row in file.read_text().splitlines():
+        t,*q=row.split() or ['#']
+        if t=='v':points.append([float(a) for a in q])
+        if t=='vt':uv.append(list(map(float,q)))
+        if t=='g':group=q[0];faces.setdefault(group,[])
+        if t=='f':faces.setdefault(group,[]).append([tuple(int(i)-1 for i in v.split('/')[:2]) for v in q])
+    return np.array(points),np.array(uv),faces
+
+
+@lru_cache(None)
+def target(filename):
+    return np.loadtxt(filename)
+
+
+@lru_cache(None)
+def iris_data(cache):
+    root=cache/'eyes/high-poly'
+    src=(root/'high-poly.mhclo').read_text().split('verts 0')[1]
+    mapping=np.array([list(map(float,row.split())) for row in src.strip().splitlines() if row.strip()])
+    _,uv,parts=source(root/'high-poly.obj')
+    # The outer shell is a transparent cornea in the core asset. The game
+    # supplies the corneal specular directly on the iris instead.
+    polygons=[face for group in parts.values() for face in group
+              if not all(uv[j,0]>.863 and uv[j,1]<.145 for i,j in face)]
+    return mapping,uv,polygons
+
+
+class Sitter:
+    def __init__(self,cache,pattern,which):
+        slot,age,adjust,hair,iris,sideburn=portraits[which]
+        self.cache=cache
+        self.kerchief=which>=15
+        self.slot=slot
+        self.iris=iris
+        self.gender='female' if slot>=4 else 'male'
+        self.hair=hair
+        self.sideburn=sideburn
+        self.colour=complexions[slot]
+        self.pattern=pattern
+        base,uv,f=source(cache/'base.obj')
+        self.obj=points=base.copy()
+        region="african" if slot==3 else "caucasian"
+        stem=region+'-'+self.gender+'-'
+        for shape,amount in {stem+'young':1-age,stem+'old':age,**adjust}.items():
+            if not amount:continue
+            for key in [s+shape for s in (['l-','r-'] if shape.startswith(('cheek-','eye-')) else [''])]:
+                values=target(cache/(key+'.target'))
+                points[values[:,0].astype(int)]+=values[:,1:]*amount
+        self.uv=uv
+        self.parts=f
+        self.faces=np.array(f['body'])
+        living=np.unique(self.faces[:,:,0])
+        self.top=points[living,1].max()
+        self.centre=self.joint('l-eye')
+        self.scale=min(.109,max(.094,.112/(self.top-self.centre[1])))
+        self.eye=self.at(self.centre)
+        self.bvh=None
+
+    def joint(self,name):
+        return self.obj[np.array(self.parts['joint-'+name])[:,:,0].ravel()].mean(axis=0)
+
+    def at(self,p):
+        x,y,z=p
+        return Vector((x*.102,1.746+(y-self.top)*self.scale,.079+(z-self.centre[2])*.1))
+
+    def face(self,carved=False):
+        points=self.obj
+        part=self.pattern
+        bodies=self.faces
+        mins=points[bodies[:,:,0],1].min(axis=1)
+        subset=bodies[mins>self.centre[1]-1.77]
+        # The facial section has its own UV island. Ignore the old eye helpers.
+        s=self.uv[subset[:,:,1],0].mean(axis=1)
+        skin=subset[s>.61]
+        neck=subset[(s>.22)&(s<.61)]
+        neck=neck[(np.abs(points[neck[:,:,0],0]).max(axis=1)<.774)&(mins[mins>self.centre[1]-1.77][(s>.22)&(s<.61)]>self.centre[1]-1.384)]
+        vs=np.unique(skin[:,:,0])
+        offset=dict(zip(vs,range(len(vs))))
+        positions=[self.at(points[i]) for i in vs]
+        faces=[[offset[i] for i,j in face] for face in skin]
+        self.bvh=BVHTree.FromPolygons(positions,faces)
+        # Atlas tiles are 768 x 1408 in the source UV layout. Coordinates
+        # are given to Blender preflipped, for Three's ordinary TextureLoader.
+        def sample(i):
+            x,y=self.uv[i]
+            u=sat((x-.625)/.375)
+            v=sat((y-.140625)/.6875)
+            return ((.004+.992*u+self.slot%4)/4, (.003+.994*(1-v)+self.slot//4)/2)
+        uvs=[[sample(j) for i,j in f] for f in skin]
+        part.mesh(positions,faces,'ffffff',HEAD,FACE,uvfaces=uvs)
+        vs=np.unique(neck[:,:,0])
+        lookup=dict(zip(vs,range(len(vs))))
+        part.mesh([self.at(points[i]) for i in vs],[[lookup[i] for i,j in f] for f in neck],self.colour,NECK,FLESH)
+        # Extend the neck into the high coat collar, also on the older figures.
+        part.ellipse([(0,1.421,.001,.064,.059),(0,1.475,.001,.054,.052),(0,1.531,.001,.051,.05),
+                      (0,1.57,.013,.046,.048)],self.colour,NECK,FLESH,26)
+        if carved:
+            x,y,z=self.eye
+            for side in sides:
+                part.bead((side*abs(x),y,z),.0123,'ffffff',EYE,GLASS)
+            return
+        indices,uv,eye_faces=iris_data(self.cache)
+        values=(points[indices[:,:3].astype(int)]*indices[:,3:6,None]).sum(axis=1)+indices[:,6:]
+        eyes=[self.at(p) for p in values]
+        for c in eyes:
+            c.z+=.00135*step(.081,.095,c.z)
+        part.mesh(eyes,[[i for i,j in f] for f in eye_faces],'ffffff',EYE,GLASS,
+            uvfaces=[[((uv[j][0]+self.iris)*.5,1-uv[j][1]) for i,j in f] for f in eye_faces])
+        self.eyebrows()
+        self.coiffure()
+
+    def front(self,x,y,depth=0.):
+        p,n,_,_=self.bvh.ray_cast((x,y,.27),(0,0,-1),.47)
+        if p is None:return Vector((x,y,.068))
+        return p+n*depth
+
+    def eyebrows(self):
+        px,h,z=self.eye
+        thick=.0043 if self.gender=='female' else .0054
+        rnd=self.pattern.random
+        hair=mix(self.hair,'231d18',.38)
+        for sign in sides:
+            def at(t,lift):
+                x=.009+.0485*t
+                y=h+.016+.0058*sin(t*3.35)-.0031*t+lift*thick*(1-.83*t**1.3)
+                return self.front(sign*x,y,.00021)
+            arc=[at(k/12,0) for k in range(13)]
+            self.pattern.tube(arc,[.0007]+[thick*.42*(1-.81*(k/11)**1.35) for k in range(11)]+[.00007],hair,HEAD,HAIR,7)
+            for j in range(29):
+                t=j/32
+                angle=rnd.uniform(-.72,.085)
+                tint=mix(hair,'af8f72',rnd.uniform(.07,.31))
+                line=[at(t,angle),at(t+.049,angle+.45),at(t+.124,angle+.61)]
+                self.pattern.tube(line,[.00023,.00054,.000092],tint,HEAD,HAIR,4,cap=False)
+
+    def coiffure(self):
+        # Trace the skull, then comb offset layers over it in a spiral.
+        p=self.pattern
+        rnd=p.random
+        base=Vector((0,self.eye.y+.022,.011))
+        woman=self.gender=='female'
+        def root(theta,t,depth=0):
+            side=cos(theta)
+            length=step(.24,-.56,side)
+            line=.36+.14*abs(theta)/pi-.34*step(.77,.21,side)-1.12*length
+            if woman:line-=.123
+            if not woman and self.sideburn:
+                line-=(.49 if self.sideburn==1 else .76)*exp(-((side-.328)/.125)**2)
+            line+=.025*sin(theta*7+1)+.012*cos(theta*17)
+            a=lerp(line,1.56,t)
+            wave=.13*sin(theta*3-5*t)+t*.78
+            th=theta+wave*step(.0,.51,t)
+            ray=Vector((cos(a)*sin(th),sin(a),cos(a)*cos(th)))
+            hit,n,_,_=self.bvh.ray_cast(base,ray,.22)
+            if hit is None:hit=base+ray*.082
+            bulk=-.0012+.006*step(-.007,.106,t)+.011*step(0,.35,t)+.002*cos(theta*15-8*t)
+            if woman:bulk+=.016*abs(sin(theta))**4*step(0,.26,t)
+            if self.kerchief:
+                # The tied kerchief flattens the hair over the crown.
+                bulk-=step(.03,.31,t)*(.019+.013*abs(sin(theta))**4)
+            return hit+ray*(depth+bulk)
+        seg=96
+        rows=[[root(a,j/14) for a in [(i/seg-.5)*tau for i in range(seg)]] for j in range(15)]
+        uv=[(i/seg,j/14) for j in range(15) for i in range(seg)]
+        p.seam(rows,self.hair,HEAD,HAIR,uv=uv)
+        for i in range(93):
+            a=(i/93-.5)*tau
+            if cos(a)>.92:continue
+            c=mix(self.hair,'34211b' if i%2 else 'b79873',rnd.uniform(.01,.205))
+            d=rnd.uniform(.0014,.0032)
+            length=rnd.uniform(.45,.86)
+            phase=rnd.uniform(0,tau)
+            points=[root(a+.026*sin(8*t+phase),t,d*.74) for t in (lerp(-.016,length,k/7) for k in range(8))]
+            p.tube(points,[.00027,d*.7,d,d,d,d*.88,d*.48,.0004],c,HEAD,HAIR,n=5,cap=False)
+        for s in sides:
+            # Fine wisps at the temples soften the hairline below the brim.
+            for j in range(33):
+                th=s*rnd.uniform(.41,2.1)
+                pts=[root(th-.073*s*k/5.,-.061+.181*k/5.,.0016+rnd.uniform(.0006,.0023)) for k in range(6)]
+                p.tube(pts,[.00009,.00054,.00083,.001,.0011,.0011],mix(self.hair,'ad8759',.128),HEAD,HAIR,4,cap=False)
+        if woman:
+            for s in sides:
+                for i in range(7):
+                    y=self.eye.y+.057-i*.009
+                    v=s*(.068+i*.00141)
+                    curls=[]
+                    for j in range(20):
+                        t=j/19
+                        a=t*tau*1.72+i*.55
+                        curls.append((v+.0087*cos(a),y-.061*t,.059-.018*t+.010*sin(a)))
+                    p.tube(curls,[.0056*(1-k/21)**.47 for k in range(20)],mix(self.hair,'885735',.041*i),HEAD,HAIR,6)
+            p.bead((0,1.65,-.102),(.071,.058,.054),self.hair,HEAD,HAIR,22,12)
+
+    def hands(self,grip=False):
+        wrist=self.joint('l-hand')
+        forward=self.joint('l-finger-2-1')-self.joint('l-finger-5-1')
+        down=self.joint('l-finger-3-1')-wrist
+        down/=np.linalg.norm(down)
+        out=np.cross(forward,down)
+        out/=np.linalg.norm(out)
+        forward=np.cross(down,out)
+        local=(self.obj-wrist)@np.column_stack([out,down,forward])
+        q=self.faces
+        inside=(local[:,1]>-.23)&(np.abs(local[:,0])<.85)&(np.abs(local[:,2])<.94)&(self.obj[:,0]>3.1)
+        cut=q[inside[q[:,:,0]].any(axis=1)]
+        ids=np.unique(cut[:,:,0])
+        lookup=dict(zip(ids,range(len(ids))))
+        faces=[[lookup[i] for i,j in face] for face in cut]
+        scale=.185/max(local[ids,1])
+        for s in sides:
+            points=[]
+            for idx in ids:
+                x,d,z=local[idx]*scale
+                # Curl the fingers around a loose grip. Keep the thumb forward.
+                k=step(.062,.035,z)
+                curl=(19.3 if grip and s==1 else 2.4)*k+.41
+                # Tuck the thumb and gather fingers toward the palm. The
+                # source hand already has a slight curl at its last joints.
+                tip=step(.082,.162,d)
+                z-=.44*tip*(z+.013)
+                z-=.022*step(.035,.07,z)*step(.026,.085,d)
+                x+=step(-.018,-.054,x)*.017*step(.029,.05,z)
+                a=max(0,d-.091)
+                theta=curl*a
+                dx=(cos(theta)-1)/curl
+                dy=sin(theta)/curl-a
+                points.append(((.254+x*cos(theta)+dx+.006*tip)*s,.864-(d+dy+x*sin(theta)),.047+z-.012*d))
+            self.pattern.mesh(points,faces,self.colour,HAND,FLESH,reverse=s<0)

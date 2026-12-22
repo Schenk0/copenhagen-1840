@@ -1,0 +1,203 @@
+import * as T from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
+import {groundContact} from './traffic'
+import {wares} from './ware'
+import {turnedStone} from './siding'
+import {daybook} from './daybook'
+import fish from '../assets/workshop/fish.glb'
+import fishSizes from '../assets/workshop/fish.json'
+import { swimming } from './shoal'
+import { waterTime } from './materials'
+import shores from '../assets/workshop/shores.glb'
+import shoreSizes from '../assets/workshop/shores.json'
+import fruit from '../assets/workshop/morning.glb'
+import fruitSizes from '../assets/workshop/morning.json'
+import spring from '../assets/workshop/spring.glb'
+import springSizes from '../assets/workshop/spring.json'
+import shops from '../assets/workshop/stores.glb'
+import shopSizes from '../assets/workshop/stores.json'
+import salon from '../assets/workshop/salon.glb'
+import salonSizes from '../assets/workshop/salon.json'
+import pier from '../assets/workshop/pier.glb'
+import pierSizes from '../assets/workshop/pier.json'
+import bourse from '../assets/workshop/bourse.glb'
+import bourseSizes from '../assets/workshop/bourse.json'
+import wheels from '../assets/workshop/wheels.glb'
+import wheelSizes from '../assets/workshop/wheels.json'
+import market from '../assets/workshop/market.glb'
+import marketSizes from '../assets/workshop/market.json'
+import classic from '../assets/workshop/classic.glb'
+import stoneSizes from '../assets/workshop/classic.json'
+import stock from '../assets/workshop/portable.glb'
+import stockSizes from '../assets/workshop/sizes.json'
+import fittings from '../assets/workshop/fittings.glb'
+import fittingSizes from '../assets/workshop/fittings.json'
+import { type Frame,type P, type V, clamp } from './geometry'
+
+export const dimensions={...stockSizes,...fittingSizes,...marketSizes,...wheelSizes,...stoneSizes,...bourseSizes,...pierSizes,...salonSizes,...shopSizes,...springSizes,...fruitSizes,...shoreSizes,...fishSizes}
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
+export const loadModel=async (bytes:Uint8Array<ArrayBuffer>)=>(await loader.parseAsync(bytes.buffer,'')).scene
+export type Model=keyof typeof dimensions
+type Instance={ transform:T.Matrix4;colour:T.Color; radius:number }
+const registered=new Map<Model,Instance[]>()
+const source=new Map<string,T.Object3D>()
+
+// The pins are fixed. Displace the baked folds from the clothesline
+// down, with the same gust reaching adjacent pieces at different times.
+function airing(){
+  const m=wares(),base=m.onBeforeCompile
+  m.customProgramCacheKey=()=>'airing'
+  m.onBeforeCompile=(shader,renderer)=>{
+    base.call(m,shader,renderer)
+    shader.uniforms.breeze=waterTime
+    shader.vertexShader='uniform float breeze;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      vec3 anchor=vec3(modelMatrix[3]);
+      #ifdef USE_INSTANCING
+        anchor=vec3(instanceMatrix[3]);
+      #endif
+      float tail=smoothstep(.018,1.164,-position.y);
+      float wave=dot(anchor.xz,vec2(.56,.76))+position.x*1.76+position.y*4.02;
+      float flutter=sin(3.13*breeze+wave)+.239*sin(5.42*breeze+wave*2.7);
+      float billow=tail*(.148+.091*flutter+.047*sin(breeze*1.83+wave*.18));
+      transformed.z+=billow;
+      transformed.x+=.023*tail*flutter;
+      transformed.y+=billow*billow*.566;
+    `)
+  }
+  return m
+}
+
+export async function loadStock(){
+  const scene=await Promise.all([loadModel(stock),loadModel(fittings),loadModel(market),loadModel(wheels),loadModel(classic),loadModel(bourse),loadModel(pier),loadModel(salon),loadModel(shops),loadModel(spring),loadModel(fruit),loadModel(shores),loadModel(fish)])
+  const goods=wares(),book=wares(daybook()),cloth=airing()
+  const cod=swimming(false),eel=swimming(true)
+  for(const kit of scene.slice(2))kit.traverse(o=>{
+    if(!(o instanceof T.Mesh))return
+    if(o.name.startsWith('ledger'))o.material=book
+    else if(/^(sheet|towel)/.test(o.name))o.material=cloth
+    else if(o.name.startsWith('cod'))o.material=cod
+    else if(o.name.startsWith('eel'))o.material=eel
+    else o.material=goods
+  })
+  for(const item of scene.flatMap(object=>object.children)){
+    item.updateWorldMatrix(true,true)
+    item.traverse(o=>{
+      if(!(o instanceof T.Mesh))return
+      o.receiveShadow=true
+      o.castShadow=o.material!==cod&&o.material!==eel
+      if(o.material instanceof T.MeshStandardMaterial){
+        const m=o.material
+        if(item.name.startsWith('lampPost')&&m.name==='Distemper')o.material=turnedStone
+        if(m.name==='Grey glass'){
+          o.castShadow=false
+          m.depthWrite=false
+          m.side=T.DoubleSide
+        }
+        else if(m.transparent && !m.name.includes('glass')){
+          m.transparent=false
+          m.alphaTest=.42
+          m.side=T.DoubleSide
+        }
+        if(m.map)m.map.anisotropy=4
+      }
+    })
+    if(source.has(item.name))throw new Error('Duplicate model '+item.name)
+    source.set(item.name,item)
+  }
+  for(const name in dimensions)if(!source.has(name)) throw new Error('Missing model '+name)
+}
+export function propModel(name:Model,far=false){
+  return (source.get(far?name+'_far':name)??source.get(name)!).clone()
+}
+
+/** Local axes are along the building, up, and towards its interior. */
+export function dress(f:Frame) {
+  const angle=-Math.atan2(f.dz,f.dx)
+  return (name:Model,u:number,h:number,n:number,turn=0,scale:number|V=1,pitch=0,roll=0,tint=0xffffff)=>
+    place(name,f.pos(u,h,n),angle+turn,scale,pitch,roll,tint)
+}
+export function place(name:Model,at:V,yaw=0,scale:number|V=1,pitch=0,roll=0,tint=0xffffff){
+  const k=typeof scale==='number'?new T.Vector3(scale,scale,scale):new T.Vector3(...scale)
+  const transform=new T.Matrix4().compose(
+    new T.Vector3(...at),new T.Quaternion().setFromEuler(new T.Euler(pitch,yaw,roll,'YXZ')),k
+  )
+  const [x,y,z]=dimensions[name]
+  if(at[1]<.14&&at[1]>-.18&&y*k.y>.09&&name!=='barrow'&&name!=='wain'&&name!=='kuglepost'){
+    const openBase=name==='table'||name==='ladder'||name==='stool'
+    groundContact([at[0],at[2]],-yaw,x*k.x,z*k.z,openBase?.32:.74)
+  }
+  if(!registered.has(name))registered.set(name,[])
+  registered.get(name)!.push({transform,colour:new T.Color(tint),radius:Math.max(x*k.x,y*k.y,z*k.z)})
+}
+
+// The same article can be seen in several streets. Only submit nearby
+// instances, and share both their buffers and maps across the whole city.
+export function arrangeStock(parent:T.Scene){
+  const group=new T.Group()
+  group.name='Street goods'
+  group.renderOrder=-3
+  parent.add(group)
+  let lastX=Infinity,lastZ=Infinity
+  const buffer=new T.Matrix4()
+  function batch(name:string,count:number){
+    const object=source.get(name)!
+    const parts:{mesh:T.InstancedMesh;local:T.Matrix4}[]=[]
+    object.traverse(o=>{
+      if(!(o instanceof T.Mesh))return
+      const mesh=new T.InstancedMesh(o.geometry,o.material,count)
+      mesh.name=name
+      mesh.receiveShadow=true
+      mesh.castShadow=o.castShadow
+      mesh.matrixAutoUpdate=false
+      parts.push({mesh,local:o.matrixWorld})
+      group.add(mesh)
+    })
+    let index=0
+    return {
+      add({transform,colour}:Instance){
+        for(const {mesh,local} of parts){
+          mesh.setMatrixAt(index,buffer.multiplyMatrices(transform,local))
+          mesh.setColorAt(index,colour)
+        }
+        index++
+      },
+      finish(){
+        for(const {mesh} of parts){
+          mesh.count=index
+          mesh.visible=index>0
+          if(!mesh.visible) continue
+          mesh.instanceMatrix.needsUpdate=true
+          mesh.instanceColor!.needsUpdate=true
+          mesh.computeBoundingSphere()
+        }
+        index=0
+      }
+    }
+  }
+  const sets=Array.from(registered,([name,items])=>({
+    items,
+    small:name in marketSizes||name in salonSizes||name in shopSizes,
+    bindings:name==='calf'||name==='volumes'||name==='books',
+    monument:name==='dragons',
+    near:batch(name,items.length),
+    far:source.has(name+'_far')?batch(name+'_far',items.length):undefined
+  }))
+  return ([x,z]:P)=>{
+    if((lastX-x)**2+(lastZ-z)**2<.96)return
+    lastX=x
+    lastZ=z
+    for(const {items,near,far,small,monument,bindings} of sets){
+      for(const item of items){
+        const pos=item.transform.elements
+        const d2=(pos[12]-x)**2+(pos[14]-z)**2
+        if(d2>(monument?679:clamp(item.radius*(small?61:84),16,small?36:315))**2)continue
+        if(far && d2>(monument?142:bindings?3.023:(small?2.45:3.71)+Math.min(14,item.radius*10.51))**2) far.add(item)
+        else near.add(item)
+      }
+      near.finish()
+      far?.finish()
+    }
+  }
+}

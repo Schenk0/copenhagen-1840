@@ -1,0 +1,65 @@
+import * as T from 'three'
+import { Batch, type P, dist } from './geometry'
+import { designs, type Front } from './designs'
+import { metal,stone,timber } from './siding'
+import { finishFront,casement } from './detail'
+import { lettering, canvas, shade, notice,paintFront } from './shop'
+import { solid } from './materials'
+import { gutter, channel } from './gutter'
+
+type Cluster={centre:P; fronts:Front[];reach:number; group?:T.Group}
+const clusters=new Map<string,Cluster>()
+const metres=24
+for(const front of designs){
+  if(front.madeByHand)continue
+  const [x,z]=front.face.point(front.w*.5,0).map(v=>(Math.floor(v/metres)+.5)*metres)
+  const id=x+','+z
+  if(!clusters.has(id))clusters.set(id,{centre:[x,z],fronts:[],reach:44})
+  const block=clusters.get(id)!
+  block.fronts.push(front)
+  block.reach=Math.max(block.reach,35+front.w*.5)
+}
+
+function build(fronts:Front[]){
+  const group=new T.Group()
+  group.name='Street joinery'
+  const wood=new Batch(),ashlar=new Batch(),iron=new Batch(),stream=new Batch(),bits=new Batch()
+  const letters=new Batch(),cloth=new Batch(),glazed=new Batch()
+  for(const front of fronts){
+    const {face,w,door,seed}=front
+    finishFront(wood,ashlar,iron,glazed,front)
+    paintFront(front,letters)
+    notice(group,front,wood,iron)
+    shade(front,cloth,iron)
+    gutter(wood,ashlar,stream,bits,face,w,door,seed)
+  }
+  glazed.mesh(group,casement,false)
+  letters.mesh(group,lettering,false)
+  cloth.mesh(group,canvas)
+  wood.mesh(group,timber)
+  ashlar.mesh(group,stone)
+  iron.mesh(group,metal)
+  stream.mesh(group,channel,false)
+  bits.mesh(group,solid,false)
+  return group
+}
+
+let previous:P=[Infinity,Infinity]
+export function nearbyWork(scene:T.Scene,pos:P){
+  if(dist(pos,previous)<2)return
+  previous=pos
+  for(const c of clusters.values()){
+    const reach=dist(c.centre,pos)-c.reach
+    if(reach<=0&&!c.group){
+      c.group=build(c.fronts)
+      scene.add(c.group)
+    }else if(c.group){
+      c.group.visible=reach<5
+      if(reach>25){
+        for(const child of c.group.children)if(child instanceof T.Mesh)child.geometry.dispose()
+        scene.remove(c.group)
+        c.group=undefined
+      }
+    }
+  }
+}

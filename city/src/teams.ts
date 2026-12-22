@@ -1,0 +1,177 @@
+import {hitched} from './farm'
+import * as T from 'three'
+import {type P,clamp,dist} from './geometry'
+import {court,mailAngle} from './courts'
+import {move} from './world'
+import {circuit,lanes} from './lanes'
+import {draught} from './draught'
+import {line,under,wagon,type Load} from './wain'
+
+const {sin,cos,hypot}=Math
+const journeys:[lane:number,at:number,pace:number,coat:number,goods:Load][]=[
+  [0,68.183,1.26,3,'greens'],
+  [1,288,1.34,1,'casks'],
+  [1,57,1.29,4,'grain'],
+  [2,98,1.37,0,'grain'],
+  [2,187,1.24,2,'greens'],
+  [2,364,1.32,4,'casks'],
+  [3,67.73,1.313,2,'grain'],
+  [3,207.21,1.391,1,'casks'],
+  [3,303.92,1.262,3,'greens'],
+  [3,396.28,1.189,0,'grain'],
+  [3,583.64,1.255,4,'timber'],
+  [3,685.74,1.331,2,'casks'],
+  [3,765.213,1.276,0,'timber']
+]
+
+// Both animals face the hitching rail along the stable wall.
+export const stable=[[16.35,45.89,2],[16.27,51.57,4]]
+function atRest(scene:T.Scene){
+  const keep=stable.map(([u,d,coat])=>{
+    const horse=draught(coat),{root}=horse
+    const location=court(u,d)
+    root.position.set(location[0],0,location[1])
+    root.rotation.y=-mailAngle
+    under(root,0,0,2.978,1.35)
+    const tie=line(root,3,.011)
+    tie.points[2].set(18.14-u,1.106,.371)
+    scene.add(root)
+    return {horse,tie,location}
+  })
+  return (t:number,p:P)=>{
+    for(const {horse,tie,location} of keep){
+      const distance=dist(location,p)
+      horse.root.visible=distance<76
+      if(!horse.root.visible)continue
+      const x=p[0]-location[0],z=p[1]-location[1]
+      const look=(sin(mailAngle)*x-cos(mailAngle)*z)*clamp(2-distance*.38,0,1)
+      horse.update(t,0,0,distance,0,look)
+      if(distance>36)continue
+      const {head,neck,body}=horse
+      head.updateMatrix()
+      neck.updateMatrix()
+      body.updateMatrix()
+      const [a,b,c]=tie.points
+      a.set(.206,-.354,.118).applyMatrix4(head.matrix).applyMatrix4(neck.matrix).applyMatrix4(body.matrix)
+      b.lerpVectors(a,c,.51)
+      b.y-=.151
+      tie.update(.023)
+    }
+  }
+}
+
+type Obstacle={x:number;z:number;dx:number;dz:number;l:number;w:number}
+function body(x:number,z:number,yaw:number,offset:number,l:number,w:number):Obstacle{
+  const dx=cos(yaw),dz=-sin(yaw)
+  return {x:x+dx*offset,z:z+dz*offset,dx,dz,l,w}
+}
+function clearance(p:P,b:Obstacle){
+  const x=p[0]-b.x,z=p[1]-b.z
+  const u=Math.abs(x*b.dx+z*b.dz)-b.l,v=Math.abs(z*b.dx-x*b.dz)-b.w
+  return Math.max(u,v)<0?Math.max(u,v):hypot(Math.max(0,u),Math.max(0,v))
+}
+
+// Steer against the wagon bed and the shafts separately. The shafts
+// follow the horse round a corner before the hind wheels line up.
+export function teams(scene:T.Scene){
+  const yard=atRest(scene),market=hitched(scene)
+  const roads=lanes.map(circuit)
+  const fleet=journeys.map(([id,d,pace,coat,goods],i)=>{
+    const cart=wagon(i,coat,goods)
+    cart.root.visible=false
+    scene.add(cart.root)
+    return {cart,road:roads[id],d,pace,speed:pace,metres:0}
+  })
+  const obstacles:Obstacle[]=[]
+  const close:Obstacle[]=[]
+  function update(time:number,dt:number,p:P,onWheel:(q:P,distance:number,speed:number,step:boolean,index:number)=>void){
+    yard(time,p)
+    market(time,p)
+    obstacles.length=0
+    close.length=0
+    for(const [i,t] of fleet.entries()){
+      const {road,cart,pace}=t
+      let speed=pace
+      // Look ahead through the bend before deciding whether to rein in.
+      const here=road.position(t.d)
+      const distance=hypot(here.x-p[0],here.z-p[1])
+      if(distance<11){
+        const {x,z,yaw,steer}=road.position(t.d+2.147)
+        const along=(p[0]-x)*cos(yaw)-(p[1]-z)*sin(yaw)
+        const side=(p[0]-x)*sin(yaw)+(p[1]-z)*cos(yaw)
+        if(along>-.65&&Math.abs(side)<1.513){
+          speed*=clamp((along-3.52)*.49,0,1)
+        }
+        speed*=1-.56*Math.abs(steer)
+      }
+      for(const front of fleet){
+        if(front.road!==road||front===t)continue
+        const gap=(front.d-t.d+road.length)%road.length
+        speed*=clamp((gap-8)*.215,0,1)
+      }
+      t.speed+=clamp(speed-t.speed,-dt*2.39,dt*.836)
+      t.metres+=t.speed*dt
+      t.d=(t.d+t.speed*dt)%road.length
+      cart.root.visible=distance<94
+      if(!cart.root.visible)continue
+      const {x,z,yaw,steer}=road.position(t.d)
+      cart.root.position.set(x,0,z)
+      cart.root.rotation.y=yaw
+      const bed=body(x,z,yaw,.035,1.39,.971)
+      const horse=body(x+.976*cos(yaw),z-.976*sin(yaw),yaw+steer,1.947,1.598,.487)
+      obstacles.push(bed,horse)
+      if(distance<16)close.push(bed,horse)
+      const look=distance<7?horse.dz*(p[0]-horse.x)-horse.dx*(p[1]-horse.z):0
+      const step=cart.update(time,dt,Math.max(0,distance-2.45),t.metres,t.speed,steer,look)
+      if(distance<40)onWheel([horse.x,horse.z],distance,t.speed,step,i)
+    }
+  }
+
+  function separate(p:P,boxes=close){
+    for(const b of boxes){
+      if(clearance(p,b)>=.358)continue
+      const x=p[0]-b.x,z=p[1]-b.z
+      const u=x*b.dx+z*b.dz,v=z*b.dx-x*b.dz
+      let a=u-clamp(u,-b.l,b.l),s=v-clamp(v,-b.w,b.w)
+      const d=hypot(a,s)
+      if(d<.0001){
+        if(Math.abs(u)-b.l>Math.abs(v)-b.w)a=(u<0?-1:1)*(b.l+.359)-u
+        else s=(v<0?-1:1)*(b.w+.359)-v
+      }else{
+        const amount=.359/d-1
+        a*=amount
+        s*=amount
+      }
+      p=move(p,a*b.dx-s*b.dz,a*b.dz+s*b.dx)
+    }
+    return p
+  }
+
+  // Start sidestepping several strides before the meeting. Use the
+  // walker's previous side to avoid changing course halfway past a cart.
+  function pass(p:P,last:P){
+    let target=p
+    for(const b of obstacles){
+      const x=p[0]-b.x,z=p[1]-b.z
+      const u=x*b.dx+z*b.dz,v=z*b.dx-x*b.dz
+      if(Math.abs(u)>b.l+3.68||Math.abs(v)>b.w+.633)continue
+      const old=(last[1]-b.z)*b.dx-(last[0]-b.x)*b.dz
+      const side=Math.abs(old)>.31?old:v
+      const shift=((side<0?-1:1)*(b.w+.624)-v)*clamp((b.l+3.68-Math.abs(u))*.38,0,1)
+      const offset=move(p,-b.dz*shift,b.dx*shift)
+      if(dist(p,offset)>dist(p,target))target=offset
+    }
+    return target
+  }
+
+  function arm(p:P,dx:number,dz:number,limit:number,slope:number){
+    if(close.length){
+      for(let d=.24;d<limit;d+=.18){
+        const q:P=[p[0]+dx*d,p[1]+dz*d]
+        if(1.28+d*slope<2.667&&close.some(b=>clearance(q,b)<.133))return Math.max(.18,d-.16)
+      }
+    }
+    return limit
+  }
+  return {update,arm,pass,separate,fleet,obstacles}
+}

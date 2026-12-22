@@ -1,0 +1,247 @@
+import * as T from 'three'
+import {along,dist,type Frame,type P,random,type V} from './geometry'
+import {waterline,strand,fishWalk,landingPosts} from './landing'
+import {loadModel} from './models'
+import {type Mooring,moorings} from './mooring'
+import {Docks,beam} from './timbers'
+import {rod} from './moulding'
+import {timberBerths,woodQuay,eastQuay,nyboersBerths,approachBank} from './havenPlan'
+import {shipwright} from './vessel'
+import data from '../assets/workshop/boats.glb'
+import type catalogue from '../assets/workshop/boats.json'
+
+type Piece=keyof typeof catalogue
+const pieces={
+  box:['hyttefad'],
+  open:['livewell'],
+  skiff:['jolle'],
+  tender:['jolle','spar'],
+  dipping:['jolle','spar','slack'],
+  sailing:['jolle','spar','hoisted'],
+  lighter:['pram'],
+  laid:['jagt','stowed'],
+  coaster:['jagt','gaff'],
+  sloop:['jagt','gaff','squares'],
+  ketch:['jagt','galeas'],
+  brig:['jagt','brig'],
+  timber:['trader','poles'],
+  bark:['trader','tallship'],
+  drying:['jolle','spar','hoisted','jib']
+} as const satisfies Record<string,readonly Piece[]>
+type Rig=keyof typeof pieces
+type Berth={
+  parts:readonly Piece[]
+  origin:P
+  yaw:number
+  trim:T.Color
+  scale:T.Vector3
+  motion:T.Matrix4
+  phase:number
+  mass:number
+  lines:Mooring[]
+  near:number
+  range:number
+  fromEye:number
+}
+type Setting={reverse?:boolean; gap?:number; angle?:number; low?:boolean; rafts?:Berth}
+const paint=[0xc9a162,0x76513a,0xd7d1b3,0x586e66,0x924936,0x424e5b,0x926f48,0xb3924f]
+
+function berths(scene:T.Scene){
+  const wharf=new Docks(),bollards=new T.Group()
+  const rand=random(72115)
+  const ships:Berth[]=[]
+  function tie(quay:Frame,u:number,rig:Rig,length:number,ink:number,settings:Setting={}){
+    const {reverse=false,gap,angle=0,low=false,rafts}=settings
+    const parts=pieces[rig]
+    const bowIn=parts[0]==='trader'
+    const small=parts[0]==='jolle',large=parts[0]==='jagt'||parts[0]==='pram'||bowIn
+    const dir=reverse?-1:1
+    const ratio=length/(large?11.3:small?6.38:1.72)
+    const span=large?ratio**.72:ratio
+    const breadth=span*(large?1.967:small?1.1:.583)
+    const off=low?fishWalk.width:0
+    const out=bowIn?length*.521+1.156:gap??(breadth+(low?.48:large?.885:.99)+off)
+    const yaw=-Math.atan2(quay.dz,quay.dx)+(bowIn?Math.PI*.5:reverse?Math.PI:0)+angle
+    const ship:Berth={
+      parts,origin:quay.point(u,-out),yaw,trim:new T.Color(paint[ink]),
+      scale:new T.Vector3(ratio,large?ratio**.879:ratio,span),
+      motion:new T.Matrix4(),phase:rand()*Math.PI*2,
+      mass:(large?1.72:small?1:.663)*Math.sqrt(ratio),lines:[],
+      near:large?19+length*.97:small?18.4:10.4,
+      range:large?329:small?162:71,fromEye:0
+    }
+    for(const dirX of [-1,1]){
+      const head=dirX>0
+      const eye:V=bowIn?[4.412,1.296,dirX*1.013]:large?(head?[4.412,1.296,-dir*1.013]:[-4.614,1.466,-dir*1.298])
+        :small?(head?[2.864,.733,0]:[-2.833,.674,0]):[.662*dirX,.321,.023]
+      const alongBank=u+length*dir*dirX*(bowIn?.18:.535)
+      let end:V
+      if(low){
+        const best=landingPosts.reduce((a,b)=>Math.abs(a-alongBank)<Math.abs(b-alongBank)?a:b)
+        end=strand.pos(best,fishWalk.deck+.091,-fishWalk.width-.097)
+      }else if(rafts){
+        const opposed=dirX*(Math.cos(rafts.yaw-yaw)>0?1:-1)
+        const z=dir*(opposed===dirX?1:-1)
+        end=opposed>0?[4.413,1.298,z*1.013]:[-4.614,1.466,z*1.298]
+      }else{
+        const at=quay.pos(alongBank,.36,-.307)
+        end=at
+        const base=quay.pos(alongBank,-1.653,-.316)
+        beam(wharf.pine,0x5c4331,base,quay.pos(alongBank,.517,-.316),.197,.209,.017,quay)
+        wharf.iron.box(0x443a30,quay,alongBank,.442,-.314,.215,.067,.228)
+        let last=quay.pos(alongBank,.319,-.453)
+        for(let i=1;i<=27;i++){
+          const a=Math.PI*i/6
+          const radius=.116/Math.max(.814,Math.abs(Math.cos(a)),Math.abs(Math.sin(a)))
+          const knot=quay.pos(alongBank+radius*Math.sin(a),.319+i*.00348,-.316-radius*Math.cos(a))
+          rod(wharf.pine,0x927752,last,knot,.021,5)
+          last=knot
+        }
+      }
+      ship.lines.push({eye,end,aboard:rafts?.motion,
+        thickness:large?.023:small?.015:.012,slack:large?.22:small?.135:.061})
+    }
+    ships.push(ship)
+    return ship
+  }
+
+  // Gammel Strand. The partly lowered sail in Petersen's view is by the
+  // stairs towards the bridge. Leave the low platform free to walk on.
+  tie(along([-21.83,12.63],[-15.94,10.01]),3.2,'skiff',5.49,3)
+  tie(strand,10.74,'tender',7.44,2,{reverse:true,angle:.041})
+  tie(strand,21.98,'skiff',5.81,6,{low:true,angle:-.032})
+  tie(strand,26.7,'box',1.936,7,{low:true,angle:.094})
+  tie(strand,28.91,'open',1.613,6,{low:true,reverse:true})
+  tie(strand,31.12,'box',2.08,4,{low:true,angle:-.111})
+  tie(strand,36,'skiff',6.243,0,{low:true,reverse:true,angle:.026})
+  tie(strand,41.08,'box',1.734,1,{low:true,angle:-.182})
+  tie(strand,44.931,'open',1.73,2,{low:true,angle:-.034,reverse:true})
+  tie(strand,53.42,'dipping',7.41,3,{reverse:true,angle:.007})
+  tie(strand,63.84,'skiff',6.371,1,{angle:.061})
+  tie(strand,72.59,'tender',6.87,6,{reverse:true,angle:.031})
+  // From Hotel Royal, Neubourg's photograph shows a cluster of masts and
+  // diagonal spars on the near side of the bridge. Positions are inferred.
+  const bank=along([66.19,-26.25],[101.4,-14.2])
+  const first=tie(bank,8.493,'ketch',13.223,1,{gap:3.156,angle:-.005,reverse:true})
+  tie(bank,9.444,'laid',11.292,4,{gap:7.811,angle:.022,reverse:true,rafts:first})
+  tie(bank,22.314,'lighter',11.22,0,{gap:2.937,angle:.027})
+  tie(bank,32.807,'dipping',7.61,2,{reverse:true,angle:-.01})
+  const east=along([101.4,-14.2],[135.39,4.22])
+  tie(east,7.88,'laid',12.22,6,{reverse:true,angle:.009})
+  tie(east,21.14,'sailing',7.33,2,{reverse:true,angle:-.021})
+  const channel=along([135.39,4.22],[235.71,79.15])
+  tie(channel,11.125,'coaster',14.86,3,{angle:.024})
+  tie(channel,31.22,'ketch',13.37,7,{reverse:true})
+  tie(channel,57.46,'tender',7.19,1,{angle:.043})
+  tie(channel,76.96,'lighter',13.76,1,{reverse:true})
+  tie(channel,106.24,'skiff',6.12,3)
+
+  // The early photograph from Christiansborg shows a set of sails
+  // broadside at the corner and vessels lying bow to the warehouse.
+  const approach=approachBank
+  tie(approach,5.63,'tender',7.99,2,{angle:-.053})
+  tie(approach,18.16,'coaster',11.77,3,{reverse:true,angle:.023})
+  tie(approach,36.41,'ketch',14.13,0)
+  tie(approach,51.72,'laid',10.27,5,{reverse:true,angle:-.024})
+  tie(approach,66.318,'dipping',7.223,6,{angle:.014})
+  tie(approach,75.61,'tender',6.45,3,{reverse:true})
+  tie(along([304,169],[310,152]),8.394,'drying',9.892,0,{reverse:true,angle:-.016})
+  for(const [quay,list] of [[woodQuay,timberBerths],[eastQuay,nyboersBerths]] as const){
+    for(const {u,length,ink,angle} of list){
+      tie(quay,u,length>=19.8?'bark':'timber',length,ink,{angle})
+    }
+  }
+  // Small craft only in the stagnant Børsgrav behind the exchange.
+  const back=along([349,232],[441.63,264.9])
+  tie(back,6.11,'skiff',6.71,1,{angle:-.047})
+  tie(back,41.37,'tender',7.12,3,{reverse:true})
+  tie(back,93.31,'skiff',5.19,5)
+  const north=along([562,-377],[901.76,-237.68])
+  const south=along([820.33,-237.68],[552,-348])
+  tie(north,19,'sloop',12,2,{reverse:true})
+  tie(north,48,'coaster',16.12,1)
+  tie(north,103,'sailing',8.557,3,{reverse:true})
+  tie(north,137,'ketch',19,0)
+  tie(north,213,'coaster',14,2,{reverse:true})
+  tie(north,295,'brig',21,3)
+  tie(south,53,'sloop',17,1)
+  tie(south,149,'ketch',13,3,{reverse:true})
+  tie(south,214,'tender',8.19,0)
+
+  const stores=along([911.94,-450.56],[963.47,-578.26])
+  const tollHouse=along([1016.35,-714.83],[1094.91,-908.68])
+  tie(stores,32,'brig',24,0)
+  tie(stores,78,'sloop',16,3,{reverse:true})
+  tie(along([963.47,-578.26],[1001.93,-675.11]),24,'brig',27,2,{reverse:true})
+  tie(tollHouse,51,'ketch',20,1)
+  tie(tollHouse,125,'brig',25,2)
+  wharf.finish(bollards)
+  scene.add(bollards)
+  return ships
+}
+
+const stock=new Map<string,T.BufferGeometry>()
+export async function buildBoats(){
+  const source=await loadModel(data)
+  source.traverse(o=>{if(o instanceof T.Mesh)stock.set(o.name,o.geometry)})
+}
+
+export function harbour(scene:T.Scene){
+  const ships=berths(scene)
+  const t={value:0}
+  const finish=shipwright(t)
+  const lines=moorings(scene,ships.length*2,finish)
+  function batch(name:string,count:number,shadow=false){
+    const mesh=new T.InstancedMesh(stock.get(name)!,finish,count)
+    mesh.name=name
+    mesh.castShadow=mesh.receiveShadow=true
+    if(shadow)mesh.layers.set(1)
+    else mesh.userData.moored=true
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    scene.add(mesh)
+    mesh.count=0
+    return mesh
+  }
+  const sets=new Map<Piece,[T.InstancedMesh,T.InstancedMesh,T.InstancedMesh]>()
+  const total=new Map<Piece,number>()
+  for(const s of ships)for(const p of s.parts)total.set(p,1+(total.get(p)??0))
+  for(const [p,n] of total)sets.set(p,[batch(p,n),batch(p+'_far',n),batch(p+'_far',n,true)])
+  const pos=new T.Vector3()
+  const rotation=new T.Euler(0,0,0,'YXZ')
+  const dir=new T.Quaternion()
+  return (time:number,eye:P)=>{
+    t.value=time
+    for(const pair of sets.values())for(const batch of pair)batch.count=0
+    for(const s of ships){
+      s.fromEye=dist(s.origin,eye)
+      if(s.fromEye>s.range)continue
+      const {mass:m,origin:[x,z],yaw,phase}=s
+      const heave=time*1.515/Math.sqrt(m)+.71*phase
+      const wind=time*.743/m+phase
+      pos.set(x+.063*Math.sin(wind),waterline+(.017*Math.sin(heave)+.011*Math.cos(.64*time-z*.5))/m,
+        z+.038*Math.cos(wind*.82))
+      rotation.set(.028*Math.sin(heave*.945)/m,yaw+.011*Math.sin(wind)/m,.009*Math.cos(heave*.823)/m)
+      s.motion.compose(pos,dir.setFromEuler(rotation),s.scale)
+      const lod=s.fromEye<s.near?0:1
+      for(const p of s.parts){
+        // The small moving shadow pass needs a continuous silhouette,
+        // including the rigging, but never the planking or deck fittings.
+        const pieces=sets.get(p)!
+        const mesh=pieces[lod]
+        const cast=pieces[2]
+        if(s.fromEye<49+9*s.scale.x)cast.setMatrixAt(cast.count++,s.motion)
+        mesh.setMatrixAt(mesh.count,s.motion)
+        mesh.setColorAt(mesh.count++,s.trim)
+      }
+    }
+    for(const s of ships)if(s.fromEye<67)for(const m of s.lines)lines.add(m,s.motion)
+    lines.finish()
+    for(const pair of sets.values())for(const mesh of pair){
+      mesh.visible=mesh.count>0
+      if(!mesh.visible)continue
+      mesh.instanceMatrix.needsUpdate=true
+      if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
+      mesh.computeBoundingSphere()
+    }
+  }
+}

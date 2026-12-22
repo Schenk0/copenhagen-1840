@@ -1,0 +1,229 @@
+import * as T from 'three'
+import {loadModel} from './models'
+import {clamp} from './geometry'
+import {textiles} from './textiles'
+import assets from '../assets/cast/residents.glb'
+
+type Joint={bone:T.Bone;position:T.Vector3;index:number}
+export function armature(){
+  const bones:T.Bone[]=[]
+  function joint(parent:Joint|null,x:number,y:number,z:number){
+    const bone=new T.Bone()
+    const position=new T.Vector3(x,y,z)
+    bone.position.copy(position)
+    if(parent){
+      bone.position.sub(parent.position)
+      parent.bone.add(bone)
+    }
+    const index=bones.length
+    bones.push(bone)
+    return {bone,position,index}
+  }
+  const pelvis=joint(null,0,.937,-.011)
+  const spine=joint(pelvis,0,1.077,-.003)
+  const chest=joint(spine,0,1.281,0)
+  const head=joint(chest,0,1.544,.009)
+  const lids=joint(head,0,1.633,.081)
+  const jaw=joint(head,0,1.575,.022)
+  const bag=joint(pelvis,0,1.047,-.134)
+  const sides=[-1,1].map(s=>{
+    const shoulder=joint(chest,s*.192,1.426,.003)
+    const elbow=joint(shoulder,s*.244,1.125,-.027)
+    const hand=joint(elbow,s*.254,.864,.047)
+    const knuckle=joint(hand,s*.251,.776,.038)
+    const tips=joint(knuckle,s*.238,.74,.038)
+    const parcel=joint(hand,s*.253,.766,.04)
+    const hip=joint(pelvis,s*.092,.937,-.011)
+    const knee=joint(hip,s*.1,.508,.024)
+    const shoe=joint(knee,s*.1,.093,-.012)
+    const hem=joint(pelvis,s*.098,.971,-.012)
+    const train=joint(pelvis,s*.102,.936,-.014)
+    return {s,shoulder,elbow,hand,knuckle,tips,parcel,hip,knee,shoe,hem,train}
+  })
+  return {bones,pelvis,spine,chest,head,lids,jaw,bag,sides}
+}
+
+const {pelvis,spine,chest,head,lids,jaw,bag,sides}=armature()
+const ramp=(x:number,a:number,b:number)=>{
+  const t=clamp((x-a)/(b-a),0,1)
+  return t*t*(3-2*t)
+}
+
+// Fit the same bones to each detail level. Blend continuously between
+// sections of the sleeve and across the pleats at the centre of a skirt.
+function tailor(g:T.BufferGeometry){
+  const pos=g.getAttribute('position')
+  const code=g.getAttribute('uv1')
+  const indices=new Uint8Array(pos.count*4)
+  const influence=new Float32Array(pos.count*4)
+  for(let i=0;i<pos.count;i++){
+    const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
+    const side=sides[Number(x>=0)]
+    const {elbow,hand,hip,knee,shoulder,shoe,parcel}=side
+    const part=Math.floor(code.getX(i)*32)
+    let k=i*4
+    function add(joint:Joint,weight:number){
+      if(weight<=0)return
+      indices[k]=joint.index
+      influence[k++]=weight
+    }
+    function pair(a:Joint,b:Joint,t:number){
+      add(a,1-t)
+      add(b,t)
+    }
+    function body(){
+      if(y<1.126)pair(pelvis,spine,ramp(y,1.011,1.157))
+      else pair(spine,chest,ramp(y,1.123,1.328))
+    }
+    switch(part){
+      case 1: {
+        const eye=Math.hypot((Math.abs(x)-.03)*.55,y-1.634)
+        if(eye<.015&&z>.078)pair(head,lids,1-ramp(eye,.007,.015))
+        else if(y<1.581&&z>.045)pair(jaw,head,ramp(y,1.55,1.581))
+        else add(head,1)
+        break
+      }
+      case 13:add(lids,1);break
+      case 14:add(pelvis,1);break
+      case 2:pair(chest,head,ramp(y,1.486,1.587));break
+      case 3:{
+        if(y>1.347)pair(shoulder,chest,ramp(y,1.389,1.473)*ramp(Math.abs(x),.229,.133))
+        else if(y>1.026)pair(elbow,shoulder,ramp(y,1.041,1.214))
+        else pair(hand,elbow,ramp(y,.822,.917))
+        break
+      }
+      case 4:{
+        if(y>.797)pair(hand,elbow,ramp(y,.863,.907))
+        else{
+          const curl=ramp(y,.791,.756)*ramp(z,.101,.074)
+          const tips=ramp(y,.758,.721)
+          add(hand,1-curl)
+          add(side.knuckle,curl*(1-tips))
+          add(side.tips,curl*tips)
+        }
+        break
+      }
+      case 5:{
+        if(y>.71)pair(hip,pelvis,ramp(y,.749,.941)**.81*ramp(Math.abs(x),0,.072)+ramp(Math.abs(x),.072,0)*ramp(y,.765,.832))
+        else if(y>.25)pair(knee,hip,ramp(y,.431,.594))
+        else pair(shoe,knee,ramp(y,.064,.186))
+        break
+      }
+      case 6:add(shoe,1);break
+      case 7:
+      case 8:{
+        const edge=ramp(y,.993,.72)
+        if(!edge){body();break}
+        const right=ramp(x,-.108,.108)
+        const front=ramp(z,-.158,-.03)
+        add(pelvis,1-edge)
+        add(sides[0].train,(1-right)*(1-front)*edge)
+        add(sides[1].train,right*(1-front)*edge)
+        // The two folds meet along a single rear vent.
+        add((x<0?sides[0]:sides[1]).hem,front*edge)
+        break
+      }
+      case 9:add(chest,1);break
+      case 10:{
+        if(z<-.12&&y<1.087)pair(bag,pelvis,ramp(y,.991,1.075))
+        else body()
+        break
+      }
+      case 11:add(parcel,1);break
+      default:body()
+    }
+  }
+  g.setAttribute('skinIndex',new T.BufferAttribute(indices,4))
+  g.setAttribute('skinWeight',new T.BufferAttribute(influence,4))
+  return g
+}
+
+const pieces=new Map<string,T.BufferGeometry>()
+const material=textiles()
+export async function makeCostumes(){
+  const source=await loadModel(assets)
+  source.traverse(o=>{
+    if(o instanceof T.Mesh)pieces.set(o.name,o.geometry)
+  })
+}
+
+// Give different households their own combinations of wool and cotton.
+// Only the colour stream changes. All versions share the expensive buffers.
+const dyes=[
+  [0x514330,0x71412d,0x463c34,0xd1b795,0x4c4843],
+  [0x413b36,0x575041,0x53472d,0xb7ad8a,0x322c25],
+  [0x284944,0x6a432f,0x383735,0xb8a084,0x443934],
+  [0x534b47,0x5c4836,0x74654d,0x403031,0x523025],
+  [0x43332a,0x665545,0x433b37,0x745833,0x483a31],
+  [0x201e1c,0x473b30,0x2d3136,0x354448,0x37302a],
+  [0x5f3236,0xc3b89e,0x5b3939,0xc0ad89,0x514233],
+  [0x38483a,0xb3987b,0x51433b,0x77412b,0xd8c6a9],
+  [0x51544a,0x9f7756,0x573828,0xbb976a,0x684338],
+  [0x293d49,0x9e8c74,0x393e3d,0xb49b66,0xe3c7a2],
+  [0x554331,0xb9a894,0x55402a,0xbfae98,0x60403c],
+  [0x323d50,0x92867a,0x383635,0xc39e71,0xe4cba3],
+]
+const dyed=new Map<string,T.BufferGeometry>()
+function tint(source:T.BufferGeometry,palette:number[]){
+  const col=source.getAttribute('color')
+  const ids=source.getAttribute('uv1')
+  const g=new T.BufferGeometry()
+  const rgb=new Uint8Array(col.count*3)
+  for(let i=0;i<col.count;i++){
+    const slot=Math.floor(ids.getY(i)*128)%10
+    const dye=palette[slot-1]
+    const r=col.getX(i),v=col.getY(i),b=col.getZ(i)
+    const t=clamp(.414+(r+v+b)*.647,.668,1.17)
+    rgb[i*3]=dye?Math.min(255,(dye>>16)*t):r*255
+    rgb[i*3+1]=dye?Math.min(255,(dye>>8&255)*t):v*255
+    rgb[i*3+2]=dye?Math.min(255,(dye&255)*t):b*255
+  }
+  g.setIndex(source.index)
+  Object.assign(g.attributes,source.attributes)
+  g.setAttribute('color',new T.BufferAttribute(rgb,3,true))
+  return g
+}
+
+function garment(id:number,detail:string,variant:number){
+  const name='person'+id+detail
+  const mesh=pieces.get(name)
+  if(!mesh)throw new Error('Missing resident '+name)
+  if(!mesh.hasAttribute('skinIndex'))tailor(mesh)
+  if(!variant)return mesh
+  const key=name+'_'+variant
+  if(!dyed.has(key)){
+    const index=id<6?(id+variant-1)%6:6+(id-6+variant-1)%6
+    dyed.set(key,tint(mesh,dyes[index]))
+  }
+  return dyed.get(key)!
+}
+
+export function dressed(id:number,variant=0){
+  const pose=armature()
+  const actor=new T.SkinnedMesh(garment(id,'_far',variant),material)
+  actor.name='Copenhagen resident '+id
+  actor.add(pose.pelvis.bone)
+  actor.bind(new T.Skeleton(pose.bones))
+  // Only the silhouette is used by the moving shadow map. Reuse the
+  // exact bone transforms but omit the face, weave and fine trimmings.
+  const shade=new T.SkinnedMesh(actor.geometry,material)
+  shade.layers.set(1)
+  shade.name='Resident shadow'
+  shade.bind(actor.skeleton,actor.bindMatrix)
+  shade.castShadow=true
+  actor.add(shade)
+  actor.receiveShadow=true
+  actor.boundingSphere=new T.Sphere(new T.Vector3(0,.965,0),1.25)
+  shade.boundingSphere=actor.boundingSphere
+  let current='_far'
+  function detail(distance:number){
+    shade.visible=distance<37
+    const level=distance<6.4?'':distance<22?'_mid':'_far'
+    if(level!==current){
+      actor.geometry=garment(id,level,variant)
+      shade.geometry=garment(id,level===''?'_mid':'_far',0)
+      current=level
+    }
+  }
+  return {actor,pose,detail}
+}

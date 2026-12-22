@@ -1,0 +1,262 @@
+import {arcadeLevel} from './bankPlan'
+import {rampLevel,hallLevel,exchangeAxis} from './boursePlan'
+import {landing,walkSides} from './landing'
+import {custom,precincts} from './courts'
+import plots from '../data/plots.json'
+import sites from '../data/landmarks.json'
+import land from '../data/waters.json'
+import { type P, clamp, dist } from './geometry'
+
+const omit = new Set(sites.flatMap((s) => s.omit))
+export const houses = (plots as [string, P[]][]).filter(([id]) => !omit.has(id))
+  .map(([key,p],seed)=>[key,p,seed] as const)
+  .filter(([id])=>!custom.has(id))
+
+export const civic = sites as { name: string; x: number; z: number; omit: string[]; footprints: P[][] }[]
+export const landmarks=[...civic,...precincts]
+export const { water, bridges, green, ridges } = land as {
+  water: P[][]
+  bridges: [number, number, number, number, number][]
+  green: P[][]
+  ridges: P[][]
+}
+
+// Approximate centre line of the walk.geojson sketch in metres, with a
+// short approach from the south end of the square to the first stop.
+export const route: P[] = [
+  [-208.11, -214],
+  [-202, -231],
+  [-175, -245],
+  [-156, -264],
+  [-94, -350],
+  [-66, -340],
+  [-35, -322],
+  [-15, -298],
+  [5, -265],
+  [26, -224],
+  [51, -164],
+  [9, -145],
+  [51, -164],
+  [68, -124],
+  [83, -67],
+  [62, -33],
+  [26, -25],
+  [-17, -11],
+  [-57, 7],
+  [-94, 29],
+]
+export const stops: { name: string; pos: P; angle: number; detail: string }[] = [
+  {
+    name: 'Ulfeldts Plads',
+    pos: route[0],
+    angle: 0.384,
+    detail:
+      'Look past the traders’ huts to the stone pillar. A daguerreotype attributed to Peter Faber shows this square in 1840. His family kept a locksmith’s workshop here. The square spans about 39 m across the walk. The 29 huts follow a count from 1842. The layout and open shutters are conjectural.',
+  },
+  {
+    name: 'Løvstræde',
+    pos: [-119, -314],
+    angle: 0.56,
+    detail:
+      'Look left for the brewery at Frimands 123. The property lines were roughly 7½ m apart across the street here. The post yard opposite had a narrow exit. Both yards can be explored on foot. Their gates are reconstructions. The February census lists 22 people in three households here.',
+  },
+  {
+    name: 'Amagertorv',
+    pos: route[11],
+    angle: 1.99,
+    detail:
+      'This is the western detour on the walk. Turn back towards the wide market square left by the rebuilding after the fire of 1795.',
+  },
+  {
+    name: 'Højbro Plads',
+    pos: [77, -89],
+    angle: 3.484,
+    detail:
+      'Wednesday was a market day for growers from Amager. Look for their carts and baskets on the way down to the canal. The two water pumps and the traders around them draw on Sally Henriques’ painting from 1844.',
+  },
+  {
+    name: 'Gammel Strand',
+    pos: route[19],
+    angle: -0.13,
+    detail:
+      'An auction at Strand 16 was advertised for nine this morning. Printed muslins, lace and silk gloves were among the goods listed on 5 June.',
+  },
+  {
+    name:'Børsen',
+    pos:exchangeAxis.point(-80.874,.137),
+    angle:Math.atan2(exchangeAxis.dx,-exchangeAxis.dz),
+    detail:'Take the ramp and walk through the exchange. People used this shortcut to Christianshavn often enough for the merchants to complain about it in 1833. Inside, keep left for the passage or turn right for the auction room.'
+  },
+]
+export const distances = [0]
+for (let i = 1; i < route.length; i++) distances.push(distances[i - 1] + dist(route[i - 1], route[i]))
+export const length = distances.at(-1)!
+export function onWalk(d: number): P {
+  d = clamp(d, 0, length)
+  const i = Math.max(
+    1,
+    distances.findIndex((x) => x >= d)
+  )
+  const a = route[i - 1],
+    b = route[i],
+    l = distances[i] - distances[i - 1]
+  const u = (d - distances[i - 1]) / l
+  return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]
+}
+
+// Sample a short tangent across each bend so the lateral offset turns gradually.
+// Use the same collision sweep as the player to steer round stoops and stalls.
+export function pedestrian(d: number, side: number): P {
+  const centre = onWalk(d)
+  const [x, z] = onWalk(d - 1.6),
+    [u, v] = onWalk(d + 1.6)
+  return move(centre, ((z - v) * side) / 3.2, ((u - x) * side) / 3.2)
+}
+
+const cells = new Map<string, Edge[]>()
+type Edge = { a: P; b: P; kind: 'shore' | 'wall' | 'rail' | 'building' }
+const cell = (x: number) => Math.floor(x / 12)
+function edge(a: P, b: P, kind: Edge['kind']) {
+  const e = { a, b, kind }
+  for (let i = cell(Math.min(a[0], b[0]) - 1); i <= cell(Math.max(a[0], b[0]) + 1); i++) {
+    for (let j = cell(Math.min(a[1], b[1]) - 1); j <= cell(Math.max(a[1], b[1]) + 1); j++) {
+      const k = i + ',' + j
+      if (!cells.has(k)) cells.set(k, [])
+      cells.get(k)!.push(e)
+    }
+  }
+}
+export function barrier(p: P[], kind: Edge['kind'] = 'wall') {
+  for (let i = 0; i < p.length; i++) edge(p[i], p[(i + 1) % p.length], kind)
+}
+export const obstacles: P[][] = []
+export function prop(p: P[]) {
+  barrier(p)
+  obstacles.push(p)
+}
+for (const [, p] of houses) barrier(p,'building')
+for (const l of landmarks) for (const p of l.footprints) barrier(p,'building')
+for (const p of water) barrier(p, 'shore')
+for(const side of walkSides) barrier(side,'rail')
+const nearby = ([x, z]: P) => cells.get(cell(x) + ',' + cell(z)) ?? []
+export function inside([x, z]: P, p: P[]) {
+  let yes = false
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const [a, b] = p[i],
+      [u, v] = p[j]
+    if (b > z !== v > z && x < ((u - a) * (z - b)) / (v - b) + a) yes = !yes
+  }
+  return yes
+}
+export function projection([x, z]: P, [a, b]: P, [u, v]: P) {
+  const dx = u - a,
+    dz = v - b
+  return clamp(((x - a) * dx + (z - b) * dz) / (dx * dx + dz * dz || 1), 0, 1)
+}
+export function nearest(p: P, a: P, b: P): P {
+  const t = projection(p, a, b)
+  return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]
+}
+export function bridge([x, z]: P) {
+  return bridges.some(([a, b, u, v, w]) => {
+    const d = Math.hypot(u - a, v - b),
+      s = ((x - a) * (u - a) + (z - b) * (v - b)) / d
+    return s > -0.65 && s < d + 0.65 && Math.abs((x - a) * (v - b) - (z - b) * (u - a)) < d * (w / 2 - 0.14)
+  })
+}
+export function footing(p:P){
+  const low=landing(p)
+  if(low)return low.height
+  const ramp=rampLevel(p)??hallLevel(p)??arcadeLevel(p)
+  if(ramp!==undefined)return ramp
+  const [x,z]=p
+  for(const [a,b,u,v,w] of bridges){
+    const l=Math.hypot(u-a,v-b)
+    const s=((x-a)*(u-a)+(z-b)*(v-b))/l
+    if(s<0||s>l||Math.abs((x-a)*(v-b)-(z-b)*(u-a))>l*w*.5)continue
+    return a===bridges[0][0]?highDeck(s,l):.109
+  }
+  return 0
+}
+
+export function highDeck(s:number,l:number){
+  return .048+1.624*clamp((Math.min(s,l-s)-.41)/(l*.5-1.6),0,1)
+}
+const bounds = { west: -1080, east: 2110, north: -1970, south: 1010 }
+export function open(p: P) {
+  return (
+    p[0] > bounds.west &&
+    p[0] < bounds.east &&
+    p[1] > bounds.north &&
+    p[1] < bounds.south &&
+    (bridge(p) || !!landing(p) || !water.some((poly) => inside(p, poly))) &&
+    !houses.some(([, poly]) => inside(p, poly)) &&
+    !landmarks.some((l) => l.footprints.some((poly) => inside(p, poly))) &&
+    !obstacles.some((poly) => inside(p, poly)) &&
+    nearby(p).every((e) => dist(p, nearest(p, e.a, e.b)) > 0.45 || (e.kind === 'shore' && (bridge(p)||!!landing(p))))
+  )
+}
+// Sweep in short steps so sprinting still respects thin quays and oblique walls.
+export function move(p: P, dx: number, dz: number): P {
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.18))
+  for (let j = 0; j < n; j++) {
+    const q: P = [
+      clamp(p[0] + dx / n, bounds.west, bounds.east),
+      clamp(p[1] + dz / n, bounds.north, bounds.south),
+    ]
+    for (let i = 0; i < 2; i++)
+      for (const e of nearby(q)) {
+        if (e.kind === 'shore' && (bridge(q)||landing(q))) continue
+        const b = nearest(q, e.a, e.b),
+          d = dist(q, b)
+        if (d < 0.38 && d > 0) {
+          q[0] = b[0] + ((q[0] - b[0]) * 0.38) / d
+          q[1] = b[1] + ((q[1] - b[1]) * 0.38) / d
+        }
+      }
+    p = q
+  }
+  return p
+}
+// Doorways let a walker through but can still intercept a high camera.
+const lintels:{area:P[];height:number}[]=[]
+export function overheadGate(area:P[],height:number){
+  lintels.push({area,height})
+}
+export function boom(p: P, dx: number, dz: number, len: number, slope=0) {
+  const low=landing(p)
+  const ground=footing(p)
+  for (let i = 0.18; i < len; i += 0.17) {
+    const q: P = [p[0] + dx * i, p[1] + dz * i]
+    const y=ground+1.28+slope*i
+    if(y<(rampLevel(q)??hallLevel(q)??0)+.17)return Math.max(.18,i-.21)
+    if(low && y<.22 && y<(landing(q)?.height??0)+.18)return Math.max(.18,i-.21)
+    if(y>2.3&&lintels.some(({height,area})=>y+.18>=height&&inside(q,area)))return Math.max(.18,i-.21)
+    if (nearby(q).some((e) => (e.kind === 'wall'||e.kind==='building') && dist(q, nearest(q, e.a, e.b)) < 0.24))
+      return Math.max(0.18, i - 0.16)
+  }
+  return len
+}
+
+// Distance along a unit ray to the first masonry wall. Ignore low
+// street furniture, quay edges and the openings under carriage arches.
+export function wallDistance([x,z]:P,dx:number,dz:number,limit:number){
+  const u=x+limit*dx,v=z+limit*dz
+  for(let i=cell(Math.min(x,u));i<=cell(Math.max(x,u));i++){
+    for(let j=cell(Math.min(z,v));j<=cell(Math.max(z,v));j++){
+      const list=cells.get(i+','+j)
+      if(!list)continue
+      for(const {a,b,kind} of list){
+        if(kind!=='building')continue
+        const ex=b[0]-a[0],ez=b[1]-a[1],den=dx*ez-dz*ex
+        if(Math.abs(den)<.00001)continue
+        const ax=a[0]-x,az=a[1]-z
+        const fraction=(ax*dz-az*dx)/den
+        if(fraction<0||fraction>1)continue
+        const t=(ax*ez-az*ex)/den
+        if(t>0&&t<limit)limit=t
+      }
+    }
+  }
+  return limit
+}

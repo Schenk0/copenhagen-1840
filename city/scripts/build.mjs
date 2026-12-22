@@ -1,0 +1,24 @@
+import { build } from 'esbuild'
+import { readFile, mkdir, writeFile } from 'node:fs/promises'
+
+const file = (path) => readFile(path, 'utf8')
+const result = await build({
+  entryPoints: ['src/main.ts'],
+  loader: { '.ttf': 'binary', '.bin': 'binary', '.glb': 'binary', '.hdr': 'binary', '.wav': 'binary', '.mp3': 'binary', '.jpg': 'dataurl', '.png': 'dataurl', '.webp': 'dataurl' },
+  bundle: true,
+  minify: true,
+  legalComments: 'inline',
+  format: 'iife',
+  target: 'es2022',
+  write: false,
+})
+const licenses = await Promise.all(['three', 'earcut'].map((lib) => file('node_modules/' + lib + '/LICENSE')))
+licenses.push(await file('assets/workshop/MESHOPT-LICENSE.md'),await file('assets/papers/OFL.txt'),await file('assets/papers/OFL-HerrVonMuellerhoff.txt'))
+const script = result.outputFiles[0].text.replaceAll(/<\/script/gi, '<\\/script')
+let page = (await file('index.html')).replace('/* BUNDLE */', () => script)
+for (const name of ['1840-Faber', '1844-Henriques', '1839-Petersen', '1840-Neubourg']) {
+  const jpg = await readFile('../research/views/' + name + '.jpg')
+  page = page.replace(name + '.jpg', 'data:image/jpeg;base64,' + jpg.toString('base64'))
+}
+await mkdir('dist', { recursive: true })
+await writeFile('dist/Copenhagen-1840.html', page + '\n<!--\n' + licenses.join('\n') + '\n-->')
