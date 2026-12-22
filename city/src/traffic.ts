@@ -3,7 +3,7 @@ import { lanes } from './lanes'
 import * as T from 'three'
 import {along, type P} from './geometry'
 import {court,yard,brew,post,precincts} from './courts'
-import {houses, route} from './world'
+import {houses, route,cornerStreets} from './world'
 
 // Indicative cart routes. Traffic spreads at market entrances and narrows
 // along the street. These are wear patterns, independent of the guided walk.
@@ -12,7 +12,7 @@ const tracks:P[][]=[
   [court(19,-4.7),court(13.71,-1.34),court(13.27,8.52),court(13.59,18),court(13.08,32),court(13.08,41.02),court(7.658,45.83),court(-7,40.873),court(-26.1,40.912),[-119,-314]],
   [yard(6,-2.61),yard(10.27,-.274),yard(10.781,9.58),yard(10.001,16.9),yard(9.262,25.543)],
 
-  [[-214,-202],...route.slice(0,11),...route.slice(13,16),[66,-20],[78,9]],
+  [[-214,-202],...route.slice(0,12),...route.slice(14,17),[66,-20],[78,9]],
   [[-219,-206],[-203,-239],[-177,-262],[-143,-300]],
   [[-227,-220],[-200,-221],[-183,-228],[-168,-253]],
   [[-99,-358],[-87,-347],[-68,-342],[-32,-320],[6,-266],[38,-196],[61,-148],[83,-77],[78,-56]],
@@ -54,7 +54,7 @@ export function roadUse(){
     }
     return paths
   })
-  const edges=houses.map(([, [a,b]])=>({a,b,gutter:true}))
+  const edges=houses.flatMap(([, p])=>[0,...(cornerStreets.get(p)??[])].map(i=>({a:p[i],b:p[(i+1)%p.length],gutter:true})))
   for(const s of [-1,1]){
     edges.push({a:exchangeAxis.point(-63*s,9.5*s),b:exchangeAxis.point(63*s,9.5*s),gutter:true})
   }

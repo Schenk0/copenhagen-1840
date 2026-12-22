@@ -27,8 +27,8 @@ const shape=`
   vec2 beds(vec2 world) {
     return world+.15*sin(.65*world.yx+.21*world)+.041*cos(2.1*world.yx-.41*world);
   }
-  vec2 small(vec2 bed){return mat2(.376,.243,-.243,.376)*bed;}
-  vec2 large(vec2 bed){return mat2(.257,-.146,.146,.257)*bed;}
+  vec2 small(vec2 bed){return mat2(.443,.286,-.286,.443)*bed;}
+  vec2 large(vec2 bed){return mat2(.285,-.162,.162,.285)*bed;}
   vec2 sections(vec2 p,vec3 wear) {
     float q=textureLod(deep,p*.019,4.7).r;
     float r=textureLod(deep,p*.031,5.3).g;
@@ -47,8 +47,8 @@ const shape=`
   }
   float bedHeight(float relief,float terrain,float track) {
     float rut=.49+track*.44;
-    float bed=(terrain*.054-.006*track);
-    float bump=.067*(relief-.65);
+    float bed=(terrain*.059-.008*track);
+    float bump=.047*(relief-.636);
     return clamp(bed+max(bump,-.027-rut*.008),-.055,.012);
   }`
 
@@ -120,34 +120,36 @@ surface.onBeforeCompile=(shader)=>{
       float rut=use.r*smoothstep(.25,.62,dirt+.163*grain);
       float buildup=textureLod(deep,p*.192,3.36).g;
       float stain=smoothstep(.193,.664,.429*broad+.33*buildup+.24*grain);
-      float loose=.418*stain+1.23*(grain-.523)+.34*(buildup-.42)-.728*(relief-.43)
-          +.339*rut+.217*use.b+.354*use.g+1.392*(dirt-.536);
-      float mud=smoothstep(.101,.451,loose);
+      float loose=.437*stain+.973*(grain-.523)+.28*(buildup-.42)-.605*(relief-.426)
+          +.304*rut+.166*use.b+.374*use.g+1.102*(dirt-.536);
+      float mud=smoothstep(.044,.478,loose);
       float moisture=-section.y+.175*use.b+.118*use.g+.116*rut+.21*smoothstep(-1.85,0.,bank);
-      float damp=smoothstep(-.046,.162,moisture+.195*(grain-.56));
+      float damp=smoothstep(.014,.181,moisture+.124*(grain-.56));
       float waterline=moisture-.226*(relief-.41)+.034*(grain-.568);
-      float wet=smoothstep(.176,.207,waterline);
-      vec3 a=texture2D(rocks,sampleA).rgb*vec3(.417,.587,.974);
-      vec3 b=texture2D(stones,sampleB).rgb*vec3(3.43,3.82,4.82);
+      float wet=smoothstep(.207,.237,waterline);
+      vec3 a=texture2D(rocks,sampleA).rgb*vec3(.454,.546,.749);
+      vec3 b=texture2D(stones,sampleB).rgb*vec3(3.23,3.44,3.65);
       vec3 cobble=mix(a,b,f);
-      cobble=mix(vec3(dot(cobble,vec3(.31,.56,.13))),cobble,.627);
+      cobble=mix(vec3(dot(cobble,vec3(.31,.56,.13))),cobble,.63);
       float ao=mix(texture2D(deep,sampleA).b,.577+.402*crown,f);
-      vec3 soil=pow(max(vec3(.001),soilData.b+vec3(.072,0.,-.068)),vec3(2.2));
-      vec3 grit=vec3(.087,.054,.03)*(.371+grain)+soil*.75;
-      vec3 body=mix(cobble*(.724+.42*crown)*ao,grit,mud);
-      body*=mix(vec3(1.09,1.076,1.04),vec3(.463,.425,.416),damp);
-      body*=.776+.316*grain+.51*(broad-.5)-.113*use.r-.144*rut-.382*use.g;
-      body*=mix(vec3(.702,.634,.57),vec3(1.24,1.21,1.19),smoothstep(.372,.716,dirt));
+      vec3 soil=pow(max(vec3(.001),soilData.b+vec3(.047,0.,-.048)),vec3(2.2));
+      vec3 grit=vec3(.092,.074,.056)*(.371+grain)+soil*.727;
+      // Earth raised between the stones coats their sides below the crowns.
+      vec3 dust=mix(cobble,grit,.42-.273*crown);
+      vec3 body=mix(dust*(.78+.303*crown)*ao,grit,mud);
+      body*=mix(vec3(1.09,1.076,1.04),vec3(.48,.443,.403),damp);
+      body*=.832+.244*grain+.326*(broad-.5)-.116*use.r-.097*rut-.383*use.g;
+      body*=mix(vec3(.81,.784,.737),vec3(1.176,1.172,1.17),smoothstep(.372,.716,dirt));
       diffuseColor.rgb*=max(vec3(.006),body);
     `)
     .replace('#include <roughnessmap_fragment>',`
-      float polish=clamp(crown*(.443+.319*use.r)+damp*.65,0.,1.);
-      float roughnessFactor=mix(clamp(.936-.49*polish-.141*grain+.069*mud,.216,.96),.102,wet);
+      float polish=clamp(crown*(.328+.413*use.r)+damp*.52,0.,1.);
+      float roughnessFactor=mix(clamp(.972-.46*polish-.124*grain+.034*mud,.34,.96),.132,wet);
     `)
     .replace('#include <normal_fragment_maps>',`
       vec2 n1=mat2(.869,.494,-.494,.869)*tilt(rocksN,sampleA);
       vec2 n2=mat2(.84,-.543,.543,.84)*tilt(stonesN,sampleB);
-      vec2 slope=mix(mix(n1*1.393,n2*1.28,f),(soilData.rg*2.-1.)*.88,mud*.739);
+      vec2 slope=mix(mix(n1*1.256,n2*.98,f),(soilData.rg*2.-1.)*.895,mud*.81);
       slope=mix(slope,(soilData.xy-.5)*.069,wet);
       normal=normalize(mat3(viewMatrix)*vec3(slope.x,1.,slope.y));
     `)
@@ -156,8 +158,8 @@ surface.onBeforeCompile=(shader)=>{
       float shade=texture2D(roadMask,local+.5).a;
       shade=mix(shade,1.,smoothstep(.331,.49,max(abs(local.x),abs(local.y))));
       reflectedLight.indirectDiffuse*=(.734+.263*crown)*shade;
-      float clean=mix(.28,.984,crown*(1.-mud))+.224*damp;
-      reflectedLight.indirectSpecular*=mix(clean*shade,1.03,wet);
+      float clean=mix(.203,.654,crown*(1.-mud))+.164*damp;
+      reflectedLight.indirectSpecular*=mix(clean*shade,.853,wet);
       reflectedLight.directSpecular*=mix(clean,1.,wet);
     `)
 }

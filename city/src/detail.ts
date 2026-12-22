@@ -1,3 +1,5 @@
+import { roofline } from './attics'
+import { lights, windowWidth } from './facade'
 import * as T from 'three'
 import { along, Batch, type Frame } from './geometry'
 import { course, raised,rod } from './moulding'
@@ -94,14 +96,16 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
   const {face,seed,w,h,base,bays,bw,floors,sash,edge,door,join,shutter,hasBay,portico,kind,key}=front
   const {pos}=face
   const storey=(h-base)/floors
-  const half=Math.min(.74,bw*.269)
+  const half=windowWidth(bw)
   spout(iron,front)
-  fixtures(wood,iron,ashlar,front)
-  course(ashlar,edge,face,-.022,w+.022,h,[
+  if(door>=0)fixtures(wood,iron,ashlar,front)
+  const wall=front.gable?roofline(front).windows[0]:undefined
+  const spans=wall?[[0,wall.x-wall.half],[wall.x+wall.half,w]]:[[0,w]]
+  for(const [left,right] of spans)if(right-left>.06)course(ashlar,edge,face,left-.022,right+.022,h,[
     [-.379,.021],[-.351,.093],[-.331,.088],[-.3,.131],[-.258,.135],[-.181,.195],
     [-.116,.229],[-.101,.275],[-.067,.272],[-.048,.314],[-.01,.31]
   ])
-  if(kind===3||seed%4===0){
+  if(!wall&&(kind===3||seed%4===0)){
     for(let t=.159;t<w-.09;t+=.252)ashlar.box(edge,face,t,h-.181,.164,.137,.102,.136)
   }
   if(portico){
@@ -127,7 +131,8 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
     }
     for(let j=0;j<floors;j++){
       if(j===0&&entrance)continue
-      const floor=base+j*storey,y=floor+storey*.245,height=storey*.608,top=y+height
+      const {y,head:top}=lights(base,storey,j,floors)
+      const height=top-y
       const feature=j===0&&hasBay&&i>0&&i<bays-1
       if(feature)continue
       if(j<2){

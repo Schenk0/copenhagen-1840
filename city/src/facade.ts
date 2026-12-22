@@ -30,6 +30,20 @@ tiles.onBeforeCompile = (shader) => {
   )
 }
 
+// Narrow fire houses put four bays in the width occupied by three on
+// many later fronts. Keep a substantial opening above the narrower piers.
+export function windowWidth(bay:number){
+  return Math.min(.756,.203+.227*bay,bay*.345)
+}
+
+export function lights(base:number,pitch:number,j:number,floors:number){
+  const upper=j===floors-1
+  const sill=j===0?.207:upper?.211:.224
+  const span=upper?.552:j===1?.651:.609
+  const y=base+(j+sill)*pitch
+  return {y,head:y+span*pitch}
+}
+
 // Build a cut-out wall on street fronts. The windows are recessed behind the
 // masonry. Side and rear elevations use the same panes on a simplified surface.
 export function elevation(
@@ -52,7 +66,7 @@ export function elevation(
   const { pos } = f
   const bay = width / count,
     storey = (height - base) / floors
-  const half = Math.min(0.74, bay * 0.269)
+  const half = windowWidth(bay)
   const deep = door !== undefined
   const glassAt = inset + (deep ? -0.143 : 0.018)
   function panel(x: number, y: number, u: number, v: number) {
@@ -69,8 +83,7 @@ export function elevation(
   if (width < 1.8) return
   let bottom = base
   for (let j = 0; j < floors; j++) {
-    const y = base + (j + 0.245) * storey
-    const h = y + storey * 0.608
+    const {y,head:h} = lights(base,storey,j,floors)
     if (deep) panel(0, bottom, width, y)
     let left = 0
     for (let i = 0; i < count; i++) {

@@ -11,42 +11,41 @@ import {resident} from './crowd'
 import boards from '../assets/market/weathered_planks_diff_1k.jpg'
 import grain from '../assets/market/weathered_planks_nor_gl_1k.jpg'
 
-const origin = frame([-201, -242], Math.cos(0.49), Math.sin(0.49))
-
+import { marketAxis, marketAngle } from './ulfeldt'
 // Berner pp. 152–157. Combine the summer photograph with H. C. Stilling’s
 // reverse view and the 1842 count. These are estimated positions in metres
 // right and forward of the pillar, followed by angle, frontage and depth.
 type Stall = [number, number, number, number, number, Trade]
 const stalls: Stall[] = [
-  [3.84, -1.5, 95, 3.8, 2.4, 'dealer'],
-  [-6.3, -1.4, 86, 4.0, 2.65, 'dealer'],
-  [-4.65, 5.1, 181, 4.55, 2.35, 'dealer'],
-  [-0.7, 5.2, 89, 3.8, 2.25, 'produce'],
-  [-4.9, 9.3, 1, 4.4, 2.45, 'dealer'],
-  [-0.5, 9.3, 5, 3.4, 2.35, 'butcher'],
-  [5.1, 4.8, 104, 4.35, 2.8, 'produce'],
-  [6.6, 9.3, 107, 4.35, 2.6, 'dealer'],
-  [8.15, 13.8, 104, 4.0, 2.5, 'butcher'],
-  [9.4, 18.3, 102, 4.1, 2.8, 'produce'],
-  [10.3, 22.9, 105, 4.1, 2.3, 'butcher'],
-  [11.9, 27.3, 109, 3.7, 2.5, 'dealer'],
-  [4.5, 14, -72, 3.8, 2.6, 'butcher'],
-  [5.8, 18.8, -73, 4.35, 2.54, 'butcher'],
-  [6.9, 23.2, -75, 3.7, 2.33, 'butcher'],
-  [-10, 6.6, -80, 4.4, 2.4, 'dealer'],
-  [-11.4, 2, -79, 4.1, 2.5, 'butcher'],
-  [-12.2, -2.5, -81, 4.15, 2.4, 'butcher'],
-  [-13.1, -7, -82, 4.0, 2.2, 'produce'],
-  [-8.4, -7.2, 94, 4.4, 2.3, 'butcher'],
-  [-4.7, -9.6, 86, 4.2, 2.4, 'produce'],
-  [-1.3, -11.2, 93, 3.45, 2.14, 'dealer'],
-  [-3.13, -14.45, 179, 3.92, 2.35, 'butcher'],
-  [16, -4.4, -113, 4.2, 2.6, 'produce'],
-  [14.3, -8.9, -113, 4.1, 2.4, 'dealer'],
-  [12.6, -13.6, -110, 4.4, 2.5, 'butcher'],
-  [11.2, -18.6, -107, 3.8, 2.5, 'butcher'],
-  [-15.25, -2.1, 97, 3.7, 2.35, 'butcher'],
-  [-14.7, 2.15, 97, 3.5, 2.2, 'produce'],
+  [2.91, -2.36, 95, 3.8, 2.4, 'dealer'],
+  [-5.46, -1.34, 88, 4.0, 2.65, 'dealer'],
+  [-4.47, 6.12, 179, 4.55, 2.35, 'dealer'],
+  [-0.463, 6.23, 89, 3.8, 2.25, 'produce'],
+  [-4.25, 9.69, 0, 4.4, 2.45, 'dealer'],
+  [0.083, 10.38, -2, 3.4, 2.35, 'butcher'],
+  [-10.3, 1.9, 113, 4.35, 2.8, 'produce'],
+  [-9.34, 6.55, 105, 4.35, 2.6, 'dealer'],
+  [-8.26, 12.33, 91, 4.0, 2.5, 'butcher'],
+  [-8.26, 17.1, 81, 4.1, 2.8, 'produce'],
+  [-9.14, 21.68, 79, 4.1, 2.3, 'butcher'],
+  [-8.3, 26.24, 91, 3.7, 2.5, 'dealer'],
+  [-11.21, 12.48, -90, 3.8, 2.6, 'butcher'],
+  [-11.46, 17.46, -100, 4.35, 2.54, 'butcher'],
+  [-12.21, 22.17, -98, 3.7, 2.33, 'butcher'],
+  [-17.2, 9.38, -110, 4.4, 2.4, 'dealer'],
+  [-18.64, 4.78, -109, 4.1, 2.5, 'butcher'],
+  [-20.0, 0.28, -110, 4.15, 2.4, 'butcher'],
+  [-21.45, -4.26, -104, 4.0, 2.2, 'produce'],
+  [-17.85, -4.67, 71, 4.4, 2.3, 'butcher'],
+  [-14.14, -5.22, 91, 4.2, 2.4, 'produce'],
+  [-10.6, -4.82, 86, 3.45, 2.14, 'dealer'],
+  [-11.34, -9.02, 175, 3.92, 2.35, 'butcher'],
+  [-6.84, -6.25, 91, 4.2, 2.6, 'produce'],
+  [-11.63, -15.08, -79, 4.1, 2.4, 'dealer'],
+  [-11.22, -19.94, -87, 4.4, 2.5, 'butcher'],
+  [-6.46, -16.33, 91, 3.8, 2.5, 'butcher'],
+  [-16.59, 0.23, 73, 3.7, 2.35, 'butcher'],
+  [-15.04, 4.74, 70, 3.5, 2.2, 'produce'],
 ]
 const shuttered = new Set([3, 5, 7, 11, 13, 16, 17, 19, 20, 22, 24, 27])
 const curved = new Set([1, 4, 8, 10, 14, 18, 19, 22, 25])
@@ -88,8 +87,8 @@ export function ulfeldtsMarket(parent: T.Group) {
     counters = new Batch(), fittings = new Batch(), cloth = new Batch(),
     r = random(101)
   for (const [id, [x, z, deg, w, d, trade]] of stalls.entries()) {
-    const yaw = 0.49 + (deg * Math.PI) / 180
-    const f = frame(origin.point(x, z), Math.cos(yaw), Math.sin(yaw))
+    const yaw = marketAngle + (deg * Math.PI) / 180
+    const f = frame(marketAxis.point(x, z), Math.cos(yaw), Math.sin(yaw))
     const { pos, point } = f
     const end = w * 0.5,
       front = d * 0.5,

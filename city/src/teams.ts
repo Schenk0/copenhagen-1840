@@ -9,7 +9,7 @@ import {line,under,wagon,type Load} from './wain'
 
 const {sin,cos,hypot}=Math
 const journeys:[lane:number,at:number,pace:number,coat:number,goods:Load][]=[
-  [0,68.183,1.26,3,'greens'],
+  [0,69.428,1.26,3,'greens'],
   [1,288,1.34,1,'casks'],
   [1,57,1.29,4,'grain'],
   [2,98,1.37,0,'grain'],

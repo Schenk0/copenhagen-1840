@@ -93,7 +93,7 @@ export function streetWork() {
   // Slightly dark, ground-in patches near the handcarts and market stalls.
   for (const [x, z, a] of [
     [-207.7, -227.3, -0.91],
-    [-184.4, -236.2, -0.84],
+    [-189.596, -227.026, 1.71],
     [70, -74, 1.46],
     [602, -363, 0.38],
     [34, -19, -0.46],

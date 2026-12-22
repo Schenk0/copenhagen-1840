@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { Batch, type P, dist } from './geometry'
-import { designs, type Front } from './designs'
+import { houses } from './world'
+import { designs, streetSide, type Front } from './designs'
 import { metal,stone,timber } from './siding'
 import { finishFront,casement } from './detail'
 import { lettering, canvas, shade, notice,paintFront } from './shop'
@@ -10,14 +11,20 @@ import { gutter, channel } from './gutter'
 type Cluster={centre:P; fronts:Front[];reach:number; group?:T.Group}
 const clusters=new Map<string,Cluster>()
 const metres=24
-for(const front of designs){
-  if(front.madeByHand)continue
+function register(front:Front){
   const [x,z]=front.face.point(front.w*.5,0).map(v=>(Math.floor(v/metres)+.5)*metres)
   const id=x+','+z
   if(!clusters.has(id))clusters.set(id,{centre:[x,z],fronts:[],reach:44})
   const block=clusters.get(id)!
   block.fronts.push(front)
   block.reach=Math.max(block.reach,35+front.w*.5)
+}
+
+for(const [i,front] of designs.entries()){
+  if(front.madeByHand)continue
+  register(front)
+  const p=houses[i][1]
+  for(const end of front.ends)register(streetSide(front,p,end))
 }
 
 function build(fronts:Front[]){
@@ -29,9 +36,11 @@ function build(fronts:Front[]){
   for(const front of fronts){
     const {face,w,door,seed}=front
     finishFront(wood,ashlar,iron,glazed,front)
-    paintFront(front,letters)
-    notice(group,front,wood,iron)
-    shade(front,cloth,iron)
+    if(door>=0){
+      paintFront(front,letters)
+      notice(group,front,wood,iron)
+      shade(front,cloth,iron)
+    }
     gutter(wood,ashlar,stream,bits,face,w,door,seed)
   }
   glazed.mesh(group,casement,false)

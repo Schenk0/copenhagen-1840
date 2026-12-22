@@ -54,7 +54,7 @@ export function gutter(wood:Batch,stone:Batch,stream:Batch,bits:Batch,face:Frame
     }
   }
 
-  if(seed%3===0 && width>3){
+  if(door>=0 && seed%3===0 && width>3){
     for(let i=-2;i<=2;i++){
       const colour=i%2?0x8c785f:0x75634f
       const u=door+i*.171

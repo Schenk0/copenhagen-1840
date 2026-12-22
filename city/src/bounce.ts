@@ -1,129 +1,87 @@
 import {volume,exchangeLight} from './indoorLight'
 import * as T from 'three'
-import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
+import {span,skylight,sampleSkylight} from './skylight'
 import { probes,reflectionShader } from './reflections'
 import type { P } from './geometry'
 
 // Cache the fixed sun and an approximate sky / reflected light field in a
 // neighbourhood around the walker. Moving people still use the near shadow.
-const span = 160
 const cell = 24
-const resolution = 352
 const depth = (size:number) => new T.DepthTexture(size,size,T.UnsignedIntType)
 const capture = new T.ShaderMaterial({
   vertexColors:true,
   side:T.DoubleSide,
   vertexShader:`
-    varying vec3 tint;
+    varying vec3 tint, location;
     void main() {
       tint = color.rgb;
       vec4 p = vec4(position,1.);
       #ifdef USE_INSTANCING
         p = instanceMatrix * p;
       #endif
-      gl_Position=projectionMatrix*modelViewMatrix*p;
+      location=(modelViewMatrix*p).xyz;
+      gl_Position=projectionMatrix*vec4(location,1.);
     }`,
   fragmentShader:`
-    varying vec3 tint;
+    varying vec3 tint, location;
     void main() {
-      gl_FragColor=vec4(tint,1.);
+      float incidence=normalize(cross(dFdx(location),dFdy(location))).z;
+      gl_FragColor=vec4(tint,abs(incidence));
     }`
 })
 
-const probeShader = `
-  uniform sampler2D roof, palette;
-  uniform sampler2DShadow sunlight;
-  uniform mat4 sunSpace;
-  uniform vec2 neighbourhood;
-  varying vec2 uv0;
-
-  // Eight height levels packed in a 4 x 2 atlas. Spend more of the samples
-  // near ground level, where awnings and shop displays interrupt the light.
-  const float span = ${span}.;
-  void main() {
-    vec2 grid = uv0 * vec2(4.,2.);
-    float layer = dot(floor(grid),vec2(1.,4.));
-    float h = exp2(layer*.625)-1.;
-    vec2 st = fract(grid);
-    vec2 here = (st-.5) * vec2(span,-span) + neighbourhood;
-    float opening=0.,reflected=0.;
-    vec2 escape=vec2(0.);
-    // The projected area above each local horizon gives the diffuse
-    // skylight on a horizontal patch. Keep the first azimuthal moment so
-    // a face turned towards a square sees more sky than a face in a corner.
-    vec2 ray=vec2(.97785,.2093);
-    for(int i=0;i<16;i++){
-      float slope=0.,reach=0.;
-      vec2 hit=st;
-      float r=.39;
-      for(int j=0;j<8;j++){
-        vec2 q=st+ray*r*vec2(1.,-1.)/span;
-        float top=70.-texture2D(roof,q).x*72.;
-        float grade=(top-h-.123)/r;
-        if(grade>slope){
-          reach=r;
-          slope=grade;
-          hit=q;
-        }
-        r*=1.917;
-      }
-      float projected=1./(1.+slope*slope);
-      vec3 albedo=texture2D(palette,hit).rgb;
-      float luminance=dot(albedo,vec3(.29,.59,.12));
-      vec2 wall=ray*(reach*.772-.167);
-      float y=h+slope*reach*.47;
-      vec3 sampleAt=vec3(here.x+wall.x,y,here.y+wall.y);
-      vec3 lightUV=(sunSpace*vec4(sampleAt,1.)).xyz*.5+.5;
-      float sun=texture(sunlight,vec3(lightUV.xy,lightUV.z-.0005));
-      float cosine=max(0.,dot(-ray,vec2(.702,.281)));
-      float power=(.27+sun*cosine*1.72)*(.25+.55*clamp(luminance,.08,.72));
-      float bounced=(1.-projected)*power*smoothstep(.04,1.3,reach);
-      reflected+=bounced;
-      opening+=projected;
-      escape+=ray*(projected+bounced);
-      ray=mat2(.9238795,.3826834,-.3826834,.9238795)*ray;
-    }
-    gl_FragColor=vec4(opening/16.,reflected/16.,.5+escape*.086);
-  }`
-
-const lightHelpers=`
-  uniform vec2 neighbourhood;
-  uniform sampler2D probeAtlas;
+const lightHelpers=sampleSkylight+`
   uniform sampler2DShadow sunlight;
   uniform mat4 sunSpace;
   uniform vec3 lightAnchor;
   uniform mat4 laneSpace;
-  uniform sampler2DShadow laneSun;
+  uniform sampler2D laneSun;
+  uniform float diskPhase;
   float penumbra(sampler2DShadow depth,vec3 q,float radius){
     vec2 a=radius*vec2(.92388,.38268);
     vec2 b=vec2(a.y,-a.x);
     return .25*(texture(depth,q+vec3(a,0.))+texture(depth,q-vec3(a,0.))+
                 texture(depth,q+vec3(b,0.))+texture(depth,q-vec3(b,0.)));
   }
+  // Difference in metres along the sun ray. Extrapolate the receiving
+  // surface to the sample centre so sloping roofs don't shadow themselves.
+  float blocker(vec3 q,vec2 grade,vec2 offset){
+    vec2 sampleAt=floor(q.xy+offset);
+    float hit=texelFetch(laneSun,ivec2(sampleAt),0).r;
+    return (q.z-hit)*224.+dot(grade,sampleAt+.5-q.xy);
+  }
   float sunlightAt(vec3 p,vec3 n){
-    vec3 q=(laneSpace*vec4(p+n*.013,1.)).xyz*.5+.5;
-    q.z-=.000016;
-    return penumbra(laneSun,q,.833/4096.);
-  }
-  vec4 probe(vec2 q,float layer){
-    return texture2D(probeAtlas,(vec2(mod(layer,4.),floor(layer*.25))+q)*vec2(.25,.5));
-  }
-  vec3 skyAt(vec3 p,vec3 n) {
-    vec3 at=p+n*.418;
-    vec2 delta=(at.xz-neighbourhood)*vec2(1.,-1.)/${span}.;
-    float coverage=(1.-smoothstep(.325,.467,max(abs(delta.x),abs(delta.y))))*(1.-smoothstep(15.,23.,at.y));
-    if(coverage<=0.)return vec3(1.);
-    float f=clamp(log2(1.+max(0.,at.y))*1.6,0.,6.999);
-    vec2 q=delta+.5;
-    vec4 irradiance=mix(probe(q,floor(f)),probe(q,floor(f)+1.),fract(f));
-    float diffuse=clamp(irradiance.r+dot(irradiance.ba-.5,n.xz)*.86,0.,1.);
-    float up=n.y*.5+.5;
-    float bounce=irradiance.g*(1.576-.83*up);
-    // Lime, clay and granite pass warm light back into shaded streets.
-    vec3 incoming=mix(vec3(.091,.109,.147),vec3(.94,1.,1.092),diffuse);
-    incoming*=.574+.426*up;
-    incoming+=vec3(1.43,1.06,.71)*(bounce+.083*(1.-up));
-    return mix(vec3(1.),min(incoming,vec3(1.46)),coverage);
+    vec3 q=(laneSpace*vec4(p+n*.005,1.)).xyz*.5+.5;
+    q.xy*=4096.;
+    vec3 plane=(mat3(laneSpace)*n)*vec3(27.,27.,-112.);
+    vec2 grade=plane.xy*(54./4096.)/max(.10,plane.z);
+    q.z-=(.003+.003*(1.-abs(plane.z)))/224.;
+
+    // Search the projected solar disc for casters. A cornice several
+    // storeys up gives a much softer penumbra than a step or threshold.
+    float turn=6.283185*fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))+diskPhase);
+    vec2 dir=vec2(cos(turn),sin(turn));
+    const mat2 spiral=mat2(-.73737,.67549,-.67549,-.73737);
+    float closest=blocker(q,grade,vec2(0.));
+    float reach=max(0.,closest);
+    float hits=step(.0,closest);
+    for(int i=1;i<=5;i++){
+      float z=blocker(q,grade,dir*(float(i)*1.965));
+      hits+=step(.0,z);
+      reach+=max(.0,z);
+      dir=spiral*dir;
+    }
+    if(hits==0.)return 1.;
+    if(hits==6.)return 0.;
+    // About .53 degrees of arc, with a small floor from the texel size.
+    float radius=clamp(.00465*(4096./54.)*reach/hits,.971,12.);
+    float amount=0.;
+    for(int i=0;i<11;i++){
+      vec2 offset=dir*radius*sqrt((float(i)+.5)/11.);
+      amount+=step(blocker(q,grade,offset),0.);
+      dir=spiral*dir;
+    }
+    return amount/11.;
   }
   float streetShadow(float local,vec3 p,vec3 normal){
     float d=distance(lightAnchor,p);
@@ -139,7 +97,7 @@ const lightHelpers=`
 
 const startLight=T.ShaderChunk.lights_fragment_begin.replace(
   /getShadow\( directionalShadowMap\[ i \][^;]+?vDirectionalShadowCoord\[ i \] \)/,
-  'streetShadow($&,streetPoint,streetNormal)'
+  'streetShadow($&,streetPoint,geometricFace)'
 )
 
 export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.DirectionalLight, direction:T.Vector3){
@@ -147,8 +105,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
   // fixed. Their cached depth maps refresh with the street and district.
   const lane=new T.OrthographicCamera(-27,27,27,-27,8,232)
   const laneSun=depth(4096)
-  laneSun.compareFunction=T.LessEqualCompare
-  laneSun.minFilter=laneSun.magFilter=T.LinearFilter
+  laneSun.minFilter=laneSun.magFilter=T.NearestFilter
   const nearby=new T.WebGLRenderTarget(4096,4096,{format:T.RedFormat,depthTexture:laneSun})
   const laneSpace=new T.Matrix4()
   const laneCentre=new T.Vector3(Infinity,0,Infinity)
@@ -159,8 +116,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
   const sunlight=depth(4096)
   sunlight.compareFunction=T.LessEqualCompare
   sunlight.minFilter=sunlight.magFilter=T.LinearFilter
-  const streets=new T.WebGLRenderTarget(4096,4096,{format:T.RedFormat,depthTexture:sunlight})
-  const field=new T.WebGLRenderTarget(4*resolution,2*resolution,{depthBuffer:false})
+  const streets=new T.WebGLRenderTarget(4096,4096,{type:T.UnsignedShort4444Type,depthTexture:sunlight})
   const neighbourhood=new T.Vector2(Infinity,Infinity)
   const sunSpace=new T.Matrix4()
   const common={
@@ -168,16 +124,10 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
     sunlight:{value:sunlight},
     sunSpace:{value:sunSpace},
   }
-  const ambient=new FullScreenQuad(new T.ShaderMaterial({
-    uniforms:{...common,roof:{value:roofs.depthTexture},palette:{value:roofs.texture}},
-    vertexShader:`
-      varying vec2 uv0;
-      void main(){ uv0=uv; gl_Position=vec4(position.xy,0.,1.); }`,
-    fragmentShader:probeShader,
-    depthTest:false,depthWrite:false,
-  }))
+  const field=skylight(roofs.depthTexture!,streets.texture,common)
   const reflections=probes(renderer,scene)
-  const uniforms={roomLight:{value:volume},...common,...reflections.uniforms,laneSpace:{value:laneSpace},laneSun:{value:laneSun},lightAnchor:{value:sun.target.position},probeAtlas:{value:field.texture}}
+  const phase={value:0}
+  const uniforms={diskPhase:phase,roomLight:{value:volume},...common,...reflections.uniforms,laneSpace:{value:laneSpace},laneSun:{value:laneSun},lightAnchor:{value:sun.target.position},probeAtlas:{value:field.texture}}
   const lit=new WeakSet<T.Material>()
   function attach(material:T.Material){
     if(lit.has(material))return
@@ -214,19 +164,25 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
         .replace('#include <lights_fragment_begin>',`
           vec3 streetPoint=cameraPosition-vViewPosition*mat3(viewMatrix);
           vec3 streetNormal=normalize(normal*mat3(viewMatrix));
+          vec3 geometricFace=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition))*mat3(viewMatrix));
           ${startLight}
         `)
         .replace('#include <lights_fragment_end>',`
           vec3 bounced=skyAt(streetPoint,streetNormal);
+          vec3 indirect=bounced;
           ${indoor?`
           float inRoom=shelter(roomLocation(streetPoint));
-          if(inRoom>0.)bounced=mix(bounced,fromRoom(streetPoint,streetNormal),inRoom);
+          if(inRoom>0.){
+            vec3 room=fromRoom(streetPoint,streetNormal);
+            bounced=mix(bounced,room,inRoom);
+            indirect=mix(indirect,room*(irradiance+iblIrradiance),inRoom);
+          }
           ${actor?'totalEmissiveRadiance*=mix(1.,.089,inRoom);':''}
           `:''}
-          irradiance*=bounced;
-          iblIrradiance*=bounced;
+          irradiance=indirect;
+          iblIrradiance=vec3(.0);
           #ifdef RE_IndirectSpecular
-            radiance*=bounced;
+            radiance*=min(bounced,vec3(1.));
             #ifdef STANDARD
               if(fadeEnv>=0.&&!photographing&&material.roughness<.84){
                 vec3 r=reflect(normalize(streetPoint-cameraPosition),streetNormal);
@@ -245,6 +201,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
   const cutouts=new Map<T.Mesh,T.Material>()
   const moored:T.Mesh[]=[]
   function update([x,z]:P){
+    phase.value=(phase.value+.618034)%1
     const ix=cell*Math.round(x/cell),iz=cell*Math.round(z/cell)
     const refresh=ix!==neighbourhood.x||iz!==neighbourhood.y
     const moved=!laneCentre.equals(sun.target.position)
@@ -297,8 +254,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
     renderer.setRenderTarget(streets)
     renderer.render(scene,wide)
     for(const [mesh,material] of cutouts)mesh.material=material
-    renderer.setRenderTarget(field)
-    ambient.render(renderer)
+    field.render(renderer)
     }
     renderer.setRenderTarget(before)
     for(const obj of hidden)obj.visible=true

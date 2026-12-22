@@ -68,6 +68,7 @@ function strip(b:Batch,c:number,corners:V[],x:number,y:number,w:number,h:number)
 
 export function paintFront(front:Front,letters:Batch){
   const {face,key,y,base,door,w,bw,trade,fitting}=front
+  if(door<0)return
   const {pos}=face
   const h=base+y-.14
   if(fitting==='boardSign' && w>4.5 && bw>1.58){
@@ -98,7 +99,7 @@ const printers=[fifth,ninth,tenth].map(src=>{
 // Stage a copy of the dated issue at the place it concerns.
 export function notice(g:T.Group,front:Pick<Front,'key'|'face'|'door'|'w'>,wood:Batch,iron:Batch,offset?:number){
   const {key,face,w,door}=front
-  const paper=key==='Frimands:123'?1:key==='Frimands:113'?2:key==='Strand:16'?0:-1
+  const paper=key==='Frimands:123'?1:key==='Frimands:118'?2:key==='Strand:16'?0:-1
   if(paper<0)return
   const x=offset??door+(door>w*.5?-1:1)*1.186
   const {pos}=face

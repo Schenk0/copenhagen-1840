@@ -120,11 +120,12 @@ function start() {
   const audio = footsteps(el('sound'))
   const horses=teams(scene)
   const crowd = neighbours(addPerson,horses,camera.position)
-  const defaultRange = 4.911
+  const defaultRange = 4.815
+  const defaultPitch = .045
   let firstPerson = false
   let pos: P = route[0],
     yaw = stops[0].angle,
-    pitch = 0.088,
+    pitch = defaultPitch,
     range = defaultRange,
     arm = range
   let overhead = false,
@@ -274,14 +275,14 @@ function start() {
   function toggleView() {
     bird(false)
     firstPerson = !firstPerson
-    pitch = firstPerson ? 0.012 : 0.088
+    pitch = firstPerson ? 0.012 : defaultPitch
     el('view').innerHTML = firstPerson ? '<b>V</b> Third person' : '<b>V</b> Eye level'
   }
   function go(p: P, a: number) {
     bird(false)
     pos = [...p]
     yaw = a
-    pitch = firstPerson ? 0.012 : 0.088
+    pitch = firstPerson ? 0.012 : defaultPitch
     range = arm = defaultRange
     vx = vz = 0
     player.root.rotation.y = Math.PI - yaw

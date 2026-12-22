@@ -133,8 +133,59 @@ for index,(name, outline_points) in enumerate(buildings):
     if name == 'Købmager:40':
         buildings[index]=[name,[[-17.2,-310.2],[-25.9,-319.1],[-25.3,-322.2],[-10.0,-330.7],[-5.7,-322.8],[-3.5,-320.3],[-10.6,-316.5]]]
 
+    # Keep the two runs of a corner house. On a bevel, the end of one
+    # roof and the start of the return are both visible from the street.
+    if name == 'Frimands:114':
+        buildings[index]=[name,[[-175.5,-273.8],[-186.8,-268.9],[-188.7,-274.6],[-191.9,-278.1],[-182.0,-282.4],[-174.2,-275.7]]]
+    if name == 'Frimands:99' and outline_points[0] == (-218.2, -233.2):
+        buildings[index]=[name,[[-218.2,-233.2],[-212.4,-222.2],[-213.2,-219.3],[-221.3,-214.8],[-228.3,-228.0]]]
+    if name == 'Frimands:119':
+        # The four bays along Løvstræde belong to the five-bay corner
+        # house. The remaining five bays formed the side wing of 1832–33.
+        a, b, c, d = outline_points
+        u = tuple(x + (y - x) * 4 / 9 for x, y in zip(b, a))
+        v = tuple(x + (y - x) * 4 / 9 for x, y in zip(c, d))
+        buildings[index] = [name, [b, c, v, u]]
+        side_house = [name, [a, u, v, d]]
+    if name == 'Frimands:101':
+        buildings[index]=[name,[[-218.3,-196.3],[-214.3,-196.6],[-206.8,-187.8],[-208.2,-181.2],[-220.8,-193.7]]]
+
+
 survey(root, buildings)
+buildings.append(side_house)
 (root / "data/plots.json").write_text(
     json.dumps(buildings, ensure_ascii=False, separators=(",", ":"))
 )
 print(len(buildings), "estimated building masses before landmark exclusions")
+
+# Distinguish an exposed return on a corner house from a party wall.
+# Sample along the outer face against the entire cadastral layer. A gap
+# inside the same property is a yard, even if it is empty in our mesh.
+def street_returns(outline_points):
+    for i, (x, z) in enumerate(outline_points):
+        if i == 0:
+            continue
+        u, v = outline_points[(i + 1) % len(outline_points)]
+        length = math.hypot(u - x, v - z)
+        if length < 1.48:
+            continue
+        a, b = (u - x) / length, (v - z) / length
+        probes = [
+            (x + (u - x) * t + b * d, z + (v - z) * t - a * d)
+            for t in (0.18, 0.5, 0.82)
+            for d in (0.55, 1.62)
+        ]
+        if len(tree.query(s.points(probes), predicate="within")[0]) < 2:
+            yield i
+
+
+returns = []
+for i, (name, points) in enumerate(buildings):
+    if ":" not in name:
+        continue
+    sides = list(street_returns(points))
+    if name == "Frimands:114":
+        sides = [4, 5]
+    if sides:
+        returns.append([i, *sides])
+(root / "data/returns.json").write_text(json.dumps(returns, separators=(",", ":")))

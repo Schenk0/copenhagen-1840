@@ -1,13 +1,14 @@
-import {roofline,silhouette} from './attics'
+import { roofForm } from './roofs'
+import {roofFurniture,roofline} from './attics'
 import * as T from 'three'
 import { Batch, type Frame, type P, along, dist } from './geometry'
 import { matte, paint } from './materials'
 import { glass, glazing } from './windows'
 import {distant,distantWall} from './skyline'
-import { elevation, masonry, timber, tiles } from './facade'
+import { elevation, lights, windowWidth, masonry, timber, tiles } from './facade'
 import {blind,canvas} from './shop'
 import { stone } from './siding'
-import { designs } from './designs'
+import { designs, streetSide, type Front } from './designs'
 import { nearbyWork } from './frontage'
 import { houses, prop } from './world'
 
@@ -43,7 +44,7 @@ const ads: Record<string, string> = {
   'Frimands:123': 'BRYGGERIE',
   'Strand:16': 'AUCTION   •   16',
   'Frimands:101': 'KLEINSMED',
-  'Frimands:113': bookshop,
+  'Frimands:118': bookshop,
   'Frimands:107': 'HANDEL',
 }
 const signs = new Map<string, T.Material>()
@@ -74,7 +75,7 @@ function shop(g: T.Group, text: string, f: Frame, u: number, width: number, h: n
   }
   const face = new Batch(),
     { pos } = f,
-    w = Math.min(width * 0.85, text === bookshop ? 5.8 : 3.8) * 0.5
+    w = Math.min(width * 0.85, text === bookshop ? 3.25 : 3.8) * 0.5
   face.quad(
     0xffffff,
     pos(u + w, h - 0.26, 0.18),
@@ -94,85 +95,40 @@ function build(block: Block, details: boolean) {
     panes = new Batch(),
     linen = new Batch(),
     joinery = new Batch()
-  for (const { key, p, seed:index } of block.houses) {
-    const {seed,kind,room,hasBay,shutter,bottom,w,face,floors,color,tile,y,base,h,edge,sash,join,high,rise,bays,bw,door}=designs[index]
-    const depth = ([x, z]: P) => (z - face.z) * face.dx - (x - face.x) * face.dz
-    const across = ([x, z]: P) => (x - face.x) * face.dx + (z - face.z) * face.dz
-    const elev = (a: P) => h + Math.max(0, 1 - Math.abs(depth(a) - high) / high) * rise
-    const parts: [P[], P[]] = [[], []]
-    for (let i = 0; i < p.length; i++) {
-      const a = p[i],
-        b = p[(i + 1) % p.length],
-        length = dist(a, b)
-      if (length < 0.01) continue
-      const side = along(a, b)
-      const n = i === 0 ? bays : Math.max(1, Math.round(length / 2.5))
-      // Tiny alternating offsets keep shared walls from z-fighting.
-      const offset = -0.002 * (seed % 9)
-      const at = (u: number, v: number) => side.pos(u, v, offset)
-      if (details) {
-        const deepSide = key === 'Strand:16' || (key.startsWith('Frimands:') && dist(a, [-198, -238]) < 54)
-        const opening = i === 0 ? door : deepSide ? -1 : undefined
-        elevation(walls, panes, side, length, color, sash, base, h, n, floors, seed + i * 31, offset, opening,i===0?room:-1,i===0?kind:(kind===4||seed%9<3?4:2))
-      } else {
-        distantWall(walls,color,at,length,n,floors,base,h,i===0?door:undefined)
-      }
-      // Include the ends under the pitched roof in the same draw as the wall.
-      // Zero-width UVs tell the distant shader to skip the rows of windows.
-      const from = depth(a),
-        to = depth(b)
-      const cut = (high - from) / (to - from)
-      if (!details) parts[from <= high ? 0 : 1].push(a)
-      if (cut > 0 && cut < 1) {
-        if (!details) {
-          const pt: P = [a[0] + (b[0] - a[0]) * cut, a[1] + (b[1] - a[1]) * cut]
-          parts[0].push(pt)
-          parts[1].push(pt)
-        }
-        const apex = at(cut * length, h + rise)
-        walls.tri(color, at(0, h), apex, at(length, h), [0, 0], [0, 0], [0, 0])
-        if (elev(a) > h + 0.001) walls.tri(color, at(0, h), at(0, elev(a)), apex, [0, 0], [0, 0], [0, 0])
-        if (elev(b) > h + 0.001)
-          walls.tri(color, apex, at(length, elev(b)), at(length, h), [0, 0], [0, 0], [0, 0])
-      } else if (elev(a) > h + 0.001 || elev(b) > h + 0.001) {
-        walls.quad(color, at(0, h), at(0, elev(a)), at(length, elev(b)), at(length, h), 0, 0)
-      }
-    }
-    if (!details) {
-      for (const part of parts)
-        if (part.length >= 3)
-          roof.surface(tile, part, elev, (q) => [
-            across(q) / 2.18,
-            ((high - Math.abs(depth(q) - high)) * Math.hypot(1, rise / high)) / 2.07,
-          ])
-      continue
-    }
+  function drawFront(front:Front, primary:boolean){
+    const {key,seed,room,hasBay,shutter,bottom,w,face,floors,y,base,h,edge,sash,join,bays,bw,door}=front
     const { pos } = face
     const box = (c: number, u: number, v: number, n: number, x: number, y: number, d: number) =>
       joinery.box(c, face, u, v, n, x, y, d)
-    box(0x65594b, w / 2, h + 0.04, 0.08, w + 0.18, 0.15, 0.43)
-    box(edge, w / 2, h - 0.13, 0.06, w + 0.06, 0.19, 0.28)
+    const cap=front.gable?roofline(front).windows[0]:undefined
+    const eaves=cap?[[0,cap.x-cap.half],[cap.x+cap.half,w]]:[[0,w]]
+    for(const [l,r] of eaves){
+      if(r-l<.071)continue
+      const centre=(l+r)/2, width=r-l
+      box(0x6a5441,centre,h+.04,.08,width+.183,.15,.46)
+      box(edge,centre,h-.13,.06,width+.06,.19,.317)
+      box(0x634f3f,centre,h-.279,.038,width,.053,.141)
+      box(edge,centre,h-.23,.052,width,.078,.191)
+      box(edge,centre,h-.033,.189,width+.16,.073,.272)
+    }
     box(0x95816e, w / 2, base, 0.01, w, 0.12, 0.13)
     if (floors > 2) box(edge, w / 2, base + y, 0.04, w, 0.14, 0.21)
-    box(0x453e35, w / 2, h - 0.27, 0.029, w, 0.048, 0.12)
-    box(edge, w / 2, h - 0.23, 0.052, w, 0.063, 0.17)
     if (floors > 2) box(0x907c63, w / 2, base + y - 0.091, 0.035, w, 0.051, 0.14)
     // Projected casements catch the early light over the street. Thin putty
     // beads and the finer glazing bars live in the pane material.
     const storey = (h - base) / floors,
-      half = Math.min(0.74, bw * 0.269)
+      half = windowWidth(bw)
     const inset = -0.002 * (seed % 9)
     for (let i = 0; i < bays; i++) {
       const u = (i + 0.5) * bw
       for (let j = 0; j < floors; j++) {
         if (j === 0 && Math.abs(u - door) < 0.1) continue
-        const height = base + (j + 0.245) * storey
-        const head = height + storey * 0.608
+        const {y:height,head} = lights(base,storey,j,floors)
         const l = u - half,
           r = u + half
         // The narrow oblique sun blinds in the Neubourg plate are
         // individual fittings, even on the more formal houses.
-        if(designs[index].survey && (
+        if(front.survey && primary && (
           (key==='Strand:11'&&i<2&&(j===2||j===3))||
           (key==='Strand:9'&&i===1&&(j===1||j===2))||
           (key==='Strand:4'&&i===4&&j===3)||
@@ -267,7 +223,7 @@ function build(block: Block, details: boolean) {
       }
     }
     // Door, glazed fanlight, panels, jambs and sandstone stoop
-    if (bw > 1.58) {
+    if (bw > 1.57 && door>=0) {
       // A street can leave the mesh cache and return. Register each stoop once.
       if (!registeredFronts.has(seed)) {
         const { point } = face
@@ -300,66 +256,53 @@ function build(block: Block, details: boolean) {
         trim.box(0x8c7c69, face, door, stepHeight - 0.027, 0.357 + j * 0.25, 1.86, 0.051, 0.035)
       }
     }
+    if(!primary)return
     registeredFronts.add(seed)
-    if (ads[key]) {
+    if (ads[key] && (front.address || key==='Strand:16')) {
       shop(g, ads[key], face, w / 2, w, base + y + 0.06)
       box(
         0x312c22,
         w / 2,
         base + y + 0.06,
         0.106,
-        Math.min(w * 0.85, key === 'Frimands:113' ? 5.8 : 3.8) + 0.052,
+        Math.min(w * 0.85, key === 'Frimands:118' ? 3.25 : 3.8) + 0.052,
         0.574,
         0.12
       )
     }
-    const pitch = rise / high
-    const attic = (u: number, s: number, front: boolean) => {
-      const b = h + (front ? -0.07 : 0.46),
-        t = b + (front ? 2.45 : 1.55)
-      const n = front ? 0.11 : -0.5
-      const l = u - s,
-        r = u + s,
-        peak = t + s * 0.72
-      const C = front ? color : 0xc2af92
-      walls.tri(C, pos(l, t, n), pos(u, peak, n), pos(r, t, n))
-      walls.quad(C, pos(l, b, n), pos(l, t, n), pos(r, t, n), pos(r, b, n))
-      for (const side of [-1, 1]) {
-        const end = u + s * side
-        trim.tri(C, pos(end, b, n), pos(end, t, n), pos(end, t, -(t - h) / pitch))
-        trim.quad(
-          tile,
-          pos(u, peak, n + 0.18),
-          pos(u, peak, -(peak - h) / pitch),
-          pos(end, t, -(t - h) / pitch),
-          pos(end, t, n + 0.18)
-        )
-        box(edge, end, t - 0.04, n, 0.105, 0.15, 0.19)
+  }
+  for (const { key, p, seed:index } of block.houses) {
+    const front=designs[index]
+    const {seed,kind,ends,room,floors,color,base,h,sash,door}=front
+    const form=roofForm(front,p)
+    for (let i = 0; i < p.length; i++) {
+      const a = p[i],
+        b = p[(i + 1) % p.length],
+        length = dist(a, b)
+      if (length < 0.01) continue
+      const side = along(a, b)
+      const exposed=ends.includes(i)
+      const row = i===0 ? front : exposed ? streetSide(front,p,i) : undefined
+      const n = row?.bays ?? Math.max(1,Math.round(length/2.5))
+      const id=row?.seed??seed+i*31
+      // Tiny alternating offsets keep shared walls from z-fighting.
+      const offset = -0.002 * (id % 9)
+      const at = (u: number, v: number) => side.pos(u, v, offset)
+      if (details) {
+        const deepSide = exposed || key === 'Strand:16' || (key.startsWith('Frimands:') && dist(a, [-198, -238]) < 54)
+        const opening = i === 0 ? door : deepSide ? -1 : undefined
+        elevation(walls, panes, side, length, color, sash, base, h, n, floors, id, offset, opening,i===0?room:-1,i===0||exposed?kind:(kind===4||seed%9<3?4:2))
+      } else {
+        distantWall(walls,color,at,length,n,floors,base,h,i===0&&door>=0?door:undefined)
       }
-      if (front) box(edge, u, t + 0.016, n + 0.06, s * 2 + 0.03, 0.115, 0.14)
-      const nwin = front && s > 2 ? 2 : 1,
-        sw = front ? 0.53 : 0.4
-      for (let i = 0; i < nwin; i++) {
-        const mid = u + (i - (nwin - 1) / 2) * 1.62
-        box(edge, mid, (b + t) / 2, n + 0.02, sw * 2 + 0.13, (t - b) * 0.85, 0.1)
-        const ll = b + (t - b) * 0.108,
-          hh = t - (t - b) * 0.108
-        glass(
-          panes,
-          sash,
-          seed + i,
-          pos(mid - sw, ll, n + 0.095),
-          pos(mid - sw, hh, n + 0.095),
-          pos(mid + sw, hh, n + 0.095),
-          pos(mid + sw, ll, n + 0.095)
-        )
-        box(edge, mid, (b + t) / 2, n + 0.1, 0.055, (t - b) * 0.8, 0.03)
-        box(edge, mid, (b + t) / 2 + 0.13, n + 0.1, sw * 2, 0.056, 0.03)
-      }
+      if(details && row)drawFront(row,i===0)
+      form.walls(walls,i,side,length,offset)
     }
-    const cap=roofline(designs[index])
-    silhouette(joinery,designs[index],cap,true)
-    for(const item of cap.windows)attic(item.x,item.half,item.gable)
+    if (!details) {
+      form.cover(roof)
+      continue
+    }
+    roofFurniture(walls,front,form,{walls,wood:joinery,stone:trim,panes,roof})
   }
   linen.mesh(g,canvas)
   trim.mesh(g, stone)
@@ -370,9 +313,9 @@ function build(block: Block, details: boolean) {
     // At long range submit the enclosing walls and roofs only. Store the
     // chimney and dormer triangles at the tail of the same buffer.
     block.shellVertices = walls.xyz.length/3
-    for(const {seed} of block.houses) {
+    for(const {seed,p} of block.houses) {
       const facade=designs[seed]
-      silhouette(walls,facade,roofline(facade),false)
+      roofFurniture(walls,facade,roofForm(facade,p))
     }
     block.distant=walls.mesh(g,distant)
   }

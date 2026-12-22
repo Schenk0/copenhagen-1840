@@ -215,24 +215,50 @@ const glare=`
   varying vec2 coord;
   void main(){
     vec3 total=vec3(0.);
+    float meter=0.;
     for(int i=0;i<4;i++){
       vec2 delta=vec2((i==0||i==2)?-1.:1.,i<2?-1.:1.);
       vec3 c=texture2D(resolved,coord+delta*pixel).rgb;
+      float y=dot(c,vec3(.2126,.7152,.0722));
+      meter+=clamp(1.+log2(y+.012)/6.,0.,1.);
       float peak=max(max(c.r,c.g),c.b);
       total+=c*smoothstep(.5,1.48,peak);
     }
-    gl_FragColor=vec4(total*.25,1.);
+    gl_FragColor=vec4(total*.25,meter*.25);
+  }`
+
+// Read a small area of the log-luminance pyramid into a single texel.
+// Keeping the meter on the GPU avoids a synchronous readback on every frame.
+const adaptEye=`
+  uniform sampler2D glow, priorMeter;
+  uniform float seconds, exposure;
+  void main(){
+    float mean=0.;
+    for(int y=0;y<5;y++){
+      for(int x=0;x<7;x++){
+        vec2 st=(vec2(float(x),float(y))+.5)/vec2(7.,5.);
+        mean+=textureLod(glow,st*.833+.072,4.).a;
+      }
+    }
+    float ev=(mean/35.-1.)*6.;
+    float stops=clamp((-1.94-ev)*.452,-.113,1.31);
+    stops*=1.-smoothstep(1.,1.64,exposure);
+    vec2 sampleEV=texture2D(priorMeter,vec2(.5)).rg;
+    float old=dot(sampleEV,vec2(2.,2./255.))-.5;
+    float k=seconds<0.?1.:1.-exp(-seconds*(stops<old?3.9:1.75));
+    float result=mix(old,stops,k)*.5+.25;
+    gl_FragColor=vec4(floor(result*255.)/255.,fract(result*255.),0.,1.);
   }`
 
 const film=`
-  uniform sampler2D resolved, glow;
+  uniform sampler2D resolved, glow, eyeMeter;
   uniform float exposure;
   uniform vec2 pixel;
   varying vec2 coord;
   vec3 printCurve(vec3 c) {
     // Smooth toe and low-contrast roll-off for whites in direct sunlight.
-    vec3 p=c*1.129;
-    return (p*(2.044*p+.065))/(p*(2.019*p+.955)+.196);
+    vec3 p=c*1.146;
+    return (p*(2.044*p+.094))/(p*(2.019*p+.955)+.196);
   }
   void main(){
     vec4 centre=texture2D(resolved,coord);
@@ -242,16 +268,18 @@ const film=`
     vec2 a=pixel*1.21;
     vec3 avg=.25*(texture2D(resolved,coord+vec2(a.x,0.)).rgb+texture2D(resolved,coord-vec2(a.x,0.)).rgb+
        texture2D(resolved,coord+vec2(0.,a.y)).rgb+texture2D(resolved,coord-vec2(0.,a.y)).rgb);
-    float detail=mix(.235,-.751,blur);
+    float detail=mix(.172,-.562,blur);
     rgb+=clamp((rgb-avg)*detail,-rgb*.174,rgb*.243);
     vec3 bloom=.31*textureLod(glow,coord,.6).rgb+.39*textureLod(glow,coord,2.1).rgb+.30*textureLod(glow,coord,4.1).rgb;
-    rgb+=bloom*.049;
+    rgb+=bloom*.038;
+    vec2 sampleEV=texture2D(eyeMeter,vec2(.5)).rg;
+    float adjustment=dot(sampleEV,vec2(2.,2./255.))-.5;
     float luminance=dot(rgb,vec3(.297,.579,.124));
-    rgb*=mix(vec3(.914,1.,1.099),vec3(1.051,1.024,.957),smoothstep(.02,.486,luminance));
+    rgb*=mix(vec3(.942,1.,1.048),vec3(1.032,1.019,.962),smoothstep(.02,.486,luminance));
     vec2 offset=coord-.5;
-    rgb*=exposure*(1.-.39*dot(offset,offset));
+    rgb*=exposure*exp2(adjustment)*(1.-.344*dot(offset,offset));
     float grey=dot(rgb,vec3(.2126,.7152,.0722));
-    vec3 signal=max(mix(vec3(grey),rgb,1.027),0.);
+    vec3 signal=max(mix(vec3(grey),rgb,.978),0.);
     vec3 c=printCurve(signal);
     float neutral=printCurve(vec3(grey)).r;
     c=mix(c,signal*(neutral/max(grey,.0001)),.47*(1.-smoothstep(.31,1.36,grey)));
@@ -276,6 +304,8 @@ export function streetView(
   const history=()=>new T.WebGLRenderTarget(1,1,{type,depthBuffer:false})
   let last=history(),next=history()
   const bloom=new T.WebGLRenderTarget(1,1,{type,depthBuffer:false,generateMipmaps:true,minFilter:T.LinearMipMapLinearFilter})
+  const meter=()=>new T.WebGLRenderTarget(1,1,{depthBuffer:false})
+  let meterIn=meter(),meterOut=meter()
   const size=new T.Vector2()
   const slope=new T.Vector2()
   const curr=new T.Matrix4(),prev=new T.Matrix4()
@@ -294,15 +324,18 @@ export function streetView(
     feedback:{value:0},
     cycle:{value:0},
     exposure:{value:1},
+    seconds:{value:0},
+    priorMeter:{value:meterIn.texture},
+    eyeMeter:{value:meterOut.texture},
   }
   const quad=(fragmentShader:string)=>new FullScreenQuad(new T.ShaderMaterial({
     uniforms,depthTest:false,depthWrite:false,vertexShader:vertex,fragmentShader
   }))
-  const accumulate=quad(resolve), scatter=quad(glare), finish=quad(film)
+  const accumulate=quad(resolve), scatter=quad(glare), adjust=quad(adaptEye), finish=quad(film)
   const visibility=streetVisibility()
   let frame=0
   const eye=new T.Vector3(Infinity,0,0)
-  let adapt=1
+  let adapt=1, elapsed=-1
   return {
     resize(){
       renderer.getDrawingBufferSize(size)
@@ -314,7 +347,10 @@ export function streetView(
     },
     adapt(dt:number){
       const target=metering(camera)
-      if(camera.position.distanceToSquared(eye)>25)adapt=target
+      if(camera.position.distanceToSquared(eye)>25){
+        adapt=target
+        elapsed=-1
+      }else if(elapsed>=0)elapsed+=dt
       const speed=target<adapt?5.12:2.616
       adapt+=(target-adapt)*(1-Math.exp(-dt*speed))
       uniforms.exposure.value=adapt
@@ -343,6 +379,15 @@ export function streetView(
       accumulate.render(renderer)
       renderer.setRenderTarget(bloom)
       scatter.render(renderer)
+      uniforms.priorMeter.value=meterIn.texture
+      uniforms.eyeMeter.value=meterOut.texture
+      uniforms.seconds.value=frame?elapsed:-1
+      elapsed=0
+      renderer.setRenderTarget(meterOut)
+      adjust.render(renderer)
+      const meter=meterIn
+      meterIn=meterOut
+      meterOut=meter
       renderer.setRenderTarget(null)
       finish.render(renderer)
       const temp=last

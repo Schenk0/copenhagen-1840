@@ -2,6 +2,7 @@ import * as T from 'three'
 import { type P, type Frame, Batch, frame, random } from './geometry'
 import { timber } from './facade'
 import { solid, paint } from './materials'
+import { marketAxis, marketAngle } from './ulfeldt'
 import { ulfeldtsMarket } from './stalls'
 import { barrow } from './carts'
 import { dress } from './models'
@@ -17,7 +18,7 @@ export function square() {
   const footprint = ({ point }: Frame, w: number, d: number) => {
     prop([point(-w, -d), point(w, -d), point(w, d), point(-w, d)])
   }
-  const plinth = facing([-201, -242], -0.41)
+  const plinth = facing(marketAxis.point(0,0), marketAngle)
   footprint(plinth, 1.3, 1.3)
   for (const [w, y, h, c] of [
     [2.7, 0.105, 0.21, 0x756e63],
@@ -139,7 +140,7 @@ export function square() {
   ulfeldtsMarket(g)
   produce()
   barrow([-207.7,-227.3],-.91,'cloth')
-  barrow([-184.4,-236.2],-.84,'empty')
+  barrow([-189.596,-227.026],1.71,'empty')
   barrow([70,-74],1.46,'food')
   barrow([602,-363],.38,'cargo')
   barrow([34,-19],-.46,'empty')

@@ -1,3 +1,4 @@
+import returns from '../data/returns.json'
 import {arcadeLevel} from './bankPlan'
 import {rampLevel,hallLevel,exchangeAxis} from './boursePlan'
 import {landing,walkSides} from './landing'
@@ -8,7 +9,9 @@ import land from '../data/waters.json'
 import { type P, clamp, dist } from './geometry'
 
 const omit = new Set(sites.flatMap((s) => s.omit))
-export const houses = (plots as [string, P[]][]).filter(([id]) => !omit.has(id))
+const propertyLines = plots as [string, P[]][]
+export const cornerStreets = new Map(returns.map(([id,...sides]) => [propertyLines[id][1],sides]))
+export const houses = propertyLines.filter(([id]) => !omit.has(id))
   .map(([key,p],seed)=>[key,p,seed] as const)
   .filter(([id])=>!custom.has(id))
 
@@ -24,8 +27,9 @@ export const { water, bridges, green, ridges } = land as {
 // Approximate centre line of the walk.geojson sketch in metres, with a
 // short approach from the south end of the square to the first stop.
 export const route: P[] = [
-  [-208.11, -214],
+  [-208.68, -215.6],
   [-202, -231],
+  [-189.869, -230.764],
   [-175, -245],
   [-156, -264],
   [-94, -350],
@@ -49,7 +53,7 @@ export const stops: { name: string; pos: P; angle: number; detail: string }[] = 
   {
     name: 'Ulfeldts Plads',
     pos: route[0],
-    angle: 0.384,
+    angle: 0.413,
     detail:
       'Look past the traders’ huts to the stone pillar. A daguerreotype attributed to Peter Faber shows this square in 1840. His family kept a locksmith’s workshop here. The square spans about 39 m across the walk. The 29 huts follow a count from 1842. The layout and open shutters are conjectural.',
   },
@@ -62,7 +66,7 @@ export const stops: { name: string; pos: P; angle: number; detail: string }[] = 
   },
   {
     name: 'Amagertorv',
-    pos: route[11],
+    pos: route[12],
     angle: 1.99,
     detail:
       'This is the western detour on the walk. Turn back towards the wide market square left by the rebuilding after the fire of 1795.',
@@ -76,7 +80,7 @@ export const stops: { name: string; pos: P; angle: number; detail: string }[] = 
   },
   {
     name: 'Gammel Strand',
-    pos: route[19],
+    pos: route[20],
     angle: -0.13,
     detail:
       'An auction at Strand 16 was advertised for nine this morning. Printed muslins, lace and silk gloves were among the goods listed on 5 June.',
