@@ -5,9 +5,7 @@ import stoneNormal from '../assets/stone/setts-n.webp'
 import stoneBed from '../assets/stone/relief.webp'
 import pebbles from '../assets/stone/cobblestone_02.webp'
 import pebbleNormal from '../assets/stone/cobblestone_02-n.webp'
-import soil from '../assets/stone/stony_dirt_path.webp'
-import soilNormal from '../assets/stone/stony_dirt_path-n.webp'
-import soilBed from '../assets/stone/stony_dirt_path-h.jpg'
+import soil from '../assets/stone/soil.webp'
 import { texture } from './surfaces'
 import { roadUse } from './traffic'
 import type {P} from './geometry'
@@ -15,7 +13,7 @@ import type {P} from './geometry'
 const traffic=roadUse()
 const surface=new T.MeshStandardMaterial({roughness:.79})
 const shape=`
-  uniform sampler2D deep, variation;
+  uniform sampler2D deep;
   uniform sampler2D roadMask;
   uniform vec2 wearCentre;
   uniform float wearSpan;
@@ -49,10 +47,10 @@ surface.userData.outdoors=true
 surface.onBeforeCompile=(shader)=>{
   Object.assign(shader.uniforms,{
     ...traffic.uniforms,tides,
-    deep:{value:texture(stoneBed)},variation:{value:texture(soilBed)},
+    deep:{value:texture(stoneBed)},
     rocks:{value:texture(stones,true)},rocksN:{value:texture(stoneNormal)},
     stones:{value:texture(pebbles,true)},stonesN:{value:texture(pebbleNormal)},
-    earth:{value:texture(soil,true)},earthN:{value:texture(soilNormal)},
+    earth:{value:texture(soil)},
   })
   shader.vertexShader=shape+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`
     #include <begin_vertex>
@@ -67,7 +65,7 @@ surface.onBeforeCompile=(shader)=>{
     }
   `)
   shader.fragmentShader=bankShader+shape+`
-    uniform sampler2D rocks,rocksN,stones,stonesN,earth,earthN;
+    uniform sampler2D rocks,rocksN,stones,stonesN,earth;
     vec2 tilt(sampler2D image, vec2 uv){
       return texture2D(image,uv).xy*2.-1.;
     }
@@ -79,13 +77,16 @@ surface.onBeforeCompile=(shader)=>{
       vec2 bed=beds(p);
       vec2 sampleA=large(bed),sampleB=small(bed);
       vec2 heights=rockFace(bed);
-      float grain=texture2D(variation,p*.581).r;
+      // Pack four soil channels together to leave room for all three
+      // shadow maps on devices with 16 fragment texture units.
+      vec4 soilData=texture2D(earth,p*.581);
+      float grain=soilData.a;
       vec3 use=usage(p+vec2(.34,-.78)*(grain-.55));
       float f=blendStones(finePatch(p,use),heights);
       float relief=mix(heights.r,heights.g,f);
       float crown=smoothstep(.15,.64,relief);
       float broad=textureLod(deep,p*.078,3.8).r;
-      float dirt=textureLod(variation,p*.096,3.4).r;
+      float dirt=textureLod(earth,p*.096,3.4).a;
       float rut=use.r*smoothstep(.22,.62,dirt+.163*grain);
       float buildup=textureLod(deep,p*.196,3.36).g;
       float stain=smoothstep(.19,.62,.44*broad+.33*buildup+.23*grain);
@@ -97,7 +98,7 @@ surface.onBeforeCompile=(shader)=>{
       vec3 cobble=mix(a,b,f);
       cobble=mix(vec3(dot(cobble,vec3(.31,.56,.13))),cobble,.47);
       float ao=mix(texture2D(deep,sampleA).b,.8+.17*crown,f);
-      vec3 soil=texture2D(earth,p*.581).rgb;
+      vec3 soil=pow(max(vec3(.001),soilData.b+vec3(.072,0.,-.068)),vec3(2.2));
       vec3 grit=mix(vec3(.048,.038,.029),vec3(.16,.109,.072),grain)+soil*.58;
       vec3 body=mix(cobble*(.88+.21*crown)*ao,grit,mud);
       body*=mix(vec3(1.08,1.041,.985),vec3(.48,.445,.425),damp);
@@ -112,7 +113,7 @@ surface.onBeforeCompile=(shader)=>{
     .replace('#include <normal_fragment_maps>',`
       vec2 n1=mat2(.823,.569,-.569,.823)*tilt(rocksN,sampleA);
       vec2 n2=mat2(.777,-.63,.63,.777)*tilt(stonesN,sampleB);
-      vec2 slope=mix(mix(n1*.75,n2*.82,f),tilt(earthN,p*.581)*.56,mud*.89);
+      vec2 slope=mix(mix(n1*.75,n2*.82,f),(soilData.rg*2.-1.)*.56,mud*.89);
       normal=normalize(mat3(viewMatrix)*vec3(slope.x,1.,slope.y));
     `)
     .replace('#include <aomap_fragment>',`
