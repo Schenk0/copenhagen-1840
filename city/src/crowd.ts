@@ -48,7 +48,7 @@ function angle(a:number){
 type Walker=ReturnType<typeof createPerson>
 type Neighbour={person:Walker; p:P; a:number; gaze:number;stamp:number}
 
-export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof teams>){
+export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof teams>,camera:T.Vector3){
   for(const [i,[x,z,a]] of locals.entries()){
     const sailor=i>=15&&i<23
     const costume=sailor?[4,3,5,8,3,2,11,3][i-15]:outfits[(i*13+2)%outfits.length]
@@ -127,7 +127,10 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       person.root.visible=true
       person.root.position.set(p[0],footing(p),p[1])
       person.root.rotation.y=a
-      const motion=person.update(clock,speed,dt,distance,actor.gaze)
+      // The follow camera can be several metres closer to another walker
+      // than the player. Aim detail at the actual viewpoint.
+      const sight=Math.hypot(camera.x-p[0],camera.y-person.root.position.y-1.11,camera.z-p[1])
+      const motion=person.update(clock,speed,dt,sight,actor.gaze)
       if(motion.step)footstep(p,speed)
       if(motion.splash&&actor.stamp>1&&distance<7)splash(p)
     }

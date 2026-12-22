@@ -119,7 +119,7 @@ function start() {
   addPerson(player.root)
   const audio = footsteps(el('sound'))
   const horses=teams(scene)
-  const crowd = neighbours(addPerson,horses)
+  const crowd = neighbours(addPerson,horses,camera.position)
   const defaultRange = 4.35
   let firstPerson = false
   let pos: P = route[0],
@@ -435,9 +435,6 @@ function start() {
     player.root.position.set(pos[0], footing(pos), pos[1])
     const gait = player.update(clock, speed, dt)
     if (gait.step && !overhead) audio.play(pos,true,speed)
-    crowd.update(clock,dt,pos,(p,v)=>{
-      if(!overhead)audio.play(p,false,v)
-    },audio.splash)
     updateHouses(scene, pos)
     updateCraft(pos)
     land.update(pos)
@@ -476,6 +473,9 @@ function start() {
       const shift = (shoulder * arm) / length
       camera.lookAt(pos[0] + dz * shift, eye, pos[1] - dx * shift)
     }
+    crowd.update(clock,dt,pos,(p,v)=>{
+      if(!overhead)audio.play(p,false,v)
+    },audio.splash)
     view.adapt(dt)
     dome.position.copy(camera.position)
     const sx = Math.round(pos[0] / 4) * 4,

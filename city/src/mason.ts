@@ -36,6 +36,7 @@ export class Work {
       const mesh=b.mesh(this.group,materials[key],key!=='crownGlass'&&key!=='windows'&&key!=='water'&&key!=='chips')
       if(mesh)mesh.name=name+' '+key
     }
+    this.group.userData.fixedWorld=true
     this.group.name=name
     this.group.matrixAutoUpdate=false
     projects.push({at,far,group:this.group})

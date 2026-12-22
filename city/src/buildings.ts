@@ -378,6 +378,7 @@ function build(block: Block, details: boolean) {
   }
   joinery.mesh(g, timber)
   panes.mesh(g, glazing, false)
+  g.userData.fixedWorld=true
   g.matrixAutoUpdate = false
   return g
 }

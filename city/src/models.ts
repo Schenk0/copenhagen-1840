@@ -148,6 +148,7 @@ export function arrangeStock(parent:T.Scene){
       if(!(o instanceof T.Mesh))return
       const mesh=new T.InstancedMesh(o.geometry,o.material,count)
       mesh.name=name
+      mesh.userData.stock=!(o.material instanceof T.Material&&o.material.transparent)
       mesh.receiveShadow=true
       mesh.castShadow=o.castShadow
       mesh.matrixAutoUpdate=false

@@ -22,6 +22,7 @@ for(const front of designs){
 
 function build(fronts:Front[]){
   const group=new T.Group()
+  group.userData.fixedWorld=true
   group.name='Street joinery'
   const wood=new Batch(),ashlar=new Batch(),iron=new Batch(),stream=new Batch(),bits=new Batch()
   const letters=new Batch(),cloth=new Batch(),glazed=new Batch()

@@ -1,3 +1,4 @@
+import {streetVisibility} from './visibility'
 import {metering} from './indoorLight'
 import * as T from 'three'
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
@@ -257,6 +258,7 @@ export function streetView(
     uniforms,depthTest:false,depthWrite:false,vertexShader:vertex,fragmentShader
   }))
   const accumulate=quad(resolve), scatter=quad(glare), finish=quad(film)
+  const visibility=streetVisibility()
   let frame=0
   const eye=new T.Vector3(Infinity,0,0)
   let adapt=1
@@ -283,7 +285,9 @@ export function streetView(
       proj.elements[8]=jitter[0]*2/size.x
       proj.elements[9]=jitter[1]*2/size.y
       renderer.setRenderTarget(target)
+      visibility.mask(scene,camera)
       renderer.render(scene,camera)
+      visibility.restore()
       // Resolve to a fixed pixel grid. Including the subpixel jitter in
       // the motion transform would resample and soften stationary scenery.
       proj.elements[8]=proj.elements[9]=0

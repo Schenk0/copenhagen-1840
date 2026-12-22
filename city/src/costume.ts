@@ -218,7 +218,7 @@ export function dressed(id:number,variant=0){
   let current='_far'
   function detail(distance:number){
     shade.visible=distance<37
-    const level=distance<6.4?'':distance<22?'_mid':'_far'
+    const level=distance<3.19?'':distance<7.5?'_close':distance<20?'_mid':'_far'
     if(level!==current){
       actor.geometry=garment(id,level,variant)
       shade.geometry=garment(id,level===''?'_mid':'_far',0)

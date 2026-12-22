@@ -1070,6 +1070,7 @@ export function createLandmarks() {
     geometry.computeVertexNormals()
     const mesh = new THREE.Mesh(geometry, material)
     mesh.castShadow = mesh.receiveShadow = true
+    mesh.userData.fixedWorld = true
     mesh.name = site.name
     group.add(mesh)
   }

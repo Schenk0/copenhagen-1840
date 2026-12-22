@@ -63,6 +63,7 @@ def main():
         pattern=fit(Path(directory),i)
         full=pattern.object('person'+str(i),rays)
         if lod:
+            reduce(full,23800,full.name+'_close')
             reduce(full,9750,full.name+'_mid')
             proxy=fit(Path(directory),i,True).object('proxy',3)
             reduce(proxy,1850,full.name+'_far')
