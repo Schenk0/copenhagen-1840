@@ -23,7 +23,7 @@ const gather=`
   layout(location=2) out vec4 direction;
   const float span=${span}.;
   const vec2 scale=vec2(1.,-1.)/span;
-  const vec3 sun=vec3(7.7,6.91,6.12);
+  const vec3 sun=vec3(9.17,7.25,5.186);
   const vec3 rock=vec3(.143,.118,.089);
   const vec3 luma=vec3(.222,.707,.071);
 
@@ -158,7 +158,7 @@ export const sampleSkylight=`
     vec3 at=p+n*.43;
     vec2 delta=(at.xz-neighbourhood)*vec2(1.,-1.)/${span}.;
     float coverage=(1.-smoothstep(.325,.467,max(abs(delta.x),abs(delta.y))))*(1.-smoothstep(15.,23.,at.y));
-    vec3 zenith=vec3(.994,1.376,1.978);
+    vec3 zenith=vec3(1.021,1.396,1.947);
     vec3 farLight=mix(vec3(.62,.463,.342),zenith,.5+.5*n.y);
     if(coverage<=0.)return farLight;
     vec2 q=delta+.5;
@@ -171,7 +171,7 @@ export const sampleSkylight=`
     float sky=max(.0,mix(horizontal,field.g*max(.0,n.y),abs(n.y)));
     float power=dot(energy,vec3(.222,.707,.071));
     vec3 reflection=energy*clamp(1.+1.78*dot(n,dir)/max(.029,power),.093,2.52);
-    vec3 ambient=vec3(.069,.067,.078)+zenith*sky+reflection;
+    vec3 ambient=vec3(.073,.092,.12)+zenith*sky+reflection;
     return mix(farLight,ambient,coverage);
   }
 `

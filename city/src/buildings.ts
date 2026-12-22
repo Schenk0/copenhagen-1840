@@ -1,3 +1,4 @@
+import {hasEntry, surround} from './entrances'
 import { roofForm } from './roofs'
 import {roofFurniture,roofline} from './attics'
 import * as T from 'three'
@@ -96,7 +97,7 @@ function build(block: Block, details: boolean) {
     linen = new Batch(),
     joinery = new Batch()
   function drawFront(front:Front, primary:boolean){
-    const {key,seed,room,hasBay,shutter,bottom,w,face,floors,y,base,h,edge,sash,join,bays,bw,door}=front
+    const {key,seed,room,hasBay,shutter,entry,w,face,floors,y,base,h,edge,sash,join,bays,bw,door}=front
     const { pos } = face
     const box = (c: number, u: number, v: number, n: number, x: number, y: number, d: number) =>
       joinery.box(c, face, u, v, n, x, y, d)
@@ -111,7 +112,8 @@ function build(block: Block, details: boolean) {
       box(edge,centre,h-.23,.052,width,.078,.191)
       box(edge,centre,h-.033,.189,width+.16,.073,.272)
     }
-    box(0x95816e, w / 2, base, 0.01, w, 0.12, 0.13)
+    const plinth=entry?[[0,door-entry.width],[door+entry.width,w]]:[[0,w]]
+    for(const [a,b] of plinth)if(b-a>.001)box(0x95816e, (a+b)/2, base, .01, b-a, .12, .13)
     if (floors > 2) box(edge, w / 2, base + y, 0.04, w, 0.14, 0.21)
     if (floors > 2) box(0x907c63, w / 2, base + y - 0.091, 0.035, w, 0.051, 0.14)
     // Projected casements catch the early light over the street. Thin putty
@@ -122,7 +124,7 @@ function build(block: Block, details: boolean) {
     for (let i = 0; i < bays; i++) {
       const u = (i + 0.5) * bw
       for (let j = 0; j < floors; j++) {
-        if (j === 0 && Math.abs(u - door) < 0.1) continue
+        if (j === 0 && hasEntry(entry,u)) continue
         const {y:height,head} = lights(base,storey,j,floors)
         const l = u - half,
           r = u + half
@@ -210,7 +212,7 @@ function build(block: Block, details: boolean) {
 
     for (let i = 0; i < bays; i++) {
       const u = (i + 0.5) * bw
-      if (Math.abs(u - door) < 0.1) continue
+      if (hasEntry(entry,u)) continue
       if (base > 0.68) {
         box(0x363232, u, base * 0.5, 0.014, bw * 0.385, 0.33, 0.045)
       }
@@ -222,38 +224,13 @@ function build(block: Block, details: boolean) {
         }
       }
     }
-    // Door, glazed fanlight, panels, jambs and sandstone stoop
-    if (bw > 1.57 && door>=0) {
-      // A street can leave the mesh cache and return. Register each stoop once.
-      if (!registeredFronts.has(seed)) {
-        const { point } = face
-        prop([
-          point(door - 0.93, 0),
-          point(door + 0.93, 0),
-          point(door + 0.93, 0.87),
-          point(door - 0.93, 0.87),
-        ])
-      }
-      const top = base + y - 0.33
-      box(0x443329, door, (bottom + top) / 2, 0.035, 1.56, top - bottom, 0.07)
-      box(join, door, (bottom + top - 0.49) / 2, 0.076, 1.36, top - bottom - 0.49, 0.05)
-      for (const s of [-1, 1]) {
-        box(edge, door + s * 0.773, (bottom + top) / 2, 0.106, 0.12, top - bottom, 0.14)
-        for (let j = 0; j < 2; j++) {
-          const leafHeight = top - 0.49 - bottom
-          const cy = bottom + leafHeight * (j === 0 ? 0.254 : 0.73)
-          const size = leafHeight * (j === 0 ? 0.29 : 0.48)
-          box(0x2d2921, door + s * 0.32, cy, 0.106, 0.5, size, 0.035)
-          box(join, door + s * 0.32, cy, 0.125, 0.434, size - 0.073, 0.035)
-        }
-      }
-      box(0x354146, door, top - 0.24, 0.08, 1.3, 0.36, 0.07)
-      for (const t of [-1, 0, 1]) box(edge, door + t * 0.32, top - 0.24, 0.12, 0.035, 0.36, 0.03)
-      box(edge, door, top + 0.035, 0.1, 1.85, 0.16, 0.26)
-      for (let j = 0; j < 3; j++) {
-        const stepHeight = (bottom * (3 - j)) / 3
-        trim.box(0x968878, face, door, stepHeight / 2, 0.2 + j * 0.25, 1.84, stepHeight, 0.32)
-        trim.box(0x8c7c69, face, door, stepHeight - 0.027, 0.357 + j * 0.25, 1.86, 0.051, 0.035)
+    if(entry){
+      const {x,width,steps}=entry
+      surround(joinery,trim,front)
+      if(steps&&!registeredFronts.has(seed)){
+        const {point}=face
+        const reach=.31+.258*(steps-1)
+        prop([point(x-width,0),point(x+width,0),point(x+width,reach),point(x-width,reach)])
       }
     }
     if(!primary)return
@@ -291,7 +268,7 @@ function build(block: Block, details: boolean) {
       if (details) {
         const deepSide = exposed || key === 'Strand:16' || (key.startsWith('Frimands:') && dist(a, [-198, -238]) < 54)
         const opening = i === 0 ? door : deepSide ? -1 : undefined
-        elevation(walls, panes, side, length, color, sash, base, h, n, floors, id, offset, opening,i===0?room:-1,i===0||exposed?kind:(kind===4||seed%9<3?4:2))
+        elevation(walls, panes, side, length, color, sash, base, h, n, floors, id, offset, opening,i===0?room:-1,i===0||exposed?kind:(kind===4||seed%9<3?4:2),row?.entry)
       } else {
         distantWall(walls,color,at,length,n,floors,base,h,i===0&&door>=0?door:undefined)
       }

@@ -2,14 +2,14 @@ import * as T from 'three'
 import { Batch, frame, random, type V } from './geometry'
 import { paint } from './materials'
 import { timber as aged,metal } from './siding'
-import { canvas } from './shop'
+import { trade as visitors } from './marketTrade'
+import { MarketCloth } from './marketCloth'
+import { boardsAt, plankMaterial } from './marketWood'
 import { rod } from './moulding'
 import { dress } from './models'
 import { merchandise,shadeCounters,type Trade } from './display'
 import { prop } from './world'
 import {resident} from './crowd'
-import boards from '../assets/market/weathered_planks_diff_1k.jpg'
-import grain from '../assets/market/weathered_planks_nor_gl_1k.jpg'
 
 import { marketAxis, marketAngle } from './ulfeldt'
 // Berner pp. 152–157. Combine the summer photograph with H. C. Stilling’s
@@ -41,37 +41,15 @@ const stalls: Stall[] = [
   [-10.6, -4.82, 86, 3.45, 2.14, 'dealer'],
   [-11.34, -9.02, 175, 3.92, 2.35, 'butcher'],
   [-6.84, -6.25, 91, 4.2, 2.6, 'produce'],
-  [-11.63, -15.08, -79, 4.1, 2.4, 'dealer'],
-  [-11.22, -19.94, -87, 4.4, 2.5, 'butcher'],
-  [-6.46, -16.33, 91, 3.8, 2.5, 'butcher'],
+  [-11.63, -15.08, 101, 4.1, 2.4, 'dealer'],
+  [-11.22, -19.94, 93, 4.4, 2.5, 'butcher'],
+  [-6.46, -16.33, 91, 3.8, 2.5, 'produce'],
   [-16.59, 0.23, 73, 3.7, 2.35, 'butcher'],
-  [-15.04, 4.74, 70, 3.5, 2.2, 'produce'],
+  [-15.04, 4.74, 70, 3.5, 2.2, 'butcher'],
 ]
-const shuttered = new Set([3, 5, 7, 11, 13, 16, 17, 19, 20, 22, 24, 27])
+const shuttered = new Set([3, 5, 7, 11, 13, 16, 17, 19, 20, 27])
 const curved = new Set([1, 4, 8, 10, 14, 18, 19, 22, 25])
 const iron = 0x473b30
-const wash = [0xfff8e9, 0xc5c1bb, 0xb7d2ca, 0xd4a17c, 0xcfbfa8, 0xb0bab3]
-
-function timber() {
-  const loader = new T.TextureLoader()
-  const map = loader.load(boards),
-    normalMap = loader.load(grain)
-  for (const t of [map, normalMap]) {
-    t.wrapS = t.wrapT = T.RepeatWrapping
-    t.anisotropy = 4
-  }
-  map.colorSpace = T.SRGBColorSpace
-  return new T.MeshStandardMaterial({
-    map,
-    normalMap,
-    color: new T.Color(1.86, 1.71, 1.53),
-    normalScale: new T.Vector2(0.56, 0.56),
-    roughness: 0.89,
-    side: T.DoubleSide,
-    vertexColors: true,
-  })
-}
-
 // Chalk and faded paint are confined to the shutters and signboards.
 function graphic(parent: T.Group, corners: [V, V, V, V], paintSign: (c: CanvasRenderingContext2D) => void) {
   const map = paint(512, 512, paintSign, 12)
@@ -84,7 +62,7 @@ export function ulfeldtsMarket(parent: T.Group) {
   const wood = new Batch(),
     details = new Batch(),
     shadows = new Batch(),
-    counters = new Batch(), fittings = new Batch(), cloth = new Batch(),
+    counters = new Batch(), fittings = new Batch(), cloth = new MarketCloth(),
     r = random(101)
   for (const [id, [x, z, deg, w, d, trade]] of stalls.entries()) {
     const yaw = marketAngle + (deg * Math.PI) / 180
@@ -92,11 +70,11 @@ export function ulfeldtsMarket(parent: T.Group) {
     const { pos, point } = f
     const end = w * 0.5,
       front = d * 0.5,
-      eaves = 2.1 + r() * 0.13,
-      rise = 0.57 + r() * 0.33
+      eaves = id===26 ? 2.301 : 2.129 + r() * .253,
+      rise = id===0 ? .482 : .442 + r() * .496
     const open = !shuttered.has(id),
       bowed = curved.has(id)
-    const color = wash[Math.floor(r() * wash.length)]
+    const color = boardsAt(id)
     const box = (c: number, x: number, h: number, n: number, w: number, y: number, d: number) =>
       (c===iron?fittings:details).box(c, f, x, h, n, w, y, d)
     const frontEdge = front + (open ? 0.24 : 0.04)
@@ -111,19 +89,20 @@ export function ulfeldtsMarket(parent: T.Group) {
     // Cut openings into the actual shell. There is room inside for the seller.
     for (const s of [-1, 1]) {
       const x = s * end
+      box(0x443322, 0, 0.123, s * front, w + 0.09, 0.166, 0.14)
+      box(0x543b24, 0, eaves - 0.059, s * front, w + 0.18, 0.135, 0.15)
+      for (const t of [-1, 1]) box(0x513722, x, 0.5 * eaves, t * front, 0.105, eaves, 0.1)
+      if(id===26 && s>0)continue
       wood.quad(
         color,
         pos(x, 0.055, -front),
         pos(x, eaves, -front),
         pos(x, eaves, front),
         pos(x, 0.055, front),
-        d / 2,
+        d / (d+.34),
         eaves / 2
       )
-      box(0x443322, 0, 0.123, s * front, w + 0.09, 0.166, 0.14)
       box(0x473326, x, 0.14, 0, 0.135, 0.1, d)
-      box(0x543b24, 0, eaves - 0.059, s * front, w + 0.18, 0.135, 0.15)
-      for (const t of [-1, 1]) box(0x513722, x, 0.5 * eaves, t * front, 0.105, eaves, 0.1)
       for (const y of [0.48, 1.63]) {
         box(0x493523, x + s * 0.016, y, 0, 0.049, 0.079, d)
         for (const n of [-0.77, 0.77]) box(iron, x + s * 0.053, y, n, 0.025, 0.037, 0.036)
@@ -142,29 +121,9 @@ export function ulfeldtsMarket(parent: T.Group) {
       )
     }
     if (open) {
-      // A few linen sunshades with a sagging hem and two diagonal stays.
-      if ((trade === 'produce' || id === 26 || id === 21) && id !== 28) {
-        const shade = trade === 'produce' ? 0xe8ddba : 0xc2b393
-        const stripe = trade === 'produce' ? 0x615e47 : 0x854938
-        function hemline(i: number, depth: number, hem = 0) {
-          const t = i / 72
-          const sag = 0.096 * Math.sin(Math.PI * t) + 0.016 * Math.sin(i * 1.07) +.006*Math.sin(i*2.7)
-          return pos((t - 0.5) * w, eaves + 0.14 - (0.17 + sag) * depth - hem, front + 0.075 + depth * 0.91+.147*hem*Math.sin(i*1.07))
-        }
-        for (let i = 0; i < 72; i++) {
-          const tint = i===3||i===6||i===65||i===68 ? stripe : shade
-          cloth.quad(tint, hemline(i, 1), hemline(i, 0), hemline(i + 1, 0), hemline(i + 1, 1), w/72,.931)
-          cloth.quad(tint, hemline(i, 1, 0.114), hemline(i, 1), hemline(i + 1, 1), hemline(i + 1, 1, 0.114),w/72,.114)
-          cloth.quad(stripe,hemline(i,1,.125),hemline(i,1,.114),hemline(i+1,1,.114),hemline(i+1,1,.125),w/72,.011)
-          if(i%12===0)rod(fittings,0x716246,hemline(i,0,.009),hemline(i,1,.012),.009)
-        }
-        for (const s of [-1, 1]) {
-          const u = s * (end - 0.08)
-          rod(details,0x796341,pos(u,1.383,front+.012),pos(u,eaves-.087,front+.966),.022,7)
-          rod(details,0x68462c,pos(u,eaves-.087,front+.966),pos(u,eaves+.117,front),.02,7)
-          box(iron,u,1.437,front+.032,.087,.174,.059)
-          rod(fittings,0x4d4235,pos(u,1.449,front+.067),pos(u,1.449,front+.096),.018)
-        }
+      cloth.awning(details,fittings,f,front,w,eaves,id)
+      if(trade==='dealer'||id===25||id===23) {
+        cloth.throw(f,id%2?-.74:.61,.909,front+.056,id%4===0?1.317:.962,.579,id+1)
       }
       for(let j=-1;j<2;j++)box([0x86613f,0x906843,0x85603e][j+1],0,.864,front+j*.2,w+.03,.087,.196)
       box(0x8b6845, 0, 0.884, front + 0.3, w + 0.05, 0.052, 0.033)
@@ -181,6 +140,7 @@ export function ulfeldtsMarket(parent: T.Group) {
         }
       }
       merchandise(fittings,counters,f,trade,front,id,end,eaves)
+      visitors(id,f,end,front,eaves,details,fittings,cloth)
       const worker=trade==='butcher'?(id%3?1:3):trade==='produce'?(id%2?8:9):[2,3,8,5][id%4]
       resident(point(-.13,front-.61),Math.PI-yaw,worker,'tend')
     } else {
@@ -210,18 +170,19 @@ export function ulfeldtsMarket(parent: T.Group) {
       dress(f)('lantern',u,1.526,z,.67+1.516*id,.984)
     }
     // Raised timber ribs follow either a pitched or a barrel-vaulted roof.
-    const count = bowed ? 8 : 2,
+    const count = bowed ? 10 : 2,
       half = front + 0.14,
       edge = end + 0.115
     const profile = (i: number, u: number, lift = 0) => {
       const t = (2 * i) / count - 1
-      const riseFraction = bowed ? Math.cos(t * Math.PI * 0.5) : 1 - Math.abs(t)
+      const riseFraction = bowed ? Math.sqrt(Math.max(0,1-t*t)) : 1 - Math.abs(t)
       return pos(u, eaves + lift + rise * riseFraction, t * half)
     }
-    const roof = bowed ? 0xa9aba8 : r() < 0.44 ? 0xdaaca0 : 0xc9b9a2
+    const roof = bowed ? 0x76685a : r() < 0.52 ? 0x855144 : 0x755745
     for (let j = 0; j < count; j++) {
       for (const t of [-1, 1]) {
-        details.tri(0x503b28, pos(t * end, eaves, 0), profile(j, t * end), profile(j + 1, t * end))
+        const uv=(j:number):[number,number]=>[(half*2*j/count)/(d+.34),profile(j,t*end)[1]/2]
+        wood.tri(color,pos(t*end,eaves,0),profile(j,t*end),profile(j+1,t*end),[.5,eaves/2],uv(j),uv(j+1))
         details.quad(
           0x423629,
           profile(j, t * edge),
@@ -230,15 +191,10 @@ export function ulfeldtsMarket(parent: T.Group) {
           profile(j + 1, t * edge)
         )
       }
-      wood.quad(
-        roof,
-        profile(j, -edge),
-        profile(j + 1, -edge),
-        profile(j + 1, edge),
-        profile(j, edge),
-        w / 2,
-        d / count / 2
-      )
+      const a=profile(j,-edge), b=profile(j+1,-edge), c=profile(j+1,edge), last=profile(j,edge)
+      const l=j*1.63/count, r=(j+1)*1.63/count
+      wood.tri(roof,a,b,c,[0,l],[0,r],[edge,r])
+      wood.tri(roof,a,c,last,[0,l],[edge,r],[edge,l])
       for (let u = -edge + 0.06; u < edge; u += bowed ? 0.69 : 0.29) {
         details.quad(
           bowed ? 0x372f28 : 0x59483a,
@@ -331,10 +287,10 @@ export function ulfeldtsMarket(parent: T.Group) {
         }
       )
   }
-  wood.mesh(parent, timber())
+  wood.mesh(parent, plankMaterial())
   details.mesh(parent, aged)
   fittings.mesh(parent,metal)
-  cloth.mesh(parent,canvas)
+  cloth.mesh(parent)
   shadeCounters(parent,counters)
   const map = paint(96, 96, (g) => {
     for (let i = 0; i < 16; i++) {

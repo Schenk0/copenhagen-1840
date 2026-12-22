@@ -1,25 +1,23 @@
+import {atmosphere} from './airlight'
 import {streetVisibility} from './visibility'
 import {metering} from './indoorLight'
 import * as T from 'three'
-import { HDRLoader } from 'three/addons/loaders/HDRLoader.js'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 import type { reflectedLight } from './bounce'
-import data from '../assets/sky/kloofendal.hdr'
+import skyMap from '../assets/sky/june.webp'
 
 // Approximate local solar time, 08:45 on 10 June at 55.68° N. +Z is south.
 export const daylight = new T.Vector3(85, 81, 34)
 
-export function sky(scene: T.Scene, renderer:T.WebGLRenderer) {
-  const { data: pixels, width, height } = new HDRLoader().parse(data.buffer)
-  const texture = new T.DataTexture(pixels, width, height, T.RGBAFormat, T.HalfFloatType)
-  texture.magFilter = texture.minFilter = T.LinearFilter
-  texture.flipY = true
-  texture.wrapS = T.RepeatWrapping
-  texture.needsUpdate = true
+export const morningSky = new T.TextureLoader().loadAsync(skyMap)
+export function sky(scene: T.Scene, renderer:T.WebGLRenderer,texture:T.Texture) {
+  texture.wrapS=T.RepeatWrapping
+  texture.needsUpdate=true
+  const breeze={value:0}
   const sphere = new T.Mesh(
     new T.SphereGeometry(430, 36, 24),
     new T.ShaderMaterial({
-      uniforms: { clouds: { value: texture }, azimuth: { value: Math.atan2(daylight.z, daylight.x) } },
+      uniforms: { skyTime:breeze, clouds: { value: texture }, azimuth: { value: Math.atan2(daylight.z, daylight.x) } },
       side: T.BackSide,
       depthWrite: false,
       vertexShader: `
@@ -31,18 +29,26 @@ export function sky(scene: T.Scene, renderer:T.WebGLRenderer) {
         }`,
       fragmentShader: `
         uniform sampler2D clouds;
-        uniform float azimuth;
+        uniform float azimuth,skyTime;
         varying vec3 skyDirection;
         void main(){
           vec3 d=normalize(skyDirection);
-          // Keep the horizon fixed while moving the photographed sun down from 48°.
-          float h=asin(max(0.,d.y));
-          vec2 uv=vec2(1218./2048.+(atan(d.z,d.x)-azimuth)/6.283185, .5+(h+.12*sin(2.*h))/3.141593);
-          vec3 cloud=texture2D(clouds,uv).rgb;
+          // Move the high clouds slowly across the light, with the
+          // astronomical sun held fixed over the roofs to the south-east.
+          vec3 beam=normalize(vec3(85.,81.,34.));
+          float mu=max(0.,dot(d,beam));
+          vec2 wind=vec2(1.,-.281)*(.136*sin(skyTime*.011)+.041*sin(skyTime*.032));
+          vec3 dir=normalize(d-vec3(wind.x,0.,wind.y)*d.y*(1.-smoothstep(.835,.99,mu)));
+          float h=asin(max(0.,dir.y));
+          vec2 uv=vec2(.5998+(atan(dir.z,dir.x)-azimuth)/6.283185, (h+.029*sin(2.*h))*.6366198);
+          vec3 cloud=(exp(texture2D(clouds,uv).rgb*5.6664267)-1.)/12.;
           float y=dot(cloud,vec3(.21,.72,.07));
-          vec3 col=max(vec3(.01),mix(vec3(y),cloud,1.274))*3.12;
-          col=mix(vec3(1.624,1.898,2.212),col,smoothstep(-.032,.29,d.y));
-          gl_FragColor=vec4(min(col,vec3(16.)),1.);
+          vec3 col=max(vec3(.01),mix(vec3(y),cloud,1.18))*2.29;
+          vec3 dawn=mix(vec3(.878,.98,1.142),vec3(1.12,1.031,.936),smoothstep(.42,1.25,y));
+          col*=dawn;
+          vec3 horizon=mix(vec3(1.97,1.85,1.76),vec3(2.84,2.38,1.96),pow(mu,4.));
+          col=mix(horizon,col,smoothstep(-.046,.184,d.y));
+          gl_FragColor=vec4(min(col,vec3(18.)),1.);
         }`,
     })
   )
@@ -57,7 +63,7 @@ export function sky(scene: T.Scene, renderer:T.WebGLRenderer) {
     scene.environmentIntensity=.138
     pmrem.dispose()
   }
-  return sphere
+  return {position:sphere.position,time:breeze}
 }
 
 const vertex = `
@@ -129,25 +135,7 @@ const resolve = `
     }
     return 1.-blocked*(1.-smoothstep(19.,32.,-p.z))*.517;
   }
-  // Integrate light through the sun map along the first part of the ray.
-  vec3 air(vec3 p,float seed){
-    vec3 dir=mat3(worldFromView)*p;
-    float d=length(dir);
-    dir/=d;
-    float distance=min(95.,d);
-    vec3 start=(sunSpace*worldFromView[3]).xyz*.5+.5;
-    vec3 stepRay=mat3(sunSpace)*dir*distance/16.;
-    float inSun=0.;
-    vec3 s=start+stepRay*seed;
-    for(int i=0;i<8;i++){
-      inSun+=texture(sunlight,s);
-      s+=stepRay;
-    }
-    float mu=dot(dir,normalize(vec3(85.,81.,34.)));
-    float halo=1.848*pow(max(0.,mu),7.)+8.2*pow(max(0.,mu),61.);
-    vec3 shaft=vec3(1.,.85,.619)*(.363+halo)*inSun*.125;
-    return (shaft+vec3(.028,.059,.127))*(1.+.54*exp(-abs(dir.y)*11.))*distance*.000755;
-  }
+  ${atmosphere}
   vec3 opponent(vec3 c){
     return vec3(dot(c,vec3(.25,.5,.25)),.5*(c.r-c.b),.5*c.g-.25*(c.r+c.b));
   }
@@ -177,10 +165,12 @@ const resolve = `
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))+cycle*.618034);
     vec3 sun=normalize(vec3(85.,81.,34.))*mat3(worldFromView);
     float occlusion=contact(p,seed)*shortShadow(p,sun,seed);
-    vec3 haze=air(p,seed);
+    vec4 scattering=air(p,seed);
+    vec3 haze=scattering.rgb;
     vec4 raw=texture2D(frame,coord);
     vec3 colour=raw.rgb;
     bool moving=raw.a<.42;
+    occlusion*=scattering.a;
     vec3 current=colour*occlusion+haze;
     vec4 projected=reproject*vec4(vec3(coord,depth)*2.-1.,1.);
     vec3 oldPos=projected.xyz/projected.w*.5+.5;
@@ -257,8 +247,8 @@ const film=`
   varying vec2 coord;
   vec3 printCurve(vec3 c) {
     // Smooth toe and low-contrast roll-off for whites in direct sunlight.
-    vec3 p=c*1.146;
-    return (p*(2.044*p+.094))/(p*(2.019*p+.955)+.196);
+    vec3 p=c*1.162;
+    return (p*(2.044*p+.055))/(p*(2.019*p+.934)+.196);
   }
   void main(){
     vec4 centre=texture2D(resolved,coord);
@@ -275,7 +265,7 @@ const film=`
     vec2 sampleEV=texture2D(eyeMeter,vec2(.5)).rg;
     float adjustment=dot(sampleEV,vec2(2.,2./255.))-.5;
     float luminance=dot(rgb,vec3(.297,.579,.124));
-    rgb*=mix(vec3(.942,1.,1.048),vec3(1.032,1.019,.962),smoothstep(.02,.486,luminance));
+    rgb*=mix(vec3(.866,.971,1.129),vec3(1.046,1.022,.967),smoothstep(.02,.486,luminance));
     vec2 offset=coord-.5;
     rgb*=exposure*exp2(adjustment)*(1.-.344*dot(offset,offset));
     float grey=dot(rgb,vec3(.2126,.7152,.0722));
@@ -284,7 +274,7 @@ const film=`
     float neutral=printCurve(vec3(grey)).r;
     c=mix(c,signal*(neutral/max(grey,.0001)),.47*(1.-smoothstep(.31,1.36,grey)));
     c=clamp(c,0.,1.);
-    c=c*.989+vec3(.0033,.004,.0043);
+    c=c*.989+vec3(.0041,.0055,.0071);
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
     gl_FragColor.rgb+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))-.5)/255.;

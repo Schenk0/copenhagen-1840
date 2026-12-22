@@ -1,3 +1,4 @@
+import {overcast} from './airlight'
 import {volume,exchangeLight} from './indoorLight'
 import * as T from 'three'
 import {span,skylight,sampleSkylight} from './skylight'
@@ -30,7 +31,7 @@ const capture = new T.ShaderMaterial({
     }`
 })
 
-const lightHelpers=sampleSkylight+`
+const lightHelpers=sampleSkylight+overcast+`
   uniform sampler2DShadow sunlight;
   uniform mat4 sunSpace;
   uniform vec3 lightAnchor;
@@ -87,11 +88,12 @@ const lightHelpers=sampleSkylight+`
     float d=distance(lightAnchor,p);
     float t=smoothstep(19.,24.,d);
     float buildings=t<1.?sunlightAt(p,normal):1.;
-    if(t==0.)return min(local,buildings);
+    float clouds=cloudShadow(p);
+    if(t==0.)return clouds*min(local,buildings);
     vec3 s=(sunSpace*vec4(p+normal*.048,1.)).xyz*.5+.5;
     float farEdge=max(abs(s.x-.5),abs(s.y-.5));
     float vis=penumbra(sunlight,vec3(s.xy,s.z-.000073),.817/4096.);
-    return min(local,mix(buildings,mix(vis,1.,smoothstep(.43,.5,farEdge)),t));
+    return clouds*min(local,mix(buildings,mix(vis,1.,smoothstep(.43,.5,farEdge)),t));
   }
 `
 
@@ -121,6 +123,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
   const sunSpace=new T.Matrix4()
   const common={
     neighbourhood:{value:neighbourhood},
+    weatherTime:{value:0},
     sunlight:{value:sunlight},
     sunSpace:{value:sunSpace},
   }
@@ -149,7 +152,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
             float eyeDistance=length(vViewPosition);
             float airDistance=max(0.,eyeDistance-fogNear);
             float horizon=smoothstep(fogFar*.612,fogFar,eyeDistance);
-            float fogAmount=1.-exp(-.00079*airDistance)*(1.-horizon);
+            float fogAmount=1.-exp(-.00048*airDistance)*(1.-horizon);
             ${indoor?'fogAmount*=1.-.94*shelter(roomLocation(streetPoint));':''}
             gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogAmount);
           #endif
@@ -200,7 +203,8 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
   const hidden:T.Object3D[]=[]
   const cutouts=new Map<T.Mesh,T.Material>()
   const moored:T.Mesh[]=[]
-  function update([x,z]:P){
+  function update([x,z]:P,time:number){
+    common.weatherTime.value=time
     phase.value=(phase.value+.618034)%1
     const ix=cell*Math.round(x/cell),iz=cell*Math.round(z/cell)
     const refresh=ix!==neighbourhood.x||iz!==neighbourhood.y

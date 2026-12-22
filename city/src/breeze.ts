@@ -1,0 +1,30 @@
+import type {reflectedLight} from './bounce'
+import {fires} from './smoke'
+import type * as T from 'three'
+import type {P} from './geometry'
+
+export const windTime = {value:0}
+
+// The prevailing wind blows east and a little north. Small gusts propagate
+// along the street, so neighbouring cloth moves a moment apart.
+export const breezeShader = `
+  uniform float windTime;
+  float windAt(vec3 worldPoint) {
+    vec2 p = worldPoint.xz;
+    float phase = windTime - dot(p,vec2(.309,-.096));
+    float flow = .52*sin(.82*phase+.86*sin(dot(p,vec2(.069,.213))+.29*windTime))
+               + .35*sin(1.619*phase+worldPoint.y*.188)
+               + .13*cos(3.127*phase+worldPoint.y*.124);
+    return .18+.82*smoothstep(-.76,.81,flow);
+  }
+`
+
+type UpdateBreeze = (time:number, dt:number, pos:P, camera:T.PerspectiveCamera)=>void
+
+export function breeze(scene:T.Scene, light:ReturnType<typeof reflectedLight>['uniforms']):UpdateBreeze {
+  const smoke=fires(scene,light,windTime)
+  return (time,dt,pos,camera) => {
+    windTime.value = time
+    smoke(camera)
+  }
+}

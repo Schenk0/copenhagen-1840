@@ -1,3 +1,4 @@
+import { entrance } from './entrances'
 import { ulfeldtHouse } from './ulfeldt'
 import { along,clamp,dist, random,type P } from './geometry'
 import { dress } from './models'
@@ -83,11 +84,12 @@ export const designs=houses.map(([key,p,seed])=>{
       rise = address?Math.min(address.rise,1.3*high):Math.min(5.35, high * (0.76 + r() * 0.22))
     const bays = address?.bays??survey?.[0]??Math.max(1, Math.round(w / (key === 'Strand:16' ? 2.23 : 2.55)))
     const bw = w / bays
-    const door = address ? (address.door<0 ? -1 : bw*(address.door+.5)) : survey?bw*(survey[5]+.5): r() < 0.5 ? bw / 2 : w - bw / 2
+    const bayDoor = address ? (address.door<0 ? -1 : bw*(address.door+.5)) : survey?bw*(survey[5]+.5): r() < 0.5 ? bw / 2 : w - bw / 2
     const commerce = face.x > -145 && face.x < 96 && face.z > -294 && face.z < 32
     const hasBay = !survey&&(commerce && seed % 3 === 0 && w > 6 && bw > 2.14) || key === 'Frimands:118'
     const shutter=address?[108,109,118].includes(address.lot):!survey&&seed%5===1
-    const bottom=Math.min(.57,base-.12)
+    const entry=entrance(bw,bays,bayDoor,seed,base+y,base,address?.lot)
+    const door=entry?.x??-1
     const narrow = key==='Nyboder'||key==='Kastellet'||key==='Holmen'
     const hasSign=key!=='Frimands:118'&&w>4.5&&!narrow && ((commerce && seed%4===0) || seed%14===3 || key==='Frimands:109'||key==='Frimands:124')
     const trade=hasSign?(key==='Frimands:109'?2:(Math.imul(seed,25513)>>>3)%trades.length):-1
@@ -99,21 +101,22 @@ export const designs=houses.map(([key,p,seed])=>{
     const gable = address?address.roof==='gable':survey?false:
       w < 10 && w > 5 && r() < 0.28
     const ends=cornerStreets.get(p)??[]
-    return {key,seed,ends,address,kind,madeByHand,survey,trade,awning,fitting,portico,shutter,commerce,bottom,hasBay,room,w,face,floors,color,tile,y,base,h,edge,sash,join,high,rise,bays,bw,door,gable}
+    return {key,seed,ends,address,kind,madeByHand,survey,trade,awning,fitting,portico,shutter,commerce,entry,hasBay,room,w,face,floors,color,tile,y,base,h,edge,sash,join,high,rise,bays,bw,door,gable}
 })
 
 export function fittings(){
-  for(const {face,seed,y,base,bw,w,door,bottom,fitting,madeByHand} of designs){
+  for(const {face,seed,y,base,bw,w,door,entry,fitting,madeByHand} of designs){
     if(madeByHand)continue
-    if(w<2.1||bw<1.57||door<0)continue
+    if(!entry)continue
+    const {depth,half,width,bottom,gate,single}=entry
     const set=dress(face)
-    set('latch',door+.051,bottom+1,.151)
-    if(seed%4!==1) set('knocker',door-.32,bottom+1.49,.144,0,.92)
-    if(w>3&&seed%3) {
+    set('latch',door+(single?half-.164:.082),bottom+1,.072-depth)
+    if(seed%4!==1) set('knocker',door-(single?0:half*.48),bottom+1.49,.095-depth,0,.92)
+    if(w>3&&seed%3&&!gate) {
       const side=door>w*.5?-1:1
-      set('scraper',door+1.139*side,.006,.596,side*.12)
+      set('scraper',door+(width+.259)*side,.006,.596,side*.12)
       if(seed%4!==3 && bottom>.412) {
-        set('stoopRail',door+side*.891,0,.096,0,[1,(bottom+.70)/1.14,.91])
+        set('stoopRail',door+side*(width-.021),0,.096,0,[1,(bottom+.70)/1.14,.91])
       }
     }
     const r=random(seed*20391+711)
@@ -126,7 +129,7 @@ export function fittings(){
       }
     }
     const direction=door>w*.5?-1:1
-    const x=door+direction*bw*.5
+    const x=door+direction*Math.max(bw*.5,width+.013)
     const h=base+y-.14
     if(fitting)set(fitting,x,h,.078,0,fitting==='oil'?.92:1)
   }
@@ -145,6 +148,6 @@ export function streetSide(front: Front, p: P[], i: number): Front {
     lot === 99 && i === 2 ? 3 : Math.max(1,Math.round(w/(lot ? 1.94 : 2.19)))
   return {
     ...front, w, face:along(a,b), bays, bw:w/bays, seed:front.seed+i*31, door:-1,
-    shutter:false, portico:false, hasBay:false, room:-1, fitting:null, awning:false, trade:-1, gable:false,
+    entry:undefined, shutter:false, portico:false, hasBay:false, room:-1, fitting:null, awning:false, trade:-1, gable:false,
   }
 }

@@ -1,3 +1,4 @@
+import {hasEntry, joinery} from './entrances'
 import { roofline } from './attics'
 import { lights, windowWidth } from './facade'
 import * as T from 'three'
@@ -32,55 +33,6 @@ function spout(iron:Batch,{face,h,w,seed}:Front){
     rod(iron,boot,face.pos(a,h+.041,.329),face.pos(a+.046,h+.041,.329),.087)
 }
 
-function fixtures(wood:Batch,iron:Batch,stone:Batch,front:Front){
-  const {face,seed,y,base,door:x,bw,edge,join,bottom}=front
-  if(bw<1.58)return
-  const h=base+y-.33
-  const hh=h-.49-bottom
-  const c=seed%2===0?join:0x443427
-  const mid=(h+bottom-.49)/2
-  // Multiple moulded rails and two raised fields per leaf.
-  for(const s of [-1,1]){
-    const u=x+s*.32
-    for(const j of [0,1]){
-      const cy=bottom+hh*(j?.73:.254)
-      const height=hh*(j?.48:.29)
-      raised(wood,join,face,u,cy,.142,.389,height-.108,.036,.023)
-      for(const k of [-1,1]){
-        wood.box(c,face,u+.254*k,cy,.126,.026,height+.021,.048)
-        wood.box(join,face,u,cy+height*.501*k,.127,.53,.024,.044)
-      }
-    }
-    raised(stone,edge,face,x+.778*s,(bottom+h)/2,.144,.164,h-bottom+.047,.058,.019)
-    raised(stone,edge,face,x+.777*s,bottom+.164,.158,.205,.33,.083,.012)
-    course(stone,edge,face,x+.777*s-.117,x+.777*s+.117,h-.45,[
-      [-.111,.174],[-.043,.184],[-.017,.226],[.006,.25],[.032,.25],[.041,.175]
-    ])
-    for(const y of [mid-hh*.35,mid+hh*.35]){
-      iron.post(boot,face.point(x+s*.677,.132),y-.064,y+.082,.017)
-    }
-    wood.box(0x231e17,face,x+s*.623,mid,.117,.012,hh-.01,.02)
-  }
-  raised(wood,join,face,x,mid,.1,.047,hh,.053,.013)
-  raised(wood,c,face,x,bottom+.066,.102,1.339,.11,.053,.013)
-  raised(stone,edge,face,x,h+.025,.188,1.829,.163,.052,.009)
-  course(stone,edge,face,x-.982,x+.982,h,[
-    [.095,.14],[.123,.205],[.137,.21],[.153,.202],[.189,.278],[.222,.309],[.243,.308],[.254,.13]
-  ])
-  if(seed%4<2){
-    for(let i=0;i<7;i++){
-      const end=(i-3)*.204
-      rod(wood,edge,face.pos(x,h-.433,.157),face.pos(x+end,h-.058,.157),.011,4)
-    }
-  }
-  for(const y of [h-.474,h-.038])wood.box(join,face,x,y,.164,1.366,.05,.058)
-  if(seed%7===1){
-    const l=x-1.09,r=x+1.09
-    stone.tri(edge,face.pos(l,h+.235,.191),face.pos(x,h+.62,.191),face.pos(r,h+.235,.191))
-    for(const q of [l,r])rod(stone,edge,face.pos(q,h+.263,.233),face.pos(x,h+.65,.233),.07,4)
-  }
-}
-
 function openLeaf(wood:Batch,iron:Batch,glass:Batch,f:Frame,hinge:number,y:number,hh:number,half:number,sash:number,sign:number,angle:number,small:boolean){
   const v=sign*Math.cos(angle)*half,u=half*Math.sin(angle)
   const g=along(f.point(hinge,-.095),f.point(hinge+v,u-.095))
@@ -93,12 +45,12 @@ function openLeaf(wood:Batch,iron:Batch,glass:Batch,f:Frame,hinge:number,y:numbe
 }
 
 export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,front:Front){
-  const {face,seed,w,h,base,bays,bw,floors,sash,edge,door,join,shutter,hasBay,portico,kind,key}=front
+  const {face,seed,w,h,base,bays,bw,floors,sash,edge,join,shutter,hasBay,portico,kind,key}=front
   const {pos}=face
   const storey=(h-base)/floors
   const half=windowWidth(bw)
   spout(iron,front)
-  if(door>=0)fixtures(wood,iron,ashlar,front)
+  joinery(wood,ashlar,iron,front)
   const wall=front.gable?roofline(front).windows[0]:undefined
   const spans=wall?[[0,wall.x-wall.half],[wall.x+wall.half,w]]:[[0,w]]
   for(const [left,right] of spans)if(right-left>.06)course(ashlar,edge,face,left-.022,right+.022,h,[
@@ -119,7 +71,7 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
   const plane=-.108-.002*(seed%9)
   for(let i=0;i<bays;i++){
     const u=(i+.5)*bw
-    const entrance=Math.abs(u-door)<.1
+    const entrance=hasEntry(front.entry,u)
     if(!entrance && base>.68){
       const size=bw*.385
       for(const v of [-1,1]){
@@ -143,7 +95,7 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
         wood.box(sash,face,u,y+height*.5,plane+.027,.063,height,.059)
         wood.box(sash,face,u,y+height*.656,plane+.044,2*half,.064,.074)
       }
-      const ajar=opened(seed,i,j)
+      const ajar=front.entry?opened(seed,i,j):0
       if(ajar){
         openLeaf(wood,iron,glazed,face,u-half*ajar,y+.038,height*.625,half,sash,ajar,.67+seed%6*.193,seed%5===3)
       }

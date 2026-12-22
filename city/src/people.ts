@@ -1,3 +1,4 @@
+import {footingPose, marketPose, survey} from './posture'
 import {sell,dip} from './seller'
 import {fetchWater} from './waterwork'
 import * as T from 'three'
@@ -12,7 +13,7 @@ const tau=2*PI
 const thigh=hypot(.429,.035),shin=hypot(.415,.036)
 const upperRest=atan2(-.035,.429),lowerRest=atan2(.036,.415)
 
-export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'pump'|'sell'|'flowers'|'net'
+export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'pump'|'sell'|'flowers'|'net'|'browse'|'stoop'
 
 export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const player=id===0
@@ -24,7 +25,8 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const watch=activity==='sentry'
   const seated=activity==='drive'
   const sitting=activity==='net'||activity==='sell'||activity==='flowers'
-  const matched=player||sitting||watch||activity==='brew'||seated||activity==='write'||activity==='pump'
+  const trade=activity==='browse'||activity==='stoop'
+  const matched=trade||player||sitting||watch||activity==='brew'||seated||activity==='write'||activity==='pump'
   const scale=matched?1:(.937+(rand()-.5)*.084+(dress?-.018:.026))
   const {actor,pose,detail}=dressed(id,player||watch||seed%3===0?0:1+seed%5)
   root.add(actor)
@@ -34,6 +36,8 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const work=activity==='write'?accounts(root,pose):watch?sentryPose(pose):activity==='brew'?brewWork(root,pose):activity==='haul'?carryTimber(root,pose):null
   root.scale.set(scale*(matched?1:.95+rand()*.138),scale,scale)
   const driver=seated?driveTeam(pose):null
+  const vendor=trade?marketPose(pose,activity==='stoop',seed):null
+  const plant=footingPose(pose)
   const {pelvis,spine,chest,head,lids,jaw,bag}=pose
   const limbs=pose.sides.map(side=>({...side,lift:.093,forward:0,pitch:0}))
   const age=id===2||id===9||id===14||id===18
@@ -41,6 +45,11 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const offset=rand()*11,period=2.78+rand()*2.9
   const gesture=rand(),attention=.047+rand()*.365
   let phase=rand(),pace=0
+  const stance=player?-.98:rand()>.51?-1:1
+  const loose=player||activity==='walk'||activity==='talk'||activity==='wait'||activity==='watch'||activity==='tend'||trade
+  const glance=rand()
+  const separation=player?.132:.068+.079*rand()
+  const amount=player?.971:.644+.347*rand()
 
   function update(time:number,speed:number,dt:number,distance=0,look=0){
     detail(distance)
@@ -73,7 +82,9 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
     const wave=sin(a)*walk
     const cycle=cos(a*2)
     const idle=1-walk
-    const twist=-swing*.078
+    const rest=loose?idle*(1-weight):0
+    const shift=stance*(.752+.127*sin(t*.71)+.211*sin(.394*t+1.9))
+    const twist=-swing*.078+rest*stance*.135
     const cycleAt=(t*.19+offset)%1
     const serve=activity==='tend'?Math.max(0,sin(cycleAt*tau))**2:0
     const speech=sitting||activity==='talk'||activity==='tend'
@@ -114,27 +125,40 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       yHip=Math.min(yHip,limb.lift+Math.sqrt((thigh+shin-.001)**2-limb.forward**2))
     }
     pelvis.bone.position.set(.006*sin(t*1.07)*idle+.023*wave,yHip,-.011)
-    pelvis.bone.rotation.y=twist
+    const ease=shift*rest*amount
+    pelvis.bone.position.x+=ease*.051
+    pelvis.bone.position.z+=rest*.026
+    pelvis.bone.rotation.set(0,twist,.048*ease)
+    pelvis.bone.position.y-=rest*.022
     const breath=.005*sin(t*2.39)
     spine.bone.rotation.set(.019+weight*walk*(.068-.078*along)+.051*walk+.13*run+(age?.079:0)+serve*.238,.132*swing+serve*.13,.032*wave)
     chest.bone.rotation.set(breath,.077*swing+idle*.056*sin(t*.71),-.012*wave+.009*sin(t))
+    const glanceAt=survey(t+glance*10.48)
+    spine.bone.rotation.z+=ease*.061
+    spine.bone.rotation.y-=rest*(stance*.111-glanceAt*.165)
+    chest.bone.rotation.x+=rest*.047
+    chest.bone.rotation.z-=ease*.144
+    chest.bone.rotation.y-=rest*(stance*.149-glanceAt*.221)
     const attentionTo=clamp(look,-.89,.89)
     const nod=sin(t*1.113)*sin(t*1.42)
     head.bone.rotation.set(-.031-.041*walk-.117*run+cycle*walk*.019+nod*idle*.045+serve*.119+talk*.064,
       -.112*swing+.04*sin(t*.52)+idle*(player?.047:attention)*sin(t*.72)+attentionTo,
       -.014*wave+.024*sin(t*1.61))
+    head.bone.rotation.y+=glanceAt*rest*(player?.822:.519)
+    head.bone.rotation.x+=rest*(.032-.112*glanceAt)
+    head.bone.rotation.z+=ease*.031
     const blink=T.MathUtils.smoothstep(Math.abs(t%period-period*.5),0,.098)
     lids.bone.scale.y=.024+.976*blink
     lids.bone.position.z=lids.position.z-head.position.z+.0024*(1-blink)
     jaw.bone.rotation.x=.072*talk*(1+sin(t*16.1))*.5
     bag.bone.rotation.set(.012+.07*walk*sin(a*2-1.3)+run*.06,-swing*.036,.026*wave)
-    for(const {s,hip,knee,shoe,shoulder,elbow,hand,parcel,hem,train,forward,lift,pitch} of limbs){
+    for(const [i,{s,hip,knee,shoe,shoulder,elbow,hand,knuckle,tips,parcel,hem,train,forward,lift,pitch}] of limbs.entries()){
       // Inverse kinematics for the planted heel and the lifted toe.
       const dy=yHip-lift
       const bend=acos(clamp((dy*dy+forward*forward-thigh**2-shin**2)/(2*thigh*shin),-1,1))
       const upper=atan2(-forward,dy)-atan2(shin*sin(bend),thigh+shin*cos(bend))
-      hip.bone.rotation.x=upper-upperRest
-      knee.bone.rotation.x=bend-lowerRest+upperRest
+      hip.bone.rotation.set(upper-upperRest,0,0)
+      knee.bone.rotation.set(bend-lowerRest+upperRest,0,0)
       shoe.bone.rotation.set(pitch-hip.bone.rotation.x-knee.bone.rotation.x,.051*s-twist*.65,0)
       const off=sin(a-.59)*walk*s
       hem.bone.rotation.x=dress?
@@ -150,6 +174,15 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
         s*((dress?.087:.04)+(dress?.034:.057)*walk+.019*run+.047*motion))
       elbow.bone.rotation.set(-.039-.123*walk-.881*run-.036*lurch-.44*motion,0,-s*.074*motion)
       hand.bone.rotation.set(.024+sin(t*1.463)*.039+.083*lurch,.14*s,s*(.092+.061*run))
+      const comfortable=rest*(.09+.175*(s===1?1:.4)+.06*sin(.524*t+s*1.12))
+      shoulder.bone.rotation.x+=comfortable*.376
+      shoulder.bone.rotation.z+=s*rest*(.015+.025*sin(t*.986+s*.969))
+      elbow.bone.rotation.x-=comfortable+.092*walk
+      elbow.bone.rotation.z-=s*rest*(.082+.043*motion)
+      hand.bone.rotation.z-=s*(.126+.057*comfortable)
+      hand.bone.rotation.y-=.318*s
+      knuckle.bone.rotation.z=-s*(.388+.126*comfortable+.203*run)
+      tips.bone.rotation.z=-s*(.394+.151*sin(t*1.62+s)+.291*run)
       if(carry&&s===1){
         shoulder.bone.rotation.set(.164+.084*lurch,0,.312)
         elbow.bone.rotation.set(-.495,.041,.045)
@@ -168,6 +201,23 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
         elbow.bone.rotation.x-=.54*serve+1.034*emphasis
         elbow.bone.rotation.y-=.406*s*emphasis+.14*s*serve
         hand.bone.rotation.z-=.44*s*emphasis
+      }
+    }
+    vendor?.(t)
+    if(rest>0){
+      for(const [i,limb] of limbs.entries()){
+        const {s}=limb
+        const x=s*(.12+.017*amount)
+        const z=-separation*s*stance+.015
+        plant(i,x,.093,z,0,s*(.184+.132*(s*stance<0?1:0)),rest)
+        if(activity==='stoop'){
+          const bend=Math.max(0,-limb.hip.bone.rotation.x)
+          limb.hem.bone.rotation.x=dress?-.315*bend:-.69*bend
+          if(dress){
+            limb.hem.bone.position.z=.084*bend-.012
+            limb.train.bone.position.y=.943-pelvis.bone.position.y
+          }
+        }
       }
     }
     selling?.(t,distance)

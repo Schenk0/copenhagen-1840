@@ -55,7 +55,7 @@ export const stops: { name: string; pos: P; angle: number; detail: string }[] = 
     pos: route[0],
     angle: 0.413,
     detail:
-      'Look past the traders’ huts to the stone pillar. A daguerreotype attributed to Peter Faber shows this square in 1840. His family kept a locksmith’s workshop here. The square spans about 39 m across the walk. The 29 huts follow a count from 1842. The layout and open shutters are conjectural.',
+      'Look past the traders’ huts to the stone pillar. A daguerreotype attributed to Peter Faber shows this square in 1840. His family kept a locksmith’s workshop here. The square spans about 39 m across the walk. When the market closed in 1842, 29 traders held pitches here. The number of huts, layout and open shutters are estimates.',
   },
   {
     name: 'Løvstræde',

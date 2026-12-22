@@ -67,25 +67,26 @@ function strip(b:Batch,c:number,corners:V[],x:number,y:number,w:number,h:number)
 }
 
 export function paintFront(front:Front,letters:Batch){
-  const {face,key,y,base,door,w,bw,trade,fitting}=front
-  if(door<0)return
+  const {face,key,y,base,door,w,bw,trade,fitting,entry}=front
+  if(!entry)return
   const {pos}=face
   const h=base+y-.14
-  if(fitting==='boardSign' && w>4.5 && bw>1.58){
+  if(fitting==='boardSign' && w>4.5){
     for(const side of [-1,1]){
-      const x=door+(door>w*.5?-1:1)*bw*.5+side*.041
+      const x=door+(door>w*.5?-1:1)*Math.max(bw*.5,entry.width+.013)+side*.041
       const edge=(u:number,v:number)=>pos(x,h-.511+v,.782+side*u)
       strip(letters,0xf5d39a,[edge(-.383,-.085),edge(-.383,.085),edge(.383,.085),edge(.383,-.085)],
         trade%2*512,256+Math.floor(trade/2)*96,512,96)
     }
   }
   const old=key.split(':')[1]?.toLowerCase()
-  if(!old||!/^\d{1,3}[a-d]?$/.test(old)||bw<1.6)return
+  if(!old||!/^\d{1,3}[a-d]?$/.test(old))return
   const label='Nº'+old
+  const h0=entry.top+.028
   for(let i=0;i<label.length;i++){
     const glyph='Nº0123456789abcd'.indexOf(label[i])
     const x=door-(i-(label.length-1)*.5)*.084
-    strip(letters,0x423626,[pos(x+.064,h-.222,.246),pos(x+.064,h-.082,.246),pos(x-.064,h-.082,.246),pos(x-.064,h-.222,.246)],
+    strip(letters,0x423626,[pos(x+.064,h0-.059,.194),pos(x+.064,h0+.059,.194),pos(x-.064,h0+.059,.194),pos(x-.064,h0-.059,.194)],
       glyph%8*128,Math.floor(glyph/8)*128,128,128)
   }
 }
@@ -120,7 +121,7 @@ export function notice(g:T.Group,front:Pick<Front,'key'|'face'|'door'|'w'>,wood:
 
 export function shade(front:Front,linen:Batch,metal:Batch){
   const {w,bays,bw,base,y,seed,face,door,awning}=front
-  if(!awning || bays<3)return
+  if(!awning || bays<3 || front.entry?.gate)return
   const {pos}=face
   const wide=Math.min(3,bays-1)
   const l=door>w*.5?.3:bw+.242

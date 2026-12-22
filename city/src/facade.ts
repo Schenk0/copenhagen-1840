@@ -1,3 +1,4 @@
+import {hasEntry,type Entry} from './entrances'
 import * as T from 'three'
 import { glass,opened } from './windows'
 import { Batch, type Frame } from './geometry'
@@ -61,7 +62,8 @@ export function elevation(
   inset: number,
   door?: number,
   room = -1,
-  kind=2
+  kind=2,
+  entry?:Entry
 ) {
   const { pos } = f
   const bay = width / count,
@@ -69,16 +71,29 @@ export function elevation(
   const half = windowWidth(bay)
   const deep = door !== undefined
   const glassAt = inset + (deep ? -0.143 : 0.018)
-  function panel(x: number, y: number, u: number, v: number) {
+  function section(x: number, y: number, u: number, v: number) {
     const wall=[pos(x,y,inset),pos(x,v,inset),pos(u,v,inset),pos(u,y,inset)]
     const t0=(y-base)/storey+kind*10+.0001,t1=(v-base)/storey+kind*10+.0001
     stucco.tri(colour,wall[0],wall[1],wall[2],[x/bay,t0],[x/bay,t1],[u/bay,t1])
     stucco.tri(colour,wall[0],wall[2],wall[3],[x/bay,t0],[u/bay,t1],[u/bay,t0])
   }
+  function panel(x:number,y:number,u:number,v:number){
+    if(!entry||y>=entry.top||x>=entry.x+entry.half||u<=entry.x-entry.half){
+      section(x,y,u,v)
+      return
+    }
+    const l=entry.x-entry.half,r=entry.x+entry.half
+    if(x<l)section(x,y,l,v)
+    if(u>r)section(r,y,u,v)
+    if(v>entry.top)section(Math.max(l,x),entry.top,Math.min(r,u),v)
+  }
   const plinth=kind===3?0xb6ad9e:kind===4?0x847564:0x968675
-  const p=pos(0,-.08,inset),q=pos(0,base,inset),r=pos(width,base,inset),s=pos(width,-.08,inset)
-  stucco.tri(plinth,p,q,r,[0,10],[0,11],[width,11])
-  stucco.tri(plinth,p,r,s,[0,10],[width,11],[width,10])
+  const ends=entry?[[0,entry.x-entry.half],[entry.x+entry.half,width]]:[[0,width]]
+  for(const [l,r] of ends){
+    const p=pos(l,-.08,inset),q=pos(l,base,inset),a=pos(r,base,inset),b=pos(r,-.08,inset)
+    stucco.tri(plinth,p,q,a,[l,10],[l,11],[r,11])
+    stucco.tri(plinth,p,a,b,[l,10],[r,11],[r,10])
+  }
   if (!deep || width < 1.8) panel(0, base, width, height)
   if (width < 1.8) return
   let bottom = base
@@ -88,7 +103,7 @@ export function elevation(
     let left = 0
     for (let i = 0; i < count; i++) {
       const u = (i + 0.5) * bay
-      if (j === 0 && door !== undefined && Math.abs(u - door) < 0.1) continue
+      if (j === 0 && hasEntry(entry,u)) continue
       const a = u - half,
         b = u + half
       const ll = pos(a, y, glassAt),

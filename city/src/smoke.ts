@@ -1,0 +1,226 @@
+import * as T from 'three'
+import {roofline} from './attics'
+import {roofForm} from './roofs'
+import {designs} from './designs'
+import {houses} from './world'
+import {random, type V} from './geometry'
+import type {reflectedLight} from './bounce'
+import {daylight} from './light'
+
+type Light = ReturnType<typeof reflectedLight>['uniforms']
+
+// Independent channels of low frequency turbulence and fine soot. The
+// volume wraps, so puffs can drift through it without a visible reset.
+function turbulence(){
+  const n=64,rand=random(44297)
+  const data=new Uint8Array(4*n*n*n)
+  const noise=Float32Array.from({length:16**3*3},()=>rand())
+  function sample(x:number,y:number,z:number){
+    return 3*((x&15)+16*((y&15)+16*(z&15)))
+  }
+  const ease=[0,.15625,.5,.84375]
+  for(let z=0,j=0;z<n;z++)for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const dx=ease[x&3],dy=ease[y&3],dz=ease[z&3]
+    for(let i=0;i<3;i++){
+      let total=0
+      for(let k=0;k<8;k++){
+        const a=k&1,b=k>>1&1,c=k>>2
+        total+=noise[sample((x>>2)+a,(y>>2)+b,(z>>2)+c)+i]*
+          (a?dx:1-dx)*(b?dy:1-dy)*(c?dz:1-dz)
+      }
+      data[j++]=total*255
+    }
+    data[j++]=rand()*255
+  }
+  const t=new T.Data3DTexture(data,n,n,n)
+  t.wrapS=t.wrapT=t.wrapR=T.RepeatWrapping
+  t.minFilter=t.magFilter=T.LinearFilter
+  t.needsUpdate=true
+  return t
+}
+
+type Hearth={start:V;size:number;power:number;phase:number;length:number;height:number;heading:number;distance:number}
+function flues(){
+  const hearths:Hearth[]=[]
+  for(const [i,front] of designs.entries()){
+    if(front.madeByHand)continue
+    const {seed,address,face,high}=front
+    const rand=random((seed*54893+8923)>>>0)
+    // A few working kitchens frame the view between the two corners.
+    const lot=address?.lot
+    const kitchen=lot===118||lot===119||lot===113||lot===110||lot===106||lot===98
+    if(!kitchen && rand()>.239)continue
+    const {stacks}=roofline(front)
+    const j=lot===118?1:lot===113?0:Math.floor(rand()*stacks.length)
+    const {x,size,height}=stacks[j]
+    const {u,foot}=roofForm(front,houses[i][1]).chimney(x)
+    const pots=(seed+j)%3===1||lot===118&&j===1
+    const w=pots?.125:Math.min(.267,size*.223)
+    const start=face.pos(u+(pots?.225*size:0),foot+height+(pots?.408:.126),-high)
+    hearths.push({
+      start,size:w,power:kitchen&&lot!==119?1.14:.479+.467*rand(),
+      phase:rand(),length:12+rand()*6.67,height:4.24+rand()*4.28,
+      heading:-.306+(rand()-.5)*.352,distance:0
+    })
+  }
+  return hearths
+}
+
+// Convex envelope around a rising stream. Local Z follows the wind, Y
+// is the direction of buoyancy perpendicular to it. Clip the translucent
+// ray to the envelope instead of drawing a series of facing discs.
+function funnel(){
+  const geo=new T.BufferGeometry()
+  const positions:number[]=[],triangles:number[]=[]
+  for(let j=0;j<=2;j++){
+    positions.push(-1,-1,j,1,-1,j,1,1,j,-1,1,j)
+    if(j===2)break
+    for(let k=0;k<4;k++){
+      const a=j*4+k,b=j*4+(k+1)%4
+      triangles.push(a,b,b+4,a,b+4,a+4)
+    }
+  }
+  triangles.push(0,2,1,0,3,2,8,9,10,8,10,11)
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+  geo.setIndex(triangles)
+  return geo
+}
+
+const vary=`
+  varying vec3 local, eye, params, worldRay;
+  varying vec2 direction;
+  const float spread=.354;
+  const float bend=1.74;
+  const float crown=2.42;
+`
+
+const vertex=vary+`
+  void main(){
+    vec3 anchor=instanceMatrix[3].xyz;
+    float length0=length(instanceMatrix[2].xyz);
+    float n=position.z;
+    float z=n<.5?0.:n<1.5?crown/bend:length0;
+    float width=instanceColor.r*2.35+z*spread;
+    float y=position.y>0.?width+min(crown,z*bend):-width+z*.081;
+    local=vec3(position.x*width,y,z);
+    mat3 basis=mat3(instanceMatrix);
+    basis[2]/=length0;
+    eye=(cameraPosition-anchor)*basis;
+    params=vec3(length0,instanceColor.r,instanceColor.b);
+    direction=vec2(instanceColor.g,length(cameraPosition-anchor));
+    vec3 world=anchor+basis*local;
+    worldRay=world-cameraPosition;
+    gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+  }`
+
+const volume=vary+`
+  uniform float clock;
+  uniform highp sampler3D currents;
+  uniform vec3 sunDirection;
+  uniform mat4 sunSpace;
+  uniform sampler2DShadow sunlight;
+
+  float marchEnd(vec3 p,vec3 d){
+    float z=d.z>0.?(params.x-p.z)/d.z:-p.z/min(-.00001,d.z);
+    float w=params.y*2.35+spread*p.z, grow=spread*d.z;
+    vec4 room=vec4(w-p.x,w+p.x,w+p.y-.081*p.z,w-p.y+crown);
+    vec4 speed=vec4(d.x,-d.x,-d.y+.081*d.z,d.y)-grow;
+    vec4 limit=mix(vec4(1e4),room/max(speed,.00001),greaterThan(speed,vec4(.00001)));
+    z=min(z,min(min(limit.x,limit.y),min(limit.z,limit.w)));
+    float outTop=d.y-grow-bend*d.z;
+    return outTop>.00001?min(z,(w-p.y+bend*p.z)/outTop):z;
+  }
+
+  float density(vec3 p){
+    float z=p.z;
+    float width=params.y+z*.168;
+    float percent=z/params.x;
+    float tick=z-clock*(1.37+.66*params.z);
+    float lag=1.-exp(-z*.861);
+    vec2 shift=vec2(sin(tick*1.117+params.z*47.),sin(tick*.763-params.z*34.));
+    float gust=cos(tick*.49+params.z*21.);
+    vec2 centre=vec2(.236*gust,2.073+.182*gust)*lag+shift*width*.467*lag;
+    vec2 delta=p.xy-centre;
+    vec3 uvw=vec3(delta,tick)*vec3(.078,.078,.061)+params.z*13.2;
+    vec4 swirl=texture(currents,uvw);
+    vec4 detail=texture(currents,uvw*2.417+.088*swirl.xyz+vec3(0.,-.073*clock,0.));
+    vec2 waft=delta/width+lag*((swirl.xy-.5)*1.592+(detail.xy-.5)*.635);
+    float r=dot(waft,waft);
+    float eddy=.558*swirl.z+.314*detail.z+.128*detail.w;
+    float smoke=mix(.823,.076+.914*smoothstep(.19,.835,eddy),lag);
+    float draft=.918+.284*sin(tick*.584+params.z*62.);
+    float attenuation=draft*(1.-smoothstep(.021,1.,percent))/(1.+.341*z);
+    return exp2(-r*1.84)*smoke*attenuation;
+  }
+
+  void main(){
+    vec3 ray=normalize(local-eye);
+    float end=marchEnd(local,ray);
+    if(end<.0001)discard;
+    vec3 look=normalize(worldRay);
+    float distance=length(local-eye);
+    float ds=end/17.;
+    vec3 stepRay=ray*ds;
+    float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))));
+    seed=.379+.244*seed;
+    vec3 at=local+stepRay*seed;
+    float sum=0.;
+    float depth=0.;
+    for(int i=0;i<17;i++){
+      float rho=density(at);
+      sum+=rho;
+      depth+=(float(i)+seed)*rho;
+      at+=stepRay;
+    }
+    if(sum<=.00001)discard;
+    vec3 world=cameraPosition+look*(distance+ds*depth/sum);
+    vec3 toSun=(sunSpace*vec4(world,1.)).xyz*.5+.5;
+    float visibility=texture(sunlight,toSun);
+    float phase=max(0.,dot(look,sunDirection));
+    float path=sum*ds*direction.x;
+    float light=visibility*exp(-path*.27);
+    vec3 colour=vec3(.062,.076,.114)+light*vec3(1.,.86,.673)*(.125+4.16*pow(phase,8.94));
+    float fade=1.-smoothstep(113.,165.,direction.y);
+    float alpha=(1.-exp(-path*2.64))*fade;
+    gl_FragColor=vec4(colour,alpha);
+  }`
+
+export function fires(scene:T.Scene, light:Light, clock:{value:number}){
+  const material=new T.ShaderMaterial({
+    uniforms:{...light,clock,sunDirection:{value:daylight.clone().normalize()},currents:{value:turbulence()}},
+    vertexShader:vertex,fragmentShader:volume,transparent:true,depthWrite:false,
+  })
+  const hearths=flues()
+  const smoke=new T.InstancedMesh(funnel(),material,hearths.length)
+  smoke.name='Hearth smoke'
+  smoke.renderOrder=23
+  smoke.userData.moving=true
+  smoke.frustumCulled=false
+  scene.add(smoke)
+  const axis=new T.Vector3(),side=new T.Vector3(),up=new T.Vector3(),vertical=new T.Vector3(0,1,0)
+  const model=new T.Matrix4(),ink=new T.Color()
+  const near:Hearth[]=[]
+  return (camera:T.PerspectiveCamera)=>{
+    const eye=camera.position
+    for(const hearth of hearths){
+      const [x,y,z]=hearth.start
+      const d=(x-eye.x)**2+(y-eye.y)**2+(z-eye.z)**2
+      if(d>165*165)continue
+      hearth.distance=d
+      near.push(hearth)
+    }
+    near.sort((a,b)=>b.distance-a.distance)
+    smoke.count=near.length
+    for(const [i,{start,heading,length,height,size,power,phase}] of near.entries()){
+      axis.set(Math.cos(heading)*length,height,Math.sin(heading)*length)
+      side.crossVectors(vertical,axis).normalize()
+      up.crossVectors(axis,side).normalize()
+      model.makeBasis(side,up,axis).setPosition(...start)
+      smoke.setMatrixAt(i,model)
+      smoke.setColorAt(i,ink.setRGB(size,power,phase))
+    }
+    near.length=0
+    smoke.instanceMatrix.needsUpdate=true
+    if(smoke.instanceColor)smoke.instanceColor.needsUpdate=true
+  }
+}

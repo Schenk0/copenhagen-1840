@@ -1,3 +1,4 @@
+import { breeze } from './breeze'
 import script from '../assets/papers/HerrVonMuellerhoff-Regular.ttf'
 import fraktur from '../assets/papers/UnifrakturMaguntia-Book.ttf'
 import {hallLevel,auctionFloor,roomCoords,hallStart,auctionStart,auctionEnd,bureau,rampLevel} from './boursePlan'
@@ -24,7 +25,7 @@ import { breweryYard } from './brewery'
 import { updateCraft } from './mason'
 import { backGates } from './passage'
 import { reflectedLight } from './bounce'
-import { sky, daylight, streetView } from './light'
+import { morningSky, sky, daylight, streetView } from './light'
 import { streetWork } from './yard'
 import { square } from './square'
 import { fittings } from './designs'
@@ -55,7 +56,7 @@ import {
 
 const canvas = el('world') as HTMLCanvasElement
 const loading = el('load')
-function start() {
+function start(texture:T.Texture) {
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
@@ -63,8 +64,8 @@ function start() {
   const fog = new T.Fog(0xc0cddb, 19, 584)
   scene.fog = fog
   const camera = new T.PerspectiveCamera(59, 1, 0.065, 681)
-  const dome = sky(scene,renderer)
-  const sun = new T.DirectionalLight(0xfff2e7, 7.7)
+  const dome = sky(scene,renderer,texture)
+  const sun = new T.DirectionalLight(0xffe6c6, 9.17)
   const relight = reflectedLight(renderer,scene,sun,daylight)
   const view = streetView(renderer, scene, camera, relight.uniforms)
   const tide=canals(renderer,scene,camera)
@@ -119,9 +120,10 @@ function start() {
   addPerson(player.root)
   const audio = footsteps(el('sound'))
   const horses=teams(scene)
+  const animateBreeze=breeze(scene,relight.uniforms)
   const crowd = neighbours(addPerson,horses,camera.position)
   const defaultRange = 4.815
-  const defaultPitch = .045
+  const defaultPitch = -.037
   let firstPerson = false
   let pos: P = route[0],
     yaw = stops[0].angle,
@@ -464,7 +466,7 @@ function start() {
       const slope=range*Math.sin(pitch)/length
       arm = Math.min(horses.arm(pos,ax,az,boom(pos, ax, az, length,slope),slope), arm + dt * 9)
       if (arm <= 1.18) player.actor.layers.disable(0)
-      const eye = ground + 1.186
+      const eye = ground + 1.298
       camera.position.set(
         pos[0] + ax * arm,
         Math.max(ground + 0.35, eye + (range * Math.sin(pitch) * arm) / length),
@@ -476,14 +478,16 @@ function start() {
     crowd.update(clock,dt,pos,(p,v)=>{
       if(!overhead)audio.play(p,false,v)
     },audio.splash)
+    animateBreeze(clock,dt,pos,camera)
     moveGround(pos,overhead||player.root.position.y>3.7,camera.position)
     view.adapt(dt)
+    dome.time.value=clock
     dome.position.copy(camera.position)
     const sx = Math.round(pos[0] / 4) * 4,
       sz = Math.round(pos[1] / 4) * 4
     sun.position.set(sx, 0, sz).add(daylight)
     sun.target.position.set(sx, 0, sz)
-    relight.update(pos)
+    relight.update(pos,clock)
     if(sun.shadow.map && !overhead)relight.reflect(pos,dt)
     tide(pos,clock,overhead)
     if (clock - miniAt > 0.1) {
@@ -512,7 +516,7 @@ function start() {
 
 const movableType=Promise.all([new FontFace('Maguntia',fraktur),new FontFace('Muellerhoff',script)]
   .map(font=>font.load().then(face=>document.fonts.add(face)).catch(()=>undefined)))
-Promise.all([movableType.then(loadStock),makeCostumes(),makeHorses(),buildBoats(),buildGarden()]).then(start).catch((e) => {
+Promise.all([morningSky,movableType.then(loadStock),makeCostumes(),makeHorses(),buildBoats(),buildGarden()]).then(([sky])=>start(sky)).catch((e) => {
   loading.textContent =
     'The 3D view could not start. Open this file in a browser with WebGL 2 and hardware acceleration enabled.'
   throw e

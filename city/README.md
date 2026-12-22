@@ -52,7 +52,9 @@ Run [widths.py](scripts/widths.py) with Shapely 2.1 or later. It takes perpendic
 
 ### Evidence and staging
 
-[Marie-Louise Berner’s study of the square](https://tidsskrift.dk/fundogforskning/article/download/40779/46158#page=9) includes the 1842 count of 29 booths, 13 of them butchers. The positions, goods, trading activity, firewood stacks, pedestrian movements and weather are reconstructions. The 1840 photograph shows shutters closed. Some details, including the bookshop name and the relationship between the stalls and monument, draw directly on the historical image and the study.
+[Marie-Louise Berner’s study of the square](https://tidsskrift.dk/fundogforskning/article/download/40779/46158#page=9) discusses the photograph and the market. [An account of the clearance in 1842](https://user-9y8ca5x.cld.bz/OmkringKobenhavnsKvaegtorv/62/) counts 29 stallholders. The 13 butchers alone rented 35 pitches. The 29 structures in the model are an estimate. The closed shutters of the 1840 photograph and [Klæstrup’s view from the other side](https://slaegtsbibliotek.dk/914020.pdf#page=104) inform their forms. The layout, open stalls, goods and movement are interpretations.
+
+The lighting study draws on [Købke’s morning at Østerbro, 1836](https://open.smk.dk/artwork/image/KMS844) and [Henriques’s Højbro Plads, 1844](https://open.smk.dk/artwork/image/KMS502). The early summer light, drifting clouds, household fires and blue shade are an imagined morning.
 
 The view towards Løvstræde follows the [photograph attributed to Peter Faber](https://commons.wikimedia.org/wiki/File:Peter_Faber_Ulfeldts_Plads_1840.jpg). The relative positions of the monument, booths and white corner house were checked from a point at street level with a roughly 35° horizontal field of view, following [Berner, pp. 151–153](https://tidsskrift.dk/fundogforskning/article/download/40779/46158#page=10). The in-game walk begins slightly farther into the square and uses a wider lens. The match is approximate. No date or hour for the original exposure is assumed.
 
