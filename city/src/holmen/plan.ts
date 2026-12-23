@@ -1,3 +1,4 @@
+import {yard as works,shipyardTrees} from './yard/area'
 import {entrance as navalGate, entryTrees} from './yard/gatePlan'
 import {along, clamp, dist, frame, type Frame, type P} from '../geometry'
 import type {District, Visit} from '../district'
@@ -67,7 +68,7 @@ export const parishLimes=[
   point(39.81,31.42),point(45.33,19.36),point(50.22,8.35),point(55.42,-.45),
   point(14.98,15.16),point(23.79,18.42),point(27.63,-8.92),point(41.55,-4.68)
 ]
-export const holmenLimes=[...parishLimes,...entryTrees]
+export const holmenLimes=[...parishLimes,...entryTrees,...shipyardTrees]
 export const lawns:P[][]=[
   [yard,point(north,-arm),point(-nave,-arm),point(-nave,west)],
   [point(north,arm),...screens.slice(3).map(s=>s.f.point(0,0)),chapelEnd,chapel.point(inset,depth),
@@ -107,7 +108,8 @@ export const holmen:District={
       [chapel.point(0,-.52),chapel.point(length,-.52),chapelEnd,chapel.point(inset,depth)],
       ...[-1,1].map(s=>rect(chapel,door+s*stair.width*.5-.088,door+s*stair.width*.5+.088,depth,depth+stair.top+stair.run))
     ]},
-    ...navalGate.sites
+    ...navalGate.sites,
+    ...works.sites
   ],
   visits:[
     visit('Holmens Kirke',point(-31,-65),point(1,-14),11.42,
@@ -116,7 +118,8 @@ export const holmen:District={
       'A carriage gate flanked by two smaller gates opens into the old churchyard of the naval parish. From here the path leads around the organ end of the church to the burial chapel.'),
     visit('Gravkapellet',point(47.5,4.6),chapel.point(door,depth),4.08,
       'Two rows of burial vaults lie beneath Ernst’s long gallery. The windows towards the burial ground are painted imitations. Frederik IV required a low roof to keep his view across the water.'),
-    ...navalGate.visits
+    ...navalGate.visits,
+    ...works.visits
   ],
   passages:[
     [point(-32,-13),point(north-1,0),point(-28,12),outer],
@@ -124,7 +127,8 @@ export const holmen:District={
     [outer,great.f.point(entrance,-2),point(-11,30),point(0,30),point(0,east+.63)],
     [point(0,30),point(14,29),point(31,13),point(32,0),point(porch.x+.68,0)],
     [point(32,0),landing,chapel.point(door,depth+.72)],
-    ...navalGate.passages
+    ...navalGate.passages,
+    ...works.passages
   ],
   level:steps
 }

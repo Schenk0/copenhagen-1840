@@ -21,7 +21,9 @@ const journeys:[lane:number,at:number,pace:number,coat:number,goods:Load][]=[
   [3,396.28,1.189,0,'grain'],
   [3,583.64,1.255,4,'timber'],
   [3,685.74,1.331,2,'casks'],
-  [3,765.213,1.276,0,'timber']
+  [3,765.213,1.276,0,'timber'],
+  [4,393,1.284,2,'timber'],
+  [4,154,1.323,0,'casks']
 ]
 
 // Both animals face the hitching rail along the stable wall.
@@ -60,7 +62,7 @@ function atRest(scene:T.Scene){
   }
 }
 
-type Obstacle={x:number;z:number;dx:number;dz:number;l:number;w:number}
+export type Obstacle={x:number;z:number;dx:number;dz:number;l:number;w:number}
 function body(x:number,z:number,yaw:number,offset:number,l:number,w:number):Obstacle{
   const dx=cos(yaw),dz=-sin(yaw)
   return {x:x+dx*offset,z:z+dz*offset,dx,dz,l,w}

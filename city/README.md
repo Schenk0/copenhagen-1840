@@ -42,6 +42,8 @@ Try **Rundetaarn** from **M**, enter under the crown, then turn left and follow 
 
 On the opposite bank from Børsen, try **Holmens Kirke**. Walk from **Urtegården** to the long chapel beside the canal. See the [parish notes](src/holmen/REFERENCE.md) for the church’s pale finish and single-handed clocks.
 
+Enter the naval works at **Kongeligt Værft** and take the bridge towards **Ankersmedien**. Look back along the workshops to see Holmens Kirke. From **Holmens Kanal** walk along the storehouses to the ropewalk. The [yard notes](src/holmen/REFERENCE.md#gammelholm) distinguish the surviving views from the reconstructed streets.
+
 ### How wide was the street?
 
 Compare **1** (Ulfeldts Plads) and **2** (Løvstræde) at **V** eye level. Ulfeldts Plads opens into a market square. Two rows of stalls, a cart and the monument break up that expanse. At the brewery stop, look left at the yellow frontage and right at the recessed yard gate. The open gutters, stacks of wood and doorsteps show how little of the span might be easy to walk on.

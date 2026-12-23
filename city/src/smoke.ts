@@ -1,3 +1,4 @@
+import {ironworksFlues} from './holmen/yard/routes'
 import * as T from 'three'
 import {roofline} from './attics'
 import {roofForm} from './roofs'
@@ -61,6 +62,14 @@ function flues(){
       start,size:w,power:kitchen&&lot!==119?1.14:.479+.467*rand(),
       phase:rand(),length:12+rand()*6.67,height:4.24+rand()*4.28,
       heading:-.306+(rand()-.5)*.352,distance:0
+    })
+  }
+  for(const [i,start] of ironworksFlues.entries()){
+    const chimney=i<2
+    hearths.push({
+      start,size:chimney?.463:.321,power:chimney?1.39:1.04,
+      phase:(i*.473+.213)%1,length:chimney?21.34:17.2,height:chimney?10.43:7.39,
+      heading:-.309+.037*i,distance:0
     })
   }
   return hearths

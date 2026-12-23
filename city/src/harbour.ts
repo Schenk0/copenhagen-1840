@@ -7,6 +7,7 @@ import {Docks,beam} from './timbers'
 import {rod} from './moulding'
 import {timberBerths,woodQuay,eastQuay,nyboersBerths,approachBank} from './havenPlan'
 import {shipwright} from './vessel'
+import {navalBerths} from './holmen/yard/berths'
 import data from '../assets/workshop/boats.glb'
 import type catalogue from '../assets/workshop/boats.json'
 
@@ -175,6 +176,7 @@ function berths(scene:T.Scene){
   tie(along([963.47,-578.26],[1001.93,-675.11]),24,'brig',27,2,{reverse:true})
   tie(tollHouse,51,'ketch',20,1)
   tie(tollHouse,125,'brig',25,2)
+  navalBerths(tie)
   wharf.finish(bollards)
   scene.add(bollards)
   return ships

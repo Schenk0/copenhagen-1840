@@ -7,6 +7,7 @@ import {garden} from './garden'
 import {point} from './plan'
 import {parishioners} from './parish'
 import {buildEntry} from './yard/entry'
+import {buildShipyard} from './yard/build'
 
 export function buildHolmen(parent:T.Group){
   const work={body:new Work(),trim:new Work()}
@@ -16,6 +17,7 @@ export function buildHolmen(parent:T.Group){
   garden(yard)
   parishioners()
   buildEntry(parent)
+  buildShipyard(parent)
   yard.body.finish(parent,'Urtegården',point(20,8),440)
   yard.trim.finish(parent,'Urtegården • smedejern',point(20,8),128)
   const gallery={body:new Work(),trim:new Work()}
