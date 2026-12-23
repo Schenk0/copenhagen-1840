@@ -216,7 +216,7 @@ const dyes=[
   [0x345454,0xa36f64,0x313336,0xd4c19b,0x694234],
 ]
 const dyed=new Map<string,T.BufferGeometry>()
-function tint(source:T.BufferGeometry,palette:number[]){
+function tint(source:T.BufferGeometry,palette:number[],court=false){
   const col=source.getAttribute('color')
   const ids=source.getAttribute('uv1')
   const g=new T.BufferGeometry()
@@ -231,9 +231,11 @@ function tint(source:T.BufferGeometry,palette:number[]){
   }
   for(let i=0;i<col.count;i++){
     const code=Math.floor(ids.getY(i)*128)
-    const dye=palette[code%10-1]
     const r=col.getX(i),v=col.getY(i),b=col.getZ(i)
-    const t=(r+v+b)/Math.max(.01,peak[code])
+    // The short tails use plain wool, separately from the front panels.
+    const dyeCode=court&&code===0&&Math.floor(ids.getX(i)*32)===8?1:code
+    const dye=palette[dyeCode%10-1]
+    const t=(r+v+b)/Math.max(.01,peak[dyeCode])
     rgb[i*3]=dye?Math.min(255,(dye>>16)*t):r*255
     rgb[i*3+1]=dye?Math.min(255,(dye>>8&255)*t):v*255
     rgb[i*3+2]=dye?Math.min(255,(dye&255)*t):b*255
@@ -245,10 +247,17 @@ function tint(source:T.BufferGeometry,palette:number[]){
 }
 
 function garment(id:number,detail:string,variant:number){
-  const name='person'+id+detail
+  const name='person'+(id===25?12:id)+detail
   const mesh=pieces.get(name)
   if(!mesh)throw new Error('Missing resident '+name)
   if(!mesh.hasAttribute('skinIndex'))tailor(mesh,detail===''||detail==='_close')
+  // Rørbye’s Slutterigade sentry has red sleeves, a blue coat and
+  // blue-grey trousers. Keep the infantry model and its original trim.
+  if(id===25){
+    const key=name+'_court'
+    if(!dyed.has(key))dyed.set(key,tint(mesh,[0x2d475b,0,0x4a606b],true))
+    return dyed.get(key)!
+  }
   if(!variant||id>=20)return mesh
   const key=name+'_'+variant
   if(!dyed.has(key)){
@@ -279,7 +288,8 @@ export function dressed(id:number,variant=0){
   shade.boundingSphere=actor.boundingSphere
   // Share the skeleton and layer mask, including eye-level views. Only
   // nearby faces carry morph targets. Never duplicate them for new dyes.
-  const face=new T.SkinnedMesh(pieces.get('expression'+id),material)
+  const portraitName='expression'+(id===25?12:id)
+  const face=new T.SkinnedMesh(pieces.get(portraitName),material)
   face.layers=actor.layers
   face.visible=false
   face.name='Portrait'
@@ -294,7 +304,7 @@ export function dressed(id:number,variant=0){
     if(level!==current){
       actor.geometry=garment(id,level,variant)
       shade.geometry=garment(id,level===''?'_mid':'_far',0)
-      const portrait=pieces.get('expression'+id+level)
+      const portrait=pieces.get(portraitName+level)
       face.visible=!!portrait
       if(portrait){
         if(!portrait.hasAttribute('skinIndex'))tailor(portrait)

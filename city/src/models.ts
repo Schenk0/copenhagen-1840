@@ -186,7 +186,7 @@ export function arrangeStock(parent:T.Scene){
     small:name in marketSizes||name in salonSizes||name in shopSizes,
     bindings:name==='calf'||name==='volumes'||name==='books',
     monument:name==='dragons',
-    sculpture:name in royalSizes||name in festoons,
+    sculpture:name in royalSizes||name in festoons||name==='ionic',
     near:batch(name,items.length),
     far:source.has(name+'_far')?batch(name+'_far',items.length):undefined
   }))
