@@ -2,6 +2,7 @@ import {promenade} from '../company'
 import {resident} from '../crowd'
 import type {P} from '../geometry'
 import {pt,route,stage} from './site'
+import {centre} from './well'
 
 const bridges=route(
   [31.772,-45.772],[32.292,-42.517],[32.222,-36.741],[31.613,-29.686],[31.37,-21.719],
@@ -18,6 +19,18 @@ const square=route(
   [-27.319,4.134],
 )
 
+const well=route(
+  [-109.228,7.521],[-105.271,4.939],[-101.946,4.26],[-97.771,4.354],[-94.241,6.35],
+  [-91.03,9.367],[-90.581,13.914],[-91.478,17.822],[-94.819,21.341],[-99.847,22.435],
+  [-103.476,22.219],[-107.832,21.039],[-111.423,17.551],[-111.764,12.328],
+)
+const hens=route(
+  [-120.364,23.135],[-113.62,25.35],[-107.945,28.69],[-100.554,29.469],[-93.229,28.696],
+  [-87.77,27.974],[-79.636,26.358],[-76.445,25.035],[-76.519,21.402],[-80.139,19.784],
+  [-84.211,20.441],[-86.344,24.393],[-90.251,29.717],[-97.18,30.526],[-105.022,31.049],
+  [-111.082,28.93],[-115.184,26.898],[-120.561,25.961],[-124.623,24.781],[-124.126,22.291],
+)
+
 export function morning(){
   const direction=([x,z]:P,[u,v]:P)=>Math.atan2(u-x,v-z)
   // Witnesses cluster just beyond the arch in Rørbye's view.
@@ -32,6 +45,31 @@ export function morning(){
   resident(advocate,direction(advocate,client)+.471,2,'wait',stage.rise)
   const woman=pt(17.338,3.575)
   resident(woman,direction(woman,pt(19.516,1.731)),8,'watch')
+  const family=pt(-94.322,8.981),child=pt(-94.946,8.387)
+  resident(family,direction(family,centre)-.153,10,'watch')
+  resident(child,direction(child,centre)+.137,19,'greet')
+  const buyer=pt(-111.356,22.466),trader=pt(-112.238,23.339)
+  resident(buyer,direction(buyer,trader)+.429,2,'talk')
+  resident(trader,direction(trader,buyer)-.281,6,'watch')
+  const carter=pt(-106.851,-3.762),witness=pt(-105.983,-4.372)
+  resident(carter,direction(carter,witness),3,'talk')
+  resident(witness,direction(witness,carter)+.387,18,'wait')
+  promenade(well,54,[
+    {at:1.817,clothes:[9]},
+    {at:10.331,clothes:[3]},
+    {at:21.561,clothes:[5,7],pause:[30.162,4.23]},
+    {at:34.692,clothes:[6]},
+    {at:49.413,clothes:[11]},
+  ])
+  promenade(hens,94,[
+    {at:7.91,clothes:[8]},
+    {at:17.916,clothes:[2,10],pause:[22.638,4.49]},
+    {at:31.992,clothes:[5]},
+    {at:54.854,clothes:[9]},
+    {at:70.759,clothes:[4]},
+    {at:84.17,clothes:[6,11]},
+    {at:102.231,clothes:[7]},
+  ])
   promenade(bridges,102,[
     {at:103.63,clothes:[2]},
     {at:15.423,clothes:[4]},
