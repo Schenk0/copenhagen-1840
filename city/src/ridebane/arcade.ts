@@ -47,7 +47,7 @@ function pierStone({body,trim}:YardWork,f:Frame,w:number,d:number){
 
 /** A continuous passage behind the piers. Each opening has a stone
  * soffit and a separate ring of slightly projecting arch stones. */
-export function arcade(work:YardWork,a:Arcade,attic=false){
+export function arcade(work:YardWork,a:Arcade,attic=false,bending=false){
   const {f,count,step,pier,reveal,depth}=a
   const {body,trim}=work
   const width=count*step
@@ -83,6 +83,7 @@ export function arcade(work:YardWork,a:Arcade,attic=false){
     const x=i*step
     body.stone.box(cream,f,x,top-.177,-depth*.5,.356,.174,depth)
     trim.stone.box(limestone,f,x,top-.26,-depth*.5,.255,.102,depth)
+    if(bending||!attic&&(i===0||i===count))continue
     body.stone.box(cream,f,x,2.96,-depth+.097,.479,5.91,.222)
     trim.stone.box(ochre,f,x,.264,-depth+.138,.601,.602,.255)
   }

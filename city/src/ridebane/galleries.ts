@@ -66,7 +66,7 @@ function gallery(work:YardWork,s:number){
   // Return walls and the short splayed reveal at the pavilion.
   for(const [u,t] of [[0,1],[w,-1]]){
     const end=adjoin(u,t)
-    body.stone.box(ochre,end,-t*s*depth*.5,3.092,-.041,depth+.065,6.336,1.145)
+    if(u===0)body.stone.box(ochre,end,-t*s*depth*.5,3.092,-.041,depth+.065,6.336,1.145)
     body.stone.box(cream,end,-t*s*depth*.5,6.821,.015,depth+.065,1.51,.914)
   }
   const cop=pt(s*(portal.centre+portal.half-.16),portal.rear-.043)

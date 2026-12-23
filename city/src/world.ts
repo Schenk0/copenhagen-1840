@@ -8,7 +8,8 @@ import {custom,precincts} from './courts'
 import plots from '../data/plots.json'
 import sites from '../data/landmarks.json'
 import land from '../data/waters.json'
-import { type P, clamp, dist } from './geometry'
+export {inside} from './geometry'
+import { type P, clamp, dist, inside } from './geometry'
 
 // Number the original houses first so a new site never repaints unrelated streets.
 const omit = new Set(sites.flatMap((s) => s.omit))
@@ -149,15 +150,6 @@ for (const l of landmarks) for (const p of l.footprints) barrier(p,'building')
 for (const p of water) barrier(p, 'shore')
 for(const side of walkSides) barrier(side,'rail')
 const nearby = ([x, z]: P) => cells.get(cell(x) + ',' + cell(z)) ?? []
-export function inside([x, z]: P, p: P[]) {
-  let yes = false
-  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
-    const [a, b] = p[i],
-      [u, v] = p[j]
-    if (b > z !== v > z && x < ((u - a) * (z - b)) / (v - b) + a) yes = !yes
-  }
-  return yes
-}
 export function projection([x, z]: P, [a, b]: P, [u, v]: P) {
   const dx = u - a,
     dz = v - b

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {breezeShader, windTime} from '../breeze'
-import {Batch, frame, type P, random} from '../geometry'
+import {Batch, frame, type Frame, type P, random} from '../geometry'
 import {sides} from '../mason'
 import {raised, rod} from '../moulding'
 import {texture} from '../surfaces'
@@ -16,7 +16,7 @@ import {ash, cream, lime, sandstone, shadow} from './stonework'
 
 // The lighter walks are trampled soil. A narrow, more scuffed track
 // runs along the crypt openings and connects the stair with the porch.
-const ground=new T.MeshStandardMaterial({map:texture(turf,true),side:T.DoubleSide,roughness:.913})
+export const ground=new T.MeshStandardMaterial({map:texture(turf,true),side:T.DoubleSide,roughness:.913})
 ground.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{
     earth:{value:texture(soil)},turfNormal:{value:texture(turfNormal)},
@@ -132,8 +132,8 @@ foliage.onBeforeCompile=shader=>{
   `)
 }
 
-function verges(work:YardWork){
-  const rng=random(1816),b=new Batch()
+export function grasses(work:YardWork,crossing:Frame,rng:()=>number){
+  const b=new Batch()
   function tussock(u:number,n:number,s:number){
     const c=[0xa1ad52,0x919c48,0xb7b658,0xada954,0xaaa65a,0x78914a][Math.floor(rng()*6)]
     for(let j=0;j<17;j++){
@@ -148,6 +148,12 @@ function verges(work:YardWork){
       b.quad(0xdacb93,crossing.pos(u,h,n),crossing.pos(u+.019,h+.018,n+.037),crossing.pos(u+.054,h,n),crossing.pos(u+.028,h,n-.027))
     }
   }
+  return {tussock,finish:()=>b.mesh(work.trim.group,foliage,false)}
+}
+
+function verges(work:YardWork){
+  const rng=random(1816),grass=grasses(work,crossing,rng)
+  const {tussock}=grass
   for(const p of parishLimes){
     const [x,z]=gardenUV(p)
     for(let j=0;j<44;j++){
@@ -169,7 +175,7 @@ function verges(work:YardWork){
       tussock(x+d*Math.cos(a),z+d*Math.sin(a),rng()*.536+.362)
     }
   }
-  b.mesh(work.trim.group,foliage,false)
+  grass.finish()
 }
 
 export function garden(work:YardWork){

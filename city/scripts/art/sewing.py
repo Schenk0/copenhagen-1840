@@ -122,6 +122,7 @@ class Pattern:
         self.pairs=[]
         self.rgba=[]
         self.roles=[]
+        self.flyaways=[]
         self.random=Random(seed)
 
     def mesh(self,points,faces,c,part,kind,uv=None,shades=None,reverse=False,uvfaces=None):
@@ -195,7 +196,10 @@ class Pattern:
             v=axis.cross(u).normalized()
             u=v.cross(axis).normalized()
             rows.append([p+(u*cos(j*tau/n)+v*sin(j*tau/n))*max(.00008,radii[i]) for j in range(n)])
+        start=len(self.pos)
         self.seam(rows,c,part,kind,cap=cap)
+        if kind==HAIR and max(radii)<.00125:
+            self.flyaways.extend(range(start,len(self.pos)))
 
     def ellipse(self,profile,c,part,kind,n=32,cap=True,sub=1):
         sections=curve(profile,sub) if sub>1 else profile
@@ -233,11 +237,20 @@ class Pattern:
         return item
 
 
-def reduce(obj,limit,name):
+def reduce(obj,limit,name,omit=()):
     low=obj.copy()
     low.data=obj.data.copy()
     low.name=low.data.name=name
     bpy.context.scene.collection.objects.link(low)
+    if omit:
+        import bmesh
+        bm=bmesh.new()
+        bm.from_mesh(low.data)
+        bm.verts.ensure_lookup_table()
+        bmesh.ops.delete(bm,geom=[bm.verts[i] for i in omit],context='VERTS')
+        bm.to_mesh(low.data)
+        bm.free()
+        low.data.update()
     low.data.calc_loop_triangles()
     n=len(low.data.loop_triangles)
     if n>limit:

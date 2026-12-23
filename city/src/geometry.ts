@@ -6,6 +6,16 @@ export type V = [x: number, y: number, z: number]
 export const dist = (a: P, b: P) => Math.hypot(a[0] - b[0], a[1] - b[1])
 export const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(x, b))
 
+export function inside([x, z]: P, p: P[]) {
+  let yes = false
+  for (let i = 0, j = p.length - 1; i < p.length; j = i++) {
+    const [a, b] = p[i],
+      [u, v] = p[j]
+    if (b > z !== v > z && x < ((u - a) * (z - b)) / (v - b) + a) yes = !yes
+  }
+  return yes
+}
+
 export function random(seed: number) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0

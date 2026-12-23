@@ -334,29 +334,6 @@ function pediment(g: Frame, w: number, y: number, rise: number) {
 }
 
 function stables(g: Frame) {
-  // Royal stables and old theatre flanking the arena. Leave the bridge axis clear.
-  for (const s of sides) {
-    classic(g.at(-174, 57 + s * 76), 122, 14, 10.8, plaster, slate, 2, 5.2)
-    classic(g.at(-201, 57 + s * 64), 68, 10, 11.3, plaster, slate, 2, 4.9)
-    const turn = [
-      [-234, 76],
-      [-247, 74],
-      [-260, 65],
-      [-266, 53],
-      [-268, 40],
-    ]
-    for (let i = 1; i < turn.length; i++) {
-      const [x, z] = turn[i - 1],
-        [u, v] = turn[i]
-      const bay = g.at((x + u) / 2, 57 + (s * (z + v)) / 2, Math.atan2(s * (v - z), u - x) / rad)
-      const w = hypot(u - x, v - z) + 3
-      bay.mass(w, 13, 9 + i * 0.01, plaster)
-      hip(bay, w, 13, 9 + i * 0.01, 4.8, slate, 0)
-      for (const side of sides)
-        bay.at(0, side * 6.5, side < 0 ? 180 : 0).repeat(w, 3, (b) => b.window(1.2, 2.2, 5.8, true))
-    }
-  }
-
   // The coach house was being adapted for Thorvaldsen's museum. Keep the
   // low carriage court rather than its later coloured walls and quadriga.
   for (const s of sides) {

@@ -12,6 +12,7 @@ from lasts import boots,trousers
 from tailoring import jacket,sleeves,collar
 from watch import uniform
 from torve import trader
+from habit import outfit
 
 # Coat cut, wool, legs, neck cloth, girth, hat and boots.
 men=[
@@ -45,8 +46,10 @@ def fit(cache,which,coarse=False):
     p=Pattern(8184+which*23,coarse)
     sitter=Sitter(cache,p,which)
     sitter.face()
-    sitter.hands(which in (7,11))
-    if which==19:
+    sitter.hands(which in (7,11),which>=20)
+    if which>=20:
+        outfit(p,which)
+    elif which==19:
         errand_boy(p)
     elif which>=14:
         boots(p,woman=True)
@@ -83,7 +86,13 @@ def main():
         pattern=fit(Path(directory),i)
         full=pattern.object('person'+str(i),rays)
         if lod:
-            reduce(full,9750,full.name+'_mid')
+            # Thin open strands resist collapse. Omit them before reducing
+            # or Blender can spend the entire budget on flyaway hairs.
+            mid=reduce(full,9750,full.name+'_mid',pattern.flyaways)
+            tags=mid.data.uv_layers['Part'].data
+            skin=sum(int((1-tags[face.loop_start].uv.y)*128)==FACE for face in mid.data.polygons)
+            if skin<96:
+                raise ValueError(f'{mid.name} lost its facial silhouette during decimation')
             proxy=fit(Path(directory),i,True).object('proxy',3)
             reduce(proxy,1850,full.name+'_far')
             bpy.data.objects.remove(proxy,do_unlink=True)

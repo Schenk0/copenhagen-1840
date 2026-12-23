@@ -178,6 +178,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
           float inRoom=shelter(roomLocation(streetPoint+(roomType>1?.136:.0)*streetNormal));
           if(inRoom>0.){
             vec3 room=fromRoom(streetPoint,streetNormal);
+            ${actor?'room*=1.+.647*(1.-smoothstep(.064,.229,room.g));':''}
             bounced=mix(bounced,room,inRoom);
             indirect=mix(indirect,room*(irradiance+iblIrradiance),inRoom);
           }

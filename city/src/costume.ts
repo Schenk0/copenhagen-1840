@@ -78,6 +78,17 @@ function tailor(g:T.BufferGeometry){
       case 1:add(head,1);break
       case 13:add(side.eye,1);break
       case 14:add(pelvis,1);break
+      case 17:pair(hip,pelvis,ramp(y,.574,.945));break
+      case 18:{
+        // A long riding habit drapes over the left side of the saddle.
+        // Leave the seat fixed while the front and back edges catch air.
+        const fall=1-ramp(y,.211,.967)
+        const front=ramp(z,-.18,.21)
+        add(pelvis,1-fall)
+        add(side.hem,fall*front)
+        add(side.train,fall*(1-front))
+        break
+      }
       case 15:{
         // Over the upper arms, a shawl follows the moving sleeves.
         const outer=ramp(Math.abs(x),.142,.204)*(1-ramp(y,1.336,1.454)*ramp(Math.abs(x),.247,.149))

@@ -5,6 +5,28 @@ import {volumes,type Volume} from './lightSurvey'
 import exchangeSamples from '../assets/interiors/irradiance.bin'
 import courtSamples from '../assets/interiors/vestibule.bin'
 import pavilionSamples from '../assets/interiors/pavilions.bin'
+import stableSamples from '../assets/interiors/stables.bin'
+import churchSamples from '../assets/interiors/vorFrue.bin'
+
+// The sparse files omit the open air between separated rooms. Restore
+// the two layers in texture order once, before the first render.
+function expand(data:Uint8Array<ArrayBuffer>){
+  const header=new DataView(data.buffer,data.byteOffset,data.byteLength)
+  if(header.getUint32(0)!==0x564f4c31)throw new Error('Unrecognised lighting volume')
+  const cells=header.getUint32(4,true),runs=header.getUint32(8,true)
+  const out=new Uint8Array(8*cells)
+  let pos=12+runs*8
+  for(const base of [0,4*cells]){
+    for(let i=0;i<runs;i++){
+      const start=header.getUint32(12+i*8,true),end=header.getUint32(16+i*8,true)
+      const length=(end-start)*4
+      out.set(data.subarray(pos,pos+length),base+start*4)
+      pos+=length
+    }
+  }
+  if(pos!==data.length)throw new Error('Incomplete lighting volume')
+  return out
+}
 
 // Two half-metre grids per room, incident energy and dominant direction.
 // Keep a single active volume so extra interiors cost no new texture units.
@@ -27,7 +49,9 @@ function grid(samples:Uint8Array<ArrayBuffer>,volume:Volume){
 }
 const market=grid(exchangeSamples,volumes.exchange)
 const gallery=grid(courtSamples,volumes.vestibule)
-const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions)]
+const church=grid(churchSamples,volumes.vorFrue)
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,
+  grid(expand(stableSamples),volumes.stables)]
 export const roomUniforms={
   roomLight:{value:market.texture},roomFrame:{value:market.transform},
   probeOffset:{value:market.offset},roomType:{value:0}
@@ -84,7 +108,11 @@ export const interiorLight=`
     vec3 dir=(texture(roomLight,uvw+vec3(0.,0.,.5)).rgb*255.-128.)/127.;
     float scattering=clamp(1.+1.53*dot(local,dir),.21,2.4);
     vec3 baseline=roomType!=0?vec3(.008,.008,.009):vec3(.017,.016,.014);
-    return baseline+incident*incident*scattering*vec3(2.22,2.17,2.08);
+    vec3 fill=incident*incident*scattering*vec3(2.22,2.17,2.08);
+    // The light church walls keep exchanging light beyond the six
+    // calculated reflections. Preserve the warmth of the lower nave.
+    if(roomType==${rooms.indexOf(church)})return vec3(.033,.029,.024)+fill*vec3(2.06,2.2,2.28);
+    return baseline+fill;
   }
 `
 
@@ -118,7 +146,7 @@ export function metering(camera:T.PerspectiveCamera){
     shade=clamp((63.43-Math.abs(u))*.607,0,1)
   }else{
     if(!area.volume.contains(u,n,y))return 1
-    shade=1
+    shade=area===church?clamp(Math.min(u,16.3-Math.abs(n))*.702,0,1):1
   }
   const ix=Math.floor(u*2+offset.x),iz=Math.floor(n*2+offset.y),iy=Math.floor(y*2+offset.z)
   let ambient=0,weight=0
@@ -129,6 +157,7 @@ export function metering(camera:T.PerspectiveCamera){
   }
   if(area!==market&&area!==gallery){
     if(weight<2)return 1
+    if(area===church)return 1+shade*clamp(1.48*(.038+ambient/weight)**-.663-1,0,11.31)
     return 1+shade*clamp(.839*(.022+ambient/weight)**-.642-1,.018,8.781)
   }
   return 1+shade*clamp(1.08*(.0028+ambient/27)**-.599-1,.216,13.16)

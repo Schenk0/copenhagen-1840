@@ -1,5 +1,5 @@
 import {fountain,waterSound} from './waterwork'
-import {hallLevel,roomCoords,stair,rampLevel} from './boursePlan'
+import {hallLevel,roomCoords,stair} from './boursePlan'
 import street from '../assets/sound/city.mp3'
 import clips from '../assets/sound/clips.json'
 import stone from '../assets/sound/stone01.wav'
@@ -7,7 +7,10 @@ import left from '../assets/sound/wood01.wav'
 import right from '../assets/sound/wood02.wav'
 import leaves from '../assets/sound/leaves01.wav'
 import {type P, along, dist, clamp, random} from './geometry'
-import {footing,green,inside,nearest,wallDistance} from './world'
+import {stoneLevel} from './ridebane/plan'
+import {ridingSurface} from './ridebane/arena'
+import {landing} from './landing'
+import {bridge,green,inside,nearest,wallDistance} from './world'
 import {banks} from './coast'
 import {court,brewery} from './courts'
 
@@ -204,7 +207,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
   function wheel(q:P,d:number,pace:number,step:boolean,i:number){
     let c=carts.get(i)
     if(!c){
-      c={rumble:loop('rumble'),last:0,creak:tick+1.778,heel:i*2}
+      c={rumble:loop('rumble'),last:0,creak:tick+1.778,heel:Math.abs(i)*2}
       carts.set(i,c)
     }
     const gain=near(q,34)/(1+.127*d)
@@ -229,12 +232,16 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
     const pan=player?(side-.5)*.216:bearing(q)
     const pitch=.87+rng()*.171+.043*side
     const gain=(player?.614:.371/(1+d*.39)*(behind(q)?.18:1))*(speed>2.3?1.14:.942)
-    const h=footing(q),upper=hallLevel(q)!==undefined
+    const upper=hallLevel(q)!==undefined
     if(upper&&roomCoords(q)[0]<stair.start){
       hit(1+side,gain*[2.19,2.38][side],pan,pitch*.874)
       hit(heels[(heel+3*side)%6],gain*.4,pan,pitch*1.063)
-    }else if(!upper&&h!==0&&rampLevel(q)===undefined){
+    }else if(landing(q)||bridge(q)&&stoneLevel(q)===undefined){
       hit(1+side,gain*[2.4,2.7][side],pan,pitch)
+    }
+    else if(ridingSurface(q)!==undefined){
+      hit(3,gain*2.479,pan,pitch*.826)
+      hit(0,gain*.351,pan,pitch*.721)
     }
     else if(green.some(poly=>inside(q,poly)))hit(3,gain*4,pan,pitch)
     else {

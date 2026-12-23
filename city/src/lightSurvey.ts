@@ -3,6 +3,8 @@ import {clamp} from './geometry'
 import {exchangeAxis} from './boursePlan'
 import {axis} from './palace/plan'
 import {flight,gatePiers,hall,mid,palace} from './palace/castlePlan'
+import {stables} from './ridebane/probes'
+import {vorFrue} from './latin/probes'
 import {portico} from './ridebane/arcadePlan'
 import {cross,portal} from './ridebane/site'
 
@@ -19,6 +21,7 @@ const {abs,min,max}=Math
 const pavilionDepth=(portal.front+portal.rear)/2
 const gallery=portico(1)
 export const volumes={
+  vorFrue,stables,
   exchange:{
     frame:exchangeAxis,origin:[-63,-9.5],size:[253,39,20],
     contains:(u,n,h)=>abs(n)<9.42&&(h>4.77||u>50&&abs(n)<2.57||h>3.74&&(u+25.024)**2+(n+2.85)**2<72)

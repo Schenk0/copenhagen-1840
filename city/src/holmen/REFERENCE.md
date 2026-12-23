@@ -33,3 +33,11 @@ The naval works follow the 1806 plot boundaries at Øster 286 and the existing w
 - [Printed pp. 23–25](https://www.kb.dk/e-mat/dod/130020578743.pdf#page=28) describe the old dock as a basin for small boats, the 1,146-foot ropewalk, boat sheds, mast yard and the narrow strip between the mast basin and harbour. The walk includes both ends of Banegraven.
 
 The model covers the principal exteriors. The paired loading doors through the ropewalk and the opening at the bridge through the boat shed allow a visitor to cross between yards. Their clearances and exact positions are conjectural. The window patterns, working fires, carts, occupants and individual moorings also interpret the evidence. The skiffs stand for the boats mentioned at the old dock. All measurements are estimates. No source artwork is reproduced in the renderer.
+
+## Work in the yards
+
+[Printed p. 15](https://www.kb.dk/e-mat/dod/130020578743.pdf#page=20) places the coal yard between the old chart archive and the outfitter's house and a crane outside the weigh house. [Printed pp. 18–19](https://www.kb.dk/e-mat/dod/130020578743.pdf#page=23) describe canvas, rope and timber put aside for auction, the grey painted fence of the chief's garden, the laundry for hammocks and mattress covers and outdoor drying at the upper windows. The coal fence and timber loads follow Hansen's later view. The appearance of the crane, the planting and the workers' paths and tasks are artistic interpretations.
+
+## The two slips
+
+[Degenkolv, printed p. 19](https://www.kb.dk/e-mat/dod/130020578743.pdf#page=24) places a repair and breaking slip opposite the anchor shop. [Printed p. 24](https://www.kb.dk/e-mat/dod/130020578743.pdf#page=29) describes the northern slip, large enough for a corvette, beside the pitch house and kettle. [Eckersberg's 8 August 1830 drawing from Wilders Plads](https://kk.sites.itera.dk/apps/kk_monuments/pdf/116_3f69__62_samlefil_5.pdf#page=21) shows a dark hull, a light wale and shores on this stretch of the harbour. The model puts a repair pram on the southern ways and a larger ship in frame on the northern ones. Both are speculative examples of work the yard could do. Their lines, equipment, colours and construction stages are invented for this reconstruction.

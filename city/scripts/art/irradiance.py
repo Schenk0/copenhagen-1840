@@ -46,7 +46,7 @@ def trace(rays, origin, rng):
     energy = np.zeros((n, 3), np.float32)
     alive = np.arange(n)
     strength = np.ones_like(energy)
-    for bounce in range(4):
+    for bounce in range(6 if glazing else 4):
         result = bvh.run(origin, rays, output=1)
         ids = result['primID']
         escape = ids < 0
@@ -56,7 +56,7 @@ def trace(rays, origin, rng):
             env = np.where(q > 0, (.75 + q * .39) * sky, (.154 - q * .161) * earth)
             energy[alive[escape]] += strength[escape] * env
         if emissive.any():
-            energy[alive[emissive]] += strength[emissive] * overhead
+            energy[alive[emissive]] += strength[emissive] * overhead * -albedo[ids[emissive]]
         fixed = ~(escape | emissive)
         if not fixed.any():
             break
@@ -70,9 +70,14 @@ def trace(rays, origin, rng):
         cosine = np.einsum('ij,j->i', nrm, sun)
         select = np.flatnonzero(cosine > .001)
         if len(select):
-            lit = bvh.run(origin[select], sun[None, :].repeat(len(select), axis=0)) < 0
-            j = select[lit]
+            toward = bvh.run(origin[select], sun[None, :].repeat(len(select), axis=0))
+            j = select[toward < 0]
             energy[alive[j]] += strength[j] * cosine[j, None] * direct
+            if glazing:
+                # The high cathedral windows transmit sunlight. Count it
+                # on the surface it strikes, leaving direct light to WebGL.
+                k = select[(toward >= 0) & (albedo[toward, 0] < 0)]
+                energy[alive[k]] += strength[k] * cosine[k, None] * direct * .641
         # The sum of a uniform sphere sample and the surface normal
         # gives a cosine-weighted ray after normalisation.
         rays = norm(norm(rng.standard_normal(origin.shape, dtype=np.float32)) + nrm)
@@ -102,9 +107,26 @@ def calculate(args):
     return np.concatenate((power, vector), axis=1)
 
 
+def daylight_filter(values, valid):
+    # A probe in the nave sees very little of the sky. Average the light
+    # and its first moment over neighbouring probes, without diluting the
+    # perimeter against vacant cells or giving dim samples an equal vote.
+    weight = valid.astype(np.float32)[...,None]
+    data = np.concatenate((values, weight), axis=-1)
+    data[..., 3:6] *= data[..., :3].mean(axis=-1, keepdims=True)
+    for axis in range(3):
+        v = data.swapaxes(0, axis)
+        padded = np.pad(v, ((2,2),(0,0),(0,0),(0,0)))
+        v[:] = ((padded[:-4] + padded[4:]) + (padded[1:-3]+padded[3:-1])*4 + padded[2:-2]*6) / 16
+    data[..., 3:6] /= np.maximum(data[..., :3].mean(axis=-1, keepdims=True), .00001)
+    data[..., :3] /= np.maximum(data[..., 6:7], .002)
+    mix = .98 if samples < 512 else .868
+    values[valid] = values[valid]*(1-mix) + data[valid, :6]*mix
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--room', choices=('exchange','vestibule','pavilions'),default='exchange')
+    parser.add_argument('--room', choices=('exchange','vestibule','pavilions','vorFrue','stables'),default='exchange')
     parser.add_argument('--cache', type=Path)
     parser.add_argument('--samples', type=int, default=768)
     parser.add_argument('--workers', type=int, default=8)
@@ -126,9 +148,12 @@ if __name__ == '__main__':
     albedo = np.minimum(.85, triangles[:, 9:]).copy()
     dx,dz = lattice['dx'], lattice['dz']
     sun = norm(np.array([85*dx+34*dz,85*dz-34*dx,81], np.float32))
+    glazing = args.room == 'vorFrue'
     sky = np.array([.887,.949,1.05],np.float32)
     earth = np.array([1.13,1.,.876],np.float32)
     overhead = np.array([1.56,1.61,1.62] if args.room=='exchange' else [1.13,1.02,.92],np.float32)
+    if glazing:
+        overhead = np.array([.887,1.,1.074], np.float32)
     direct = np.array([2.31,2.127,1.92],np.float32)
     # Commit the accelerator before sharing its read-only pages via fork.
     bvh.run(np.zeros((1,3),np.float32), sun[None,:])
@@ -149,11 +174,21 @@ if __name__ == '__main__':
             if (i+1) % 100 == 0:
                 print(i+1,'of',len(jobs),'chunks', round(time.monotonic()-start,1),'s',flush=True)
     out[valid] = np.concatenate(chunks)
+    if glazing or args.room == 'stables':
+        daylight_filter(out, valid)
     print('irradiance quantiles', np.quantile(out[valid,0], [0.05,0.25,0.5,0.75,.95,1]))
     data = np.zeros((*valid.shape,4),np.uint8)
     data[..., :3] = np.clip(np.sqrt(out[..., :3]) * 237 + .5,0,255)
     data[..., 3] = np.where(valid,255,0)
     direction = np.zeros_like(data)
     direction[..., :3] = np.clip(out[..., 3:] * 127 + 128.5,0,255)
-    args.out.write_bytes(data.tobytes()+direction.tobytes())
+    if args.room == 'stables':
+        # The two walks share an atlas across a wide, empty arena.
+        # Store only contiguous runs of occupied half-metre cells.
+        rows = np.diff(np.pad(valid.ravel().astype(np.int8), 1))
+        spans = np.stack((np.where(rows == 1)[0], np.where(rows == -1)[0]), axis=-1).astype('<u4')
+        args.out.write_bytes(b'VOL1' + np.array([len(rows)-1,len(spans)], '<u4').tobytes() +
+                             spans.tobytes() + data[valid].tobytes() + direction[valid].tobytes())
+    else:
+        args.out.write_bytes(data.tobytes()+direction.tobytes())
     print('baked in', round(time.monotonic()-start,1),'s')

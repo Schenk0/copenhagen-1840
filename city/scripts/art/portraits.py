@@ -48,6 +48,12 @@ portraits = [
       'head-triangular':.362,'nose-flaring-incr':.277,'chin-height-decr':.212,'mouth-dimples-in':.322},'837564',1,0),
     (0,0,{'head-round':.35,'nose-scale-vert-decr':.2,'mouth-angles-up':.42,'cheek-volume-incr':.26,
       'nose-scale-depth-decr':.299,'chin-height-decr':.376,'nose-point-up':.244,'mouth-scale-horiz-decr':.226,'eye-corner2-up':.117},'80522f',0,0),
+    (1,.417,{'chin-bones-incr':.41,'nose-curve-convex':.52,'mouth-laugh-lines-in':.21,
+      'head-rectangular':.324,'eye-height2-decr':.22},'625548',1,2),
+    (4,.209,{'nose-scale-depth-decr':.252,'nose-point-up':.194,'head-diamond':.24,
+      'chin-width-decr':.215,'eye-corner2-up':.336,'mouth-angles-up':.215},'603e2a',0,0),
+    (0,.177,{'head-round':.372,'nose-width3-incr':.27,'chin-prominent-incr':.217,
+      'eye-eyefold-down':.163,'mouth-dimples-in':.185},'59452f',0,1),
 ]
 complexions=['d8a384','c69373','d8a888','855640','e6b69b','d7a88a','bc9279','dbaf96']
 
@@ -254,7 +260,7 @@ class Sitter:
         # outside to avoid the eyes, ear canals and interior of the mouth.
         p=self.pattern
         rnd=Random(319+self.which)
-        groom=self.which in (0,2,5,12,13)
+        groom=self.which in (0,2,5,12,13,20)
         crown=1.714
         def hairline(t):
             c=cos(t)
@@ -339,7 +345,7 @@ class Sitter:
         # each side past the ear and into a bun pinned low at the nape.
         p=self.pattern
         rnd=Random(353+self.which)
-        ringlets=self.which in (6,10,15)
+        ringlets=self.which in (6,10,15,21)
         base=Vector((0,self.eye.y+.022,.011))
         def root(theta,t,depth=0.):
             a,c=sin(theta),cos(theta)
@@ -403,7 +409,7 @@ class Sitter:
                     fly=[pt+Vector((s*d*.49*sin(k+6.6*j/22),.002*k,d*.731)) for j,pt in enumerate(curls)]
                     p.tube(fly,[.000487*(1-j/22)**.53 for j in range(23)],mix(self.hair,'d9ba84',rnd.uniform(.06,.215)),HEAD,HAIR,4,cap=False)
 
-    def hands(self,grip=False):
+    def hands(self,grip=False,riding=False):
         wrist=self.joint('l-hand')
         forward=self.joint('l-finger-2-1')-self.joint('l-finger-5-1')
         down=self.joint('l-finger-3-1')-wrist
@@ -425,7 +431,11 @@ class Sitter:
                 x,d,z=local[idx]*scale
                 # Curl the fingers around a loose grip. Keep the thumb forward.
                 k=step(.062,.035,z)
-                curl=(19.3 if grip and s==1 else 2.4)*k+.41
+                if riding:
+                    thumb=step(.042,.063,z)*step(.054,.103,d)
+                    d-=.021*thumb
+                    z-=.009*thumb
+                curl=(19.3 if grip and s==1 else 11.4 if riding else 2.4)*k+.41
                 # Tuck the thumb and gather fingers toward the palm. The
                 # source hand already has a slight curl at its last joints.
                 tip=step(.082,.162,d)
@@ -437,4 +447,7 @@ class Sitter:
                 dx=(cos(theta)-1)/curl
                 dy=sin(theta)/curl-a
                 points.append(((.254+x*cos(theta)+dx+.006*tip)*s,.864-(d+dy+x*sin(theta)),.047+z-.012*d))
-            self.pattern.mesh(points,faces,self.colour,HAND,FLESH,reverse=s<0)
+            if riding and self.which!=22:
+                self.pattern.mesh(points,faces,'d1bc96',HAND,COTTON,reverse=s<0)
+            else:
+                self.pattern.mesh(points,faces,self.colour,HAND,FLESH,reverse=s<0)

@@ -2,8 +2,9 @@ import * as T from 'three'
 import {loadModel} from './models'
 import {clamp} from './geometry'
 import {horsecoat} from './horsecoat'
-import {ease,stride,legPose,limbs} from './hoof'
+import {ease,strideLength,legPose,limbs,type Gait} from './hoof'
 import animals from '../assets/cast/horses.glb'
+import saddles from '../assets/cast/saddle.glb'
 
 type Joint={bone:T.Bone;index:number;rest:T.Vector3}
 const {sin,cos,PI}=Math
@@ -11,7 +12,7 @@ const tau=PI*2
 const pieces=new Map<string,T.BufferGeometry>()
 const coats=new Map<number,T.Material>()
 
-function rig(){
+function rig(gait:Gait='road'){
   const bones:T.Bone[]=[]
   const roots:T.Bone[]=[]
   function joint(parent:Joint|null,x:number,y:number,z=0){
@@ -33,7 +34,7 @@ function rig(){
     const train=(front:boolean)=>{
       const list=(front?limbs.fore:limbs.hind)
       const joints=list.map(([x,y])=>joint(null,x,y,(front?.169:.172)*s))
-      return {front,step:legPose(front,s===1),joints}
+      return {front,step:legPose(front,s===1,gait),joints}
     }
     return {s,ear,lid,front:train(true),back:train(false)}
   })
@@ -100,8 +101,8 @@ function bind(geometry:T.BufferGeometry){
 }
 
 export async function makeHorses(){
-  const items=await loadModel(animals)
-  items.traverse(o=>{
+  const parts=await Promise.all([loadModel(animals),loadModel(saddles)])
+  for(const items of parts)items.traverse(o=>{
     if(o instanceof T.Mesh){
       bind(o.geometry)
       pieces.set(o.name,o.geometry)
@@ -109,13 +110,18 @@ export async function makeHorses(){
   })
 }
 
-export function draught(variant:number,tack=true){
-  if(!coats.has(variant))coats.set(variant,horsecoat(variant))
-  const paint=coats.get(variant)!
+export function draught(variant:number,tack:boolean|'saddle'|'sidesaddle'=true,gait:Gait='road'){
+  const mounted=typeof tack==='string'
+  const type=mounted?tack:'harness'
+  const trot=gait==='trot'
+  const seat=tack==='sidesaddle'?2:mounted?1:0
+  const key=variant*3+seat
+  if(!coats.has(key))coats.set(key,horsecoat(variant,seat))
+  const paint=coats.get(key)!
   const root=new T.Group()
-  root.name='Carriage horse'
+  root.name=mounted?'School horse':'Carriage horse'
   root.userData.moving=true
-  const {bones,roots,body,neck,head,tail,switchbone,tuft,sides}=rig()
+  const {bones,roots,body,neck,head,tail,switchbone,tuft,sides}=rig(gait)
   root.add(...roots)
   root.updateMatrixWorld(true)
   const skeleton=new T.Skeleton(bones)
@@ -133,39 +139,47 @@ export function draught(variant:number,tack=true){
     return m
   }
   const skin=add('roan')
-  const harness=tack?add('harness'):null
+  const harness=tack?add(type):null
   const silhouette=add('roan',true)
   const phaseOffset=variant*.3817
+  let phase=0
   let prev='_far'
   function update(time:number,metres:number,speed:number,distance:number,steer=0,look=0){
     const lod=distance<9.5?'':distance<29?'_mid':'_far'
     if(lod!==prev){
       skin.geometry=pieces.get('roan'+lod)!
-      if(harness)harness.geometry=pieces.get('harness'+lod)!
+      if(harness)harness.geometry=pieces.get(type+lod)!
       silhouette.geometry=pieces.get('roan'+(lod===''?'_mid':'_far'))!
       prev=lod
     }
-    const phase=(metres/stride+phaseOffset)%1
+    phase=(metres/strideLength[gait]+phaseOffset)%1
     const t=time+phaseOffset*19
     const walk=ease(speed,0,.747)
     const a=phase*tau
-    const gait=sin(a)*walk
-    const swish=Math.pow(Math.max(0,sin(.873*t)),6)*sin(6.217*t)
-    const bob=(.015*cos(2*a+.21)-.013)*walk+.004*sin(t*1.58)
+    const sway=sin(a)*walk
+    const swish=Math.pow(Math.max(0,sin(.873*t)),6)*sin(6.217*t)*(tack?1:.49)
+    const beat=trot?.033*cos(2*a+.426)-.018:.015*cos(2*a+.21)-.013
+    const bob=beat*walk+.004*sin(t*1.58)
     const idle=Math.sin(.386*t)
     const lean=clamp(steer,-.3,.3)
     const alert=clamp(look,-.426,.426)*(1-walk)
     const nod=Math.pow(Math.max(0,sin(.563*t)),4)
-    body.bone.position.set(0,1.146+bob,.016*gait+.011*idle*(1-walk))
-    body.bone.rotation.set(-gait*.026+.01*sin(t*1.21),0,.024*sin(2*a)*walk+.006*sin(t*.676))
-    neck.bone.rotation.set(.008*sin(t*1.41),.42*lean+.032*gait+alert*.393,
+    body.bone.position.set(0,1.146+bob,.016*sway+.011*idle*(1-walk))
+    body.bone.rotation.set(-sway*.026+.01*sin(t*1.21),0,.024*sin(2*a)*walk+.006*sin(t*.676))
+    neck.bone.rotation.set(.008*sin(t*1.41),.42*lean+.032*sway+alert*.393,
       -.076-.064*walk*cos(2*a-.485)+.018*sin(t*1.73)-.158*nod*(1-walk))
-    head.bone.rotation.set(-.022*gait+.014*sin(t*1.103),.43*lean+.048*sin(t*.95)+alert*.61,
+    head.bone.rotation.set(-.022*sway+.014*sin(t*1.103),.43*lean+.048*sin(t*.95)+alert*.61,
       -.047-.041*walk*sin(2*a)+.014*sin(t*2.347)-.106*nod)
-    tail.bone.rotation.set(.133*sin(t*1.357)+.831*swish+.118*gait,0,
+    if(mounted){
+      // A raised poll and a softer nod than a horse pulling a carriage.
+      neck.bone.rotation.z+=.18+(trot?.049:.021)*walk*cos(2*a-.485)
+      head.bone.rotation.z-=.218
+      body.bone.rotation.x+=trot?.012*sway:0
+    }
+    tail.bone.rotation.set(.133*sin(t*1.357)+.831*swish+.118*sway,0,
        -.036-.12*Math.abs(swish)-.081*walk)
-    switchbone.bone.rotation.set(.21*sin(t*1.37-.58)+.63*swish,.022*idle,.048+gait*.113)
-    tuft.bone.rotation.set(-.164*sin(t*2.684)+.13*gait,0,.038*sin(t*1.873))
+    switchbone.bone.rotation.set(.21*sin(t*1.37-.58)+.63*swish,.022*idle,.048+sway*.113)
+    tuft.bone.rotation.set(-.164*sin(t*2.684)+.13*sway,0,.038*sin(t*1.873))
     let footfall=false
     const blink=ease(Math.abs((t+.249)%3.781-1.951),.009,.095)
     for(const {s,ear,lid,front,back} of sides){
@@ -181,8 +195,9 @@ export function draught(variant:number,tack=true){
         }
       }
     }
-    if(harness)harness.visible=distance<46
+    if(harness)harness.visible=mounted||distance<46
     return footfall
   }
-  return {root,head:head.bone,neck:neck.bone,body:body.bone,update}
+  const feet=sides.flatMap(({front,back})=>[front.joints[4].bone,back.joints[4].bone])
+  return {root,feet,head:head.bone,neck:neck.bone,body:body.bone,update,get phase(){return phase}}
 }

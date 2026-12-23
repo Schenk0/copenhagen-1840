@@ -6,12 +6,15 @@
 | --- | --- |
 | [Cobblestone Floor 08](https://polyhaven.com/a/cobblestone_floor_08) | Rob Tuytel |
 | [Concrete Wall 003](https://polyhaven.com/a/concrete_wall_003) | Dimitrios Savva and Rico Cilliers |
+| [Dense Sand](https://polyhaven.com/a/dense_sand) | Dimitrios Savva |
+| [Gravelly Sand](https://polyhaven.com/a/gravelly_sand) | Dario Barresi |
 | [Jolcham Oak Bark 01](https://polyhaven.com/a/jolcham_oak_bark_01) | Charlotte Baglioni |
 | [Marble Rock 02](https://polyhaven.com/a/marble_rock_02) | Amal Kumar |
 | [Old Planks 02](https://polyhaven.com/a/old_planks_02) | Rob Tuytel |
 | [Plastered Wall 03](https://polyhaven.com/a/plastered_wall_03) | Rob Tuytel |
 | [Red Bricks 04](https://polyhaven.com/a/red_bricks_04) | Rob Tuytel |
 | [Red Plaster Weathered](https://polyhaven.com/a/red_plaster_weathered) | Amal Kumar |
+| [Roof Slates 03](https://polyhaven.com/a/roof_slates_03) | Rob Tuytel |
 | [Rough Linen](https://polyhaven.com/a/rough_linen) | colormass and Rico Cilliers |
 | [Rough Plaster Brick 04](https://polyhaven.com/a/rough_plaster_brick_04) | Rob Tuytel |
 | [Rusty Metal 04](https://polyhaven.com/a/rusty_metal_04) | Amal Kumar |

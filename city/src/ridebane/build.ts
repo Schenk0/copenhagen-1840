@@ -1,12 +1,27 @@
 import type {Group} from 'three'
 import {promenade} from '../company'
 import {route} from './site'
+import {ranks} from './ranks'
+import {circuit} from './bendPlan'
+import {bends} from './bends'
+import {sandCourse} from './sand'
 import {galleries} from './galleries'
 import {pavilions} from './pavilions'
 
 export function buildRidebane(parent:Group){
   pavilions(parent)
   galleries(parent)
+  sandCourse(parent)
+  ranks(parent)
+  bends(parent)
+  promenade(circuit(-1),282,[
+    {at:51,clothes:[3,7]},{at:108,clothes:[5],pause:[193.61,8.5]},
+    {at:163,clothes:[14]},{at:237,clothes:[9,17]},{at:316,clothes:[18]}
+  ])
+  promenade(circuit(1).reverse(),289,[
+    {at:12.4,clothes:[9]},{at:73,clothes:[2,6]},
+    {at:206,clothes:[8]},{at:263.414,clothes:[11,10],pause:[41.42,14]}
+  ])
 
   // Each pair keeps to the marble walk, following its turn into
   // the shelter of a pavilion before rejoining the palace approach.

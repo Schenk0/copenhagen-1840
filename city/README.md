@@ -36,13 +36,15 @@ To visit the palace chapel, open **M** and choose **Christiansborg Slotskirke**.
 
 For **Christiansborg Slot**, walk between the sentries and turn inside the vaulted gate to see the stairs. Continue through the court to the 32 columns of **Kolonnaden**. The state rooms remain closed.
 
-From **Marmorbroen**, follow either marble footway to **Pavillonerne**. Look up under the dome and walk out into the riding ground. See the [reconstruction of the bridge and gates](src/ridebane/REFERENCE.md).
+From **Marmorbroen**, follow either marble footway to **Pavillonerne**. Look up under the dome and walk out into the riding ground. Watch the riders cross the sand at **Christiansborg Ridebane** or walk around the bends under **Buegangene**. See the [reconstruction of the bridge and riding ground](src/ridebane/REFERENCE.md).
 
 Try **Rundetaarn** from **M**, enter under the crown, then turn left and follow the ramp. The [upper tower](src/trinity/REFERENCE.md) opens early in the game. In 1840 it admitted visitors at noon on Wednesdays and Saturdays. **Sneglegangen** starts midway up. Choose **Rundetaarn · Observatoriet** to go straight to the roof.
 
+At **Vor Frue Kirke**, walk through the west porch into the nave. Look up at the ceiling above the galleries, then find the kneeling angel beside the altar. **Vor Frue · Kirkeskibet** starts in the central aisle. The [church notes](src/latin/REFERENCE.md) explain the early plaster and marble statues and the decision to open the church.
+
 On the opposite bank from Børsen, try **Holmens Kirke**. Walk from **Urtegården** to the long chapel beside the canal. See the [parish notes](src/holmen/REFERENCE.md) for the church’s pale finish and single-handed clocks.
 
-Enter the naval works at **Kongeligt Værft** and take the bridge towards **Ankersmedien**. Look back along the workshops to see Holmens Kirke. From **Holmens Kanal** walk along the storehouses to the ropewalk. The [yard notes](src/holmen/REFERENCE.md#gammelholm) distinguish the surviving views from the reconstructed streets.
+Enter the naval works at **Kongeligt Værft** and take the bridge towards **Ankersmedien**. Look back along the workshops to see Holmens Kirke. From **Holmens Kanal** walk along the storehouses to the ropewalk. Try **Beddingen** to see two hulls on the stocks. The [yard notes](src/holmen/REFERENCE.md#gammelholm) distinguish the surviving views from the reconstructed streets.
 
 ### How wide was the street?
 

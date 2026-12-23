@@ -83,6 +83,14 @@ const coat=`
       vec3 silver=vec3(.58,.54,.49)*smoothstep(.01,.173,colour.r);
       dye=mix(dye,silver*(.71+.439*daub+.8*detail),areas*(1.-nose));
     }
+    if(breed.w>.5){
+      // Lundbye's flaxen riding horse and Gebauer's pale Springer.
+      vec3 pale=breed.w==1.?vec3(.524,.317,.123):vec3(.621,.601,.541);
+      float depth=smoothstep(.007,.219,colour.r);
+      float area=clamp(soft+.43*smoothstep(.47,1.3,p.y),0.,1.);
+      float dapples=.87+.238*daub+.77*detail;
+      dye=mix(colour,pale*(.206+.724*depth)*dapples,area*(1.-nose));
+    }
     float light=breed.x==1.?1.:0.;
     float left=step(0.,p.z);
     float front=step(0.,p.x);
@@ -118,7 +126,9 @@ const coat=`
   }else if(t==4.||t==5.||t==13.||t==14.){
     float striation=texture2D(filaments,vec2(st.x*.256,st.y*.83)).g;
     float depth=st.x+.009*cos(16.*st.y);
-    float streak=sin(depth*139.)+cos(depth*362.);
+    float aa=fwidth(depth);
+    float streak=sin(depth*139.)*(1.-smoothstep(.007,.022,aa))
+      +cos(depth*362.)*(1.-smoothstep(.002,.009,aa));
     if(t==5.){
       float e=min(st.x,1.-st.x);
       float fray=e-.061+.34*(striation-.5)+.063*streak-.223*smoothstep(.55,1.,st.y);
@@ -127,8 +137,14 @@ const coat=`
     if(t==13.)colour=mix(colour,vec3(.43,.39,.33),breed.y>.5&&p.z>0.?.78:0.);
     colour*=.92+.19*streak+.81*(striation-.45)+.59*dirt;
     if(breed.x==2.)colour*=vec3(2.26,1.434,1.118);
-    polish=.635+.175*(striation-.5)+.061*streak;
-    bumps=vec2(streak*.144,.145*(striation-.5));
+    if(breed.w>.5&&t!=14.){
+      vec3 flax=breed.w==1.?vec3(.612,.471,.304):vec3(.516,.488,.451);
+      if(t==13.)flax*=.132;
+      float root=1.-smoothstep(.014,.49,st.y);
+      colour=flax*(.611+.083*streak+.308*striation+.526*dirt-.19*root);
+    }
+    polish=.645+.121*(striation-.5)+.041*streak;
+    bumps=vec2(streak*.089,.145*(striation-.5));
     nap=.1;
   }else if(t==7.){
     colour*=.82+.74*dirt+.32*speck;
@@ -147,10 +163,23 @@ const coat=`
     colour*=.85+.45*dirt+.27*speck;
     polish=.782;
   }
+  if(mounted>.5){
+    // Soft contact shadows below the saddlecloth, the girth and the
+    // rider's boot. These are attached to the unposed barrel of the horse.
+    float pad=1.-smoothstep(.304,.491,abs(p.x+.117));
+    float contact=pad*smoothstep(1.026,1.173,p.y);
+    float belt=(1.-smoothstep(.018,.101,abs(p.x-.101)))*smoothstep(.689,.901,p.y);
+    if(t==0.)colour*=1.-.581*max(max(contact,belt),pad*.29*smoothstep(.76,1.16,p.y));
+    else if(t>7.){
+      float leg=1.-smoothstep(.051,.226,abs(p.x-.103+.208*max(.0,p.y-1.312)));
+      if(mounted>1.5)leg=p.z<.0?1.-smoothstep(.204,.451,abs(p.x+.08)):.0;
+      colour*=1.-.56*leg*smoothstep(1.01,1.246,p.y);
+    }
+  }
   diffuseColor.rgb=max(colour,vec3(.0005));
 `
 
-export function horsecoat(variant:number) {
+export function horsecoat(variant:number,mounted=0) {
   const m=new T.MeshStandardMaterial({map:texture(hide),normalMap:texture(hide),side:T.DoubleSide,
     vertexColors:true,userData:{actor:true}})
   m.defines={...m.defines,USE_UV1:''}
@@ -160,9 +189,9 @@ export function horsecoat(variant:number) {
   ]
   m.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{
-      filaments:{value:fibre},stains:{value:texture(skin)},
+      filaments:{value:fibre},stains:{value:texture(skin)},mounted:{value:mounted},
       coatDye:{value:coats[variant%4]},
-      breed:{value:new T.Vector3(variant%4,variant%2,variant%3)}
+      breed:{value:new T.Vector4(variant%4,variant%2,variant%3,variant===5?1:variant===6?2:0)}
     })
     shader.vertexShader=varyings+shader.vertexShader.replace('#include <uv_vertex>',`
       #include <uv_vertex>
@@ -171,7 +200,9 @@ export function horsecoat(variant:number) {
     `)
     shader.fragmentShader=varyings+`
       uniform sampler2D filaments, stains;
-      uniform vec3 coatDye,breed;
+      uniform float mounted;
+      uniform vec3 coatDye;
+      uniform vec4 breed;
     `+shader.fragmentShader
       .replace('#include <map_fragment>',coat)
       .replace('#include <color_fragment>','')

@@ -41,6 +41,7 @@ import {buildGallery} from './palace/gallery'
 import {buildRidebane} from './ridebane/build'
 import {buildCastle} from './palace/castle'
 import {buildTrinity} from './trinity/build'
+import {buildLatin} from './latin/build'
 import {buildHolmen} from './holmen/build'
 import {makeHorses} from './draught'
 import {neighbours} from './crowd'
@@ -108,6 +109,7 @@ function start(texture:T.Texture) {
   buildRidebane(areas)
   buildTrinity(areas)
   buildHolmen(areas)
+  buildLatin(areas)
   scene.add(areas)
   fittings()
   const updateStock = arrangeStock(scene)

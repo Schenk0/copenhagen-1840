@@ -1,3 +1,4 @@
+import {riders} from './rider'
 import {hitched} from './farm'
 import * as T from 'three'
 import {type P,clamp,dist} from './geometry'
@@ -76,6 +77,7 @@ function clearance(p:P,b:Obstacle){
 // Steer against the wagon bed and the shafts separately. The shafts
 // follow the horse round a corner before the hind wheels line up.
 export function teams(scene:T.Scene){
+  const school=riders(scene)
   const yard=atRest(scene),market=hitched(scene)
   const roads=lanes.map(circuit)
   const fleet=journeys.map(([id,d,pace,coat,goods],i)=>{
@@ -127,6 +129,7 @@ export function teams(scene:T.Scene){
       const step=cart.update(time,dt,Math.max(0,distance-2.45),t.metres,t.speed,steer,look)
       if(distance<40)onWheel([horse.x,horse.z],distance,t.speed,step,i)
     }
+    school(time,dt,p,obstacles,close,onWheel)
   }
 
   function separate(p:P,boxes=close){

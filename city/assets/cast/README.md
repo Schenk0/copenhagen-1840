@@ -15,6 +15,20 @@ The checked cloth and sleeves in [dress.py](../../scripts/art/dress.py) draw on 
 
 The Met’s [silk bonnet](https://www.metmuseum.org/art/collection/search/104217), [gathered cotton dress](https://www.metmuseum.org/art/collection/search/108095) and [American frock coat](https://www.metmuseum.org/art/collection/search/84364), all dated to about 1840, helped with the construction of the clothes. These are visual references. The game uses original geometry and textile patterns.
 
+## Riding ground
+
+The lesson is an imagined scene. Wilhelm Marstrand’s [Ryttere (1831)](https://open.smk.dk/artwork/image/KKSgb5870) informed the coats, hats and riding posture. The long green habit spilling down one side of the horse and the pale mane draw on Johan Thomas Lundbye’s [Erindring fra Ridehuset (22 March 1844)](https://open.smk.dk/artwork/image/KKS1986-7%20verso). Christian David Gebauer’s [Hesten Springer (1822)](https://open.smk.dk/artwork/image/KKSgb12672) guided the grey coat. The horses, clothes and saddles are original models. No rider represents a named person.
+
+[habit.py](../../scripts/art/habit.py) cuts the mounted clothes for figures 20–22. [saddle.py](../../scripts/art/saddle.py) fits both saddles and the bridles to the same horse as the carriages. The game solves a four-beat walk and a two-beat trot from distance travelled, with approximate stride lengths and timing.
+
+To rebuild the tack, use the same horse volume as [stable.py](../../scripts/art/stable.py). Set `CACHE` to a working directory outside the project. Run these commands from `city` with Blender, gltfpack and the Python dependencies for [volume.py](../../scripts/art/volume.py) installed.
+
+```sh
+python scripts/art/anatomy.py "$CACHE/horse" --step .0036 --count 62600
+RAYS=22 blender -b --factory-startup --python-exit-code 1 -P scripts/art/saddle.py -- "$CACHE/horse.npz" "$CACHE/saddle.glb"
+gltfpack -i "$CACHE/saddle.glb" -o assets/cast/saddle.glb -kn -kv -vpf -vtf -cc
+```
+
 ## Expressions
 
 [expression.py](../../scripts/art/expression.py) fits four poses from the same [CC0 MakeHuman data](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units). The two closest detail levels keep the face on a separate mesh so clothing colours share the facial geometry. The game animates blinking, smiles, speech, brows and gaze. Mouth movements accompany gestures without matching specific words.

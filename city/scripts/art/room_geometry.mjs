@@ -7,6 +7,9 @@ const name=process.argv[3]??'exchange'
 const contents=`
 import {Group} from 'three'
 import {volumes} from './src/lightSurvey'
+import {bends} from './src/ridebane/bends'
+import {ranks} from './src/ridebane/ranks'
+import {buildVorFrue} from './src/latin/cathedral'
 import {buildRidebane} from './src/ridebane/build'
 import {marbleBridge} from './src/ridebane/bridge'
 import {buildCastle} from './src/palace/castle'
@@ -26,7 +29,18 @@ for(let j=0;j<ny;j++)for(let v=0;v<nn;v++)for(let i=0;i<nx;i++){
 }
 window.lattice={dx,dz,origin,size,cells}
 const elements=new Group()
-if(name==='vestibule'){
+if(name==='stables'){
+  ranks(elements)
+  bends(elements)
+  const c=[.238,.189,.146]
+  triangles.push(-90,-67,-.02,-90,81,-.02,90,81,-.02,...c,
+    -90,-67,-.02,90,81,-.02,90,-67,-.02,...c)
+}else if(name==='vorFrue'){
+  buildVorFrue(elements)
+  const c=[.234,.179,.146]
+  triangles.push(-18,-31,-.02,108,-31,-.02,-18,31,-.02,...c,
+    -18,31,-.02,108,-31,-.02,108,31,-.02,...c)
+}else if(name==='vestibule'){
   buildCastle(elements)
   // Low albedo for the cobbles outside both ends of the passage.
   for (const [a,b] of [[2.411,91],[-87,-26.28]]){
@@ -48,7 +62,8 @@ if(name==='vestibule'){
 
 elements.traverse(obj=>{
   if(!obj.isMesh||obj.material===crownGlass||obj.material===glazing)return
-  const light=obj.name==='Auktionssalen skylight'||obj.name==='Vestibule transoms'
+  const light=obj.name==='Vor Frue skylight'?1.42:obj.name==='Vor Frue window'?.78:
+    obj.name==='Auktionssalen skylight'||obj.name==='Vestibule transoms'?1:0
   if(!obj.castShadow&&!light)return
   const g=obj.geometry.attributes
   if(!g.color)return
@@ -65,7 +80,7 @@ elements.traverse(obj=>{
     if(Math.min(p[2],p[5],p[8])>ny*.5+27)continue
     if(name==="vestibule"&&(Math.max(p[1],p[4],p[7])< -43||Math.min(p[0],p[3],p[6])>41||Math.max(p[0],p[3],p[6])< -31))continue
     if(Math.max(p[2],p[5],p[8])<-.1)continue
-    for(let c=0;c<3;c++)p.push(light?-1:g.color.array[i+c]*gain[c])
+    for(let c=0;c<3;c++)p.push(light?-light:g.color.array[i+c]*gain[c])
     triangles.push(...p)
   }
 })

@@ -3,6 +3,8 @@ import {clamp} from './geometry'
 const {PI,cos,sin,sqrt,hypot}=Math
 const tau=2*PI
 export const stride=1.548
+export type Gait='road'|'walk'|'trot'
+export const strideLength={road:stride,walk:1.324,trot:2.156}
 export function ease(x:number,a:number,b:number){
   const u=clamp((x-a)/(b-a),0,1)
   return u*u*(3-2*u)
@@ -17,18 +19,20 @@ export const limbs = {
 
 export type JointMove = {x:number;y:number;tilt:number}
 
-/** Four beats per stride. A horse on a road bears weight longer than it
- * swings a leg. On the stance part the foot advances exactly zero metres
- * in world space. The toe stays down a little longer than the heel. */
-export function legPose(front:boolean,right:boolean){
+/** At a steady pace the foot stays fixed on the ground through the
+ * stance phase. The toe stays down a little longer than the heel. */
+export function legPose(front:boolean,right:boolean,gait:Gait='road'){
+  const trot=gait==='trot'
   const rest=front?limbs.fore:limbs.hind
   const side=right?1:-1
   const [hip,high,knee,fetlock,hoof]=rest
   const a=hypot(knee[0]-high[0],knee[1]-high[1])
   const b=hypot(fetlock[0]-knee[0],fetlock[1]-knee[1])
-  const shift=(right?.5:0)+(front?.223:0)
-  const stance=front?.644:.632
-  const half=stance*stride*.5
+  // The collected trot pairs opposite corners, with a brief suspension
+  // between the two diagonal supports. A walk has four separate beats.
+  const shift=(right?.5:0)+(front?(trot?.5:.223):0)
+  const stance=trot?(front?.431:.414):(front?.644:.632)
+  const half=stance*strideLength[gait]*.5
   const pose:JointMove[]=rest.map(([x,y])=>({x,y,tilt:0}))
   const angles=rest.slice(0,4).map(([x,y],i)=>Math.atan2(rest[i+1][1]-y,rest[i+1][0]-x))
   const [top,arm,shin,pastern,foot]=pose
@@ -42,7 +46,7 @@ export function legPose(front:boolean,right:boolean){
       roll-(front?.88:.51)*sin(PI*v)**2+(.119-roll)*ease(v,.33,.855))
     const h=.077*cos(angle)+(angle<0?-.099:.078)*sin(angle)
     const dx=u<=1?half*(1-2*u):half*(2*v*v*(3-2*v)-1)-.087*sin(tau*v)
-    const lift=(front?.139:.108)*sin(PI*v)**1.39
+    const lift=(trot?(front?.207:.152):(front?.139:.108))*sin(PI*v)**1.39
     const offset=.064*side*(front?1:-1)*still
     foot.x=hoof[0]+walk*dx+offset
     foot.y=Math.max(.077,h)+lift*walk
