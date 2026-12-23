@@ -1,6 +1,7 @@
 import type {District,Site} from '../district'
 import type {P} from '../geometry'
-import {arcadeSites,arcadePaths,walkLevel,rideVisits} from './rankPlan'
+import {arcadeSites,rooms,throughRooms,roomLevel} from './roomsPlan'
+import {arcadePaths,walkLevel,rideVisits} from './rankPlan'
 import {lowWings,turns,covered} from './bendPlan'
 import {ridingSurface} from './arena'
 import {gateFootprints,coveredWalks} from './arcadePlan'
@@ -40,8 +41,8 @@ export const horseback:District={
       'The marble was under your feet. Norwegian marble paved the raised walks, while the three low arches were faced in sandstone. The four portraits over the water came from the workshop of Louis-Augustin Le Clerc.'),
     visit('Pavillonerne',[-4.53,293.492],[-8.754,277.083],5.618,
       'Eigtved’s two covered entrances sheltered people on foot. Above you are the initials of Christian VI and Sophie Magdalene. Carriages kept to the middle.'),
-    ...rideVisits
+    ...rideVisits,...rooms
   ],
-  level:p=>stoneLevel(p)??ridingSurface(p)??walkLevel(p)??lowLevel(p),
-  passages:[[lane.point(mid+half+4,0),lane.point(mid-half-23,0)],...ends,...coveredWalks,...arcadePaths,...turns]
+  level:p=>stoneLevel(p)??ridingSurface(p)??walkLevel(p)??lowLevel(p)??roomLevel(p),
+  passages:[[lane.point(mid+half+4,0),lane.point(mid-half-23,0)],...ends,...coveredWalks,...arcadePaths,...turns,...throughRooms]
 }

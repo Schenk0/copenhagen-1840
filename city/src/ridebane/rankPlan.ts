@@ -1,7 +1,6 @@
 import type {P} from '../geometry'
-import type {Site} from '../district'
-import {court,line,position,pt,route,visit} from './site'
-import {supports,type Arcade} from './arcadePlan'
+import {line,position,route,visit} from './site'
+import type {Arcade} from './arcadePlan'
 
 // Two tall ranges, opposite one another across the main school. The
 // width includes the covered walk. The upper windows stand over its piers.
@@ -16,19 +15,6 @@ export function rank(s:number):Arcade {
   const d=s>0?far:near,x=s*inner
   return {f:line(x,d,x,d-s),count,step,depth,pier,reveal}
 }
-
-export const arcadeSites:Site[]=[-1,1].map(s=>{
-  const a=rank(s)
-  const p=pt(s*inner,midway)
-  return {
-    name:s<0?'Ridehuset':'Hofteatret',
-    x:p[0],z:p[1],omit:[],
-    footprints:[
-      ...supports(a),court(a.f,step,span-step,-reach,-depth),
-      court(a.f,-pier*.5,span+pier*.5,-reach,-reach+.31)
-    ]
-  }
-})
 
 export function walkLevel(p:P){
   const [x,t]=position(p)

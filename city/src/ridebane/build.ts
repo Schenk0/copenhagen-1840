@@ -1,6 +1,8 @@
 import type {Group} from 'three'
 import {promenade} from '../company'
 import {route} from './site'
+import {ridingSchool} from './exercise'
+import {marbleStables} from './stalls'
 import {ranks} from './ranks'
 import {circuit} from './bendPlan'
 import {bends} from './bends'
@@ -13,6 +15,8 @@ export function buildRidebane(parent:Group){
   galleries(parent)
   sandCourse(parent)
   ranks(parent)
+  ridingSchool(parent)
+  marbleStables(parent)
   bends(parent)
   promenade(circuit(-1),282,[
     {at:51,clothes:[3,7]},{at:108,clothes:[5],pause:[193.61,8.5]},

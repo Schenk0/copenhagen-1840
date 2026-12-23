@@ -65,7 +65,7 @@ export function lintel({body,trim}:YardWork,f:Frame,x:number,head:number,w:numbe
 }
 
 export type Finish = 'lower'|'upper'|'plain'|'attic'|'pediment'
-export function casement(work:YardWork,f:Frame,o:Hole,id:number,finish:Finish='plain',paint=0xddd4bc){
+export function casement(work:YardWork,f:Frame,o:Hole,id:number,finish:Finish='plain',paint=0xddd4bc,clear=false){
   const {x,y,w,h}=o
   const {body,trim}=work
   const {pos}=f
@@ -74,7 +74,8 @@ export function casement(work:YardWork,f:Frame,o:Hole,id:number,finish:Finish='p
   const low=h<2.1
   const t=-deep+.03
   recess(body.stone,f,o,0xad9d80,deep)
-  glass(body.panes,paint,id,pos(l,y,t),pos(l,top,t),pos(r,top,t),pos(r,y,t),low?mezzanine:stateRoom)
+  if(clear)body.get('crownGlass').quad(0xcfdad7,pos(l,y,t),pos(l,top,t),pos(r,top,t),pos(r,y,t),4,low?4:6)
+  else glass(body.panes,paint,id,pos(l,y,t),pos(l,top,t),pos(r,top,t),pos(r,y,t),low?mezzanine:stateRoom)
   body.stone.box(sandstone,f,x,y-.067,.005,w+.323,.127,.416)
   const formal=finish!=='attic'
   if(formal){
@@ -107,7 +108,7 @@ export function casement(work:YardWork,f:Frame,o:Hole,id:number,finish:Finish='p
 
 // The daylight over a doorway or between two risalits passes through a
 // half round window. Clip each diagonal glazing bar to the circle.
-export function lunette(work:YardWork,f:Frame,o:Hole,id:number,colour:number){
+export function lunette(work:YardWork,f:Frame,o:Hole,id:number,colour:number,clear=false){
   const {body,trim}=work
   const {x,y,w,h}=o
   const radius=w/2, step=PI/42
@@ -118,8 +119,10 @@ export function lunette(work:YardWork,f:Frame,o:Hole,id:number,colour:number){
     body.stone.quad(colour,u,v,[v[0],y+h,v[2]],[u[0],y+h,u[2]])
     body.stone.quad(0xad9d89,p(a,0,recess),p(b,0,recess),v,u)
   }
-  glass(body.panes,0x686457,id,f.pos(x-radius,y,recess),f.pos(x-radius,y+h,recess),
-    f.pos(x+radius,y+h,recess),f.pos(x+radius,y,recess),fanlight)
+  const l=f.pos(x-radius,y,recess),a=f.pos(x-radius,y+h,recess)
+  const b=f.pos(x+radius,y+h,recess),r=f.pos(x+radius,y,recess)
+  if(clear)body.get('crownGlass').quad(0xbfc5ba,l,a,b,r,6,3)
+  else glass(body.panes,0x686457,id,l,a,b,r,fanlight)
   bead(body.stone,sandstone,p,.015,-.017,.159,42)
   bead(trim.stone,pale,p,.137,.052,.108,38)
   bead(body.wood,0xb5ab93,p,-.126,recess,.124,39)

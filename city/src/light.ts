@@ -103,6 +103,26 @@ const resolve = `
     vec3 d=unproject(coord+vec2(0.,pixel.y))-p;
     return normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(d.z)?c:d));
   }
+  float closeContact(vec3 p,float seed){
+    // Concentrate samples around the face and folds in clothing.
+    // Nearby moving figures have little history to smooth out noise.
+    vec3 n=normalAt(p);
+    float theta=.193*(seed-.5)+fract(cycle*.618034)*.69;
+    vec2 dir=vec2(cos(theta),sin(theta));
+    float shade=0.;
+    float width=clamp(-p.z*.184,.157,.494);
+    vec2 radius=min(.126,.5*width/-p.z)/slope;
+    for(int i=0;i<24;i++){
+      float t=(float(i)+.33+.421*seed)/24.;
+      vec2 uv=coord+dir*(radius*t*t+pixel);
+      vec3 delta=unproject((floor(uv/pixel)+.5)*pixel)-p;
+      float d2=dot(delta,delta);
+      float angle=dot(n,delta)*inversesqrt(d2+.000011);
+      shade+=max(0.,angle-.067)*max(0.,1.-d2/(width*width));
+      dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
+    }
+    return max(.349,exp2(-shade*.241));
+  }
   float contact(vec3 p,float seed){
     if(-p.z>64.)return 1.;
     vec3 n=normalAt(p);
@@ -169,12 +189,18 @@ const resolve = `
     vec3 p=vec3((2.*coord-1.)*slope,-1.)*metres(depth);
     float seed=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))+cycle*.618034);
     vec3 sun=normalize(vec3(85.,81.,34.))*mat3(worldFromView);
-    float occlusion=contact(p,seed)*shortShadow(p,sun,seed);
+    vec4 raw=texture2D(frame,coord);
+    bool moving=raw.a<.42;
+    float occlusion;
+    if(moving&&-p.z<12.){
+      float shade=closeContact(p,seed);
+      occlusion=shade*mix(1.,shortShadow(p,sun,.373+.1*seed),.548);
+    }else{
+      occlusion=contact(p,seed)*shortShadow(p,sun,seed);
+    }
     vec4 scattering=air(p,seed);
     vec3 haze=scattering.rgb;
-    vec4 raw=texture2D(frame,coord);
     vec3 colour=raw.rgb;
-    bool moving=raw.a<.42;
     occlusion*=scattering.a;
     vec3 current=colour*occlusion+haze;
     vec4 projected=reproject*vec4(vec3(coord,depth)*2.-1.,1.);

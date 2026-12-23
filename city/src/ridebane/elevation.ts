@@ -61,11 +61,11 @@ export function bayFrame(w:YardWork,f:Frame,x:number,width:number,low:number,hig
   trim.stone.box(grey,f,x,high-.447,.01,width-.275,.038,.045)
 }
 
-export function upper(w:YardWork,f:Frame,seed:number){
+export function upper(w:YardWork,f:Frame,seed:number,hall:boolean){
   const holes=Array.from({length:count},(_,i)=>({x:pier*.5+(i+.5)*step,y:7.407,w:2.021,h:3.231}))
   pierced(w.body.stone,f,length,cream,eave,holes,string-.176)
   for(const [i,o] of holes.entries()){
-    casement(w,f,o,seed+i,'plain',0xf3edda)
+    casement(w,f,o,seed+i,'plain',0xf3edda,hall&&i>0&&i<12)
     valance(w,f,o)
     bayFrame(w,f,o.x,step-.942,6.426,eave)
     w.trim.stone.box(ochre,f,o.x,7.115,.096,2.77,.16,.241)
@@ -109,11 +109,17 @@ export function backing(w:YardWork,f:Frame,seed:number){
     const l=o.x-step*.5,r=l+step
     if(i===0||i===count-1)continue
     if(i===6){
-      wall(wallBase,ochre,f,l,r,0,3.636)
+      wall(wallBase,ochre,f,l,o.x-1.647,0,3.636)
+      wall(wallBase,ochre,f,o.x+1.647,r,0,3.636)
       wall(wallBase,cream,f,l,o.x-1.647,3.636,6.277)
       wall(wallBase,cream,f,o.x+1.647,r,3.636,6.277)
       wall(wallBase,cream,f,o.x-1.647,o.x+1.647,4.96,6.277)
-      gate(w,f,o.x,3.636)
+      for(const s of sides){
+        w.body.stone.box(limestone,f,o.x+s*1.77,1.836,.094,.27,3.68,.243)
+        w.body.stone.box(ochre,f,o.x+s*1.75,1.833,-.363,.212,3.672,.728)
+      }
+      w.body.stone.box(limestone,f,o.x,3.623,-.256,3.381,.152,.937)
+      lunette(w,f,{x:o.x,y:3.636,w:3.294,h:1.324},seed,cream,true)
       continue
     }
     const a=o.x-o.w*.5,b=o.x+o.w*.5
@@ -121,12 +127,12 @@ export function backing(w:YardWork,f:Frame,seed:number){
     wall(wallBase,cream,f,l,a,o.y,6.24)
     wall(wallBase,cream,f,b,r,o.y,6.24)
     wall(wallBase,cream,f,a,b,o.y+o.h,6.24)
-    casement(w,f,o,seed+i)
+    casement(w,f,o,seed+i,'plain',0xe8e0cd,true)
     w.body.stone.box(plinth,f,o.x,.329,.037,step,.686,.114)
   }
 }
 
-export function backstreet(w:YardWork,f:Frame,seed:number){
+export function backstreet(w:YardWork,f:Frame,seed:number,hall:boolean){
   const lows:Hole[]=[],upper:Hole[]=[]
   for(let i=0;i<count;i++){
     const x=pier*.5+(i+.5)*step
@@ -135,7 +141,7 @@ export function backstreet(w:YardWork,f:Frame,seed:number){
   }
   pierced(w.body.stone,f,length,cream,eave,[...upper,...lows,{x:length*.5,y:3.918,w:3.294,h:1.324}])
   for(const [i,o] of [...lows,...upper].entries()){
-    casement(w,f,o,seed+i)
+    casement(w,f,o,seed+i,'plain',0xe8e0cd,(hall||o.y<5)&&Math.abs(o.x-length*.5)<step*5.5)
     if(o.y>5)valance(w,f,o)
     else bayFrame(w,f,o.x,step-1.086,.81,5.492)
   }

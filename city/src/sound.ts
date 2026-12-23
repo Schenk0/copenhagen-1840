@@ -8,6 +8,7 @@ import right from '../assets/sound/wood02.wav'
 import leaves from '../assets/sound/leaves01.wav'
 import {type P, along, dist, clamp, random} from './geometry'
 import {stoneLevel} from './ridebane/plan'
+import {sandUnderfoot} from './ridebane/roomsPlan'
 import {ridingSurface} from './ridebane/arena'
 import {landing} from './landing'
 import {bridge,green,inside,nearest,wallDistance} from './world'
@@ -239,7 +240,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
     }else if(landing(q)||bridge(q)&&stoneLevel(q)===undefined){
       hit(1+side,gain*[2.4,2.7][side],pan,pitch)
     }
-    else if(ridingSurface(q)!==undefined){
+    else if(ridingSurface(q)!==undefined||sandUnderfoot(q)){
       hit(3,gain*2.479,pan,pitch*.826)
       hit(0,gain*.351,pan,pitch*.721)
     }

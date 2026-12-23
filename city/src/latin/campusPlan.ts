@@ -114,10 +114,12 @@ export const campusTrees=[
   cp(31.071,72.384),cp(23.262,75.929),cp(13.027,70.071),cp(-3.248,77.813),
 ]
 const trunks=campusTrees.map(([x,z])=>Array.from({length:10},(_,i):P=>[x+Math.cos(i*Math.PI/5)*.371,z+Math.sin(i*Math.PI/5)*.371]))
+export const guards:P[]=[[46.828,-3.212],[46.49,-15.685],[46.286,-25.13]]
 const at=cp(0,0)
 export const campusSites:Site[]=[
   {name:'Universitetet',x:at[0],z:at[1],omit:['Klædeboe:244','Klædeboe:245','Klædeboe:246','Klædeboe:247','Klædeboe:243','Klædeboe:200'],
-    footprints:[...major,...ranges.flatMap(extent),...yardWalls,...trunks]},
+    footprints:[...major,...ranges.flatMap(extent),...yardWalls,...trunks,
+      ...guards.map(([x,n])=>box(x-.151,x+.151,n-.151,n+.151))]},
   {name:'Metropolitanskolen',x:schoolFrame.x,z:schoolFrame.z,omit:['Klædeboe:198','Klædeboe:199'],footprints:schoolYard},
 ]
 

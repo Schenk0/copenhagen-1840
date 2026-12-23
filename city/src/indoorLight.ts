@@ -50,8 +50,8 @@ function grid(samples:Uint8Array<ArrayBuffer>,volume:Volume){
 const market=grid(exchangeSamples,volumes.exchange)
 const gallery=grid(courtSamples,volumes.vestibule)
 const church=grid(churchSamples,volumes.vorFrue)
-const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,
-  grid(expand(stableSamples),volumes.stables)]
+const riding=grid(expand(stableSamples),volumes.stables)
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding]
 export const roomUniforms={
   roomLight:{value:market.texture},roomFrame:{value:market.transform},
   probeOffset:{value:market.offset},roomType:{value:0}
@@ -112,6 +112,10 @@ export const interiorLight=`
     // The light church walls keep exchanging light beyond the six
     // calculated reflections. Preserve the warmth of the lower nave.
     if(roomType==${rooms.indexOf(church)})return vec3(.033,.029,.024)+fill*vec3(2.06,2.2,2.28);
+    if(roomType==${rooms.indexOf(riding)}){
+      float hall=smoothstep(61.2,63.,abs(q.x))*(1.-smoothstep(29.13,30.77,abs(q.y)));
+      return mix(baseline+fill,vec3(.016,.015,.013)+fill*vec3(1.59,1.52,1.469),hall);
+    }
     return baseline+fill;
   }
 `
@@ -157,6 +161,8 @@ export function metering(camera:T.PerspectiveCamera){
   }
   if(area!==market&&area!==gallery){
     if(weight<2)return 1
+    if(area===riding&&Math.abs(u)>61.4&&Math.abs(n)<30.6)
+      return 1+clamp(1.067*(.022+ambient/weight)**-.69-1,.018,10.382)
     if(area===church)return 1+shade*clamp(1.48*(.038+ambient/weight)**-.663-1,0,11.31)
     return 1+shade*clamp(.839*(.022+ambient/weight)**-.642-1,.018,8.781)
   }

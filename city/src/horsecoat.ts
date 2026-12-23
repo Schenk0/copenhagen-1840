@@ -211,11 +211,11 @@ export function horsecoat(variant:number,mounted=0) {
       .replace('#include <normal_fragment_maps>',`
         if(dot(bumps,bumps)>1e-8)normal=normalize(tbn*vec3(bumps,1.));
       `)
-      .replace('#include <opaque_fragment>',`
-        float edge=pow(1.-max(0.,dot(normalize(vViewPosition),normal)),2.8);
-        outgoingLight+=nap*edge*diffuseColor.rgb*2.77;
-        outgoingLight+=eyelight*vec3(.098,.112,.129)*smoothstep(.35,.8,normal.y);
-        #include <opaque_fragment>
+      .replace('#include <lights_fragment_begin>',`
+        float edge=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.8);
+        totalEmissiveRadiance+=nap*edge*diffuseColor.rgb*2.381;
+        totalEmissiveRadiance+=eyelight*vec3(.098,.112,.129)*smoothstep(.35,.8,normal.y);
+        #include <lights_fragment_begin>
       `)
   }
   return m

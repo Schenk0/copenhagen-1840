@@ -18,9 +18,9 @@ export function ranks(parent:Group){
     const id=s<0?1767:1811
     arcade(w,a)
     vaults(w,a)
-    upper(w,f,id)
+    upper(w,f,id,s<0)
     backing(w,shifted(f,0,-depth),id+164)
-    backstreet(w,outside,id+83)
+    backstreet(w,outside,id+83,s<0)
     for(const t of sides){
       const x=t<0?0:length
       const end=along(f.point(x,t<0?-reach:0),f.point(x,t<0?0:-reach))

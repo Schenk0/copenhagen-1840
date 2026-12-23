@@ -36,7 +36,7 @@ To visit the palace chapel, open **M** and choose **Christiansborg Slotskirke**.
 
 For **Christiansborg Slot**, walk between the sentries and turn inside the vaulted gate to see the stairs. Continue through the court to the 32 columns of **Kolonnaden**. The state rooms remain closed.
 
-From **Marmorbroen**, follow either marble footway to **Pavillonerne**. Look up under the dome and walk out into the riding ground. Watch the riders cross the sand at **Christiansborg Ridebane** or walk around the bends under **Buegangene**. See the [reconstruction of the bridge and riding ground](src/ridebane/REFERENCE.md).
+From **Marmorbroen**, follow either marble footway to **Pavillonerne**. Look up under the dome and walk out into the riding ground. Watch the riders cross the sand at **Christiansborg Ridebane** or walk around the bends under **Buegangene**. Enter **Det Kongelige Ridehus** through the centre of one arcade and **Marmorstalden** through the opposite one. See the [reconstruction of the bridge and riding ground](src/ridebane/REFERENCE.md).
 
 Try **Rundetaarn** from **M**, enter under the crown, then turn left and follow the ramp. The [upper tower](src/trinity/REFERENCE.md) opens early in the game. In 1840 it admitted visitors at noon on Wednesdays and Saturdays. **Sneglegangen** starts midway up. Choose **Rundetaarn · Observatoriet** to go straight to the roof.
 

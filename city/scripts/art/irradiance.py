@@ -46,7 +46,7 @@ def trace(rays, origin, rng):
     energy = np.zeros((n, 3), np.float32)
     alive = np.arange(n)
     strength = np.ones_like(energy)
-    for bounce in range(6 if glazing else 4):
+    for bounce in range(bounces):
         result = bvh.run(origin, rays, output=1)
         ids = result['primID']
         escape = ids < 0
@@ -149,6 +149,7 @@ if __name__ == '__main__':
     dx,dz = lattice['dx'], lattice['dz']
     sun = norm(np.array([85*dx+34*dz,85*dz-34*dx,81], np.float32))
     glazing = args.room == 'vorFrue'
+    bounces = 6 if glazing or args.room == "stables" else 4
     sky = np.array([.887,.949,1.05],np.float32)
     earth = np.array([1.13,1.,.876],np.float32)
     overhead = np.array([1.56,1.61,1.62] if args.room=='exchange' else [1.13,1.02,.92],np.float32)

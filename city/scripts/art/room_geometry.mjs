@@ -8,6 +8,8 @@ const contents=`
 import {Group} from 'three'
 import {volumes} from './src/lightSurvey'
 import {bends} from './src/ridebane/bends'
+import {ridingSchool} from './src/ridebane/exercise'
+import {marbleStables} from './src/ridebane/stalls'
 import {ranks} from './src/ridebane/ranks'
 import {buildVorFrue} from './src/latin/cathedral'
 import {buildRidebane} from './src/ridebane/build'
@@ -32,6 +34,8 @@ const elements=new Group()
 if(name==='stables'){
   ranks(elements)
   bends(elements)
+  ridingSchool(elements)
+  marbleStables(elements)
   const c=[.238,.189,.146]
   triangles.push(-90,-67,-.02,-90,81,-.02,90,81,-.02,...c,
     -90,-67,-.02,90,81,-.02,90,-67,-.02,...c)
