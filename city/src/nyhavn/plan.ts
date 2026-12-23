@@ -1,5 +1,6 @@
 import type {District} from '../district'
-import {level,flight,limit,blocked} from './lodging/climb'
+import * as lodgingStair from './lodging/climb'
+import {academyLevel,academyLimit,academyBlocked,academyFlight} from './academy/walk'
 import {stop} from '../holmen/yard/plan'
 import {head,shade6} from './head'
 import {quiet,gardenTrees} from './quiet'
@@ -19,7 +20,10 @@ const g=quay
 export const nyhavnTrees=[...shade6,...gardenTrees,...orchard,...yardLimes,...courtTree,...yard27,...shade32]
 
 export const nyhavn:District={
-  level,flight,limit,blocked,
+  level:(p,y)=>academyLevel(p,y)??lodgingStair.level(p,y),
+  flight:(p,y)=>academyFlight(p,y)??lodgingStair.flight(p,y),
+  limit:(p,y,pad)=>academyLimit(p,y,pad)??lodgingStair.limit(p,y,pad),
+  blocked:(p,y)=>academyBlocked(p,y)??lodgingStair.blocked(p,y),
   sites:[
     ...head.sites,...quiet.sites,...botanical.sites,...academy.sites,
     {name:'Lille Strandstræde',x:668,z:-351,omit:lille.map(h=>address(h.lot)),

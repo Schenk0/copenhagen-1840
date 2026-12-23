@@ -1,5 +1,5 @@
 import { build } from 'esbuild'
-import {writeFile} from 'node:fs/promises'
+import {writeFile,readFile} from 'node:fs/promises'
 
 // The authoring pass uses precisely the meshes built for play, without
 // a second interior model. Only opaque, fixed surfaces take part.
@@ -12,6 +12,8 @@ import {ridingSchool} from './src/ridebane/exercise'
 import {marbleStables} from './src/ridebane/stalls'
 import {ranks} from './src/ridebane/ranks'
 import {Work} from './src/mason'
+import {loadCasts} from './src/nyhavn/academy/casts'
+import {hallExterior} from './src/nyhavn/academy/palace'
 import {front280} from './src/nyhavn/lodging/site'
 import {furnish} from './src/nyhavn/lodging/furnish'
 import {shell} from './src/nyhavn/lodging/shell'
@@ -42,6 +44,7 @@ for(let j=0;j<ny;j++)for(let v=0;v<nn;v++)for(let i=0;i<nx;i++){
   if(contains(u0+i*.5,n0+v*.5,j*.5+.15))cells.push(i+nx*(v+nn*j))
 }
 window.lattice={dx,dz,origin,size,cells}
+window.roomGeometry=(async()=>{
 const elements=new Group()
 if(name==='north'){
   const w={body:new Work(),trim:new Work()}
@@ -79,6 +82,15 @@ if(name==='north'){
   const c=[.193,.165,.135]
   triangles.push(-21,-33,-.02,82,-33,-.02,-21,68,-.02,...c,
     -21,68,-.02,82,-33,-.02,82,68,-.02,...c)
+}else if(name==='academy'){
+  const w={body:new Work(),trim:new Work()}
+  await loadCasts()
+  hallExterior(w)
+  w.body.finish(elements,'Kunstakademiet',[x,z])
+  w.trim.finish(elements,'Kunstakademiet · detaljer',[x,z])
+  const c=[.193,.165,.135]
+  triangles.push(-54,-52,-.02,52,-52,-.02,-54,51,-.02,...c,
+    -54,51,-.02,52,-52,-.02,52,51,-.02,...c)
 }else if(name==='lodging'){
   const w={body:new Work(),trim:new Work()}
   buildHouse(w,front280,gardenHouses[280])
@@ -155,9 +167,13 @@ elements.traverse(obj=>{
 const bytes=new Uint8Array(new Float32Array(triangles).buffer)
 let output=''
 for(let i=0;i<bytes.length;i+=24576)output+=btoa(String.fromCharCode(...bytes.subarray(i,i+24576)))
-window.roomGeometry=output
+return output
+})()
 `
 const result=await build({stdin:{contents,loader:'js',resolveDir:process.cwd()},loader:{
   '.glb':'empty','.bin':'empty','.hdr':'empty','.png':'empty','.mp3':'empty','.wav':'empty','.jpg':'empty','.webp':'empty'},
+  plugins:name!=='academy'?[]:[{name:'casts',setup(api){
+    api.onLoad({filter:/casts\.glb$/},async({path})=>({contents:await readFile(path),loader:'binary'}))
+  }}],
   bundle:true,format:'iife',target:'es2022',write:false})
 await writeFile(process.argv[2],'<script>'+result.outputFiles[0].text.replaceAll(/<\/script/gi,'<\\/script')+'</script>')

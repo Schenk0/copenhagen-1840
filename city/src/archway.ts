@@ -109,7 +109,7 @@ function facing(main:Work,fine:Work,f:Frame,x:number,w:number,h:number,rise:numb
   }
 }
 
-export function through(main:Work,fine:Work,wing:Wing,spring:number,rise:number,grand=false,colour=0x474739){
+export function through(main:Work,fine:Work,wing:Wing,spring:number,rise:number,grand=false,colour=0x474739,openSide?:1|-1){
   const [a,b,c,d]=wing.p
   if(!wing.gate)return
   const [x,t,w]=wing.gate
@@ -132,6 +132,7 @@ export function through(main:Work,fine:Work,wing:Wing,spring:number,rise:number,
     }
   }
   for(const s of sides){
+    if(s===openSide)continue
     const A=front.point(x+s*w/2,0),B=rear.point(t+s*w/2,0)
     const f=s===-1?along(A,B):along(B,A),length=dist(A,B)
     wall(main.stone,0xb3a282,f,0,length,.0,spring)

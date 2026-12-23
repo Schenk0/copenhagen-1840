@@ -10,7 +10,7 @@ import type {YardWork} from '../../wing'
 import {prop} from '../../world'
 import {at} from '../garden/plan'
 import {Lettering} from '../lettering'
-import {front} from './plan'
+import {front} from './site'
 
 // An open packing case after the one in Richardt’s view of the garden.
 // Layers of straw remain where the plaster was lifted out.

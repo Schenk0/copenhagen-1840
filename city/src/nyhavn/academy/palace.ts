@@ -10,13 +10,15 @@ import type {YardWork} from '../../wing'
 import {prop} from '../../world'
 import {at} from '../garden/plan'
 import {brick,eave,facade,lowRoof,oak,panes,parapet,pearl,spout,stone,tile} from './masonry'
-import {across,back,canal,court,east,end,fence,front,gallery,limit,margin,recess,rooms,service,shed,side,stair,studio} from './plan'
+import {across,back,canal,court,east,end,fence,front,gallery,limit,margin,recess,rooms,service,shed,side,stair,studio} from './site'
 import {balcony,niche,portico,rise,spring} from './portal'
 import {pavement} from './court'
 import {pupils} from './pupils'
 import {centre,roofs} from './roofs'
 import {laundry} from './yard'
 import {dispatch} from './cases'
+import {gallery as classroom} from './gallery'
+import {panes as rhythmWest} from './openings'
 
 const rhythm=[-36.198,-32.043,-27.891,-23.741,-19.591,-15.441,-11.291,
   -7.435,across,-1.036,2.833,6.759,10.663,14.547,18.271]
@@ -25,13 +27,13 @@ const gate=(x:number,w:number,h:number)=>({x,w,y:-.021,h:h+.021})
 function west(work:YardWork){
   const {w,f}=front
   const x=w*.5,opening=gate(x,front.gate[2],spring+rise)
-  const bays=[-13.754,-10.141,-6.712,-3.875,0,3.875,6.712,10.141,13.754]
-  facade(work,f,w,bays.map(a=>({x:x+a,ornament:Math.abs(a)===3.875})),{gate:opening})
+  const bays=rhythmWest
+  facade(work,f,w,bays.map(a=>({x:x+a,ornament:Math.abs(a)===3.875})),{gate:opening,academy:'square'})
   portico(work,f,x,front.gate[2],true)
-  through(work.body,work.trim,front,spring,rise,true,oak)
+  through(work.body,work.trim,front,spring,rise,true,oak,1)
   balcony(work)
   const rear=face(front,2)
-  facade(work,rear.f,w,bays.map(a=>({x:x+a})),{gate:opening,tone:0x9c6856})
+  facade(work,rear.f,w,bays.map(a=>({x:x+a})),{gate:opening,tone:0x9c6856,academy:'court'})
   for(const u of [.381,w-.381])spout(work,rear.f,u,eave)
 }
 
@@ -132,11 +134,16 @@ function outbuildings(work:YardWork){
   }
 }
 
-export function palace(work:YardWork){
+export function hallExterior(work:YardWork){
   west(work)
   arcades(work)
   exhibition(work)
   roofs(work)
+  classroom(work)
+}
+
+export function palace(work:YardWork){
+  hallExterior(work)
   outbuildings(work)
   pavement(work)
   pupils(work)

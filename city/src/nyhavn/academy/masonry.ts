@@ -104,7 +104,7 @@ export function panes(work:YardWork,f:Frame,o:Light,id:number){
 
 type Bay={x:number,narrow?:boolean,ornament?:boolean}
 type Wall={
-  gate?:Hole,clear?:boolean,low?:boolean,quiet?:boolean,from?:number,
+  gate?:Hole,academy?:'square'|'court',low?:boolean,quiet?:boolean,from?:number,
   tone?:number,height?:number
 }
 
@@ -118,10 +118,13 @@ export function facade(work:YardWork,f:Frame,w:number,bays:Bay[],opts:Wall={}){
   for(const {x,narrow,ornament} of bays){
     const entrance=gate&&Math.abs(x-gate.x)<.1
     const width=narrow?.871:1.591
-    if(!entrance&&(opts.from??0)<1)holes.push({x,w:width,y:2.101,h:2.314})
-    if(entrance&&gate.w>3.317)holes.push({x,w:1.951,y:5.711,h:3.765})
-    else if((opts.from??0)<2)holes.push({x,w:width,y:6.173,h:3.156,pediment:ornament,clear:opts.clear})
-    if(!opts.low)holes.push({x,w:width,y:11.314,h:1.612})
+    const sal=!!opts.academy&&Math.abs(x-w*.5)<8
+    const court=opts.academy==='court'
+    const clear=sal||court&&x<w*.5
+    if(!entrance&&(opts.from??0)<1)holes.push({x,w:width,y:2.101,h:2.314,clear:court&&x<w*.5})
+    if(entrance&&gate.w>3.317)holes.push({x,w:1.951,y:5.711,h:3.765,clear})
+    else if((opts.from??0)<2)holes.push({x,w:width,y:6.173,h:3.156,pediment:ornament,clear})
+    if(!opts.low)holes.push({x,w:width,y:11.314,h:1.612,clear:sal})
   }
   const tone=opts.tone??brick
   pierced(body.get('red'),f,w,tone,y,holes)
@@ -146,7 +149,7 @@ export function facade(work:YardWork,f:Frame,w:number,bays:Bay[],opts:Wall={}){
     }
   }
   for(const [i,o] of holes.entries()){
-    if(o!==gate)panes(work,f,o,Math.round((f.x+f.z)*117)+i*17)
+    if(o!==gate&&!(opts.academy==='square'&&o.w===1.951))panes(work,f,o,Math.round((f.x+f.z)*117)+i*17)
   }
   parapet(work,f,w,y,opts.low)
 }

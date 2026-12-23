@@ -8,6 +8,7 @@ import {brewWork,driveTeam,carryTimber,sentryPose} from './handwork'
 import {flight} from './steps'
 import {accounts} from './ledger'
 import {painting} from './nyhavn/academy/painter'
+import {draughtsman} from './nyhavn/academy/pencil'
 import {dressed} from './costume'
 
 const {sin,cos,hypot,atan2,acos,PI}=Math
@@ -15,7 +16,7 @@ const tau=2*PI
 const thigh=hypot(.429,.035),shin=hypot(.415,.036)
 const upperRest=atan2(-.035,.429),lowerRest=atan2(.036,.415)
 
-export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'paint'|'pump'|'sell'|'flowers'|'net'|'browse'|'stoop'|'greet'
+export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'paint'|'draw'|'pump'|'sell'|'flowers'|'net'|'browse'|'stoop'|'greet'
 
 export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const player=id===0
@@ -28,7 +29,8 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const dress=(id>=6&&id<=11)||(id>=14&&id<=18)
   const watch=activity==='sentry'
   const seated=activity==='drive'
-  const sitting=activity==='net'||activity==='sell'||activity==='flowers'
+  const sketch=activity==='draw'
+  const sitting=sketch||activity==='net'||activity==='sell'||activity==='flowers'
   const trade=activity==='browse'||activity==='stoop'
   const easel=activity==='paint'
   const matched=easel||boy||trade||player||sitting||watch||activity==='brew'||seated||activity==='write'||activity==='pump'
@@ -36,9 +38,10 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const {actor,pose,detail,face}=dressed(id,player||atCart||watch||seed%3===0?0:1+seed%5)
   root.add(actor)
   const casting=activity==='net'?dip(root,pose):null
-  const selling=sitting&&!casting?sell(root,pose,activity==='flowers',seed):null
+  const selling=sitting&&!casting&&!sketch?sell(root,pose,activity==='flowers',seed):null
   const pump=activity==='pump'?fetchWater(root,pose):null
-  const work=easel?painting(root,pose):activity==='write'?accounts(root,pose):watch?sentryPose(pose):
+  const work=easel?painting(root,pose):sketch?draughtsman(root,pose):
+    activity==='write'?accounts(root,pose):watch?sentryPose(pose):
     activity==='brew'?brewWork(root,pose):activity==='haul'?carryTimber(root,pose):null
   root.scale.set(scale*(matched?1:.95+rand()*.138),scale,scale)
   const driver=seated?driveTeam(pose):null
@@ -121,7 +124,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
     const roll=sample('roll')*.791*flat
     const cycleAt=(t*.19+offset)%1
     const serve=activity==='tend'?Math.max(0,sin(cycleAt*tau))**2:0
-    const speech=sitting||activity==='talk'||activity==='tend'
+    const speech=sitting&&!sketch||activity==='talk'||activity==='tend'
     const replying=Math.max(0,Math.abs(exchange)-.28)
     const talk=!speech?replying:Math.max(0,sin(t*.97))*(.77+.22*sin(t*4.82))
     let yHip=.937+walk*(-.028-.05*run+cycle*(.045*run-.021))

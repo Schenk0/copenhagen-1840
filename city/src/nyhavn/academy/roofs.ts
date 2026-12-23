@@ -10,7 +10,7 @@ import type {YardWork} from '../../wing'
 import {at} from '../garden/plan'
 import {hood} from '../roofs'
 import {eave,lowRoof,pearl,stone,tile} from './masonry'
-import {axis,back,canal,court,east,end,front,gallery,service,limit,margin,north,recess,side,south,studio} from './plan'
+import {axis,back,canal,court,east,end,front,gallery,service,limit,margin,north,recess,side,south,studio} from './site'
 
 const oxide=0x638278,verdigris=0x889d86
 export const centre=12.691

@@ -6,8 +6,10 @@ import type {YardWork} from '../../wing'
 import {north} from '../fronts'
 import {at} from '../garden/plan'
 import {easel} from './easel'
+import {students} from './students'
 
 export function pupils(work:YardWork){
+  students()
   const first=easel(work,at(-38.724,82.48),at(-36.36,74.59))
   const place=stand(first)
   place('stool',1.031,-.292,.31)

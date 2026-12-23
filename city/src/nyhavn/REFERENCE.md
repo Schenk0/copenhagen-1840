@@ -112,3 +112,36 @@ Statens Museum for Kunst supplies both images with the [Public Domain Mark 1.0](
 
 * At the balcony [Albert Küchler’s *Kongens Nytorv. Parti af Charlottenborg og Thotts palæ*](https://open.smk.dk/artwork/image/KKSgb4622), c. 1827. [Museum image](https://iip-thumb.smk.dk/iiif/jp2/0p096b57v_kksgb4622.tif.jp2/full/!1024,/0/default.jpg) saved at [KKSgb4622.jpg](../../assets/nyhavn/KKSgb4622.jpg).
 * In the yard [Frederik Sødring’s *Baggård på Charlottenborg*](https://open.smk.dk/artwork/image/KMS7442), 1828. [Museum image](https://iip-thumb.smk.dk/iiif/jp2/3r074x95d_KMSKMS7442.tif.reconstructed.tif.jp2/full/!1024,/0/default.jpg) saved at [KMS7442.jpg](../../assets/nyhavn/KMS7442.jpg).
+
+## Antiksalen, the cast hall
+
+The entrance is inside the main arch. [Ground floor](https://arkivet.thorvaldsensmuseum.dk/billeder/detaljer/37682) and [principal floor](https://arkivet.thorvaldsensmuseum.dk/billeder/detaljer/37679) show steps leading northwards past a line of courtyard windows, a broad stair and a pair of return flights into the landing beside the hall. The exterior and interior are fitted to the same window axes. The stair widths, rises, doors, lights, paving and balcony opening are reconstructed. The view several metres above the square is inspired by [C. C. Peters’s balcony study of 1838](https://arkivet.thorvaldsensmuseum.dk/billeder/detaljer/45104).
+
+[Thorvaldsens Museum’s history of the Antiksal](https://arkivet.thorvaldsensmuseum.dk/artikler/antiksalen-paa-charlottenborg) describes a plaster study collection and the alterations of 1827–28. Compare [the earlier room](https://kataloget.thorvaldsensmuseum.dk/B259) with [Gemzøe’s sketch of 1835](https://arkivet.thorvaldsensmuseum.dk/billeder/detaljer/44223) and [Rasmussen’s view of 1837](https://arkivet.thorvaldsensmuseum.dk/billeder/detaljer/38357). The long window shadows, smooth blue-grey walls, ochre pedestals, warm timber floor and painted coffered ceiling take their cue from these sources. The four roundels repeat the modelled [Christiansborg allegories](../palace/REFERENCE.md), in accordance with the Academy's decision of 27 May 1828.
+
+The Academy ordered casts of five works from the Parthenon in 1819, including a horse's head. [Købke’s view of 1830](https://arkivet.thorvaldsensmuseum.dk/billeder/detaljer/41729) suggests how to support a fragment on a console. The student's charcoal outline was drawn for the game after the horse from Selene’s chariot. The posed students and visitors are fictional. The hall presents a selection of clothed figures, heads, fragments and a relief. Exact works and their arrangement in June 1840 remain uncertain. The dates of the museum’s own plaster copies can be much later than the subjects of the copies used at the Academy.
+
+### Sources for the playable room
+
+* By the stairs an imagined display of [Laurids de Thurah’s elevation](https://commons.wikimedia.org/wiki/File:Charlottenborg_(Laurids_de_Thurah).jpg), [public-domain print](https://upload.wikimedia.org/wikipedia/commons/4/41/Charlottenborg_%28Laurids_de_Thurah%29.jpg) saved at [Thurah.jpg](../../assets/nyhavn/Thurah.jpg).
+* [Julius Exner’s *Fra Kunstakademiets figursal*](https://open.smk.dk/artwork/image/KMS3110), 1843, shows the procession along the wall. The end walls use a repeated [detail from the painting](https://iip.smk.dk/iiif/jp2/xk81jm39r_KMSKMS3110.tif.jp2/66,171,2703,900/1056,/0/default.jpg), saved at [KMS3110-detail.jpg](../../assets/nyhavn/KMS3110-detail.jpg). The game corrects for perspective and suggests plaster relief with shading. The length of frieze installed by June 1840 is uncertain.
+
+Statens Museum for Kunst (SMK) supplies the Exner image and all thirteen [3D studies](https://www.smk.dk/en/article/3d-models/) under the [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/). Each link below identifies the work and the source STL for its reduced mesh. See the [museum’s API record for the horse](https://api.smk.dk/api/v1/art/?object_number=KAS2120) for an example of its rights statement.
+
+| Cast | SMK file |
+| --- | --- |
+| [Pallas Giustiniani](https://open.smk.dk/artwork/image/KAS255) | [KAS255](https://api.smk.dk/api/v1/download-3d/pz50h152p_KAS255_small.stl) |
+| [Thalia with a theatre mask](https://open.smk.dk/artwork/image/KAS35) | [KAS35](https://api.smk.dk/api/v1/download-3d/gt54ks43p_KAS35_small.stl) |
+| [Woman in a chiton, Pudicitia](https://open.smk.dk/artwork/image/KAS199) | [KAS199](https://api.smk.dk/api/v1/download-3d/qz20sz34f_KAS199_small.stl) |
+| [Caryatid from the Erechtheion](https://open.smk.dk/artwork/image/KAS838) | [KAS838](https://api.smk.dk/api/v1/download-3d/6t053m586_KAS838_small.stl) |
+| [Seated woman, possibly Hestia](https://open.smk.dk/artwork/image/KAS2118) | [KAS2118](https://api.smk.dk/api/v1/download-3d/hh63t193x_KAS2118_small.stl) |
+| [Athena Promachos](https://open.smk.dk/artwork/image/KAS518) | [KAS518](https://api.smk.dk/api/v1/download-3d/mc87pw000_KAS518_small.stl) |
+| [Selene’s horse](https://open.smk.dk/artwork/image/KAS2120) | [KAS2120](https://api.smk.dk/api/v1/download-3d/zc77sv66n_KAS2120-with-base_small.stl) |
+| [Antinous as Dionysus](https://open.smk.dk/artwork/image/KAS1513) | [KAS1513](https://api.smk.dk/api/v1/download-3d/sx61dr885_KAS1513a_small.stl) |
+| [Head of the Hope Athena](https://open.smk.dk/artwork/image/KAS275) | [KAS275](https://api.smk.dk/api/v1/download-3d/6682x858f_KAS275_small.stl) |
+| [Amazon, Sciarra type](https://open.smk.dk/artwork/image/KAS615) | [KAS615](https://api.smk.dk/api/v1/download-3d/2z10wv81z_KAS615_small.stl) |
+| [Man in a helmet and breastplate](https://open.smk.dk/artwork/image/KAS335) | [KAS335](https://api.smk.dk/api/v1/download-3d/5d86p5047_KAS335_small.stl) |
+| [Funerary relief with a couple](https://open.smk.dk/artwork/image/DEP457) | [DEP457](https://api.smk.dk/api/v1/download-3d/4j03d432t_DEP457_small.stl) |
+| [Right foot, possibly of an athlete](https://open.smk.dk/artwork/image/KAS27) | [KAS27](https://api.smk.dk/api/v1/download-3d/05741x193_KAS27_small.stl) |
+
+From `city`, run `blender -b -t 3 --python-exit-code 1 -P scripts/art/nyhavn/casts.py -- /tmp/kbh-casts` with curl and gltfpack on PATH. The [script](../../scripts/art/nyhavn/casts.py) fetches the STLs, returns them from printing scale to approximate museum dimensions, reduces the meshes, bakes local shading and writes [casts.glb](../../assets/nyhavn/casts.glb).

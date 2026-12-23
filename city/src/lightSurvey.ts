@@ -1,6 +1,6 @@
 import {domhusVolume} from './nytorv/probes'
 import {gateVolume} from './gates/probes'
-import {lodgingVolume} from './nyhavn/probes'
+import {lodgingVolume,academyVolume} from './nyhavn/probes'
 import {spiritVolume,hospitalVolume} from './spirit/probes'
 import {nikolajVolume} from './nikolaj/probes'
 import type {Frame,P,V} from './geometry'
@@ -30,7 +30,7 @@ const gallery=portico(1)
 export const volumes={
   north:gateVolume,
   vorFrue,stables,petri:petriVolume,kapel:kapelVolume,nikolaj:nikolajVolume,
-  spirit:spiritVolume,hospital:hospitalVolume,domhus:domhusVolume,lodging:lodgingVolume,
+  spirit:spiritVolume,hospital:hospitalVolume,domhus:domhusVolume,lodging:lodgingVolume,academy:academyVolume,
   exchange:{
     frame:exchangeAxis,origin:[-63,-9.5],size:[253,39,20],
     contains:(u,n,h)=>abs(n)<9.42&&(h>4.77||u>50&&abs(n)<2.57||h>3.74&&(u+25.024)**2+(n+2.85)**2<72)

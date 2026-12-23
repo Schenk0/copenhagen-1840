@@ -9,7 +9,7 @@ import type {YardWork} from '../../wing'
 import field from '../../../assets/rosenborg/grass_ground.webp'
 import tufts from '../../../assets/rosenborg/grass_ground-n.webp'
 import {at} from '../garden/plan'
-import {across,axis,court,end,limit,margin,recess,studio} from './plan'
+import {across,axis,court,end,limit,margin,recess,studio} from './site'
 
 // Marstrand looks down from a window over small patches of grass
 // flanking a stone threshold. Continue the granite into the court.
