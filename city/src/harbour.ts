@@ -179,6 +179,8 @@ export async function buildBoats(){
   source.traverse(o=>{if(o instanceof T.Mesh)stock.set(o.name,o.geometry)})
 }
 
+export function rowingHull(){return stock.get('jolle')!}
+
 export function harbour(scene:T.Scene){
   const ships=berths(scene)
   const t={value:0}

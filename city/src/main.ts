@@ -513,7 +513,7 @@ function start(texture:T.Texture) {
     crowd.update(clock,dt,pos,(p,v)=>{
       if(!overhead)audio.play(p,false,v)
     },audio.splash)
-    animateNyhavn(clock)
+    animateNyhavn(clock,pos)
     animateBreeze(clock,dt,pos,camera,dog(clock,dt,pos))
     moveGround(pos,overhead||player.root.position.y>3.7,camera.position)
     view.adapt(dt)

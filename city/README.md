@@ -54,6 +54,8 @@ Continue east towards Toldbodgade or select **Sejlmagerens gård**. Look for an 
 
 From **Suhrs Pakhus** at the canal mouth, follow the sunny bank west towards the old timber yards. Step through the long warehouse passage into the courts behind Larsen’s house.
 
+From either shore you can watch the watermen cross the basin. One boat turns at the naval landing near **Frossenborg**. The others pass down Nyhavn with passengers. The ferries are part of the street scene and can only be watched from land.
+
 On the opposite bank from Børsen, try **Holmens Kirke**. Walk from **Urtegården** to the long chapel beside the canal. See the [parish notes](src/holmen/REFERENCE.md) for the church’s pale finish and single-handed clocks.
 
 Enter the naval works at **Kongeligt Værft** and take the bridge towards **Ankersmedien**. Look back along the workshops to see Holmens Kirke. From **Holmens Kanal** walk along the storehouses to the ropewalk. Try **Beddingen** to see two hulls on the stocks. Continue to **Mastegraven** and the ferry steps at **Frossenborg**. Stop at **Mønten** for the gated court. The [yard notes](src/holmen/REFERENCE.md#gammelholm) distinguish the surviving views from the reconstructed streets.

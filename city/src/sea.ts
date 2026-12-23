@@ -1,4 +1,5 @@
 import {waterTime} from './materials'
+import {wakeShader,wakeUniforms} from './nyhavn/wake'
 import * as T from 'three'
 import {type P,dist} from './geometry'
 import {bankShader,banks,tides} from './coast'
@@ -40,6 +41,7 @@ const light=`
   vec4 d=texture2D(waveField,river*.687-.044*seconds);
   vec2 inclined=(a.xy-.5)*.259+mat2(.61,-.812,.812,.61)*(b.xy-.5)*.242;
   inclined+=(c.xy-.5)*.13+(d.xy-.5)*.076;
+  inclined+=trailingRipples(river);
   vec3 ripple=normalize(vec3(-inclined.x,1.,-inclined.y)*vec3(.48+.52*waveFade,1.,.52+.48*waveFade));
   vec3 ray=reflect(-view,ripple);
   float shine=pow(1.-clamp(dot(view,ripple),0.,1.),4.73);
@@ -63,7 +65,7 @@ const light=`
 function waterSurface(mirror:T.WebGLRenderTarget){
   const wind=windRipples()
   const uniforms={
-    tides,waveField:wind.waveField,seconds:waterTime,
+    ...wakeUniforms,tides,waveField:wind.waveField,seconds:waterTime,
     mirrorSpace:{value:new T.Matrix4()},reflected:{value:mirror.texture},planar:{value:0}
   }
   const surface=new T.MeshLambertMaterial({userData:{actor:true}})
@@ -77,7 +79,7 @@ function waterSurface(mirror:T.WebGLRenderTarget){
       river=(modelMatrix*vec4(position,1.)).xz;
       surge=swell(river).z*(1.-smoothstep(7.,39.,length(position.xz)));
       transformed.y+=surge;`)
-    shader.fragmentShader=bankShader+windShader+shade+'\n'+shader.fragmentShader
+    shader.fragmentShader=bankShader+windShader+wakeShader+shade+'\n'+shader.fragmentShader
       .replace('#include <map_fragment>',`
         float depth=canalDepth(river);
         if(depth<-.28)discard;

@@ -1,4 +1,7 @@
 import type {Group} from 'three'
+import type {P} from '../geometry'
+import {ferries} from './ferry'
+import {moveCargo} from './tackle'
 import {Work} from '../mason'
 import {merchant} from './merchant'
 import {quay,type Front} from './fronts'
@@ -17,7 +20,10 @@ import {court} from './toldbodYard'
 import {port} from './sailmaker'
 import type {YardWork} from '../wing'
 
+let cross:ReturnType<typeof ferries>
+
 export function buildNyhavn(parent:Group){
+  cross=ferries(parent)
   function district(name:string,u:number,block:Front[],build:(work:YardWork)=>void){
     const work={body:new Work(),trim:new Work()}
     const shops=fittings(work)
@@ -45,4 +51,8 @@ export function buildNyhavn(parent:Group){
   district('Kvæsthusgade',353,mouth,quayside)
   quayRounds()
 }
-export {animateNyhavn} from './tackle'
+
+export function animateNyhavn(t:number,eye?:P){
+  moveCargo(t)
+  cross(t,eye)
+}

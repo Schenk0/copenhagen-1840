@@ -92,6 +92,6 @@ export function hoisting({body,trim}:YardWork,h:Hoist,offset:number){
   lifts.push(move)
 }
 
-export function animateNyhavn(t:number){
+export function moveCargo(t:number){
   for(const move of lifts)move(t)
 }
