@@ -1,6 +1,6 @@
 import {buildSouthWall} from './christiansvold/build'
 import {loadMonument} from './kongens/monument'
-import {buildKongens} from './kongens/build'
+import {buildKongens,animateKongens} from './kongens/build'
 import {buildRasphus} from './rasphus/build'
 import {buildChristianshavn} from './christianshavn/build'
 import {loadCasts} from './nyhavn/academy/casts'
@@ -504,7 +504,6 @@ function start(texture:T.Texture) {
     land.update(pos)
     bors.enter(!overhead&&hallLevel(pos)!==undefined)
     updateStock(pos)
-    ships(clock,pos)
     const dx = -Math.sin(yaw),
       dz = Math.cos(yaw)
     const ground = player.root.position.y
@@ -553,12 +552,14 @@ function start(texture:T.Texture) {
     },audio.splash)
     animateNyhavn(clock,pos)
     turnMills(clock)
+    animateKongens(clock,pos)
     turnSouth(clock)
     animateBreeze(clock,dt,pos,camera,dog(clock,dt,pos))
     updateHouses(scene,pos,camera.position.y)
     // Above the eaves the surrounding country and the opposite
     // waterfront come into view. Keep the street lens unchanged.
     const aboveRoofs=T.MathUtils.smoothstep(camera.position.y,8.5,50)
+    ships(clock,pos,aboveRoofs)
     const rangeLimit=681+1512*aboveRoofs
     if(camera.far!==rangeLimit){
       camera.far=rangeLimit

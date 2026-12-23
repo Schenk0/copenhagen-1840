@@ -1,3 +1,4 @@
+import {collectRelief} from './theatre/figures'
 import * as T from 'three'
 import model from '../../assets/kongens/hesten.glb'
 import {along,dist,type Batch,type P,type V} from '../geometry'
@@ -12,7 +13,7 @@ import {fence,horse,middle,openings,posts} from './site'
 let figures:T.Group
 
 export async function loadMonument(){
-  figures=await loadModel(model)
+  ;[figures]=await Promise.all([loadModel(model),collectRelief()])
   // Corrosion greys the lead. Traces of the original warm surface
   // survive on projecting edges where the light catches the modelling.
   const lead=new T.MeshStandardMaterial({map:metal.map,metalness:.417,roughness:.571,

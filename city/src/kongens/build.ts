@@ -1,3 +1,6 @@
+import type {P} from '../geometry'
+import {waiting} from './theatre/carriage'
+import {buildTheatre} from './theatre/build'
 import {resurfacing} from './paving'
 import {parade} from './square'
 import type * as T from 'three'
@@ -5,7 +8,14 @@ import {Work} from '../mason'
 import {monument} from './monument'
 import {middle} from './site'
 
+let arrivals:ReturnType<typeof waiting>
+export function animateKongens(clock:number,pos:P){
+  arrivals(clock,pos)
+}
+
 export function buildKongens(parent:T.Group){
+  buildTheatre(parent)
+  arrivals=waiting(parent)
   const plaza={body:new Work(),trim:new Work()}
   monument(plaza)
   parade(plaza)

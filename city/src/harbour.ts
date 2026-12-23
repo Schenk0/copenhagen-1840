@@ -206,12 +206,12 @@ export function harbour(scene:T.Scene){
   const pos=new T.Vector3()
   const rotation=new T.Euler(0,0,0,'YXZ')
   const dir=new T.Quaternion()
-  return (time:number,eye:P)=>{
+  return (time:number,eye:P,aboveRoofs:number)=>{
     t.value=time
     for(const pair of sets.values())for(const batch of pair)batch.count=0
     for(const s of ships){
       s.fromEye=dist(s.origin,eye)
-      if(s.fromEye>s.range)continue
+      if(s.fromEye>s.range*(1+4*aboveRoofs))continue
       const {mass:m,origin:[x,z],yaw,phase}=s
       const heave=time*1.515/Math.sqrt(m)+.71*phase
       const wind=time*.743/m+phase
