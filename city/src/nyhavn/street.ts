@@ -16,6 +16,8 @@ import {slope,streetWing,type Front} from './fronts'
 import type {House} from './houses'
 import {gallery} from './loggia'
 import {roof} from './roofs'
+import {courtDoor,lining,trueWindow} from './lodging/lights'
+import {entry,front280} from './lodging/site'
 
 const ivory=0xebe1ca,granite=0x837566,lead=0x655d52
 const tan=0xa4977f,umber=0x634936
@@ -138,7 +140,8 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
   if(wing.gate&&h.portal&&side%2===0)gates.push({
     x:front?wing.gate[0]:w-wing.gate[1],y:-.094,w:wing.gate[2],h:h.portal.spring+h.portal.rise+.094
   })
-  const count=front?d.bays:!back&&d.sideBays?d.sideBays:Math.max(1,Math.round(w/(back?2.54:2.328)))
+  const home=h===front280
+  const count=front||home&&back?d.bays:!back&&d.sideBays?d.sideBays:Math.max(1,Math.round(w/(back?2.54:2.328)))
   const {base,bay,level,at}=lights(w,{...d,bays:count})
   const top=d.eave,cap=d.family==='red'?0xd3c0a3:lime
   const lower:Light[]=[],upper:Light[]=[]
@@ -161,6 +164,11 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
       body.stone.box(lime,f,u,spring,.067,.37,.14,.245)
       body.stone.post(granite,f.point(u,.143),-.091,.563,.192,.117)
     }
+  }
+  if(home&&back){
+    const opening={x:w-entry.x,y:-.09,w:entry.w,h:entry.high+.09}
+    gates.push(opening)
+    courtDoor(work,f,opening)
   }
   upper.push(...gates)
   lower.push(...gates)
@@ -190,6 +198,10 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
         basement(work,f,pane,tavern,join)
       }
       upper.push(light)
+      if(home&&(front&&i>6&&j===2||back&&i<5&&(j===2||i>=3))){
+        trueWindow(work,f,light,back?i:count-i-1,back)
+        continue
+      }
       const open=front?opened(id,i,j):0
       const face=span&&j>0&&x>l&&x<r?raisedFront:f
       casement(work,face,light,id*231+i*11+j,sash,front&&!j?(d.shop??-1):-1,open,!!(d.framed&&front&&j===1))
@@ -198,6 +210,7 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
   }
   pierced(body.stone,f,w,back?granite:0x95836d,base,lower)
   pierced(body.get(d.family??'render'),f,w,d.paint,top,upper,base)
+  if(home)lining(work,f,w,upper,back)
   cornice(body,f,w,top-.031,cap,d.framed&&front)
   if(!back){
     const y=base+level

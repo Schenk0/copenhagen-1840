@@ -544,7 +544,7 @@ function start(texture:T.Texture) {
     sun.position.set(sx, 0, sz).add(daylight)
     sun.target.position.set(sx, 0, sz)
     relight.update(pos,clock)
-    if(sun.shadow.map && !overhead)relight.reflect(pos,dt)
+    if(sun.shadow.map && !overhead)relight.reflect(pos,dt,ground)
     tide(pos,clock,overhead)
     if (clock - miniAt > 0.1) {
       label()

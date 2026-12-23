@@ -15,7 +15,7 @@ export type Front={
 
 // A pair of independently measured lines, so the back of a corner house
 // need not be parallel to either street. Read in canal order, west to east.
-type Line=[u:number,n:number,backU:number,backN:number]
+export type Line=[u:number,n:number,backU:number,backN:number]
 export function row(start:number,lines:Line[],features:Record<number,Pick<Front,'portal'|'side'>>={}){
   return lines.slice(1).map(([v,h,u,k],i):Front=>{
     const lot=start+i

@@ -60,6 +60,8 @@ Continue east towards Toldbodgade or select **Sejlmagerens gård**. Look for an 
 
 From **Suhrs Pakhus** at the canal mouth, follow the sunny bank west towards the old timber yards. Step through the long warehouse passage into the courts behind Larsen’s house.
 
+For **Andersens gamle logi**, enter the red house through its carriage arch and look for the green doors in the yard. Climb two floors or select **Ved vinduet i Nyhavn**. Press **V** to look out over the writing table and through the casement. The room evokes [his time there](src/nyhavn/REFERENCE.md#andersens-former-lodgings). He had already moved out by June 1840.
+
 From either shore you can watch the watermen cross the basin. One boat turns at the naval landing near **Frossenborg**. The others pass down Nyhavn with passengers. The ferries are part of the street scene and can only be watched from land.
 
 On the opposite bank from Børsen, try **Holmens Kirke**. Walk from **Urtegården** to the long chapel beside the canal. See the [parish notes](src/holmen/REFERENCE.md) for the church’s pale finish and single-handed clocks.

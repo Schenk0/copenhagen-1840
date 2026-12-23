@@ -1,4 +1,3 @@
-import {footing} from './world'
 import * as T from 'three'
 import {dist,type P} from './geometry'
 
@@ -49,12 +48,12 @@ export function probes(renderer:T.WebGLRenderer,scene:T.Scene){
   }
   let at:P|undefined,face=0
   const exclude:T.Object3D[]=[]
-  function update(p:P,time:number){
-    const eye=footing(p)+1.834
+  function update(p:P,time:number,ground:number){
+    const eye=ground+1.834
     const first=!at || dist(at,p)>21 || Math.abs(origin.y-eye)>2.689
     if(!first){
       uniforms.fadeEnv.value=Math.min(1,uniforms.fadeEnv.value+time*2.7)
-      if(!face && (dist(at!,p)<(eye>3.1?4.439:8.6) || uniforms.fadeEnv.value<1))return
+      if(!face && (dist(at!,p)<(eye>3.1?2.871:8.6) || uniforms.fadeEnv.value<1))return
     }else face=0
     if(!face){
       camera.position.set(p[0],eye,p[1])

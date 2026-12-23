@@ -1,4 +1,5 @@
 import type {District} from '../district'
+import {level,flight,limit,blocked} from './lodging/climb'
 import {stop} from '../holmen/yard/plan'
 import {head,shade6} from './head'
 import {quiet,gardenTrees} from './quiet'
@@ -16,6 +17,7 @@ const g=quay
 export const nyhavnTrees=[...shade6,...gardenTrees,...orchard,...yardLimes,...courtTree,...yard27,...shade32]
 
 export const nyhavn:District={
+  level,flight,limit,blocked,
   sites:[
     ...head.sites,...quiet.sites,
     {name:'Lille Strandstræde',x:668,z:-351,omit:lille.map(h=>address(h.lot)),

@@ -11,6 +11,12 @@ import {bends} from './src/ridebane/bends'
 import {ridingSchool} from './src/ridebane/exercise'
 import {marbleStables} from './src/ridebane/stalls'
 import {ranks} from './src/ridebane/ranks'
+import {Work} from './src/mason'
+import {front280} from './src/nyhavn/lodging/site'
+import {furnish} from './src/nyhavn/lodging/furnish'
+import {shell} from './src/nyhavn/lodging/shell'
+import {gardenHouses} from './src/nyhavn/gardenside'
+import {buildHouse} from './src/nyhavn/street'
 import {buildSpirit} from './src/spirit/build'
 import {buildWatchTower} from './src/nikolaj/build'
 import {buildPetri} from './src/latin/petri'
@@ -52,6 +58,16 @@ if(name==='stables'){
   const c=[.193,.165,.135]
   triangles.push(-21,-33,-.02,82,-33,-.02,-21,68,-.02,...c,
     -21,68,-.02,82,-33,-.02,82,68,-.02,...c)
+}else if(name==='lodging'){
+  const w={body:new Work(),trim:new Work()}
+  buildHouse(w,front280,gardenHouses[280])
+  shell(w)
+  furnish(w)
+  w.body.finish(elements,'logi',[0,0])
+  w.trim.finish(elements,'logi detail',[0,0])
+  const c=[.193,.165,.135]
+  triangles.push(-23,-35,-.02,36,-35,-.02,-23,48,-.02,...c,
+    -23,48,-.02,36,-35,-.02,36,48,-.02,...c)
 }else if(name==='nikolaj'){
   buildWatchTower(elements)
   const c=[.193,.165,.135]
@@ -95,7 +111,7 @@ elements.traverse(obj=>{
     obj.name==='St. Nicolai window'?.79:
     obj.name==='Auktionssalen skylight'||obj.name==='Vestibule transoms'?1:0
   if(!obj.castShadow&&!light)return
-  const g=obj.geometry.attributes
+  const g=(obj.geometry.index?obj.geometry.toNonIndexed():obj.geometry).attributes
   if(!g.color)return
   const profile=new Map([[floorboards,[.191,.163,.13]],[timber,[.81,.77,.751]],
     [stone,[.77,.793,.843]],[whitewash,[.843,.895,.91]],[redBrick,[.63,.65,.66]]])

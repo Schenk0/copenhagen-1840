@@ -1,6 +1,7 @@
 import type {District} from '../district'
 import {house,stop} from '../holmen/yard/plan'
 import {address,mass,quay as g,row,type Front} from './fronts'
+import {west,east,front280,lobby,floor,point} from './lodging/site'
 import {trunks,yardWalls} from './yardPlan'
 
 // On the shady bank the right side of a doorway, seen from the water,
@@ -14,16 +15,15 @@ export const gardenRow=[
     [153.21,-45.31,153.186,-56.196],
     [166.45,-45.3,166.533,-56.256],
     [176.93,-45.29,177.332,-56.364],
-    [188.81,-45.27,188.861,-56.375],
-    [206.72,-45.25,206.762,-56.376]
+    west
   ],{
     273:{side:3},
     277:{portal:{x:1.817,w:2.901,spring:3.196,rise:1.206}},
-    278:{portal:{x:8.711,w:2.773,spring:3.037,rise:1.121}},
-    280:{portal:{x:1.927,w:2.985,spring:3.116,rise:1.221}}
+    278:{portal:{x:8.711,w:2.773,spring:3.037,rise:1.121}}
   }),
+  front280,
   ...row(282,[
-    [206.72,-45.25,206.762,-56.376],
+    east,
     [223.12,-45.24,222.922,-56.362],
     [233.28,-45.23,233.305,-56.389]
   ],{283:{side:1}})
@@ -54,13 +54,15 @@ export const quiet:District={
   sites:[
     {name:'Charlottenborgsiden',x:700,z:-269,
       omit:[...gardenRow.map(h=>address(h.lot)),address(281)],
-      footprints:[...gardenRow.flatMap(mass),ravenStore.p,eastStore.p,westWing.p,eastWing.p,
+      footprints:[...gardenRow.flatMap(h=>h===front280?lobby():mass(h)),ravenStore.p,eastStore.p,westWing.p,eastWing.p,
         gardenWing.p,side280.p,washHouse.p,return283.p,...trunks(gardenTrees),
         ...partition.flatMap(yardWalls).map(h=>h.p)]}
   ],
   visits:[
     stop('Andersens gamle logi',g(211.631,-34.727),g(195.184,-45.317),6.937,
-      'Hans Christian Andersen wrote his first fairy tales upstairs in the red house with two gables. He moved out in 1838. The 1840 census still lists his landlady on the second floor at no. 280.')
+      'Hans Christian Andersen wrote his first fairy tales upstairs in the red house with two gables. He moved out in 1838. Go through the open arch and look left for green doors in the yard. Climb two floors and turn right into the bedchamber.'),
+    {...stop('Ved vinduet i Nyhavn',point(2.582,1.132),point(2.151,-18.483),-.356,
+      'Andersen’s landlady Karen Sophie Larsen and her family still lived on this floor in 1840. We do not know who used his two rooms after he left in 1838. The furnishings follow his letter of 1835. Try eye level for a view across the harbour.'),height:floor}
   ],
   passages:[
     [g(101.34,-31.844),g(110.322,-37.003),g(141.911,-37.43),g(155.033,-37.421),

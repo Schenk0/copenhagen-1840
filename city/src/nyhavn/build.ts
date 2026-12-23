@@ -14,6 +14,10 @@ import {oldTown} from './head'
 import {gardenRow} from './quiet'
 import {deliveries} from './shade'
 import {boel} from './boel'
+import {shell} from './lodging/shell'
+import {furnish} from './lodging/furnish'
+import {polish} from './lodging/polish'
+import {point} from './lodging/site'
 import {traders} from './traders'
 import {grocer} from './grocer'
 import {houses} from './houses'
@@ -59,6 +63,13 @@ export function buildNyhavn(parent:Group){
     boel(work)
     deliveries(work)
   },-52)
+  const lodgingWork={body:new Work(),trim:new Work()}
+  shell(lodgingWork)
+  furnish(lodgingWork)
+  lodgingWork.body.finish(parent,'Andersens gamle logi',point(4,6),157)
+  lodgingWork.trim.finish(parent,'Andersens gamle logi • paneler',point(4,6),47)
+  polish(lodgingWork.body.group)
+  polish(lodgingWork.trim.group)
   quayRounds()
 }
 
