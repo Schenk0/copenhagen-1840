@@ -39,6 +39,7 @@ import {makeHound,marketHound} from './hound'
 import {buildChapel} from './palace/chapel'
 import {buildGallery} from './palace/gallery'
 import {buildRidebane} from './ridebane/build'
+import {buildVogngaard} from './vogngaard/build'
 import {liveHorses} from './ridebane/horses'
 import {buildCastle} from './palace/castle'
 import {buildTrinity} from './trinity/build'
@@ -108,6 +109,7 @@ function start(texture:T.Texture) {
   buildGallery(areas)
   buildCastle(areas)
   buildRidebane(areas)
+  buildVogngaard(areas)
   liveHorses(areas)
   buildTrinity(areas)
   buildHolmen(areas)

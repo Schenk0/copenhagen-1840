@@ -34,6 +34,8 @@ The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand a
 
 To visit the palace chapel, open **M** and choose **Christiansborg Slotskirke**. Walk up the steps between the four Ionic columns, or face left along the square and head through the single arched passage beneath **Nordre Løngang**. See [the reconstruction notes](src/palace/REFERENCE.md) for the drawings and assumptions.
 
+For a glimpse of a place mid-demolition, choose **Vogngaarden**. Walk from the pile driver through the portal to **Thorvaldsens byggeplads**, where two arcades still stand between you and the back of the chapel. The [carriage yard notes](src/vogngaard/REFERENCE.md) explain how the state of the works was estimated.
+
 For **Christiansborg Slot**, walk between the sentries and turn inside the vaulted gate to see the stairs. Continue through the court to the 32 columns of **Kolonnaden**. The state rooms remain closed.
 
 From **Marmorbroen**, follow either marble footway to **Pavillonerne**. Look up under the dome and walk out into the riding ground. Watch the riders cross the sand at **Christiansborg Ridebane** or walk around the bends under **Buegangene**. Enter **Det Kongelige Ridehus** through the centre of one arcade and **Marmorstalden** through the opposite one. See the [reconstruction of the bridge and riding ground](src/ridebane/REFERENCE.md).
