@@ -14,7 +14,7 @@ from torve import trader
 
 # Coat cut, wool, legs, neck cloth, girth, hat and boots.
 men=[
-    ('frock','263446','706856','ebe0ca',.05,'stove',False),
+    ('frock','263849','887862','e4d7b8',.09,'silk',False),
     ('vest','714330','443b31','73452c',.48,'flat',True),
     ('frock','443b34','393533','272220',.1,'stove',False),
     ('vest','6e634c','534635','593629',.91,'knit',False),

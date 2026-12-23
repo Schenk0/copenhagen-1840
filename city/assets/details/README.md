@@ -1,0 +1,20 @@
+# Surface studies
+
+[Poly Haven](https://polyhaven.com/license) publishes these scans under CC0. The game uses selected colour, normal and height channels. Surface age and paint colours are estimates.
+
+| Source | Artists |
+| --- | --- |
+| [Concrete Wall 003](https://polyhaven.com/a/concrete_wall_003) | Dimitrios Savva and Rico Cilliers |
+| [Jolcham Oak Bark 01](https://polyhaven.com/a/jolcham_oak_bark_01) | Charlotte Baglioni |
+| [Old Planks 02](https://polyhaven.com/a/old_planks_02) | Rob Tuytel |
+| [Plastered Wall 03](https://polyhaven.com/a/plastered_wall_03) | Rob Tuytel |
+| [Red Bricks 04](https://polyhaven.com/a/red_bricks_04) | Rob Tuytel |
+| [Red Plaster Weathered](https://polyhaven.com/a/red_plaster_weathered) | Amal Kumar |
+| [Rough Linen](https://polyhaven.com/a/rough_linen) | colormass and Rico Cilliers |
+| [Rough Plaster Brick 04](https://polyhaven.com/a/rough_plaster_brick_04) | Rob Tuytel |
+| [Rusty Metal 04](https://polyhaven.com/a/rusty_metal_04) | Amal Kumar |
+| [Weathered Brown Planks](https://polyhaven.com/a/weathered_brown_planks) | Dimitrios Savva and Rico Cilliers |
+| [Whitewashed Brick](https://polyhaven.com/a/whitewashed_brick) | Charlotte Baglioni |
+| [Wood Peeling Paint Weathered](https://polyhaven.com/a/wood_peeling_paint_weathered) | Rob Tuytel and Dimitrios Savva |
+| [Worn Brick Wall](https://polyhaven.com/a/worn_brick_wall) | Amal Kumar |
+| [Yellow Brick](https://polyhaven.com/a/yellow_brick) | Rob Tuytel |

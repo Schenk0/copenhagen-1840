@@ -4,18 +4,18 @@ import {course,raised,rod} from './moulding'
 // A door occupies one bay. Some of the wider plots include a double gate
 // under two windows. Keep the cut through the wall, hardware and stoop on
 // the same dimensions, including the narrow fire houses around the square.
-export function entrance(bay:number,bays:number,door:number,seed:number,head:number,plinth:number,lot?:number){
+export function entrance(bay:number,bays:number,door:number,seed:number,head:number,plinth:number,lot?:number,arch?:'central'|'wide'){
   if(door<0 || bay<1.17 || bay*bays<1.8)return
-  const gate=lot===97||lot===98||lot===99||(!lot&&bays>=5&&head>3.64&&seed%9===1)
-  const pair=gate&&bays>2&&bay<2.78
+  const gate=!!arch||lot===97||lot===98||lot===99||(!lot&&bays>=5&&head>3.64&&seed%9===1)
+  const pair=gate&&arch!=='central'&&bays>2&&bay<2.78
   const x=pair ? door+(door<bay*bays/2?.5:-.5)*bay : door
   const single=!gate&&(bay<1.8 || seed%5===1)
-  const half=gate?Math.min(1.307,(pair?bay:bay/2)-.208):
+  const half=arch==='central'?1.208:gate?Math.min(1.307,(pair?bay:bay/2)-.208):
     Math.min(single?.535:.724,.5*bay-.185)
   const bottom=gate?.009:Math.min(.57,plinth-.12)
   const top=head-(gate?.237:.346+seed%5*.061)
   const depth=gate?.404:.128+(seed%4)*.042
-  const rise=gate?.763:seed%7===2?.347:0
+  const rise=arch==='central'?1.154:gate?.763:seed%7===2?.347:0
   const width=half+(gate?.202:.176)
   const steps=gate?0:Math.ceil(bottom/.196)
   return {x,half,width,bottom,top,depth,rise,single,steps,gate}

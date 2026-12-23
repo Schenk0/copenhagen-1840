@@ -120,8 +120,8 @@ function start(texture:T.Texture) {
   addPerson(player.root)
   const audio = footsteps(el('sound'))
   const horses=teams(scene)
-  const animateBreeze=breeze(scene,relight.uniforms)
   const crowd = neighbours(addPerson,horses,camera.position)
+  const animateBreeze=breeze(scene,relight.uniforms,crowd.people)
   const defaultRange = 4.815
   const defaultPitch = -.037
   let firstPerson = false

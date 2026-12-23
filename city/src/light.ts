@@ -41,7 +41,12 @@ export function sky(scene: T.Scene, renderer:T.WebGLRenderer,texture:T.Texture) 
           vec3 dir=normalize(d-vec3(wind.x,0.,wind.y)*d.y*(1.-smoothstep(.835,.99,mu)));
           float h=asin(max(0.,dir.y));
           vec2 uv=vec2(.5998+(atan(dir.z,dir.x)-azimuth)/6.283185, (h+.029*sin(2.*h))*.6366198);
-          vec3 cloud=(exp(texture2D(clouds,uv).rgb*5.6664267)-1.)/12.;
+          // At the longitude seam the two neighbouring samples can be
+          // a turn apart. Keep the mip footprint the size of one pixel.
+          vec2 dx=dFdx(uv),dy=dFdy(uv);
+          dx.x-=floor(dx.x+.5);
+          dy.x-=floor(dy.x+.5);
+          vec3 cloud=(exp(textureGrad(clouds,uv,dx,dy).rgb*5.6664267)-1.)/12.;
           float y=dot(cloud,vec3(.21,.72,.07));
           vec3 col=max(vec3(.01),mix(vec3(y),cloud,1.18))*2.29;
           vec3 dawn=mix(vec3(.878,.98,1.142),vec3(1.12,1.031,.936),smoothstep(.42,1.25,y));

@@ -4,7 +4,7 @@ import heads from '../assets/cast/faces.webp'
 import irises from '../assets/cast/iris.webp'
 import wool from '../assets/cast/poly_wool_herringbone.webp'
 import linen from '../assets/cast/rough_linen.webp'
-import hide from '../assets/cast/brown_leather.webp'
+import hide from '../assets/cast/fabric_leather_02.webp'
 
 /** One shaded surface per outfit, including eyes, hair, cloth, horn and leather.
  * Codes in UV1 match sewing.py. The fibre maps pack normal XY and luma together. */
@@ -20,14 +20,15 @@ export function textiles() {
       linen:{value:texture(linen)},
       hide:{value:texture(hide)},
     })
-    shader.vertexShader='varying float textile;\n'+shader.vertexShader
+    shader.vertexShader='varying float textile; varying vec4 cut;\n'+shader.vertexShader
       .replace('#include <uv_vertex>',`
         #include <uv_vertex>
         textile=floor(uv1.y*128./10.);
+        cut=vec4(position,floor(uv1.x*32.));
       `)
-    shader.fragmentShader='varying float textile; uniform sampler2D iris, linen, hide;\n'+shader.fragmentShader
+    shader.fragmentShader='varying float textile; varying vec4 cut; uniform sampler2D iris, linen, hide;\n'+shader.fragmentShader
       .replace('#include <map_fragment>',`
-        float fade=smoothstep(.24,.643,vViewPosition.z);
+        float fade=smoothstep(.165,.486,vViewPosition.z);
         if(fade<1.&&fade<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))))discard;
         float role=floor(textile+.5);
         vec2 st=vMapUv;
@@ -36,40 +37,61 @@ export function textiles() {
         float steel=0.;
         vec2 thread=vec2(0.);
         float skin=0.;
+        float nap=0.;
+        float part=floor(cut.w+.5);
+        // Keep dye variation and ingrained dust fixed to the unposed cut,
+        // so the pattern stays in place through a step or a turn.
+        vec2 wear=cut.xy+cut.z*vec2(.56,-.39);
+        vec4 patina=texture2D(hide,wear*1.24+vec2(.762,.17));
+        float fleck=clamp((patina.b-.341)*17.,-1.,1.);
+        float dust=1.-smoothstep(.056,.398,cut.y+.053*fleck);
+
         if(role==4.){
           dye*=texture2D(map,st).rgb;
-          roughnessValue=.61;
+          dye*=vec3(1.,.945,.924);
+          roughnessValue=.68;
           skin=1.;
         }else if(role==5.){
           roughnessValue=.68;
           skin=1.;
         }else if(role==6.){
-          dye*=texture2D(iris,st).rgb*.82;
+          vec3 colour=texture2D(iris,st).rgb;
+          dye*=colour*vec3(.804,.763,.712)+vec3(.006,.003,.001);
           roughnessValue=.19;
         }else if(role==7.){
-          vec2 fibre=st*vec2(174.,2.8);
+          vec2 fibre=st*vec2(738.,2.8);
           float angle=6.28*fibre.x+.62*sin(fibre.y*8.6)+.27*sin(fibre.x*2.7);
           float comb=1.-smoothstep(.19,.52,fwidth(fibre.x));
           float strand=.68*sin(angle)+.35*sin(2.17*angle);
-          dye*=.84+.21*cos(fibre.x*.75)+comb*.37*strand;
-          roughnessValue=.53+.081*strand*comb;
+          dye*=.89+.084*cos(fibre.x*.75)*comb+comb*.37*strand;
+          dye*=.92+.19*fleck;
+          nap=.86;
+          roughnessValue=.676+.056*strand*comb;
           thread.x=.17*comb*strand;
         }else if(role==3.){
           roughnessValue=.36;
           steel=.79;
         }else if(role==2.){
-          vec3 leather=texture2D(hide,st*3.1).rgb;
-          thread=(leather.rg-.5)*.81;
-          roughnessValue=.53-leather.b*.23;
-          dye*=.54+1.15*leather.b;
+          vec4 leather=texture2D(hide,st*2.83+vec2(.57,.118));
+          thread=(leather.rg-.5)*1.48;
+          roughnessValue=clamp(.19+.767*leather.a+.105*dust,.31,.81);
+          float ageing=clamp((leather.b-.341)*5.21+.215*fleck,-.47,.47);
+          dye*=vec3(.825,.79,.78)+ageing*vec3(.96,1.08,1.18);
+          dye=mix(dye,vec3(.124,.093,.062),dust*.153);
         }else if(role==0.){
           vec3 fibre=texture2D(normalMap,st*3.3).rgb;
-          thread=(fibre.rg-.5)*1.13;
-          roughnessValue=.84;
-          dye*=.47+fibre.b*1.41;
+          float felt=1.-step(.5,abs(part-1.));
+          thread=(fibre.rg-.5)*1.98;
+          nap=1.;
+          roughnessValue=.892-.066*felt+.024*fleck;
+          dye*=clamp(.044+fibre.b*2.24+.104*fleck,.41,1.62);
+          dye*=1.+felt*.331*fleck;
+          dye=mix(dye,vec3(.16,.117,.081),dust*.198);
         }else{
           vec3 weave=texture2D(linen,st*3.84).rgb;
-          thread=(weave.rg-.5)*.84;
+          thread=(weave.rg-.5)*1.74;
+          nap=.482;
+          dye*=1.+.065*fleck;
           roughnessValue=.78;
           dye*=.37+weave.b*.99;
           if(role==8.){
@@ -92,6 +114,17 @@ export function textiles() {
       .replace('#include <emissivemap_fragment>',`
         // A little warm wrap in the thin, backlit edge of the ear and cheek.
         totalEmissiveRadiance+=skin*dye*vec3(.09,.043,.018)*(1.-max(0.,dot(normal,normalize(vViewPosition))));
+      `)
+      .replace('#include <aomap_fragment>',`
+        #include <aomap_fragment>
+        // Grazing light picks up short wool fibres. Suppress the broad
+        // dielectric glare on the face of the fabric, leaving a soft edge.
+        float grazing=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.79);
+        vec3 glint=mix(vec3(1.),vec3(.472+1.18*grazing),nap);
+        reflectedLight.directSpecular*=glint;
+        reflectedLight.indirectSpecular*=glint;
+        reflectedLight.directDiffuse*=1.+.24*grazing*nap;
+        reflectedLight.indirectDiffuse*=1.+.31*grazing*nap;
       `)
   }
   return mat

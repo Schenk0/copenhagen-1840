@@ -9,7 +9,7 @@ import {distant,distantWall} from './skyline'
 import { elevation, lights, windowWidth, masonry, timber, tiles } from './facade'
 import {blind,canvas} from './shop'
 import { stone } from './siding'
-import { designs, streetSide, type Front } from './designs'
+import { designs, streetSide, projecting, type Front } from './designs'
 import { nearbyWork } from './frontage'
 import { houses, prop } from './world'
 
@@ -130,6 +130,8 @@ function build(block: Block, details: boolean) {
           r = u + half
         // The narrow oblique sun blinds in the Neubourg plate are
         // individual fittings, even on the more formal houses.
+        if(front.lane?.blind && primary && (i===1||i===2||i===5) && j===1)
+          blind(linen,joinery,face,u,half*2+.224,head+.091,1.16+.136*(i%3),seed+i)
         if(front.survey && primary && (
           (key==='Strand:11'&&i<2&&(j===2||j===3))||
           (key==='Strand:9'&&i===1&&(j===1||j===2))||
@@ -138,7 +140,7 @@ function build(block: Block, details: boolean) {
         ))blind(linen,joinery,face,u,half*2+.286,head+.091,1.37+.124*((seed+i+j)%3),seed+i+j)
         const sill = height - 0.072
         const outset = inset - 0.092
-        const projection = hasBay && j === 0 && i > 0 && i < bays - 1
+        const projection = j===0&&projecting(front,i)
         if (projection) {
           const d = 0.32
           if (!registeredFronts.has(seed)) {
@@ -195,7 +197,7 @@ function build(block: Block, details: boolean) {
               pos(r, jamb, outset + 0.012)
             )
           }
-          if (seed % 4 === 0) {
+          if (seed % 4 === 0 && !front.lane) {
             trim.quad(
               edge,
               pos(l - 0.057, head, 0.094),
@@ -235,8 +237,9 @@ function build(block: Block, details: boolean) {
     }
     if(!primary)return
     registeredFronts.add(seed)
-    if (ads[key] && (front.address || key==='Strand:16')) {
-      shop(g, ads[key], face, w / 2, w, base + y + 0.06)
+    const board=front.lane?.sign??ads[key]
+    if (board && (front.address || key==='Strand:16')) {
+      shop(g, board, face, w / 2, w, base + y + 0.06)
       box(
         0x312c22,
         w / 2,

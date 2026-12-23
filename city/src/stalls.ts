@@ -2,9 +2,10 @@ import * as T from 'three'
 import { Batch, frame, random, type V } from './geometry'
 import { paint } from './materials'
 import { timber as aged,metal } from './siding'
-import { trade as visitors } from './marketTrade'
+import { visitors } from './marketTrade'
+import { roof } from './marketRoof'
 import { MarketCloth } from './marketCloth'
-import { boardsAt, plankMaterial } from './marketWood'
+import { backDoor, boardsAt, plankMaterial, shutter } from './marketWood'
 import { rod } from './moulding'
 import { dress } from './models'
 import { merchandise,shadeCounters,type Trade } from './display'
@@ -64,6 +65,7 @@ export function ulfeldtsMarket(parent: T.Group) {
     shadows = new Batch(),
     counters = new Batch(), fittings = new Batch(), cloth = new MarketCloth(),
     r = random(101)
+  const work={boards:wood,wood:details,iron:fittings,cloth,shadows:counters}
   for (const [id, [x, z, deg, w, d, trade]] of stalls.entries()) {
     const yaw = marketAngle + (deg * Math.PI) / 180
     const f = frame(marketAxis.point(x, z), Math.cos(yaw), Math.sin(yaw))
@@ -71,7 +73,7 @@ export function ulfeldtsMarket(parent: T.Group) {
     const end = w * 0.5,
       front = d * 0.5,
       eaves = id===26 ? 2.301 : 2.129 + r() * .253,
-      rise = id===0 ? .482 : .442 + r() * .496
+      rise = id===0 ? .482 : .442 + r() * .496 + (id===26?.273:id===23?.147:0)
     const open = !shuttered.has(id),
       bowed = curved.has(id)
     const color = boardsAt(id)
@@ -92,15 +94,15 @@ export function ulfeldtsMarket(parent: T.Group) {
       box(0x443322, 0, 0.123, s * front, w + 0.09, 0.166, 0.14)
       box(0x543b24, 0, eaves - 0.059, s * front, w + 0.18, 0.135, 0.15)
       for (const t of [-1, 1]) box(0x513722, x, 0.5 * eaves, t * front, 0.105, eaves, 0.1)
-      if(id===26 && s>0)continue
+      if((id===26||id===23) && s>0)continue
       wood.quad(
         color,
         pos(x, 0.055, -front),
         pos(x, eaves, -front),
         pos(x, eaves, front),
         pos(x, 0.055, front),
-        d / (d+.34),
-        eaves / 2
+        d / 2,
+        (eaves-.055) / 2
       )
       box(0x473326, x, 0.14, 0, 0.135, 0.1, d)
       for (const y of [0.48, 1.63]) {
@@ -120,13 +122,28 @@ export function ulfeldtsMarket(parent: T.Group) {
         h / 2
       )
     }
+    if(![8,9,10,12,13,14,16,17,19,27,28].includes(id)){
+      backDoor(wood,details,fittings,f,id,front,eaves)
+    }
     if (open) {
-      cloth.awning(details,fittings,f,front,w,eaves,id)
+      if(id===6||id===12||id===22)shutter(wood,details,fittings,f,w,front,eaves,id)
+      else cloth.awning(details,fittings,f,front,w,eaves,id)
       if(trade==='dealer'||id===25||id===23) {
         cloth.throw(f,id%2?-.74:.61,.909,front+.056,id%4===0?1.317:.962,.579,id+1)
       }
-      for(let j=-1;j<2;j++)box([0x86613f,0x906843,0x85603e][j+1],0,.864,front+j*.2,w+.03,.087,.196)
-      box(0x8b6845, 0, 0.884, front + 0.3, w + 0.05, 0.052, 0.033)
+      for(let j=-1;j<2;j++){
+        const n=front+j*.2
+        const rise=.906+.0011*j
+        box(0x64452c,0,rise-.045,n,w+.046,.079,.197)
+        const x=end+.022
+        const p=pos(-x,rise,n-.098),q=pos(-x,rise,n+.098)
+        const a=pos(x,rise,n-.098),b=pos(x,rise,n+.098)
+        const u=(j+5.52)/9,v=u+.11
+        wood.tri(0x996c44,p,a,b,[u,0],[u,x],[v,x])
+        wood.tri(0x996c44,p,b,q,[u,0],[v,x],[v,0])
+      }
+      box(0x805833,0,.883,front+.302,w+.065,.043,.039)
+      box(0x543924,0,.821,front+.255,w+.061,.041,.087)
       box(0x392b21, 0, 1.01, -front + 0.22, w - 0.15, 0.065, 0.36)
       box(0x37291b, 0, 1.59, -front + 0.17, w - 0.15, 0.054, 0.29)
       for(const s of [-1,1]){
@@ -140,7 +157,7 @@ export function ulfeldtsMarket(parent: T.Group) {
         }
       }
       merchandise(fittings,counters,f,trade,front,id,end,eaves)
-      visitors(id,f,end,front,eaves,details,fittings,cloth)
+      visitors(id,f,end,front,eaves,work)
       const worker=trade==='butcher'?(id%3?1:3):trade==='produce'?(id%2?8:9):[2,3,8,5][id%4]
       resident(point(-.13,front-.61),Math.PI-yaw,worker,'tend')
     } else {
@@ -169,43 +186,8 @@ export function ulfeldtsMarket(parent: T.Group) {
       box(iron,s*(end+.025),1.966,z,.071,.26,.055)
       dress(f)('lantern',u,1.526,z,.67+1.516*id,.984)
     }
-    // Raised timber ribs follow either a pitched or a barrel-vaulted roof.
-    const count = bowed ? 10 : 2,
-      half = front + 0.14,
-      edge = end + 0.115
-    const profile = (i: number, u: number, lift = 0) => {
-      const t = (2 * i) / count - 1
-      const riseFraction = bowed ? Math.sqrt(Math.max(0,1-t*t)) : 1 - Math.abs(t)
-      return pos(u, eaves + lift + rise * riseFraction, t * half)
-    }
-    const roof = bowed ? 0x76685a : r() < 0.52 ? 0x855144 : 0x755745
-    for (let j = 0; j < count; j++) {
-      for (const t of [-1, 1]) {
-        const uv=(j:number):[number,number]=>[(half*2*j/count)/(d+.34),profile(j,t*end)[1]/2]
-        wood.tri(color,pos(t*end,eaves,0),profile(j,t*end),profile(j+1,t*end),[.5,eaves/2],uv(j),uv(j+1))
-        details.quad(
-          0x423629,
-          profile(j, t * edge),
-          profile(j, t * edge, -0.097),
-          profile(j + 1, t * edge, -0.097),
-          profile(j + 1, t * edge)
-        )
-      }
-      const a=profile(j,-edge), b=profile(j+1,-edge), c=profile(j+1,edge), last=profile(j,edge)
-      const l=j*1.63/count, r=(j+1)*1.63/count
-      wood.tri(roof,a,b,c,[0,l],[0,r],[edge,r])
-      wood.tri(roof,a,c,last,[0,l],[edge,r],[edge,l])
-      for (let u = -edge + 0.06; u < edge; u += bowed ? 0.69 : 0.29) {
-        details.quad(
-          bowed ? 0x372f28 : 0x59483a,
-          profile(j, u, 0.023),
-          profile(j + 1, u, 0.023),
-          profile(j + 1, u + 0.034, 0.023),
-          profile(j, u + 0.034, 0.023)
-        )
-      }
-    }
-    if (!bowed) box(0x493624, 0, eaves + rise, 0, w + 0.26, 0.098, 0.14)
+    const cover=bowed?0x716356:r()<.52?0x8c5141:0x775845
+    roof(f,wood,details,id,end,front,eaves,rise,bowed,cover,color)
     // The chalk man on a gable, and a secondhand dealer’s lettering,
     // are both visible in the surviving summer photograph.
     if (id === 1) {

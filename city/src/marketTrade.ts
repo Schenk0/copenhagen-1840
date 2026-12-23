@@ -1,7 +1,10 @@
 import {resident} from './crowd'
 import {type Batch,frame,type Frame} from './geometry'
-import {dress} from './models'
+import {dress,dimensions} from './models'
 import {stand} from './placement'
+import {counter} from './display'
+import {shutter} from './marketWood'
+import {rod} from './moulding'
 import type {MarketCloth} from './marketCloth'
 
 // Klæstrup's view of the trading booths shows small sellers in the open
@@ -21,21 +24,61 @@ const customers:Partial<Record<number,Visit[]>>={
   25:[[-.476,.809,10,.15,'browse'],[.802,1.081,5,.47,'talk']],
 }
 
-export function trade(id:number,f:Frame,end:number,front:number,eaves:number,
-  wood:Batch,iron:Batch,cloth:MarketCloth){
+type Work={boards:Batch;wood:Batch;iron:Batch;cloth:MarketCloth;shadows:Batch}
+export function visitors(id:number,f:Frame,end:number,front:number,eaves:number,work:Work){
+  const {boards,wood,iron,cloth,shadows}=work
   const turn=-Math.atan2(f.dz,f.dx)
   for(const [x,n,outfit,angle,action] of customers[id]??[]){
     resident(f.point(x,front+n),turn+angle,outfit,action)
   }
 
+  const lower=counter(shadows,f,1.043,-front+.222)
+  const upper=counter(shadows,f,1.617,-front+.181)
+  const onGround=stand(f)
+  const article=dress(f)
+  if(id===26||id===23||id===9){
+    upper('eggs',.238,.01,.111,.803)
+    lower(id===23?'leeks':'roots',-.029,.009,-.058,.923)
+    upper('pitcher',-.124,.038,-.419,1.2)
+    if(id===26){
+      cloth.throw(f,.512,.912,front+.056,1.391,.564,0)
+      onGround('stand',-1.52,front+.627,.181,1.131)
+      article('greens',-1.52,.547,front+.627,.373,1.087)
+      onGround('potatoes',-.978,front+.626,-.252,.915)
+    }else if(id===9){
+      cloth.throw(f,.831,.911,front+.056,1.172,.477,3)
+      onGround('stand',1.359,front+.592,-.174)
+      article('asparagus',1.359,.483,front+.592,.217,1.053)
+    }
+  }else if(id===0||id===2||id===24){
+    upper('books',-.286,-.013,.126,1.137)
+    lower('candles',-.26,.065,.258,1.329)
+    lower('pitcher',.105,-.027,-.316,1.44)
+    upper('ewer',.089,-.081,-.218,1.243)
+    upper('flagon',.268,.038,.212)
+  }else if(id===25||id===22){
+    upper('bowl',-.193,.007,.121)
+    lower('block',.171,.051,-.257,.87)
+    article('bacon',.133,1.225,-front+.274,.133)
+    for(const s of [-1,1]){
+      article('links',s*1.697,eaves-.091-dimensions.links[1]*.901,front-.152,.3*s,.901)
+    }
+  }
   const g=frame(f.point(end,0),-f.dz,f.dx)
   const side=turn-Math.PI/2
   const put=dress(g), set=stand(g)
+  if(id===24||id===1||id===21){
+    const x=(id===24?-1:1)*(end-.302)
+    rod(iron,0x514539,f.pos(x,eaves-.253,front),f.pos(x,eaves-.253,front+.385),.024)
+    cloth.hanging(f,x,eaves-.269,front+.296,.48,.835,id+2)
+  }
+  if(id===26||id===23){
+    wood.box(0x46342a,g,0,eaves-.053,.019,front*2+.14,.148,.131)
+    cloth.awning(wood,iron,g,0,front*2,eaves,100+id)
+  }
   if(id===26){
     // Leave this gable open. Its seller occupies the short end while the
     // main counter and the other worker face the aisle to the east.
-    wood.box(0x46342a,g,0,eaves-.053,.019,front*2+.14,.148,.131)
-    cloth.awning(wood,iron,g,0,front*2,eaves,126)
     set('trestle',.14,-.27,.27,.998)
     resident(g.point(.14,-.27),side+Math.PI+.27,16,'sell')
     set('stand',-.741,.101,.23,1.06)
@@ -51,16 +94,33 @@ export function trade(id:number,f:Frame,end:number,front:number,eaves:number,
     put('braid',.851,eaves-.644,.068,.51,.851)
     resident(g.point(.435,1.217),side+.137,7,'talk')
   }else if(id===23){
-    set('barrelBasket',-.331,.363,.171)
+    set('wicker',-.331,.348,.171)
+    set('case',-.289,-.219,.018)
+    put('greens',-.336,.351,-.216,.463,1.121)
+    set('stand',-.973,.329,.314,.872)
+    put('asparagus',-.973,.429,.329,-.076,.923)
+    set('potatoes',.361,-.341,.378)
+    put('braid',-.772,eaves-.69,.064,.148,.944)
+    put('braid',.882,eaves-.693,.053,-.073,.964)
+    put('braid',.677,eaves-.655,.066,.381,.871)
     set('stand',.517,.383,-.235,.843)
     put('greens',.517,.407,.383,.146,.986)
     set('wicker',.403,1.056,.437,.962)
     resident(g.point(-.31,1.043),side+.094,18,'stoop')
   }else if(id===0){
     // Keep the chalk letters visible above the pile of second-hand cloth.
+    shutter(boards,wood,iron,g,front*2,0,eaves,100)
+    for(const s of [-1,1]){
+      const arm=s*(front-.154)
+      rod(iron,0x463728,g.pos(arm,eaves-.194,0),g.pos(arm,eaves-.194,.34),.018)
+    }
+    rod(wood,0x633f27,g.pos(-front+.052,eaves-.194,.318),g.pos(front-.052,eaves-.194,.318),.024)
+    cloth.hanging(g,-.914,eaves-.207,.337,.452,1.236,1)
+    cloth.hanging(g,.862,eaves-.208,.332,.493,1.079,3)
     set('case',-.484,.277,.072,1.039)
     put('rugs',-.511,.366,.261,-.139,1.061)
-    set('barrelBasket',.481,.347,-.134,.972)
+    set('case',.379,.319,-.094,.941)
+    put('books',.286,.331,.321,.103,1.223)
     set('stand',.948,.47,-.215,.911)
     put('pitcher',.948,.44,.47,.688,1.3)
     resident(g.point(-.496,.811),side-.03,3,'stoop')

@@ -46,6 +46,28 @@ def curve(values,n=3):
     return result+[rows[-1]]
 
 
+def wrinkles(strokes):
+    """Trace press marks in the cloth. Each bowed stroke has a crest, a
+    narrow channel on one side and two ends which taper to nothing."""
+    marks=[]
+    for x,y,a,b,h,w,arch in strokes:
+        dx,dy=a-x,b-y
+        size=math.hypot(dx,dy)
+        marks.append((x,y,dx/size,dy/size,size,h,w,arch))
+    def sample(x,y):
+        creases=0.
+        for u,v,tx,ty,length,height,width,curve in marks:
+            a,b=x-u,y-v
+            f=(tx*a+ty*b)/length
+            if f<=0 or f>=1:continue
+            fullness=4*f*(1-f)
+            k=(b*tx-a*ty+curve*fullness)/width
+            if abs(k)<3.:
+                creases+=height*fullness*(exp(-k*k)-.89*exp(-2.2*(k+.97)**2))
+        return creases
+    return sample
+
+
 def tint(colour,k):
     return tuple(sat(c*k) for c in colour)
 

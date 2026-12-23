@@ -8,7 +8,7 @@ export const marketAxis = frame([-188.73, -241.05], Math.cos(marketAngle), Math.
 // Bay counts and rebuilding dates follow the property records and the
 // view, using 1806 plot numbers. Dimensions and colours are estimates.
 // Heights here end at the eaves. Attic rooms are built into the roof.
-type House = [
+export type House = [
   bays: number, floors: number, eaves: number, plinth: number,
   paint: number, tile: number, door: number, roof: 'hip' | 'gable' | 'plain' | 'dormers' | 'pediment',
   rise: number
@@ -36,7 +36,6 @@ const square: Record<number, House> = {
   117: [11, 3, 10.88, 1.08, 0xc0ad8e, 0x795044, 2, 'dormers', 4.59],
   118: [8, 3, 12.21, 1.035, 0xd3a05b, 0x823822, 3, 'gable', 4.54],
   119: [5, 4, 13.45, 1.13, 0xe9e5d7, 0x56372e, -1, 'hip', 4.74],
-  129: [7, 3, 10.57, .92, 0xceaa81, 0x8c3d27, 0, 'hip', 4.72],
 }
 
 // Two of the wider plots return into a side street and two others have

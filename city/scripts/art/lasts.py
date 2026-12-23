@@ -66,13 +66,33 @@ def trousers(p,colour,high=False,loose=False):
     for s in sides:
         # Front-hanging break, crease behind the knee, and smaller puckers
         # on either side of the inseam at the thigh.
-        profile=[(.095,.102,-.007,.068,.079),(.106,.102,-.007,.069,.081),
-            (.162,.1,-.002,.066,.074),(.29,.103,.003,.071,.081),
+        profile=[(.083,.102,-.007,.067,.078),(.096,.102,-.007,.067,.079),
+            (.162,.1,-.002,.068,.078),(.29,.103,.003,.065,.074),
             (.413,.103,.016,.076,.081),(.493,.103,.029,.074,.080),
             (.573,.099,.022,.079,.087),(.668,.097,.012,.084,.093),
             (.802,.095,.004,.087,.103),(.872,.089,-.002,.088,.106),
             (.939,.074,-.005,.081,.099),(1.016,.06,-.006,.068,.084)]
-        n=32
+        n=32 if p.coarse else 48
+        brush=wrinkles([
+            (-.064,.181,.043,.125,.006,.02,-.007),
+            (.095,.149,-.052,.18,.009,.021,-.015),
+            (-.071,.177,.09,.241,.011,.024,.013),
+            (.076,.289,-.09,.252,.007,.018,.012),
+            (-.02,.244,.064,.378,.006,.02,-.012),
+            (.07,.361,-.07,.42,.006,.024,.01),
+            (-.074,.44,.038,.523,.006,.018,-.015),
+            (.079,.476,.017,.555,.008,.019,.008)])
+        pinches=wrinkles([
+            (.076,.124,-.086,.164,.015,.022,.014),
+            (-.091,.191,.047,.142,.012,.022,-.011),
+            (.066,.19,-.068,.235,.011,.021,.014),
+            (-.065,.23,.041,.305,.007,.023,-.013),
+            (.068,.329,.024,.419,.006,.021,.003),
+            (.01,.465,-.094,.405,.008,.025,.013),
+            (-.091,.464,.092,.441,.011,.018,.017),
+            (.083,.519,-.051,.473,.012,.021,-.006),
+            (-.046,.59,.073,.504,.008,.017,.013),
+            (-.096,.519,.019,.58,.008,.017,-.02)])
         folds=[
             # height, amplitude, sharpness, front or back, tilt, arc
             (.163,.009,36,1,-.024,-.009),(.202,.012,33,1,.031,.015),
@@ -82,7 +102,7 @@ def trousers(p,colour,high=False,loose=False):
             (.779,.009,32,-1,.046,-.016),(.791,.006,19,1,-.05,-.072),
         ]
         rows=[]
-        for j,(y,cx,z,a,b) in enumerate(curve(profile,6)):
+        for j,(y,cx,z,a,b) in enumerate(curve(profile,4 if p.coarse else 10)):
             ring=[]
             if high and y<.357:continue
             for i in range(n):
@@ -93,9 +113,18 @@ def trousers(p,colour,high=False,loose=False):
                     t=(y-h-tilt*k-arch*(1-l*direction)+.012*sin(h*28+s))*sharp
                     if abs(t)>2.7:continue
                     pleat+=amp*(1-2*t*t)*exp(-t*t)*step(-.4,.74,l*direction)
-                pleat+=.0023*cos(theta*5-y*11)+.0015*sin(theta*9+4*y)
+                pleat*=.772
+                pleat+=.0027*cos(theta*5-y*11)+.0018*sin(theta*9+4*y)
+                if y<.622:
+                    q=y+.007*sin(theta+9*y)+s*.007
+                    crease=(pinches if l<0 else brush)(.086*k,q)
+                    pleat+=crease*step(-.04,.662,abs(l))
+                    side=step(.867,.448,abs(l))
+                    pleat+=side*(.0034*sin(3*theta+17*y+s)+.0027*cos(6*theta-11*y))
+                    pleat+=.0041*sin(theta*4+y*7)*step(.58,.368,y)
+                    pleat-=.0058*exp(-((y-.155-.025*k)/.021)**2)*side
                 ease=(1+.13*step(.81,.324,y)) if loose else 1.
-                dy=step(.16,.095,y)*(.038*max(l,0)**3-.012+.004*k*s)
+                dy=step(.169,.092,y)*(.044*max(l,0)**3-.009+.005*k*s-.0032*sin(3*theta+1.6*s))
                 X=cx+(a*ease+pleat)*k
                 Z=z+(b*ease+pleat)*l
                 # Above the fork the two legs become one. The inside seams

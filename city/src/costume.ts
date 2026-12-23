@@ -87,7 +87,7 @@ function tailor(g:T.BufferGeometry){
       case 14:add(pelvis,1);break
       case 2:pair(chest,head,ramp(y,1.486,1.587));break
       case 3:{
-        if(y>1.347)pair(shoulder,chest,ramp(y,1.389,1.473)*ramp(Math.abs(x),.229,.133))
+        if(y>1.326)pair(shoulder,chest,ramp(y,1.336,1.454)*ramp(Math.abs(x),.247,.149))
         else if(y>1.026)pair(elbow,shoulder,ramp(y,1.041,1.214))
         else pair(hand,elbow,ramp(y,.822,.917))
         break

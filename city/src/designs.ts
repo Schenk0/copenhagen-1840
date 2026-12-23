@@ -1,3 +1,4 @@
+import {laneHouse} from './loevstraede'
 import { entrance } from './entrances'
 import { ulfeldtHouse } from './ulfeldt'
 import { along,clamp,dist, random,type P } from './geometry'
@@ -60,11 +61,12 @@ export const designs=houses.map(([key,p,seed])=>{
       quarter==='Købmager'&&face.z>-248||
       quarter==='Frimands'&&face.z>-273&&face.x<-204
     const madeByHand=atVedStranden(key,p[0])
-    const address=ulfeldtHouse(key,face.x,face.z)
+    const lane=laneHouse(key,face.x)
+    const address=lane??ulfeldtHouse(key,face.x,face.z)
     const survey=face.z > -60 && (key!=='Strand:14'||face.z>0)?waterfront[key]:undefined
     const service=key==='Kastellet'||key==='Holmen'||(quarter==='Christianshavns Kvarter' && seed%4===0)
     const classical=address?[97,98,99,101,119].includes(address.lot):rebuilt&&seed%7!==3 ||quarter==='Sankt Annæ Øster'&&w>13
-    const kind=address&&[119,118,114,106].includes(address.lot)?2:survey?.[6]?5:survey?3:service?4:classical&&w>7&&seed%5!==1?3:2
+    const kind=lane?(lane.ashlar?3:2):address&&[119,118,114,106].includes(address.lot)?2:survey?.[6]?5:survey?3:service?4:classical&&w>7&&seed%5!==1?3:2
     const [floors, color, tile] = address?[address.floors,address.color,address.tile]:survey?[survey[1],survey[3],survey[4]]:special[key] ?? [
       r() < 0.21 ? 2 : r() < 0.6 ? 3 : 4,
       service?pick([0xa5694c,0xa36954,0xc28b5a,0xd8b887]):pick(classical||seed%4===2?pale:plaster),
@@ -75,9 +77,9 @@ export const designs=houses.map(([key,p,seed])=>{
     const h=address?.h??survey?.[2]??base+usual*floors+.2
     const y=(h-base-.2)/floors
     const style = r() < 0.27 ? 1 : 0,
-      join = pick(doors),
+      join = lane?.join??pick(doors),
       edge = address ? [0xe3d8bd,0xe3d4b8,0xf2e5ce,0xd1b795][seed%4] : r() > 0.35 ? (classical?0xcbbca3:0xe4d6be) : 0xceb894
-    const sash = style === 0 || survey || (address && ![107,113,118].includes(address.lot)) ? [0xe8e5d7,0xf2eed9,0xd8d5ca,0xdad1b7][seed%4] : [0x424739,0x584336,0x464846][seed%3]
+    const sash = lane?.sash ?? (style === 0 || survey || (address && ![107,113,118].includes(address.lot)) ? [0xe8e5d7,0xf2eed9,0xd8d5ca,0xdad1b7][seed%4] : [0x424739,0x584336,0x464846][seed%3])
     const depth = ([x, z]: P) => (z - face.z) * face.dx - (x - face.x) * face.dz
     const span = clamp(Math.max(...p.map(depth)), 3, 14)
     const high = span * 0.5,
@@ -86,22 +88,22 @@ export const designs=houses.map(([key,p,seed])=>{
     const bw = w / bays
     const bayDoor = address ? (address.door<0 ? -1 : bw*(address.door+.5)) : survey?bw*(survey[5]+.5): r() < 0.5 ? bw / 2 : w - bw / 2
     const commerce = face.x > -145 && face.x < 96 && face.z > -294 && face.z < 32
-    const hasBay = !survey&&(commerce && seed % 3 === 0 && w > 6 && bw > 2.14) || key === 'Frimands:118'
-    const shutter=address?[108,109,118].includes(address.lot):!survey&&seed%5===1
-    const entry=entrance(bw,bays,bayDoor,seed,base+y,base,address?.lot)
+    const hasBay = lane?!!lane.bay:!survey&&(commerce && seed % 3 === 0 && w > 6 && bw > 2.14) || key === 'Frimands:118'
+    const shutter=lane?!!lane.shutter:address?[108,109,118].includes(address.lot):!survey&&seed%5===1
+    const entry=entrance(bw,bays,bayDoor,seed,base+y,base,address?.lot,lane?.gate)
     const door=entry?.x??-1
     const narrow = key==='Nyboder'||key==='Kastellet'||key==='Holmen'
-    const hasSign=key!=='Frimands:118'&&w>4.5&&!narrow && ((commerce && seed%4===0) || seed%14===3 || key==='Frimands:109'||key==='Frimands:124')
+    const hasSign=!lane&&key!=='Frimands:118'&&w>4.5&&!narrow && ((commerce && seed%4===0) || seed%14===3 || key==='Frimands:109'||key==='Frimands:124')
     const trade=hasSign?(key==='Frimands:109'?2:(Math.imul(seed,25513)>>>3)%trades.length):-1
-    const awning=survey?['Strand:2','Strand:6','Strand:8','Strand:11'].includes(key):(commerce||face.x>566&&face.x<827&&face.z<-306&&face.z>-429)&&w>6&&seed%5<2
-    const fitting: 'keySign'|'baker'|'oil'|'boardSign'|null =key==='Frimands:101'?'keySign':key==='Frimands:108'||seed%131===21?'baker':
+    const awning=lane?!!lane.canopy:survey?['Strand:2','Strand:6','Strand:8','Strand:11'].includes(key):(commerce||face.x>566&&face.x<827&&face.z<-306&&face.z>-429)&&w>6&&seed%5<2
+    const fitting: 'keySign'|'baker'|'oil'|'boardSign'|null =key==='Frimands:124'?'baker':lane?(lane.lamp?'oil':null):key==='Frimands:101'?'keySign':key==='Frimands:108'||seed%131===21?'baker':
       key==='Frimands:123'?'oil':trade>=0?'boardSign':seed%9<3&&w>4?'oil':null
-    const room=key==='Frimands:123'?8:key==='Frimands:118'?7:key==='Strand:16'?6:commerce&&seed%5===1?4:seed%7===2?5:-1
-    const portico=survey?key==='Strand:4':classical&&bays>=4&&seed%5<2
+    const room=lane?.sign?(lane.lot===53?6:lane.lot===126?7:4):key==='Frimands:123'?8:key==='Frimands:118'?7:key==='Strand:16'?6:commerce&&seed%5===1?4:seed%7===2?5:-1
+    const portico=lane?false:survey?key==='Strand:4':classical&&bays>=4&&seed%5<2
     const gable = address?address.roof==='gable':survey?false:
       w < 10 && w > 5 && r() < 0.28
     const ends=cornerStreets.get(p)??[]
-    return {key,seed,ends,address,kind,madeByHand,survey,trade,awning,fitting,portico,shutter,commerce,entry,hasBay,room,w,face,floors,color,tile,y,base,h,edge,sash,join,high,rise,bays,bw,door,gable}
+    return {key,seed,ends,address,lane,kind,madeByHand,survey,trade,awning,fitting,portico,shutter,commerce,entry,hasBay,room,w,face,floors,color,tile,y,base,h,edge,sash,join,high,rise,bays,bw,door,gable}
 })
 
 export function fittings(){
@@ -144,10 +146,20 @@ export function streetSide(front: Front, p: P[], i: number): Front {
   const a = p[i], b = p[(i+1)%p.length]
   const w = dist(a,b)
   const {lot} = front.address ?? {}
-  const bays = lot === 119 ? 4 : lot === 111 ? 5 : lot === 114 && i === 4 ? 6 :
-    lot === 99 && i === 2 ? 3 : Math.max(1,Math.round(w/(lot ? 1.94 : 2.19)))
+  const bays = front.lane?.returnBays??(lot === 119 ? 4 : lot === 111 ? 5 : lot === 114 && i === 4 ? 6 :
+    lot === 99 && i === 2 ? 3 : Math.max(1,Math.round(w/(lot ? 1.94 : 2.19))))
   return {
     ...front, w, face:along(a,b), bays, bw:w/bays, seed:front.seed+i*31, door:-1,
     entry:undefined, shutter:false, portico:false, hasBay:false, room:-1, fitting:null, awning:false, trade:-1, gable:false,
   }
+}
+
+// Projecting shop boxes sit between ordinary casements. Avoid running
+// a single repeated display all the way down a long commercial frontage.
+export function projecting({hasBay,bays,lane}:Front,i:number){
+  if(!hasBay||i===0||i===bays-1)return false
+  if(lane?.lot===52)return i===2||i===3||i===5
+  if(lane?.lot===53)return i===2||i===4
+  if(lane?.lot===128)return i===2||i===3
+  return true
 }

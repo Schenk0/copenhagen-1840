@@ -1,4 +1,8 @@
 import * as T from 'three'
+import type {Batch,Frame} from './geometry'
+import {rod} from './moulding'
+import {rectangle} from './placement'
+import {prop} from './world'
 import {texture} from './surfaces'
 import boards from '../assets/market/weathered_planks_diff_1k.jpg'
 import grain from '../assets/market/weathered_planks_nor_gl_1k.jpg'
@@ -40,24 +44,91 @@ export function plankMaterial(){
         vec2 fibre=p.yx*vec2(1.64,1.58);
         vec3 scar=texture2D(paintWear,fibre).rgb;
         vec3 broad=texture2D(paintWear,p.yx*vec2(.457,.313)).rgb;
-        float foot=1.-smoothstep(.0,.62,plankPosition.y+.168*scar.r);
-        float rubbed=smoothstep(.082,.313,scar.r+.36*broad.r+.037*foot);
-        float grooves=clamp(.24+9.616*value,.097,1.29);
-        vec3 paint=vColor.rgb*(.823+.49*broad.r)*grooves;
-        vec3 bare=weathered*vec3(2.04,1.764,1.524);
-        vec3 surface=mix(paint,bare,.137+.737*rubbed);
-        surface*=mix(vec3(1.),vec3(.415,.408,.377),foot);
+        float edge=fract(p.x*9.+.462);
+        float plank=floor(p.x*9.+.462);
+        float width=min(edge,1.-edge)*2.;
+        float oil=.49+.51*sin(plank*3.481+dot(vColor.rgb,vec3(19.3,36.2,12.76)));
+        float foot=1.-smoothstep(.0,.63,plankPosition.y+.168*scar.r+.16*oil);
+        float rubbed=smoothstep(.058,.271,scar.r+.34*broad.r+.041*foot+.043*oil);
+        float grooves=clamp(.19+10.528*value,.097,1.31);
+        vec3 paint=vColor.rgb*(.774+.542*broad.r)*grooves;
+        vec3 bare=weathered*vec3(2.117,1.864,1.654);
+        vec3 surface=mix(paint,bare,.107+.737*rubbed);
+        float contact=1.-smoothstep(.017,.104,width);
+        float grime=.843+.134*oil+.157*(broad.r-.12)-.226*contact;
+        surface*=grime*mix(vec3(1.),vec3(.385,.367,.321),foot);
         diffuseColor.rgb*=surface;
       `)
       .replace('#include <color_fragment>','')
       .replace('#include <roughnessmap_fragment>',`
-        float roughnessFactor=.861-.212*rubbed-.063*foot;
+        float roughnessFactor=.906-.144*rubbed-.063*foot;
       `)
       .replace('#include <normal_fragment_maps>',`
         vec2 grain=texture2D(normalMap,p).xy-.5;
         vec2 nick=texture2D(chipNormal,fibre).yx-.5;
-        normal=normalize(tbn*vec3(grain*1.72+nick*.921,1.));
+        vec2 lip=vec2(.254*contact*sign(edge-.5),0.);
+        normal=normalize(tbn*vec3(grain*2.08+nick*1.219+lip,1.));
       `)
   }
   return m
+}
+
+// Some hinged shutters lift up to form a stiff roof on trestles. Others
+// need an open lane beside them, so braces cantilever the edge instead.
+export function shutter(boards:Batch,wood:Batch,iron:Batch,f:Frame,
+  w:number,front:number,eaves:number,id:number){
+  const n=front+.087
+  const depth=id===100?1.281:id===6?.862:1.034
+  const h=eaves-.078
+  const fall=id===100?.089:id===6?.091:.213
+  const {pos}=f
+  const lifted=(u:number,v:number,t=0)=>pos(u,h-v*fall+t,n+v*depth)
+  const half=w*.5+.02
+  const paint=id===100?0x846240:id===6?0x76513f:0x826348
+  for(const s of [-1,1]){
+    const a=s*.006,b=half*s
+    boards.quad(paint,lifted(a,1),lifted(a,0),lifted(b,0),lifted(b,1),half*.5,depth*.5)
+    for(const z of [a,b]){
+      wood.quad(0x563f2d,lifted(z,1),lifted(z,1,-.052),lifted(z,0,-.052),lifted(z,0))
+    }
+    const u=b-s*.086
+    wood.box(0x684d34,f,b/2,h-fall-.031,n+depth,half-.006,.075,.067)
+    for(const x of [u,s*.182]){
+      rod(wood,0x523e2f,lifted(x,0,-.039),lifted(x,1,-.039),.035,4)
+      iron.box(0x4d372d,f,x,h,n-.021,.093,.092,.047)
+      rod(iron,0x544032,lifted(x,0,.009),lifted(x,.209,.009),.016,4)
+    }
+    if(id===100||id===6||id===22){
+      const p=f.point(u,n+depth-.045)
+      wood.post(0x63472f,p,.018,h-fall-.038,.043,.033)
+      iron.post(0x59402d,p,.012,.16,.046)
+      rod(wood,0x593b2b,lifted(u,.717,-.048),lifted(u,.961,-.364),.023)
+      prop(rectangle(f,u,n+depth-.045,.077,.077))
+    }else{
+      rod(wood,0x614730,pos(u,h-.779,front),lifted(u,.944,-.053),.034)
+    }
+  }
+}
+
+// Doors away from the selling side. Exposed rails carry the hinge straps.
+export function backDoor(boards:Batch,wood:Batch,iron:Batch,f:Frame,
+  id:number,front:number,eaves:number){
+  const x=(id%2===0?-.92:.857)
+  const n=-front-.052
+  const w=.842+(id%3)*.06,side=w/2
+  const h=eaves-.292
+  const {pos}=f
+  const c=boardsAt(id*7+5)
+  boards.quad(c,pos(x-side,.139,n),pos(x-side,h,n),pos(x+side,h,n),pos(x+side,.139,n),w/2,(h-.139)/2)
+  wood.box(0x443329,f,x,h,n-.009,w+.151,.112,.104)
+  for(const s of [-1,1]){
+    wood.box(0x5c4232,f,x+s*(side+.049),h/2,n,.089,h,.088)
+  }
+  for(const y of [.419,h-.187]){
+    wood.box(0x694930,f,x,y,n-.021,w-.044,.099,.051)
+    iron.box(0x42322b,f,x-side+.133,y,n-.056,.401,.034,.019)
+    iron.post(0x3c2d23,f.point(x-side-.006,n-.059),y-.062,y+.062,.024)
+  }
+  iron.box(0x4d402b,f,x+side-.091,.99,n-.026,.258,.049,.036)
+  iron.box(0x3b3226,f,x+side-.166,.953,n-.059,.041,.093,.041)
 }

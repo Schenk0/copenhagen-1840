@@ -4,7 +4,8 @@ import { lights, windowWidth } from './facade'
 import * as T from 'three'
 import { along, Batch, type Frame } from './geometry'
 import { course, raised,rod } from './moulding'
-import type { Front } from './designs'
+import {projecting, type Front} from './designs'
+import {mansionFront} from './klareboderne'
 import { opened } from './windows'
 
 export const casement=new T.MeshStandardMaterial({
@@ -60,6 +61,7 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
   if(!wall&&(kind===3||seed%4===0)){
     for(let t=.159;t<w-.09;t+=.252)ashlar.box(edge,face,t,h-.181,.164,.137,.102,.136)
   }
+  if(front.lane?.gate==='central')mansionFront(ashlar,iron,front)
   if(portico){
     for(const x of [.37,w-.32]){
       raised(ashlar,edge,face,x,h*.5,.014,.39,h-.38,.107,.024)
@@ -85,7 +87,7 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
       if(j===0&&entrance)continue
       const {y,head:top}=lights(base,storey,j,floors)
       const height=top-y
-      const feature=j===0&&hasBay&&i>0&&i<bays-1
+      const feature=j===0&&projecting(front,i)
       if(feature)continue
       if(j<2){
         for(const s of [-1,1]){
@@ -107,7 +109,7 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
           iron.box(boot,face,x+.075*s,y+.287,.134,.104,.021,.024)
         }
       }
-      if((j===1&&kind===3)||(j===0 && (seed%6===1||key==='Frimands:114'))){
+      if((j===1&&kind===3)||(j===0 && !front.lane && (seed%6===1||key==='Frimands:114'))){
         for(const s of [-1,1]){
           const x=u+s*(half+.063)
           raised(ashlar,edge,face,x,y+height*.5,.002,.123,height+.067,.102,.016)

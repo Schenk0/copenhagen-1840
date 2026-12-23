@@ -3,48 +3,59 @@ from sewing import *
 
 
 def hat(p,style):
-    tall=style in ['stove','beaver']
-    colour={'stove':'241f20','beaver':'34291f','flat':'654631','knit':'7a3025','tar':'2c2922'}[style]
+    tall=style in ['stove','beaver','silk']
+    colour={'stove':'231e1b','silk':'2b241f','beaver':'4a3324','flat':'654631','knit':'7a3025','tar':'2c2922'}[style]
     face=WOOL+COVER
-    band='342726' if style=='beaver' else '171616'
+    band='342726' if style=='beaver' else '211c19'
     if tall or style=='tar':
-        brim=.145 if tall else .169
-        height=.165 if style=='stove' else .143 if tall else .083
-        tilt=.027 if tall else .0061
-        bands=[]
+        brim=.137 if tall else .169
+        height={'silk':.177,'stove':.166,'beaver':.148,'tar':.084}[style]
+        tilt={'silk':.034,'stove':.026,'beaver':.018,'tar':.0061}[style]
+        rakish=style=='silk'
         n=64
-        for w,h in [(.084,-.006),(.105,-.006),(brim-.013,-.006),(brim-.002,-.004),
-                    (brim,-.001),(brim-.001,.0),(brim-.014,.001),(.104,.002),(.084,.001)]:
+        def at(t,w,h,wing=0.):
+            a=sin(t)
+            b=cos(t)
+            travel=.012*step(0,height,h)
+            y=1.682+h-.014*b-.007*a
+            y+=wing*(tilt*(a*a)**1.37-.0031*b+.0021*cos(3*t-.41))
+            return (w*a+travel*.74,y,.008+(w+.022)*b+travel)
+        # Bind the curled brim and press the crown to an oval. Both sit
+        # on the same tilted plane to keep the ribbon against the turn-up.
+        bands=[]
+        for w,h in [(.081,-.003),(.105,-.003),(brim-.018,-.003),(brim-.007,-.0028),
+                    (brim-.0015,-.0017),(brim,.0),(brim-.001,.002),(brim-.006,.0025),
+                    (brim-.018,.0025),(.104,.002),(.083,.002)]:
+            k=step(.091,brim,w)
+            bands.append([at(tau*i/n,w,h,1-sqrt(1-k)) for i in range(n)])
+        p.seam(bands,colour,HEAD,face)
+        p.tube(bands[5]+[bands[5][0]],.00194,tint(rgb(colour),1.43),HEAD,HIDE,6,cap=False)
+        layers=[]
+        shades=[]
+        for k,r in [(0,.093),(.04,.095),(.21,.095),(.467,.094),(.719,.095),
+                    (.885,.0985),(.949,.0995),(.983,.099),(1,.096),(.999,.092),(.991,.056),(.99,.026)]:
             row=[]
             for i in range(n):
                 t=tau*i/n
-                wing=step(.092,brim,w)
-                y=1.686+h+tilt*sin(t)**2*wing-.013*cos(t)*w/.146-.004*sin(t)*w/.15
-                row.append((w*sin(t),y,.015+(w+.019)*cos(t)))
-            bands.append(row)
-        p.seam(bands,colour,HEAD,face)
-        p.tube(bands[4]+[bands[4][0]],.00197,band,HEAD,HIDE,6,cap=False)
-        layers=[]
-        for k,r in [(0,.098),(.14,.099),(.47,.096),(.78,.099),(.952,.103),(.985,.103),(1,.099),(1,.093),(.995,.034)]:
-            row=[]
-            for i in range(52):
-                t=tau*i/52
-                wave=.001*sin(4*t+k*5)*sin(k*pi)
-                y=1.677+height*k-.012*cos(t)-.004*sin(t)
-                row.append(((r+wave)*sin(t),y,.013+(r+.021+wave)*cos(t)+.008*k))
+                wave=(.0021*sin(3*t+k*2)+.0011*cos(7*t-k*4))*sin(k*pi)
+                if rakish:wave-=.0028*exp(-((t-4.1)/.4)**2-((k-.35)/.227)**2)
+                row.append(at(t,r+wave,height*k))
+                age=step(.85,1,k)*(.186+.082*sin(6*t))+.048*cos(4*t+6*k)+.042*sin(9*t+2*k)
+                shades.append(1+age)
             layers.append(row)
-        p.seam(layers,colour,HEAD,face,cap=True)
-        for t in (0,1):
-            ribbons=[]
-            for h in [.0,.001,.031,.033]:
-                ribbons.append([((.102-.001*t)*sin(a),1.686+h-.012*cos(a)-.004*sin(a),
-                                    .014+(.122-.001*t)*cos(a)) for a in [j*tau/56 for j in range(56)]])
-            if not t:p.seam(ribbons,band,HEAD,HIDE)
-            else:
-                for i in [1,3]:p.tube(ribbons[i]+[ribbons[i][0]],.0015,'433029',HEAD,WOOL,5,cap=False)
-        for s in sides:
-            p.bead((.1,1.698,.022+.016*s),(.005,.013,.024),band,HEAD,WOOL,10)
-        p.bead((.104,1.698,.022),(.005,.012,.008),'3e2e20',HEAD,WOOL,9)
+        p.seam(layers,colour,HEAD,face,cap=True,shades=shades)
+        end=.024 if rakish else .031
+        ribbons=[]
+        for h in [.001,.003,.016,end-.001,end]:
+            ribbons.append([at(tau*i/n,.0974,h) for i in range(n)])
+        p.seam(ribbons,band,HEAD,HIDE)
+        for j in [1,-1]:
+            row=ribbons[j]
+            p.tube(row+row[:1],.00134,'45382d',HEAD,HIDE,5,cap=False)
+        if tall:
+            for s in sides:
+                p.bead((.0983,1.688,.016*s),(.005,.011,.021),band,HEAD,WOOL,10)
+            p.bead((.103,1.688,0),(.0045,.012,.007),'37291f',HEAD,HIDE,9)
     else:
         flat=style=='flat'
         if flat:
@@ -53,8 +64,8 @@ def hat(p,style):
                 row=[]
                 for j in range(27):
                     t=(j/26-.5)*2.12
-                    r=.109+i*.017*cos(t*1.42)
-                    row.append((sin(t)*r,1.675-.015*sin(t)**2-.005*i,.008+cos(t)*(r+.006)))
+                    r=.084+i*.022*cos(t*1.42)
+                    row.append((sin(t)*r,1.663-.007*sin(t)**2-.0034*i,.008+cos(t)*(r+.006)))
                 brim.append(row)
             p.seam(brim,'473724',HEAD,HIDE,closed=False,reverse=True)
             p.tube(brim[-1],.0023,'191915',HEAD,HIDE,5,cap=False)
@@ -72,7 +83,7 @@ def hat(p,style):
                 row.append((sin(t)*r,y+.008*sin(t+.6)*w/.1,z+cos(t)*r*1.145))
             layers.append(row)
         p.seam(layers,colour,HEAD,face,cap=True)
-        p.ellipse([(0,1.661,.012,.099,.117),(0,1.674,.014,.108,.125),(0,1.691,.016,.106,.127)],
+        p.ellipse([(0,1.65,.011,.097,.119),(0,1.662,.012,.104,.124),(0,1.668,.013,.105,.125),(0,1.672,.013,.101,.121)],
                    band if flat else '65271d',HEAD,HIDE if flat else face,36)
         if flat:
             for j in range(0,40,5):

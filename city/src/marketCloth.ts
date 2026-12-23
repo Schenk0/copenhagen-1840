@@ -10,10 +10,29 @@ import foxing from '../assets/details/rough_plaster_brick_04-h.jpg'
 const {PI,sin,cos}=Math
 const flax=0xefe1bd
 const chalk=0xf2e9d4
-const madder=0xa35039
-const indigo=0x485a6f
+const madder=0x7d3931
+const indigo=0x394f6b
 const ochre=0xc89961
-const bottle=0x566958
+const bottle=0x486454
+
+function flutter(shader:T.WebGLProgramParametersWithUniforms){
+  shader.uniforms.windTime=windTime
+  shader.vertexShader=breezeShader+`
+    attribute vec3 seam;
+    attribute vec4 binding;
+    varying vec2 border;
+    varying vec4 trim;
+  `+shader.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    border=seam.yz;
+    trim=binding;
+    float gust=windAt(position);
+    float wave=dot(position.xz,vec2(1.427,-2.773))+position.y*3.23;
+    float lift=sin(4.278*windTime+wave)+.411*sin(7.43*windTime-wave*2.412);
+    float toss=seam.x*gust*(.76+.346*lift);
+    transformed+=vec3(.107*toss,seam.x*gust*(.029+.034*lift),-.032*toss);
+  `)
+}
 
 // Flax diffuses direct sunlight through the back of a shade. The hems are
 // two layers thick. The blue scan supplies the weave, not the dye.
@@ -24,90 +43,96 @@ function linenMaterial(){
   })
   m.userData.outdoors=true
   m.onBeforeCompile=shader=>{
-    shader.uniforms.windTime=windTime
+    flutter(shader)
     shader.uniforms.stains={value:texture(foxing)}
-    shader.vertexShader=breezeShader+`
-      attribute vec3 seam;
-      varying vec2 border;
-    `+shader.vertexShader.replace('#include <begin_vertex>',`
-      #include <begin_vertex>
-      border=seam.yz;
-      float gust=windAt(position);
-      float wave=dot(position.xz,vec2(1.427,-2.773))+position.y*3.23;
-      float lift=sin(4.278*windTime+wave)+.411*sin(7.43*windTime-wave*2.412);
-      float toss=seam.x*gust*(.76+.346*lift);
-      transformed+=vec3(.107*toss,seam.x*gust*(.029+.034*lift),-.032*toss);
-    `)
     shader.fragmentShader=`
       uniform sampler2D stains;
       varying vec2 border;
+      varying vec4 trim;
+      float thread(float x,float width) {
+        float aa=fwidth(x)*.61+.0004;
+        return clamp(.5+(width-abs(x))/(2.*aa),0.,1.);
+      }
     `+shader.fragmentShader
+      .replace('#include <color_fragment>','')
       .replace('#include <map_fragment>',`
         vec3 cloth=texture2D(map,vMapUv*1.17).rgb;
         float fibres=dot(cloth,vec3(.27,.58,.15));
-        float marks=texture2D(stains,vMapUv*vec2(.419,.351)).r;
-        vec2 st=abs(border);
-        float stitch=1.-smoothstep(.003,.006,abs(st.x-.024));
-        float overlap=1.-smoothstep(.017,.028,st.x);
-        float layer=1.-smoothstep(.016,.03,st.y);
-        float rim=max(layer,overlap);
-        float dirt=smoothstep(.23,.66,marks-.073*rim);
-        diffuseColor.rgb*=clamp(.34+1.236*fibres,.514,1.37)*mix(vec3(.718,.611,.467),vec3(1.06,1.04,1.01),dirt);
+        float marks=texture2D(stains,vMapUv*vec2(.521,.391)).r;
+        float streaks=texture2D(stains,vMapUv*vec2(1.841,.419)).r;
+        vec2 st=abs(border)+.003*(streaks-.4);
+        float hem=min(st.x,st.y);
+        float stitch=thread(hem-.024,.001);
+        float rim=thread(hem,.027);
+        float edge=thread(st.y-.036,.009);
+        float bound=thread(st.x-.064,.024);
+        float braid=thread(st.x-.142,.012);
+        float dye=max(edge,bound);
+        if(trim.a>.5)dye=max(dye,braid);
+        if(trim.a>1.5&&trim.a<2.5) {
+          float roll=abs(fract(vMapUv.x/.413)-.5)*.413;
+          float stripe=max(thread(roll,.046),thread(roll-.074,.009));
+          dye=max(dye,stripe*.724*(1.-smoothstep(.597,.776,st.x)));
+        }
+        if(trim.a>2.5) {
+          dye=max(dye,max(thread(st.y-.077,.008),thread(st.y-.096,.002)));
+        }
+        float wear=smoothstep(.156,.63,marks+.21*(streaks-.5)-.103*rim-.048*dye);
+        diffuseColor.rgb*=mix(vColor.rgb,trim.rgb,dye*(.748+.206*wear));
+        diffuseColor.rgb*=clamp(.24+1.317*fibres,.514,1.31)*mix(vec3(.682,.567,.449),vec3(1.04,1.03,1.),wear);
         diffuseColor.rgb*=1.-rim*.074-.12*stitch;
       `)
       .replace('#include <emissivemap_fragment>',`
-        vec3 sunDirection=mat3(viewMatrix)*normalize(vec3(85.,81.,34.));
-        float light=max(0.,-dot(normal,sunDirection));
-        totalEmissiveRadiance+=diffuseColor.rgb*vec3(.392,.295,.171)*light*(1.-rim*.493);
+        #if NUM_DIR_LIGHTS > 0
+          float light=max(0.,-dot(normal,directionalLights[0].direction));
+          if(trim.a<3.5)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.482,.345,.216)*light*(1.-rim*.493);
+        #endif
       `)
   }
   return m
 }
 
-type Point={p:V; grain:[number,number]; slack:number}
+type Point={p:V; grain:[number,number]; slack:number; hem:number}
 type Pattern={field:number; trim:number; braid:number}
-type Awning=Pattern & {depth:number;drop:number;fall:number}
-const covers:Record<number,Awning>={
-  0: {field:flax,trim:madder,braid:2,depth:1.04,drop:.121,fall:.32},
-  2: {field:ochre,trim:bottle,braid:0,depth:1.28,drop:.11,fall:.265},
-  6: {field:chalk,trim:indigo,braid:1,depth:1.45,drop:.086,fall:.27},
-  9: {field:flax,trim:madder,braid:0,depth:1.22,drop:.18,fall:.286},
-  10:{field:ochre,trim:flax,braid:1,depth:.91,drop:.112,fall:.264},
-  14:{field:chalk,trim:bottle,braid:2,depth:1.1,drop:.113,fall:.257},
-  15:{field:flax,trim:ochre,braid:0,depth:1.38,drop:.091,fall:.174},
-  18:{field:flax,trim:bottle,braid:1,depth:1.48,drop:.131,fall:.32},
-  21:{field:ochre,trim:indigo,braid:2,depth:.719,drop:.176,fall:.23},
-  23:{field:chalk,trim:indigo,braid:2,depth:1.46,drop:.122,fall:.26},
-  24:{field:flax,trim:bottle,braid:0,depth:1.061,drop:.187,fall:.36},
-  25:{field:flax,trim:madder,braid:2,depth:1.394,drop:.15,fall:.327},
-  26:{field:flax,trim:indigo,braid:1,depth:1.29,drop:.063,fall:.251},
-  126:{field:chalk,trim:madder,braid:1,depth:1.136,drop:.142,fall:.32},
+type Awning=Pattern & {depth:number;drop:number;fall:number;tilt:number}
+// IDs starting at 100 cover the short, gabled ends of the same booths.
+const covers:Partial<Record<number,Awning>>={
+  0: {field:flax,trim:madder,braid:1,depth:1.04,drop:.121,fall:.058,tilt:.117},
+  9: {field:flax,trim:madder,braid:2,depth:.994,drop:.176,fall:.102,tilt:.057},
+  10:{field:ochre,trim:flax,braid:0,depth:.911,drop:.112,fall:.142,tilt:-.113},
+  14:{field:chalk,trim:bottle,braid:1,depth:1.102,drop:.113,fall:.054,tilt:.107},
+  18:{field:flax,trim:bottle,braid:1,depth:1.288,drop:.131,fall:.126,tilt:-.066},
+  21:{field:ochre,trim:indigo,braid:2,depth:.719,drop:.119,fall:-.017,tilt:.115},
+  23:{field:indigo,trim:chalk,braid:1,depth:1.226,drop:.119,fall:.09,tilt:-.147},
+  123:{field:chalk,trim:bottle,braid:1,depth:1.334,drop:.142,fall:.091,tilt:.136},
+  24:{field:flax,trim:bottle,braid:3,depth:.951,drop:.137,fall:.028,tilt:.08},
+  25:{field:flax,trim:madder,braid:2,depth:1.119,drop:.182,fall:.053,tilt:.197},
+  26:{field:chalk,trim:indigo,braid:1,depth:1.05,drop:.092,fall:.181,tilt:.126},
+  126:{field:flax,trim:indigo,braid:3,depth:1.127,drop:.206,fall:.056,tilt:-.168},
 }
 
-const dye=new T.Color()
-
-// A shared indexed fabric mesh. Each patch has a straight woven grain even
-// around a fold. The border channel follows the actual cut edges of the sheet.
+// A shared indexed fabric mesh. Grain coordinates follow each piece through
+// all its folds, border coordinates measure distance to the cut edges.
 export class MarketCloth {
   private xyz:number[]=[]
   private uv:number[]=[]
   private rgb:number[]=[]
+  private binding:number[]=[]
   private seam:number[]=[]
   private indices:number[]=[]
 
-  private patch(cols:number,rows:number,point:(u:number,v:number)=>Point,
-    tint:(u:number,v:number)=>number){
+  private patch(cols:number,rows:number,w:number,spec:Pattern,point:(u:number,v:number)=>Point){
     const first=this.xyz.length/3
+    const dye=new T.Color(spec.field),trim=new T.Color(spec.trim)
     for(let i=0;i<=cols;i++){
       const u=i/cols
       for(let j=0;j<=rows;j++){
-        const v=j/rows
-        const {p,grain,slack}=point(u,v)
+        const {p,grain,slack,hem}=point(u,j/rows)
         this.xyz.push(...p)
         this.uv.push(...grain)
-        dye.setHex(tint(u,v))
         this.rgb.push(dye.r,dye.g,dye.b)
-        this.seam.push(slack,Math.min(u,1-u),Math.min(v,1-v))
+        this.binding.push(trim.r,trim.g,trim.b,spec.braid)
+        this.seam.push(slack,Math.min(u,1-u)*w,hem)
         if(i===cols||j===rows)continue
         const a=first+i*(rows+1)+j, b=a+rows+1
         this.indices.push(a,a+1,b,b,a+1,b+1)
@@ -120,29 +145,25 @@ export class MarketCloth {
   awning(wood:Batch,iron:Batch,f:Frame,front:number,w:number,eaves:number,id:number){
     const spec=covers[id]
     if(!spec)return
-    const {depth,fall,drop,field,trim,braid}=spec
+    const {depth,fall,drop,tilt}=spec
     const width=w+.086
     const {pos}=f
-    const h=eaves-.023
-    const start=front+.098
-    const mark=(u:number,v:number)=>{
-      const edge=Math.min(u,1-u)
-      const band=braid>0&&(edge<.028||(braid===2&&Math.abs(edge-.09)<.009))
-      return band||v>1.174?trim:field
-    }
+    const h=eaves-.041
+    const start=front+.104
     const edge=(u:number,v:number,hem=0):Point=>{
       const slack=sin(u*PI)
       const wide=sin(u*15.3+id)*.041+sin(7.4*u)*.022
-      const billow=sin(v*PI)*(.074+.046*slack+wide)
+      const billow=sin(v*PI)*(.064+.056*slack+wide)
       const ripples=sin(26.9*u+3.1*id)+.38*sin(77.1*u+4.8*id-v)+.23*cos(126.9*u-v*2.1)
-      const ribs=ripples*.025*slack
-      const x=(u-.5)*width+.018*v*sin(PI*u)*sin(id)
-      const y=h-v*(Math.min(.48*fall,eaves-2.064)+.047*slack)+ribs*v-billow*slack-hem*(drop+.022*ripples)
-      const n=start+v*(depth+.016*slack)-hem*(.017-ripples*.044)
-      return {p:pos(x,y,n),grain:[u*width,v*depth+hem*drop],slack:slack*(v*.334+.112*sin(PI*v)+.439*hem)}
+      const ribs=ripples*.029*slack
+      const x=(u-.5)*width+.018*v*slack*sin(id)
+      const y=h-v*(fall+.069*slack+(u-.5)*tilt)+ribs*v-billow*slack-hem*(drop+.013*ripples)
+      const n=start+v*(depth+.016*slack)+hem*(.012+ripples*.056*slack)
+      return {p:pos(x,y,n),grain:[u*width,v*depth+hem*drop],hem:(1-v)*depth+(1-hem)*drop,
+        slack:slack*(v*.334+.112*sin(PI*v)+.439*hem)}
     }
-    this.patch(64,9,edge,mark)
-    this.patch(64,4,(u,t)=>edge(u,1,t),(u,t)=>mark(u,.33+t*.9))
+    this.patch(76,11,width,spec,edge)
+    this.patch(76,4,width,spec,(u,t)=>edge(u,1,t))
     const pin=(u:number,v:number)=>{
       const [x,y,z]=edge(u,v).p
       return [x,y-.025,z] as V
@@ -158,28 +179,36 @@ export class MarketCloth {
     }
   }
 
-  // A textile hanging over the lip of a stall. The folds spread and turn
-  // as the cloth loses the support of the counter.
+  // The folds spread and turn as the cloth loses the support of the counter.
   throw(f:Frame,x:number,h:number,n:number,w:number,length:number,id:number){
     const palette=[madder,bottle,indigo,flax,ochre,0x944f3e]
-    const colour=palette[id%palette.length]
-    const trim=colour===flax?madder:chalk
-    const stripe=(u:number,v:number)=>{
-      const d=Math.min(u,1-u)
-      if(v>=.931&&v<.976||Math.abs(d-.083)<.018||Math.abs(d-.15)<.007)return trim
-      return colour
-    }
+    const field=palette[id%palette.length]
+    const spec={field,trim:field===flax?madder:chalk,braid:4}
     const fold=(u:number)=>sin(7.7*PI*u+id)+.32*sin(21*PI*u-1.6)+.19*cos(11.9*PI*u)
-    this.patch(32,3,(u,v)=>({
+    this.patch(32,3,w,spec,(u,v)=>({
       p:f.pos(x+(u-.5)*w,h+.004*(1.+fold(u)),n+v*.283),
-      grain:[u*w,v*.283],slack:0
-    }),(u)=>stripe(u,0))
-    this.patch(32,13,(u,v)=>{
+      grain:[u*w,v*.283],slack:0,hem:length+.283*(1-v)
+    }))
+    this.patch(32,13,w,spec,(u,v)=>{
       const a=fold(u)
       const drop=length+.035*sin(PI*2*u)+.033*a
       const p=f.pos(x+(u-.5)*w+.024*sin(v*PI+u*5.2)*v,h-v*drop+.004*(1.+a),n+.283+.067*sin(PI*v)+v*(.049*a+.032))
-      return {p,grain:[u*w,.283+v*length],slack:v*v*.53}
-    },stripe)
+      return {p,grain:[u*w,.283+v*length],slack:v*v*.53,hem:(1-v)*length}
+    })
+  }
+
+  // Hangers at the second-hand dealer's stall, gathered over a rail.
+  hanging(f:Frame,x:number,h:number,n:number,w:number,length:number,id:number){
+    const field=[0x963c2b,0x25445e,0xb2774b,0xdbbc8b,0x636959][id%5]
+    const spec={field,trim:id%5===3?madder:chalk,braid:4}
+    this.patch(36,16,w,spec,(u,v)=>{
+      const flap=sin(PI*(7.69*u+.126*v*cos(PI*u)+id))+.284*sin(PI*(18*u-v*.268+id*.718))
+      const pull=.043*sin(v*1.713*PI+u*3.271)*v
+      const x0=x+(u-.5)*w*(.762+.238*v)+pull
+      const drop=length+.035*sin(PI*2*u)+.023*flap
+      const y=h-v*drop+.039*cos((u-.5)*PI)
+      return {p:f.pos(x0,y,n+.043*flap+.04*v),grain:[u*w,v*length],slack:v*v*.476,hem:(1-v)*length}
+    })
   }
 
   mesh(parent:T.Group){
@@ -189,9 +218,23 @@ export class MarketCloth {
     attr('color',this.rgb)
     attr('uv',this.uv,2)
     attr('seam',this.seam)
+    attr('binding',this.binding,4)
     g.setIndex(this.indices)
     g.computeVertexNormals()
     const m=new T.Mesh(g,linenMaterial())
+    // Keep moving shades out of the solid rooftop light field. A small
+    // depth bias keeps the fine weave from casting stripes on itself.
+    const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
+    d.onBeforeCompile=shader=>{
+      flutter(shader)
+      shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
+        #include <project_vertex>
+        gl_Position.z+=.000362*gl_Position.w;
+      `)
+    }
+    m.customDepthMaterial=d
+    m.layers.enable(1)
+    m.userData.moving=true
     m.castShadow=m.receiveShadow=true
     parent.add(m)
   }

@@ -126,6 +126,35 @@ for name, poly in plots:
 # The longest-edge rule cuts short the returns of these three corner plots.
 # Follow their full parcel edges along Løvstræde and Købmagergade instead.
 for index,(name, outline_points) in enumerate(buildings):
+    # Thiele raised both of these houses by two storeys in 1847. Split
+    # the nine-bay side at the end of the house on Købmagergade.
+    if name == 'Frimands:52':
+        turn = (-98.9, -347.1)
+        end = (-111.3, -329.2)
+        joint = tuple(a + (b-a)*4/9 for a,b in zip(turn,end))
+        back = (-115.45, -344.9)
+        if outline_points[0][0] > -110:
+            buildings[index] = [name,[joint,end,(-118.0,-333.9),(-123.0,-338.4),back]]
+        else:
+            buildings[index] = [name,[(-112.8,-354.3),turn,joint,back,(-117.5,-346.4)]]
+    # The 1917 photographs show two baroque gables on the opposite
+    # corner and its neighbour. The earlier lane wing is an inference.
+    if name == 'Frimands:53':
+        joint = (-86.9,-322.1)
+        edge = (-99.3,-334.8)
+        if outline_points[0][0] < -99:
+            buildings[index] = [name,[(-111.8,-317.1),edge,(-91.0,-328.0),(-102.7,-310.2)]]
+        else:
+            buildings[index] = [name,[(-92.8,-344.0),(-77.2,-336.0),joint,(-91.0,-328.0),edge]]
+    # The view along Klareboderne shows a single, eleven-bay mansion
+    # and a long, lower return instead of two unrelated street fronts.
+    if name == 'Rosenborg:7':
+        flank = (-63.28,-357.69)
+        inner = (-74.01,-363.09)
+        if outline_points[0][0] > -60:
+            buildings[index] = [name,[(-53.7,-371.5),flank,inner,(-62.9,-378.9)]]
+        else:
+            buildings[index] = [name,[(-69.8,-348.3),(-91.7,-358.9),(-86.5,-369.4),inner,flank]]
     if name == 'Frimands:129':
         buildings[index]=[name,[[-150.5,-262.8],[-141.9,-274.4],[-126.6,-262.0],[-136.2,-251.6]]]
     if name == 'Købmager:18':

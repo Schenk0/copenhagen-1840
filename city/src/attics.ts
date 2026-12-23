@@ -23,7 +23,16 @@ export function roofline({key,seed,w,bw,bays,survey,gable,address,h,high,rise}: 
       }
     }
   }
-  if(gable||address?.roof==='pediment'){
+  if(no===7&&gable){
+    windows.push({x:w*.5,half:1.715*bw,n:.073,base:h-.22,eave:h+2.318,
+      peak:h+4.551,wall:true,count:3})
+    dormers([w*.164,w*.836])
+  }else if((no===53||no===54)&&gable){
+    const half=1.644*bw
+    windows.push({x:w*.5,half,n:.062,base:h-.276,eave:h+(no===54?2.36:.063),
+      peak:h+(no===54?4.314:3.58),wall:true,count:no===54?3:0})
+    if(no===53)dormers([w*.169,w*.831])
+  }else if(gable||address?.roof==='pediment'){
     const pediment=address?.roof==='pediment'
     const half=pediment?w*.5:no===118?bw*2.08:no===110?w*.491:no===107?bw*1.155:
       no===113?bw*1.711:no===112?bw*1.547:no===111||no===108?w*.443:Math.min(3.43,w*.38)
@@ -32,7 +41,8 @@ export function roofline({key,seed,w,bw,bays,survey,gable,address,h,high,rise}: 
     const eave=pediment?h+.014:steep?h+.603:Math.min(peak-.364,h+2.434)
     const x=no===118?bw*4.5:w*.5
     windows.push({x,half,n:.019,base:h-.152,eave,peak,wall:true,count:pediment?0:half>1.973?2:1})
-  }else if(no===119 && address?.roof==='hip')dormers([w*.325,w*.723])
+  }else if(no===52)dormers([w*.193,w*.482,w*.756])
+  else if(no===119 && address?.roof==='hip')dormers([w*.325,w*.723])
   else if(no===99 || no===114)dormers([w*.268,w*.671])
   else if(survey&&key==='Strand:7')dormers([2.81,7.287,11.71])
   else if(survey&&['Strand:10','Strand:4'].includes(key))dormers([w*.289,w*.727])
@@ -110,7 +120,7 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
   const sw = wall?Math.min(.549,half*(count===2?.233:.445)):.476
   const ll = wall?h+.173:base+.153
   const hh = wall?Math.min(steep?peak-1.081:eave-.14,ll+1.727):eave-.096
-  const pitch=wall?Math.min(1.71,half*.663):0
+  const pitch=count===3?half*.588:wall?Math.min(1.71,half*.663):0
   if(hh>ll+.264)for(let i=0;i<count;i++){
     const u=x+(i-(count-1)*.5)*pitch
     const at=(d:number,y:number)=>p(u+d,y,n+.043)
@@ -129,14 +139,15 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
     wood.box(paint,face,u,(hh+ll)/2,n+.094,.04,hh-ll,.044)
     stone.box(wall?edge:0x5f564d,face,u,ll-.044,n+.088,sw*2+.224,.105,.256)
   }
-  if(!finish || !wall || count===0)return
-  if(!steep){
+  if(!finish || !wall)return
+  if(!steep||count===0){
     finish.stone.box(edge,face,x,eave-.077,n+.072,2*half+.069,.143,.212)
     finish.stone.box(0x846e54,face,x,eave-.191,n+.054,2*half+.037,.052,.11)
   }
-  if(peak-hh>.92 && (front.address || seed%3===1)){
-    const centre=peak-.77
-    const point=(k:number,r:number,d:number):V=>p(x+r*Math.sin(k*Math.PI/6),centre+r*Math.cos(k*Math.PI/6),n+d)
+  if((peak-hh>.92&&count>0||front.lane?.lot===53) && (front.address || seed%3===1)){
+    const large=front.lane?.gate==='central'||front.lane?.lot===53
+    const centre=peak-(large?1.311:.77)
+    const point=(k:number,r:number,d:number):V=>p(x+(large?2.13:1)*r*Math.sin(k*Math.PI/6),centre+(large?2.13:1)*r*Math.cos(k*Math.PI/6),n+d)
     for(let i=0;i<12;i++){
       finish.wood.tri(0x241e15,point(i,.137,.073),point(i+1,.137,.073),point(i,0,.073))
       finish.stone.quad(edge,point(i,.22,.102),point(i,.131,.08),point(i+1,.131,.08),point(i+1,.22,.102))
@@ -166,5 +177,14 @@ export function roofFurniture(simple:Batch, front:Front, form:RoofForm, finish?:
       }
     }
   }
-  for(const site of windows)opening(front,site,simple,finish)
+  for(const site of windows){
+    if(!site.wall){
+      // A hip can cut the supporting slope away beneath a dormer.
+      // Its two rear corners must actually meet the roof.
+      const rear=-(site.eave-front.h)*high/front.rise
+      const fits=(x:number)=>form.level(face.point(x,rear))>=site.eave-.063
+      if(!fits(site.x-site.half)||!fits(site.x+site.half))continue
+    }
+    opening(front,site,simple,finish)
+  }
 }

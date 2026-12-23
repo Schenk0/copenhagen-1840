@@ -48,7 +48,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const stance=player?-.98:rand()>.51?-1:1
   const loose=player||activity==='walk'||activity==='talk'||activity==='wait'||activity==='watch'||activity==='tend'||trade
   const glance=rand()
-  const separation=player?.132:.068+.079*rand()
+  const separation=player?.109:.068+.079*rand()
   const amount=player?.971:.644+.347*rand()
 
   function update(time:number,speed:number,dt:number,distance=0,look=0){
@@ -129,7 +129,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
     pelvis.bone.position.x+=ease*.051
     pelvis.bone.position.z+=rest*.026
     pelvis.bone.rotation.set(0,twist,.048*ease)
-    pelvis.bone.position.y-=rest*.022
+    pelvis.bone.position.y-=rest*(player?.014:.022)
     const breath=.005*sin(t*2.39)
     spine.bone.rotation.set(.019+weight*walk*(.068-.078*along)+.051*walk+.13*run+(age?.079:0)+serve*.238,.132*swing+serve*.13,.032*wave)
     chest.bone.rotation.set(breath,.077*swing+idle*.056*sin(t*.71),-.012*wave+.009*sin(t))
@@ -178,7 +178,11 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       shoulder.bone.rotation.x+=comfortable*.376
       shoulder.bone.rotation.z+=s*rest*(.015+.025*sin(t*.986+s*.969))
       elbow.bone.rotation.x-=comfortable+.092*walk
-      elbow.bone.rotation.z-=s*rest*(.082+.043*motion)
+      elbow.bone.rotation.z-=s*rest*(.054+.033*motion)
+      // Counter the lean so that the relaxed hand misses the full skirt.
+      const close=rest*Math.max(0,stance*s)
+      shoulder.bone.rotation.z+=s*.063*close
+      elbow.bone.rotation.z+=s*.059*close
       hand.bone.rotation.z-=s*(.126+.057*comfortable)
       hand.bone.rotation.y-=.318*s
       knuckle.bone.rotation.z=-s*(.388+.126*comfortable+.203*run)

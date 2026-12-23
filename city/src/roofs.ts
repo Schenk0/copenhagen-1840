@@ -33,7 +33,7 @@ export function roofForm(front:Front, outline:P[]) {
   const slope=rise/high
   const planes=[pitch(face,slope),pitch(face,-slope,2*rise)]
   const ridge=face.point(w*.5,-high)
-  if (address?.roof==='hip' || (!address && w>7.5 && front.kind!==4)) {
+  if (front.lane?.returnBays || address?.roof==='hip' || (!address && w>7.5 && front.kind!==4)) {
     for(const i of ends){
       const a=outline[i], b=outline[(i+1)%outline.length]
       const f=along(a,b)
