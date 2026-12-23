@@ -42,9 +42,11 @@ Try **Rundetaarn** from **M**, enter under the crown, then turn left and follow 
 
 At **Vor Frue Kirke**, walk through the west porch into the nave. Look up at the ceiling above the galleries, then find the kneeling angel beside the altar. **Vor Frue · Kirkeskibet** starts in the central aisle. The [church notes](src/latin/REFERENCE.md) explain the early plaster and marble statues and the decision to open the church.
 
+Cross Frue Plads to **Universitetet** and walk through either side of the main building. Find **Konsistoriegården**, the medieval house and the old brick walls. Leave through the Krystalgade passage or return to the square for **Metropolitanskolen**.
+
 On the opposite bank from Børsen, try **Holmens Kirke**. Walk from **Urtegården** to the long chapel beside the canal. See the [parish notes](src/holmen/REFERENCE.md) for the church’s pale finish and single-handed clocks.
 
-Enter the naval works at **Kongeligt Værft** and take the bridge towards **Ankersmedien**. Look back along the workshops to see Holmens Kirke. From **Holmens Kanal** walk along the storehouses to the ropewalk. Try **Beddingen** to see two hulls on the stocks. The [yard notes](src/holmen/REFERENCE.md#gammelholm) distinguish the surviving views from the reconstructed streets.
+Enter the naval works at **Kongeligt Værft** and take the bridge towards **Ankersmedien**. Look back along the workshops to see Holmens Kirke. From **Holmens Kanal** walk along the storehouses to the ropewalk. Try **Beddingen** to see two hulls on the stocks. Continue to **Mastegraven** and the ferry steps at **Frossenborg**. Stop at **Mønten** for the gated court. The [yard notes](src/holmen/REFERENCE.md#gammelholm) distinguish the surviving views from the reconstructed streets.
 
 ### How wide was the street?
 

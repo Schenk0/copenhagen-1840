@@ -1,3 +1,4 @@
+import {mintYard} from './mintPlan'
 import {errands} from '../../errands'
 import {ferry,island,timberQuay} from './basin'
 
@@ -63,4 +64,16 @@ export function yardRounds(){
     wood(74.029,2.319),wood(54.133,3.093),wood(41.337,7.614),wood(29.961,8.531),
     wood(14.196,8.423),wood(8.56,6.493)
   ],[3,4,3,2,3,4,3],1.036,[0,4])
+
+  // From the presses to Nyhavn, passing the covered drain in the yard.
+  const gate=mintYard.point
+  errands([
+    gate(10.43,-21.831),gate(8.311,-16.654),gate(3.47,-13.492),gate(-1.482,-11.776),
+    gate(-2.542,-6.037),gate(-1.769,1.552),gate(1.829,3.187),gate(8.331,3.123),
+    gate(12.942,5.291),gate(14.41,12.41),gate(13.624,21.38),gate(12.928,30.553),
+    gate(15.332,34.679),gate(18.967,32.214),gate(17.372,24.26),gate(16.378,16.193),
+    gate(16.935,9.832),gate(15.797,3.042),gate(8.523,1.912),gate(-.402,1.455),
+    gate(-.82,-4.162),gate(-.885,-10.781),gate(6.46,-11.965),gate(10.646,-13.364),
+    gate(11.286,-16.144)
+  ],[3,5,11,3,7,2,3],1.127,[0,3])
 }

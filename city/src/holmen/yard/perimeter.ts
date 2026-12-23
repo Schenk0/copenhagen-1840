@@ -1,4 +1,5 @@
 import {along,dist,type P} from '../../geometry'
+import {eastWall,westWall} from './mintPlan'
 import {rectangle} from './plan'
 
 export const gardens:P[][]=[
@@ -24,6 +25,7 @@ export const fences=[
   fence([522.05,21.88],fuel[0],'picket'),
   ...line([junk[0],junk[1],[406.42,117.78]],'board'),
   ...line([[411.39,118.15],...junk.slice(2),junk[0]],'board'),
+  ...line(westWall,'brick'),...line(eastWall,'brick'),
   fence(mastWall[0],mastWall[1],'brick'),fence([902.56,-186.35],mastWall[2],'brick')
 ]
 export const fenceBounds=fences.map(({f,w,kind})=>rectangle(f,0,w,.137,kind==='brick'?-.407:-.092))

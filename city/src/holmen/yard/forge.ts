@@ -12,7 +12,7 @@ import {iron,pearl,reveal,shadow} from '../stonework'
 import {type Bay,ash,clay,elevation,gabled,oxblood,pine,plank,rows,soot,stacks,tar,teal} from './exterior'
 import {anchors,forge,loft} from './grounds'
 import {face,house,rectangle} from './plan'
-import {ironworksFlues} from './routes'
+import {forgeFlues} from './routes'
 
 const buff=0xccbb99
 const red=0x9d5034
@@ -265,7 +265,7 @@ export function smithy(work:YardWork){
   heavy(work,fire)
   foundry(work)
   sailCheck(work)
-  for(const [i,p] of ironworksFlues.entries())flue(work,p,i<2)
+  for(const [i,p] of forgeFlues.entries())flue(work,p,i<2)
   anchor(work,face(anchors,1).f,6.048,1.723)
   fire.mesh(work.trim.group,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),false)
 }

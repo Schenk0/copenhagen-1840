@@ -1,13 +1,16 @@
 import type {P,V} from '../../geometry'
 import {anchors,forge} from './grounds'
+import {mintFlue} from './mintPlan'
 
 // Source positions are the mouths of the two anchor-shop stacks, then
 // three of the flues serving the row of heavy smiths' hearths.
-export const ironworksFlues:V[]=[
+export const forgeFlues:V[]=[
   anchors.f.pos(17.614,20.936,-18.445),
   anchors.f.pos(6.483,18.028,-5.117),
   ...[8.826,28.76,48.689].map(x=>forge.f.pos(x,11.178,-5.617))
 ]
+
+export const ironworksFlues=[...forgeFlues,mintFlue]
 
 // Timber travels along the smithy lane and returns below the captain's
 // house. Stay out of the landing next to the crane at the west end.

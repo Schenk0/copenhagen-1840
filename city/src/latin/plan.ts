@@ -1,3 +1,4 @@
+import {campusSites,campusTrees,cp,universityLevel,universityPaths} from './campusPlan'
 import type {District,Visit} from '../district'
 import {dist,clamp,type P} from '../geometry'
 import {
@@ -49,7 +50,7 @@ const approaches=[
   path([1,28],[81,28],[90,19],[91,-16],[74,-24],[19,-23]),
 ]
 
-function level(p:P){
+function churchLevel(p:P){
   const [x,n]=local(p),a=Math.abs(n)
   if(x< -porch-.39||x>rear+ambulatory+2.79||a>half+1.916)return
   if(x<0){
@@ -72,17 +73,24 @@ export function visit(name:string,pos:P,look:P,level:number,detail:string):Visit
   return {name,pos,angle:Math.atan2(look[0]-pos[0],pos[1]-look[1]),
     pitch:Math.atan2(1.621+(level>1&&Math.abs(local(pos)[1])<inner&&local(pos)[0]>0?plinth:0)-level,dist(pos,look)),detail}
 }
-export const latinTrees:P[]=[]
+export const latinTrees:P[]=[...campusTrees]
 export const latin:District={
   sites:[
     {name:'Vor Frue Kirke',x:point(centre,0)[0],z:point(centre,0)[1],omit:['Klædeboe:248'],footprints:floorPlan},
+    ...campusSites,
   ],
   visits:[
     visit('Vor Frue Kirke',point(-14.841,-26.17),point(3.225,-3.186),9.874,
       'After the bombardment of 1807, C. F. Hansen rebuilt Copenhagen’s principal church around the surviving tower. The 1840 directory offered visits by arrangement. Step through the portico to enter.'),
     visit('Vor Frue · Kirkeskibet',point(23.61,.192),point(66.16,0),8.83,
       'Daylight enters behind the gallery columns and through three openings in the barrel vault. The marble Christ and the kneeling baptismal angel had only been here a year. Two apostles still stood in plaster.'),
+    visit('Universitetet',cp(-48.672,-20.127),cp(9.408,-7.411),13.11,
+      'Four years after its opening, Peder Malling’s seven gables face Hansen’s church. Walk through the western arch for the medieval university court. The library is still at Trinitatis.'),
+    visit('Konsistoriegården',cp(-29.95,20.46),cp(-31.242,42.4),4.93,
+      'The university meets here in the red brick remnant of the medieval bishop’s house. During the bombardment of 1807 the university archives were carried down into its vaulted cellar.'),
+    visit('Metropolitanskolen',point(77.33,30.895),point(101.415,20.584),7.183,
+      'This is Copenhagen’s Latin school. The long row of arches conceals a corridor running along the square, with classrooms on the other side.'),
   ],
-  passages:approaches,
-  level,blocked,
+  passages:[...approaches,...universityPaths],
+  level:p=>churchLevel(p)??universityLevel(p),blocked,
 }
