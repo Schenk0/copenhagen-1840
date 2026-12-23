@@ -467,6 +467,7 @@ function start(texture:T.Texture) {
       player.root.rotation.y += turn(player.root.rotation.y, a) * (1 - Math.exp(-dt * 14))
     }
     player.root.position.set(pos[0], footing(pos, previousHeight), pos[1])
+    player.acknowledge(crowd.meeting)
     const gait = player.update(clock, speed, dt)
     if (gait.step && !overhead) audio.play(pos,true,speed)
     updateHouses(scene, pos)

@@ -157,9 +157,9 @@ export function foldedHands(pose:Rig){
     shoulder.multiply(spine.bone.quaternion).multiply(chest.bone.quaternion)
     for(const [i,{s,knuckle,tips}] of sides.entries()){
       const gesture=s*converse>0?smooth(abs(converse),.26,.981):0
-      hand.set(-s*.013+shift+s*gesture*.183,.028+.026*s+.28*gesture,.267+.018*s+.104*gesture)
+      hand.set(-s*.013+shift+s*gesture*.183,.028+.033*s+.227*gesture,.267+.018*s+.104*gesture)
       hand.applyQuaternion(shoulder).add(origin)
-      wrist.set(-.913-.43*gesture,-s*(.918-.531*gesture),-s*(.681-.545*gesture),'YXZ')
+      wrist.set(-.96-.158*gesture,-s*(.918-.531*gesture),-s*(.681-.545*gesture),'YXZ')
       reach(i,hand,turn.setFromEuler(wrist).premultiply(shoulder))
       knuckle.bone.rotation.z=-s*(.234+.148*sin(time*1.3+s))
       tips.bone.rotation.z=-s*.266
@@ -217,5 +217,153 @@ export function skirtEdge({pelvis,spine,chest,sides}:Rig){
     shoulder.bone.rotation.z+=out*.996
     elbow.bone.rotation.z+=out*.861
     hand.bone.rotation.z+=out*1.974
+  }
+}
+
+/** The first finger leads a gesture. The little finger folds a little
+ * sooner, and the thumb turns inward when closing around a handle. */
+export function shapeFingers({sides}:Rig,carry:boolean,driver:boolean){
+  const bend=[.733,.92,1.037,1.133]
+  return function flex(t:number,emphasis:number,reply:number){
+    for(const {s,knuckle,tips,digits,thumb,pad} of sides){
+      const grasp=driver||carry&&s>0
+      const curl=grasp?.96:-s*knuckle.bone.rotation.z
+      const end=grasp?1.06:-s*tips.bone.rotation.z
+      const active=grasp?0:reply*s>0?abs(reply):s<0?emphasis:0
+      const closed=smooth(curl,.52,.946)
+      const offer=active*(.61+.28*sin(3.83*t))
+      for(const [i,{base,hinge,nail}] of digits.entries()){
+        const ease=sin(t*1.561+.89*i+s)
+        const opening=(i===0?offer:i===1?.36*offer:0)
+        const fold=clamp(bend[i]*(1.-opening)+.059*ease,.21,1.2)
+        const amount=fold*(1-closed)+closed
+        const reach=1.42-i
+        base.bone.rotation.set(reach*(.043-.081*offer),0,-s*curl*amount)
+        hinge.bone.rotation.z=-s*amount*end
+        nail.bone.rotation.z=-s*amount*(.039+.45*end)
+      }
+      thumb.bone.rotation.set(.142+.152*closed-.213*offer,.134*s*closed,-s*(.047+.124*closed))
+      pad.bone.rotation.set(.127+.107*closed-.117*offer,0,-s*(.119+.26*closed))
+    }
+  }
+}
+
+/** Thumb hooked behind the walking bag's shoulder strap. The strap follows
+ * the coat fronts, so the fingers stay with them when the torso turns. */
+export function sling(pose:Rig){
+  const reach=reaching(pose)
+  const {pelvis,spine,chest,bag,sides}=pose
+  const p=new T.Vector3(),v=new T.Vector3(),q=new T.Quaternion(),w=new T.Quaternion()
+  const x=new T.Vector3(.05,.024,-.999).normalize()
+  const y=new T.Vector3(-.84,-.53,0).normalize()
+  const z=new T.Vector3().crossVectors(x,y).normalize()
+  y.crossVectors(z,x)
+  const grasp=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(x,y,z))
+  const touch=new T.Quaternion().setFromEuler(new T.Euler(.59,-.41,.349))
+  const saved=Array.from({length:5},()=>new T.Quaternion())
+  const joints=sides.map(({shoulder,elbow,hand,knuckle,tips})=>[shoulder,elbow,hand,knuckle,tips])
+  const fingers=[.438,.495]
+  const thumb=[.381,.41]
+  const hold=spring(1.43,.876),lift=spring(1.85,.85)
+  let starting=true
+
+  function arm(i:number,grip:T.Quaternion,amount:number,bend:number[]){
+    if(amount<.001)return
+    for(const [j,{bone}] of joints[i].entries())saved[j].copy(bone.quaternion)
+    reach(i,p,w.copy(q).multiply(grip))
+    const {knuckle,tips,s}=sides[i]
+    knuckle.bone.rotation.z=-s*bend[0]
+    tips.bone.rotation.z=-s*bend[1]
+    for(const [j,{bone}] of joints[i].entries())bone.quaternion.copy(saved[j].slerp(bone.quaternion,amount))
+  }
+
+  return function adjust(time:number,idle:number,dt:number){
+    const t=(time+.186*sin(time*1.126)+.625*sin(time*.15))%34.142
+    const leading=1-smooth(t,2.63,3.54)+smooth(t,32.28,33.36)
+    const catchUp=smooth(t,16.14,16.94)*(1-smooth(t,19.36,20.23))
+    const across=smooth(t,3.24,4.01)*(1-smooth(t,7.49,8.36))
+               +smooth(t,25.13,26.01)*(1-smooth(t,27.26,27.93))
+    // Preserve momentum for the first step away from a stop.
+    const delta=starting?1:dt
+    starting=false
+    const support=clamp(hold(.94*idle*(leading+catchUp),delta),0,1)
+    const pull=clamp(lift(idle*across,delta),0,1)
+    // The hand takes some of the weight off the strap. Release it
+    // gradually over the first stride, before the free swing resumes.
+    bag.bone.position.y+=.019*pull+.011*support
+    bag.bone.rotation.z+=.044*support-.061*pull
+    q.copy(pelvis.bone.quaternion)
+    p.copy(pelvis.bone.position).add(v.copy(bag.bone.position).applyQuaternion(q))
+    q.multiply(bag.bone.quaternion)
+    p.add(v.set(.291,.943+.007*sin(2.139*time),-.141).sub(bag.position).applyQuaternion(q))
+    arm(1,touch,support,thumb)
+    q.copy(pelvis.bone.quaternion)
+    p.copy(pelvis.bone.position).add(v.copy(spine.bone.position).applyQuaternion(q))
+    q.multiply(spine.bone.quaternion)
+    p.add(v.copy(chest.bone.position).applyQuaternion(q))
+    q.multiply(chest.bone.quaternion)
+    const tug=.006*sin(2.17*t)
+    p.add(v.set(-.047-tug,1.321+tug,.19).sub(chest.position).applyQuaternion(q))
+    arm(0,grasp,pull,fingers)
+  }
+}
+
+export type Meeting={id:number;p:P;ground:number;eye:number}
+
+/** A brief, mutual look, then return attention to the street. Keep one
+ * subject even when passing a group so the gaze never snaps between them. */
+export function passerBy({head,chest,spine,pelvis}:Rig,root:T.Group){
+  let focus:number|undefined
+  let start=0,next=0,last=0,nextNod=0,nextDog=0,nod=false
+  const glance=spring(2.117,.823),incline=spring(2.22,.862)
+
+  return function look(time:number,pace:number,dt:number,near:readonly Meeting[]){
+    if(abs(time-last)>1.25){
+      focus=undefined
+      next=nextNod=nextDog=0
+    }
+    last=time
+    const {x,y,z}=root.position
+    let best=5.1,angle=0,pitch=0
+    let neighbour:Meeting|undefined
+    if(pace<2.1&&(focus!==undefined||time>=next)){
+      for(const actor of near){
+        if((focus!==undefined&&focus!==actor.id)||abs(y-actor.ground)>.8)continue
+        if(focus===undefined&&actor.id===-1&&time<nextDog)continue
+        const dx=actor.p[0]-x,dz=actor.p[1]-z
+        const direction=Math.atan2(dx,dz)-root.rotation.y
+        const yaw=Math.atan2(sin(direction),cos(direction))
+        const range=Math.hypot(dx,dz)
+        const rating=range+.74*abs(yaw)
+        if(rating>=best||abs(yaw)>(focus===undefined?1.08:1.55)||range<.69)continue
+        best=rating
+        angle=clamp(yaw,-1.07,1.07)
+        pitch=Math.atan2(y+1.63-actor.ground-actor.eye,range)
+        neighbour=actor
+      }
+    }
+    if(focus===undefined&&neighbour){
+      start=time
+      focus=neighbour.id
+      nod=focus>=0&&time>=nextNod
+      if(nod)nextNod=time+12.6
+      if(focus===-1)nextDog=time+14.768
+      next=time+(focus<0?2.91:4.84)
+    }
+    const age=time-start
+    const hold=focus===-1?1.561:1.214
+    if(age>hold+.46||!neighbour)focus=undefined
+    const weight=focus===undefined?0:smooth(age,0,.254)*(1-smooth(age,hold,hold+.39))
+    const bow=nod?smooth(age,.176,.43)*(1-smooth(age,.43,.816)):0
+    const turn=glance(.937*weight*angle,dt)
+    const dip=incline(weight*(clamp(.718*pitch,-.231,.459)+.157*bow),dt)
+    const upper=spine.bone.rotation.y+chest.bone.rotation.y+pelvis.bone.rotation.y
+    spine.bone.rotation.y+=.141*turn
+    chest.bone.rotation.y+=.137*turn
+    head.bone.rotation.y=head.bone.rotation.y*(1-.82*weight)+.694*turn-.71*upper*weight
+    head.bone.rotation.x+=.772*dip
+    chest.bone.rotation.x+=.174*dip
+    head.bone.rotation.z-=.051*turn
+    return bow*weight
   }
 }

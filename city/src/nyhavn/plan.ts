@@ -1,26 +1,32 @@
 import type {District} from '../district'
 import {stop} from '../holmen/yard/plan'
+import {cross} from './cross'
+import {yardLimes} from './toldbod'
 import {address,mass,quay} from './fronts'
 import {backHouse,boundary,lille,lodging,orchard,shed,sideHouse,store} from './lille'
 import {trunks,yardWalls} from './yardPlan'
 
 const g=quay
-export const nyhavnTrees=orchard
+export const nyhavnTrees=[...orchard,...yardLimes]
 
 export const nyhavn:District={
   sites:[
     {name:'Lille Strandstræde',x:668,z:-351,omit:lille.map(h=>address(h.lot)),
       footprints:[...lille.flatMap(mass),lodging.p,sideHouse.p,backHouse.p,
-        shed.p,store.p,...trunks(orchard),...yardWalls(boundary).map(e=>e.p)]}
+        shed.p,store.p,...trunks(orchard),...yardWalls(boundary).map(e=>e.p)]},
+    ...cross.sites
   ],
   visits:[
     stop('Nyhavn',g(101.34,-31.844),g(101.31,11.44),6.745,
-      'The house just beyond the corner of Lille Strandstræde was number 11 in 1840. The February census lists a master shoemaker and his workers on the ground floor. Two sailors lodged with the tavern keeper below.')
+      'The house just beyond the corner of Lille Strandstræde was number 11 in 1840. The February census lists a master shoemaker and his workers on the ground floor. Two sailors lodged with the tavern keeper below.'),
+    stop('Sejlmagerens gård',g(215.011,3.519),g(219.988,12.351),3.012,
+      'Master sailmaker Rasmus Holm lived at Nyhavn 24 on the corner of Toldbodgade. The 1840 census lists four apprentices in his household, the youngest just sixteen. The drying sail is imagined.')
   ],
   passages:[
     [g(-3.52,-15.46),g(-2.532,1.04),g(4.151,5.447),g(83.397,5.845),g(115.937,5.374),g(149.86,5.229)],
     [g(-3.52,-15.46),g(-3.235,-32.513),g(4.773,-36.873),g(91.445,-36.493),g(101.34,-31.844)],
     [g(83.397,5.845),g(82.167,15.46),g(87.071,36.071)],
-    [g(149.86,5.229),g(147.052,9.546),g(147.654,23.314),g(148.01,30.387),g(149.406,35.693),g(149.142,43.378)]
+    [g(149.86,5.229),g(147.052,9.546),g(147.654,23.314),g(148.01,30.387),g(149.406,35.693),g(149.142,43.378)],
+    ...cross.passages
   ]
 }

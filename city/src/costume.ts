@@ -32,12 +32,26 @@ export function armature(child=false){
     const knuckle=joint(hand,s*.251,.776,.038)
     const tips=joint(knuckle,s*.238,.74,.038)
     const parcel=joint(hand,s*.253,.766,.04)
+    // Each finger has its own knuckle and two further phalanges. The
+    // palm joints provide a common grip control for tools and reins.
+    const thumb=joint(hand,s*.242,.827,.068)
+    const pad=joint(thumb,s*.229,.796,.086)
+    const digits=[
+      [.764,.739,.715,.073,.075,.075],
+      [.763,.731,.705,.046,.043,.041],
+      [.77,.742,.719,.026,.021,.017],
+      [.781,.759,.742,.008,.001,-.002],
+    ].map(([y,u,v,z,mid,tip])=>{
+      const base=joint(hand,s*.254,y,z)
+      const hinge=joint(base,s*.253,u,mid)
+      return {base,hinge,nail:joint(hinge,s*.249,v,tip)}
+    })
     const hip=joint(pelvis,s*.092,.937,-.011)
     const knee=joint(hip,s*.1,.508,.024)
     const shoe=joint(knee,s*.1,.093,-.012)
     const hem=joint(pelvis,s*.098,.971,-.012)
     const train=joint(pelvis,s*.102,.936,-.014)
-    return {s,eye,shoulder,elbow,hand,knuckle,tips,parcel,hip,knee,shoe,hem,train}
+    return {s,eye,shoulder,elbow,hand,knuckle,tips,parcel,hip,knee,shoe,hem,train,thumb,pad,digits}
   })
   return {bones,pelvis,spine,chest,head,bag,sides}
 }
@@ -50,7 +64,7 @@ const ramp=(x:number,a:number,b:number)=>{
 
 // Fit the same bones to each detail level. Blend continuously between
 // sections of the sleeve and across the pleats at the centre of a skirt.
-function tailor(g:T.BufferGeometry){
+function tailor(g:T.BufferGeometry,close=true){
   const pos=g.getAttribute('position')
   const code=g.getAttribute('uv1')
   const indices=new Uint8Array(pos.count*4)
@@ -59,7 +73,8 @@ function tailor(g:T.BufferGeometry){
     const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
     const side=sides[Number(x>=0)]
     const {elbow,hand,hip,knee,shoulder,shoe,parcel}=side
-    const part=Math.floor(code.getX(i)*32)
+    const tag=Math.floor(code.getX(i)*32)
+    const part=!close&&tag>=19?4:tag
     let k=i*4
     function add(joint:Joint,weight:number){
       if(weight<=0)return
@@ -105,6 +120,25 @@ function tailor(g:T.BufferGeometry){
         else pair(hand,elbow,ramp(y,.822,.917))
         break
       }
+      case 19:{
+        const a=ramp(y,.84,.811),b=ramp(y,.807,.783)
+        add(hand,1-a)
+        add(side.thumb,a*(1-b))
+        add(side.pad,a*b)
+        break
+      }
+      case 20:case 21:case 22:case 23:{
+        const {base,hinge,nail}=side.digits[part-20]
+        const a=ramp(y,base.position.y+.014,base.position.y-.012)
+        const b=ramp(y,hinge.position.y+.009,hinge.position.y-.009)
+        const c=ramp(y,nail.position.y+.006,nail.position.y-.008)
+        add(hand,1-a)
+        add(base,a*(1-b))
+        add(hinge,a*b*(1-c))
+        add(nail,a*b*c)
+        break
+      }
+      case 24:
       case 4:{
         if(y>.797)pair(hand,elbow,ramp(y,.863,.907))
         else{
@@ -214,7 +248,7 @@ function garment(id:number,detail:string,variant:number){
   const name='person'+id+detail
   const mesh=pieces.get(name)
   if(!mesh)throw new Error('Missing resident '+name)
-  if(!mesh.hasAttribute('skinIndex'))tailor(mesh)
+  if(!mesh.hasAttribute('skinIndex'))tailor(mesh,detail===''||detail==='_close')
   if(!variant||id>=20)return mesh
   const key=name+'_'+variant
   if(!dyed.has(key)){

@@ -1,9 +1,10 @@
+import type {Meeting} from './posture'
 import {company} from './company'
 import {harbourTraffic,passersBy,circuits} from './errands'
 import * as T from 'three'
 import {type P,clamp,dist} from './geometry'
 import type {teams} from './teams'
-import {footing,length,move,onWalk,pedestrian} from './world'
+import {footing,length,move,onWalk,pedestrian,wallDistance} from './world'
 import {createPerson,type Activity} from './people'
 
 export const boyAt:P=[-207.811,-225.137]
@@ -63,6 +64,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
   const moving=64
   const firstGroup=cast.length+moving+circuits.reduce((n,c)=>n+c.walkers.length,0)
   const nearby:P[]=[]
+  const meeting:Meeting[]=[]
   const pairs=new Set<P>()
   const standing:{p:P;ground:number}[]=[]
   // Let the walker slide past a stationary buyer's shoulder. Travellers
@@ -88,15 +90,19 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
 
   function update(clock:number,dt:number,eye:P,footstep:(p:P,v:number)=>void,splash:(p:P)=>void){
     frame++
-    nearby.length=standing.length=0
+    nearby.length=standing.length=meeting.length=0
+    if(hound&&dist(hound,eye)<4.2)meeting.push({p:hound,id:-1,eye:.754,ground:footing(hound)})
     nearby.push(eye)
     pairs.clear()
     function show(i:number,p:P,a:number,costume:number,action:Activity,speed=0,exchange=0,elevation?:number){
       const distance=dist(p,eye)
       if(distance>64)return
+      // Adding a resident in a far district must not change the market
+      // couple's wardrobe, timing, or which of them greets the player.
+      const seed=i>=firstGroup?727+i-firstGroup:i+132
       let actor=people.get(i)
       if(!actor){
-        const person=createPerson(i+132,costume,action)
+        const person=createPerson(seed,costume,action)
         add(person.root)
         actor={person,p,a,gaze:0,stamp:-1}
         people.set(i,actor)
@@ -120,7 +126,12 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
         }
         const past=(old[0]-p[0])*cs-(old[1]-p[1])*sn
         const shift=left+right>past*1.14?left:right
-        const target=horses.pass(shift?move(p,cs*shift,-sn*shift):p,actor.p)
+        // Ease back beside a companion over the next steps. Immediately
+        // aiming at the original track can make the walker turn right
+        // around as soon as the other person's shoulder goes past.
+        const returning=shift*past>=0&&Math.abs(shift)<Math.abs(past)
+        const side=returning?past+clamp(shift-past,-.051,.051):shift
+        const target=horses.pass(side?move(p,cs*side,-sn*side):p,actor.p)
         const dx=target[0]-old[0],dz=target[1]-old[1]
         const d=Math.hypot(dx,dz)
         const mix=Math.min(1,1-Math.exp(-dt*13),dt*(speed+.56)/Math.max(.0001,d))
@@ -135,14 +146,20 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
           if(k>0)p=move(p,x*k,z*k)
         }
         speed=Math.min(1.85,dist(p,old)/dt)
-        if(speed>.29)a=Math.atan2(dx,dz)
-        a=actor.a+clamp(angle(a-actor.a)*(1-Math.exp(-dt*9)),-dt*4.85,dt*4.85)
+        if(speed>.29){
+          const step=angle(Math.atan2(dx,dz)-a)
+          a+=clamp(step*(returning?.74:.93),-.916,.916)
+        }
+        a=actor.a+clamp(angle(a-actor.a)*(1-Math.exp(-dt*7.7)),-dt*3.1,dt*3.1)
       }
       if(traveller)p=horses.separate(p,horses.obstacles)
       const ground=elevation??footing(p)
       if((!traveller||speed<.1)&&distance<2.8)standing.push({p,ground})
       const towards=angle(Math.atan2(eye[0]-p[0],eye[1]-p[1])-a)
-      const notice=distance<4.2&&Math.abs(camera.y-ground-1.6)<2.13&&Math.abs(towards)<1.17&&i%3!==2
+      const separation=dist(p,eye)
+      const notice=separation<4.2&&separation>.02&&Math.abs(camera.y-ground-1.6)<2.13&&Math.abs(towards)<1.17&&seed%3!==2
+        &&wallDistance(p,(eye[0]-p[0])/separation,(eye[1]-p[1])/separation,separation)===separation
+      if(notice&&traveller&&speed>.39)meeting.push({p,id:i,eye:1.632*person.root.scale.y,ground})
       const gaze=notice?towards*clamp(1.19-distance*.19,.12,.87):exchange*.839
       actor.gaze+=(gaze-actor.gaze)*(1-Math.exp(-dt*5.2))
       actor.stamp=frame
@@ -190,5 +207,5 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       if(neighbour.stamp!==frame)neighbour.person.root.visible=false
     }
   }
-  return {update,people,cast,circuits,pass,greetHound}
+  return {update,people,cast,circuits,pass,greetHound,meeting}
 }

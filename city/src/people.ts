@@ -1,5 +1,5 @@
 import {motion as gait,landing,carryingArms,drape} from './stride'
-import {skirtEdge,marketBasket,foldedHands,footingPose,greeting,marketPose,survey} from './posture'
+import {skirtEdge,marketBasket,foldedHands,footingPose,greeting,marketPose,survey,sling,passerBy,shapeFingers,type Meeting} from './posture'
 import {sell,dip} from './seller'
 import {fetchWater} from './waterwork'
 import * as T from 'three'
@@ -42,10 +42,18 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const hold=id===10&&!trade?foldedHands(pose):null
   const vendor=trade?marketPose(pose,activity==='stoop',seed):null
   const plant=footingPose(pose)
+  const adjust=player?sling(pose):null
+  const encounter=player?passerBy(pose,root):null
+  const flex=shapeFingers(pose,carry,seated)
+  let near:readonly Meeting[]=[]
+  function acknowledge(visible:readonly Meeting[]){
+    near=visible
+  }
   const welcome=atCart?greeting(pose,root):null
   const sweep=carryingArms(pose,player,dress)
   const settle=drape(pose,dress,player)
   const {pelvis,spine,chest,head}=pose
+  if(player)head.bone.rotation.order='YXZ'
   const limbs=pose.sides.map(side=>({...side,lift:.093,forward:0,pitch:0,target:{x:0,z:0,lift:.093,pitch:0}}))
   const age=id===2||id===9||id===14||id===18||id===23
   const brush=dress&&!sitting&&!trade&&!hold?skirtEdge(pose):null
@@ -183,7 +191,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       -.112*swing+.04*sin(t*.52)+idle*(player?.047:attention)*sin(t*.72)+attentionTo,
       -.014*wave+.024*sin(t*1.61))
     head.bone.rotation.y+=glanceAt*rest*(player?.822:.519)
-    head.bone.rotation.x+=rest*(.032-.112*glanceAt)
+    head.bone.rotation.x+=rest*(.008-.096*glanceAt)
     head.bone.rotation.z+=ease*.031
     if(flat){
       const tilt=sample('lean')+.112+(age?.067:0)
@@ -194,7 +202,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       spineAngle.set(blend(spineAngle.x,tilt,flat),blend(spineAngle.y,upperYaw*.603,flat),blend(spineAngle.z,side-roll,flat))
       shoulders.set(blend(shoulders.x,tilt*.355+breath,flat),blend(shoulders.y,upperYaw*.397,flat),
         blend(shoulders.z,sample('slant')-side,flat))
-      head.bone.rotation.x=blend(head.bone.rotation.x,-1.23*tilt+sample('head')*.686,flat)
+      head.bone.rotation.x=blend(head.bone.rotation.x,-1.23*tilt+sample('head')*.686-.027,flat)
       head.bone.rotation.y=blend(head.bone.rotation.y,-.821*sample('twist')+attentionTo+.071*sin(t*.71),flat)
       head.bone.rotation.z=blend(head.bone.rotation.z,-.54*sample('slant'),flat)
       // Shoulders commit to a turn a little after the head.
@@ -202,6 +210,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       shoulders.y+=bank*.103
       head.bone.rotation.y+=bank*.302
     }
+    const salute=encounter?.(time,pace,dt,near)??0
     for(const [i,{s,hip,knee,shoe,shoulder,elbow,hand,knuckle,tips,hem,train,forward,lift,pitch}] of limbs.entries()){
       // Inverse kinematics for the planted heel and the lifted toe.
       const dy=yHip-lift
@@ -279,10 +288,12 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       }
     }
     if(loose&&activity!=='stoop')settle(a,walk,run,bank,t,dt)
+    adjust?.(time,rest,dt)
     selling?.(t,distance)
     const splash=casting?.(t,distance)
     work?.(t)
     pump?.(time,distance)
+    if(face.visible)flex(t,talk,exchange)
     const weights=face.morphTargetInfluences
     if(face.visible&&weights){
       // A glance settles before the head. Longer rests alternate with a
@@ -291,13 +302,13 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       const beat=t*.706+.051*sin(t*3.13)
       const snap=Math.tanh(14*sin(beat*3.31))
       const aside=.049*snap+.042*Math.tanh(18*sin(beat*5.61+glance))
-      const pitch=(trade?.128:boy?-.045:.019)+.04*Math.tanh(8*sin(t*1.272))
+      const pitch=(trade?.128:boy?-.045:-.017)+.043*Math.tanh(8*sin(t*1.272))
       const yaw=clamp(aside+.136*rest*gaze+.21*attentionTo+.112*bank,-.293,.293)
       const greet=atCart&&hound?1-T.MathUtils.smoothstep(hypot(hound[0]-x,hound[1]-z),1.187,2.4):0
       for(const {eye,s} of limbs)eye.bone.rotation.set(pitch+greet*.151,yaw-.044*s,0)
       const until=(t+.26*sin(t*1.462))%period-period*.5
       const blink=1-T.MathUtils.smoothstep(Math.abs(until),.014,until<0?.081:.129)
-      const smile=watch?.018:.09+.32*gesture+.33*talk+.55*greet+.095*sin(t*1.824)
+      const smile=watch?.018:.14+.37*gesture+.39*talk+.55*greet+.216*salute+.095*sin(t*1.824)
       const syllable=.48+.301*sin(17.27*t)+.221*sin(23.62*t+sin(t*3.23))
       // Shape key order in expression.py, identical at both distances.
       weights[0]=blink
@@ -307,5 +318,5 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
     }
     return {splash,step:pace>.3&&(prev<.5)!==(phase<.5),bob:-.011*walk*cycle}
   }
-  return {root,update,actor,driver}
+  return {root,update,actor,driver,acknowledge}
 }

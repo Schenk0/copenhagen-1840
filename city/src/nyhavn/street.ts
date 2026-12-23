@@ -14,6 +14,7 @@ import {ash,teal} from '../holmen/yard/exterior'
 import {face,rectangle} from '../holmen/yard/plan'
 import {slope,streetWing,type Front} from './fronts'
 import type {House} from './houses'
+import {gallery} from './loggia'
 import {roof} from './roofs'
 
 const ivory=0xebe1ca,granite=0x837566,lead=0x655d52
@@ -149,7 +150,10 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
     for(let j=0;j<d.floors;j++){
       const y=base+level*(j+.213)
       const tall=j===d.floors-1?.589:.652
-      const light={x,y,w:width,h:Math.min(level*tall,2.214)}
+      const balcony=front&&j===d.floors-1&&d.gallery?.includes(i)
+      const foot=balcony?.43:0
+      const light={x,y:y-foot,w:width,h:Math.min(level*tall,2.214)+foot}
+      if(balcony)gallery(work,f,x,y-foot-.038,width+.266,.36)
       if(!j){
         if(gate&&Math.abs(gate.x-x)<(width+gate.w)*.5+.112)continue
         if(door===i){

@@ -48,6 +48,8 @@ Cross Frue Plads to **Universitetet** and walk through either side of the main b
 
 Choose **Nyhavn** for the view across the canal towards Lille Strandstræde. Walk around the end of the water and look for the open arch at the merchant’s house. The [Nyhavn notes](src/nyhavn/REFERENCE.md) connect the shoemaker, tavern, watchmaker and work yard to the houses in the February census.
 
+Continue east towards Toldbodgade or select **Sejlmagerens gård**. Look for an outstretched sail, then try the vaulted passage two plots back. The two yards are on the properties of the merchant and the captain, reconstructed from the [1840 census and dated building records](src/nyhavn/REFERENCE.md).
+
 On the opposite bank from Børsen, try **Holmens Kirke**. Walk from **Urtegården** to the long chapel beside the canal. See the [parish notes](src/holmen/REFERENCE.md) for the church’s pale finish and single-handed clocks.
 
 Enter the naval works at **Kongeligt Værft** and take the bridge towards **Ankersmedien**. Look back along the workshops to see Holmens Kirke. From **Holmens Kanal** walk along the storehouses to the ropewalk. Try **Beddingen** to see two hulls on the stocks. Continue to **Mastegraven** and the ferry steps at **Frossenborg**. Stop at **Mønten** for the gated court. The [yard notes](src/holmen/REFERENCE.md#gammelholm) distinguish the surviving views from the reconstructed streets.

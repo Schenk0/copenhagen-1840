@@ -9,7 +9,7 @@ from expression import Movement
 # hair colour, iris (blue/brown), whiskers. These are fictional passers-by.
 portraits = [
     (0,.09,{'chin-width-incr':.4,'nose-curve-convex':.36,'head-rectangular':.37,'mouth-angles-up':.12,
-      'chin-height-decr':.219,'head-diamond':.274,'nose-point-width-decr':.174,'eye-height2-decr':.113,'mouth-lowerlip-volume-incr':.057},'433328',0,1),
+      'chin-height-decr':.219,'head-diamond':.274,'nose-point-width-decr':.174,'eye-height2-decr':.113,'mouth-lowerlip-volume-incr':.057},'50382a',0,1),
     (1,.31,{'chin-cleft-incr':.71,'head-round':.45,'cheek-volume-incr':.22,'nose-scale-horiz-incr':.28,
       'head-triangular':.38,'chin-height-decr':.121,'eye-corner2-up':.26,'nose-width3-incr':.191,'mouth-scale-horiz-incr':.189},'75563b',0,2),
     (2,.85,{'head-fat-decr':.29,'nose-hump-incr':.52,'mouth-laugh-lines-in':.3,'eye-bag-incr':.47,
@@ -233,9 +233,9 @@ class Sitter:
         px,h,z=self.eye
         rnd=Random(733+self.which)
         female=self.gender=='female'
-        thick=(.0046 if female else .0067)*rnd.uniform(.82,1.14)
+        thick=(.0052 if female else .0067)*rnd.uniform(.82,1.14)
         length=.0455 if female else .047
-        hair=mix(self.hair,'231d18',.176)
+        hair=mix(self.hair,'231d18',.094)
         p=self.pattern
         for sign in sides:
             rise=(.0061 if female else .0036)+rnd.uniform(-.0014,.0011)
@@ -245,18 +245,18 @@ class Sitter:
                 x=.0095+length*t
                 amount=(1-.776*t**1.3)*step(-.037,.156,t)
                 y=h+height+rise*sin(3.43*t-.286)+end*t*t+lift*thick*amount
-                return self.front(sign*x,y,.000147)
+                return self.front(sign*x,y,.000217)
             # Vary the roots along the ridge and sweep the tapered ends
             # over the temples. The powdered underlayer follows the skin.
             start=len(p.pos)
             arc=[[at(k/22,(j/6-.5)*.732) for k in range(23)] for j in range(7)]
-            p.seam(arc,mix(hair,self.colour,.51),HEAD,HAIR,closed=False,reverse=sign<0)
+            p.seam(arc,mix(hair,self.colour,.638),HEAD,HAIR,closed=False,reverse=sign<0)
             for i in range(117):
                 t=(i+rnd.random())/133
                 base=rnd.uniform(-.679,.144)
                 r=rnd.uniform(.000096,.000247)*(1-.32*t)
                 shift=.281*step(.514,.067,t)
-                colour=mix(hair,'af8f72',rnd.uniform(.036,.246))
+                colour=mix(hair,'af8f72',rnd.uniform(.091,.309))
                 sweep=.054+.049*t+.053*rnd.random()
                 tip=base+.357+shift-.366*t+.171*rnd.random()
                 line=[at(t,base),at(t+sweep*.281,base*.605+tip*.395+.119),
@@ -275,7 +275,7 @@ class Sitter:
             c=cos(t)
             cheek=step(.24,.57,c)
             nape=step(-.182,-.645,c)
-            return (1.646+.043*cheek-.078*nape+.0049*sin(6*t)+.0036*cos(13*t+.64)+.0018*sin(25*t)
+            return (1.646+.043*cheek-.081*nape+.0047*sin(6*t)+.0023*cos(13*t+.64)+.0014*sin(25*t)
                    -(.014 if not groom else 0)*nape-.019*exp(-((c-.192)/.129)**2))
         def at(t,y,offset):
             ray=Vector((sin(t),0,cos(t)))
@@ -287,7 +287,7 @@ class Sitter:
         def comb(t,y):
             bulk=step(hairline(t)-.001,hairline(t)+.031,y)*step(1.71,1.66,y)
             wave=.0018*cos(10*t+sin(54*y))+.0015*sin(18*t-69*y)
-            d=-.0002+bulk*((.008 if groom else .013)+wave)
+            d=-.0002+bulk*((.0094 if groom else .013)+wave)
             return at(t,y,d)
         n=100
         rows=[]
@@ -331,12 +331,70 @@ class Sitter:
                     fuzz=[curl_at(start+.61*k/7,side+.137*sin(6*k/7),True) for k in range(8)]
                     p.tube(fuzz,[.00007,.00023,.00034,.00041,.00039,.00028,.00022,.00007],
                          mix(c,'a5754b',rnd.uniform(.002,.146)),HEAD,HAIR,n=4,cap=False)
+        # Overlap two rows of waved locks under the hat. Beneath the ear
+        # the comb turns back on itself, with loose ends catching the sun.
+        if not p.coarse and groom:
+            for layer,count in enumerate((32,17)):
+                for j in range(count):
+                    theta=lerp(2.093,tau-2.104,(j+.23*rnd.random())/(count-1))
+                    sweep=(1 if theta<3.27 else -1)*rnd.uniform(.134,.231)
+                    span=rnd.uniform(.043,.079)
+                    depth=rnd.uniform(.0028,.0068)
+                    colour=mix(self.hair,'906035' if j%3 else '211718',rnd.uniform(.025,.153))
+                    finish=hairline(theta)+rnd.uniform(-.011,.019)+layer*.028
+                    high=min(1.686,finish+rnd.uniform(.061,.123))
+                    if high-finish<.032:continue
+                    drift=rnd.uniform(-1.37,1.14)
+                    def wave(u,v):
+                        t=theta+sweep*(.42-u+.37*sin(6.6*u+drift))
+                        width=.02+sin(pi*u)**.676
+                        t+=span*width*v
+                        ray=Vector((sin(t),0,cos(t)))
+                        y=lerp(high,finish,u)+.0065*v*width+.003*sin(u*7.+drift)
+                        y+=.003*step(.793,1.,u)
+                        bulge=sin(pi*u)**.644*(1.-v*v*.634)
+                        relief=depth*(bulge+.465*step(.544,.819,u)-.553*step(.931,1.,u))
+                        return comb(t,y)+ray*relief
+                    columns=(-1.,-.43,.11,.58,1.)
+                    p.seam([[wave(i/14,v) for v in columns] for i in range(15)],
+                           colour,HEAD,HAIR,closed=False,reverse=True)
+                    for k in range(6 if self.which==0 else 1):
+                        v=rnd.uniform(-.67,.67)
+                        w=rnd.uniform(-.313,.293)
+                        line=[]
+                        for i in range(11):
+                            u=lerp(.162,.998,i/10)
+                            tip=step(.71,1.,u)
+                            pt=wave(u,v+w*sin(pi*u))
+                            lift=rnd.uniform(.00011,.00039)+.0011+.0038*tip
+                            pt+=Vector((sin(theta)*lift,-.004*tip,cos(theta)*lift))
+                            line.append(pt)
+                        p.tube(line,[.00005,.00013,.00029,.00032,.00031,.00033,.00024,
+                            .00019,.00014,.00008,.00002],mix(colour,'ae7a4f' if k%2 else '2b1810',rnd.uniform(.091,.399)),
+                            HEAD,HAIR,n=3,cap=False)
+            if self.which==0:
+                # The last wisps follow the comb down past the hairline.
+                for j in range(128):
+                    end=1.927+j*.0191+rnd.uniform(-.015,.015)
+                    y=hairline(end)+rnd.uniform(-.012,.003)
+                    length=rnd.uniform(.021,.071)
+                    slope=.076*sin(end)+rnd.uniform(-.194,.126)
+                    direction=rnd.uniform(-1.6,2.1)
+                    points=[]
+                    for i in range(9):
+                        u=i/8
+                        t=end+u*slope+.034*sin(u*5+direction)
+                        lift=.0016+.013*u*step(1.,.51,u)+.002*step(.23,.66,u)
+                        points.append(comb(t,y+length*u)+Vector((sin(t)*lift,0,cos(t)*lift)))
+                    shade=mix(self.hair,'301e14' if j%2 else 'b28b61',rnd.uniform(.091,.266))
+                    p.tube(points,[.00003,.00021,.00041,.00043,.00051,.00042,.00028,
+                                    .00022,.000048],shade,HEAD,HAIR,3,cap=False)
         if self.sideburn:
             for s in sides:
-                span=.172 if self.sideburn==1 else .199
+                span=.148 if self.sideburn==1 else .21
                 def whisker(u,v):
-                    y=1.664-u*(.087 if self.sideburn==1 else .105)+.0035*v*u
-                    t=1.372+.024*sin(u*6.2)-(.165 if self.sideburn==1 else .257)*u**4
+                    y=1.664-u*(.081 if self.sideburn==1 else .102)+.0062*v*u
+                    t=1.378+.026*sin(u*7.1)-(.13 if self.sideburn==1 else .241)*u**3
                     ray=s*(t+span*v*(1-.59*u**3))
                     return at(ray,y,.0013+.0031*max(0,sin(u*pi))*(1-v*v)-.0018*v*v)
                 p.seam([[whisker(j/16,i/4) for i in range(-4,5)] for j in range(17)],
@@ -418,7 +476,7 @@ class Sitter:
                     fly=[pt+Vector((s*d*.49*sin(k+6.6*j/22),.002*k,d*.731)) for j,pt in enumerate(curls)]
                     p.tube(fly,[.000487*(1-j/22)**.53 for j in range(23)],mix(self.hair,'d9ba84',rnd.uniform(.06,.215)),HEAD,HAIR,4,cap=False)
 
-    def hands(self,grip=False,riding=False):
+    def hands(self,riding=False):
         wrist=self.joint('l-hand')
         forward=self.joint('l-finger-2-1')-self.joint('l-finger-5-1')
         down=self.joint('l-finger-3-1')-wrist
@@ -426,7 +484,8 @@ class Sitter:
         out=np.cross(forward,down)
         out/=np.linalg.norm(out)
         forward=np.cross(down,out)
-        local=(self.obj-wrist)@np.column_stack([out,down,forward])
+        basis=np.column_stack([out,down,forward])
+        local=(self.obj-wrist)@basis
         q=self.faces
         inside=(local[:,1]>-.23)&(np.abs(local[:,0])<.85)&(np.abs(local[:,2])<.94)&(self.obj[:,0]>3.1)
         cut=q[inside[q[:,:,0]].any(axis=1)]
@@ -434,29 +493,64 @@ class Sitter:
         lookup=dict(zip(ids,range(len(ids))))
         faces=[[lookup[i] for i,j in face] for face in cut]
         scale=.185/max(local[ids,1])
-        for s in sides:
-            points=[]
-            for idx in ids:
-                x,d,z=local[idx]*scale
-                # Curl the fingers around a loose grip. Keep the thumb forward.
-                k=step(.062,.035,z)
-                if riding:
-                    thumb=step(.042,.063,z)*step(.054,.103,d)
-                    d-=.021*thumb
-                    z-=.009*thumb
-                curl=(19.3 if grip and s==1 else 11.4 if riding else 2.4)*k+.41
-                # Tuck the thumb and gather fingers toward the palm. The
-                # source hand already has a slight curl at its last joints.
-                tip=step(.082,.162,d)
-                z-=.44*tip*(z+.013)
-                z-=.022*step(.035,.07,z)*step(.026,.085,d)
-                x+=step(-.018,-.054,x)*.017*step(.029,.05,z)
+        # Label vertices by the nearest phalanx. Codes 19 through 23
+        # correspond to thumb through little finger in costume.ts. The
+        # cuff, palm and hands closed around riding reins share code 24.
+        rest=local[ids]*scale
+        near=[]
+        if not riding:
+            for digit in range(1,6):
+                joints=[(self.joint(f'l-finger-{digit}-{j}')-wrist)@basis*scale for j in range(1,5)]
+                segments=[]
+                for a,b in zip(joints,joints[1:]):
+                    d=b-a
+                    t=np.clip((rest-a)@d/(d@d),0,1)
+                    segments.append(np.linalg.norm(rest-(a+t[:,None]*d),axis=1))
+                near.append(np.minimum.reduce(segments))
+            digits=np.argmin(near,axis=0)
+
+        def sample(i):
+            x,y=self.uv[i]
+            x,y=2048*x,2048*(1.-y)
+            if y<1400:u,v=416+x-1492,(y-280)*416/144
+            else:u,v=x-1152,y-1632
+            return ((u/480+self.slot%4)/4,(v/416+self.slot//4)/2)
+        uvs=[[sample(j) for i,j in f] for f in cut]
+        positions=[]
+        colour=[]
+        parts=[]
+        for i,(x,d,z) in enumerate(rest):
+            digit=None if riding else digits[i]
+            part=24 if digit is None or d<(.026 if digit==0 else .067) else 19+digit
+            parts.append(part)
+            # Narrow the fan of the fingers toward the centre of the palm.
+            # The rig supplies the curl, except in the fitted riding gloves.
+            tip=step(.082,.166,d)
+            depth=step(.034,.065,z)*step(.026,.09,d)
+            if riding:
+                d-=.021*depth
+                z-=.009*depth
+                curl=11.4*step(.062,.035,z)+.41
                 a=max(0,d-.091)
                 theta=curl*a
-                dx=(cos(theta)-1)/curl
-                dy=sin(theta)/curl-a
-                points.append(((.254+x*cos(theta)+dx+.006*tip)*s,.864-(d+dy+x*sin(theta)),.047+z-.012*d))
+                d+=sin(theta)/curl-a+x*sin(theta)
+                x=x*cos(theta)+(cos(theta)-1)/curl
+            z-=.398*tip*(z+.011)
+            z-=.017*depth
+            x+=.012*step(-.018,-.054,x)*step(.029,.05,z)
+            x+=.004*tip
+            positions.append((.254+x,.864-d,.047+z-.012*d))
+            # Flush over the knuckles and where long sleeves leave the wrist.
+            flush=.043*tip+.061*exp(-((d-.094)/.013)**2)+.026*exp(-((d-.022)/.031)**2)
+            colour.append((1.,1.-flush,1.-1.21*flush,1.))
+        for s in sides:
+            points=[(s*x,y,z) for x,y,z in positions]
             if riding and self.which!=22:
                 self.pattern.mesh(points,faces,'d1bc96',HAND,COTTON,reverse=s<0)
-            else:
-                self.pattern.mesh(points,faces,self.colour,HAND,FLESH,reverse=s<0)
+                continue
+            p=self.pattern
+            start=len(p.pos)
+            p.mesh(points,faces,'ffffff',24,FLESH,reverse=s<0,uvfaces=uvs)
+            for i,part in enumerate(parts):
+                p.roles[start+i]=((part+.5)/32,p.roles[start+i][1])
+                p.rgba[start+i]=colour[i]

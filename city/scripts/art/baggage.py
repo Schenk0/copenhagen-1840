@@ -3,24 +3,24 @@ from sewing import *
 
 
 def satchel(p):
-    leather='764632'
-    edge='49291b'
-    brass='ad8151'
-    thread='a8794e'
-    width=.042
+    leather='875035'
+    edge='4e2715'
+    brass='c29257'
+    thread='ba895d'
+    width=.049
     # Buckled sling, cut on the bias across the shoulder blades. The pouch
     # hangs over the left hip and clears both the vent and the free hand.
     guides=[
-        (.054,.971,-.248,1,.05,0),(.051,1.005,-.221,.94,.18,.19),
-        (.024,1.077,-.146,.85,.39,.027),(-.009,1.157,-.119,.9,.42,-.128),
-        (-.046,1.244,-.137,.88,.44,-.151),(-.095,1.357,-.136,.9,.414,-.209),
+        (.022,.994,-.218,.918,.05,.28),(.022,1.019,-.196,.96,.08,.23),
+        (.011,1.08,-.153,.94,.21,.03),(-.016,1.157,-.121,.91,.35,-.091),
+        (-.052,1.244,-.139,.88,.44,-.151),(-.095,1.357,-.136,.9,.414,-.209),
         (-.119,1.431,-.092,1,.061,-.313),(-.126,1.466,-.054,1,.331,-.153),
         (-.129,1.481,-.003,1,.442,.072),(-.123,1.459,.056,1.,.32,.219),
         (-.089,1.412,.126,.762,.512,.322),(-.043,1.354,.17,.75,.66,.222),
         (.024,1.281,.161,.78,.62,.062),(.073,1.225,.143,.69,.72,-.16),
         (.143,1.139,.099,.52,.79,-.56),(.17,1.093,.049,.46,.88,-.21),
-        (.185,1.043,-.021,.18,.96,-.24),(.2,1.019,-.088,.382,.84,-.215),
-        (.211,.99,-.126,.83,.44,.05),(.211,.946,-.15,.88,0,.47)]
+        (.182,1.049,-.021,.18,.96,-.24),(.211,1.029,-.076,.64,.78,-.31),
+        (.235,1.003,-.117,.842,.43,.01),(.245,.968,-.146,.976,0,.276)]
     points=curve([g[:3] for g in guides],5)
     across=[q.normalized() for q in curve([g[3:] for g in guides],5)]
     # Fit the sling to the actual panels, keeping enough space to cross the
@@ -48,74 +48,142 @@ def satchel(p):
         axis=points[min(i+1,len(points)-1)]-points[max(i-1,0)]
         normal=w.cross(axis).normalized()
         belt.append([v+w*width*j-normal*d for j,d in [
-            (-.5,.001),(-.42,.0023),(0,.0036),(.42,.0023),(.5,.001),(.5,-.0012),
+            (-.5,.001),(-.42,.0023),(0,.0036),(.44,.0023),(.5,.001),(.5,-.0012),
             (0,-.002),(-.5,-.0012)]])
-    p.seam(belt,leather,BAG,HIDE,cap=True,reverse=True)
+    shades=[(.882+.067*sin(i*.242)+.032*sin(.891*i+j*.563)+.031*cos(1.71*i))*
+            (1.133 if j in (0,4) else 1.) for i in range(len(belt)) for j in range(8)]
+    p.seam(belt,leather,BAG,HIDE,cap=True,reverse=True,shades=shades)
     for j in [0,4]:
         p.tube([r[j] for r in belt],.00143,edge,BAG,HIDE,5,cap=False)
     for j in [1,3]:
-        p.tube([r[j] for r in belt],.00049,thread,BAG,HIDE,4,cap=False)
-    # A two-bar slider.
+        p.tube([r[j] for r in belt],.00058,thread,BAG,HIDE,4,cap=False)
+    # The loose end passes back under a leather keeper.
     c=points[22]+Vector((0,0,-.006))
-    along=(points[23]-points[21]).normalized()*.019
-    a=across[22]*.025
-    p.tube([c+a+along,c-a+along,c-a-along,c+a-along,c+a+along],.0032,brass,BAG,METAL,8,cap=False)
-    p.tube([c-a,c+a],.0023,brass,BAG,METAL,7)
-    for j in range(24,30):
-        p.bead(belt[j][2],(.0023,.0023,.0013),'1b1009',BAG,HIDE,8,4)
+    along=(points[23]-points[21]).normalized()*.021
+    a=across[22]*.0291
+    rim=[c+a*q+along*h for q,h in [(1,.76),(.942,.942),(.821,1),(-.82,1),(-.94,.941),
+       (-1,.76),(-1,-.77),(-.941,-.946),(-.801,-1),(.812,-1),(.944,-.941),(1,-.77),(1,.76)]]
+    p.tube(rim,.00333,brass,BAG,METAL,9,cap=False)
+    p.tube([c-a,c+a],.0026,brass,BAG,METAL,8)
+    p.tube([c,c-along+Vector((0,0,-.004))],.0025,brass,BAG,METAL,8)
+    for j in range(22,31,2):
+        p.bead(belt[j][2],(.0027,.0028,.0016),'23140c',BAG,HIDE,9,4)
 
-    # A satchel with round corners, a little fullness between the straps,
-    # a turnover flap and a double row of saddle stitch.
+    tab=[]
+    for i in range(15,23):
+        w=across[i]*.024
+        if i==15:w*=.62
+        u=points[i]+normals[i]*(.0057+.004*sin((i-15)*.452))
+        tab.append([u+w*k+normals[i]*(.0022*(1-k*k)) for k in (-1,-.87,0,.87,1)])
+    p.seam(tab,'714028',BAG,HIDE,closed=False)
+    p.tube(tab[0],.0018,edge,BAG,HIDE,6)
+    for j in [0,-1]:
+        p.tube([r[j] for r in tab],.0016,edge,BAG,HIDE,5)
+    for j in [1,-2]:
+        p.tube([r[j] for r in tab],.00072,thread,BAG,HIDE,4)
+    for k in [-1,1]:
+        a=across[18]
+        u=tab[3][2]
+        keeper=[u+.0056*k*along.normalized()+.027*a*q+normals[18]*h
+                for q,h in [(-.982,-.013),(-1,-.0003),(-.876,.001),(.0,.002),(.876,.001),(1,-.0003),(.982,-.013)]]
+        p.tube(keeper,.00133,edge,BAG,HIDE,6)
+        if k<0:bottom=keeper
+    p.seam([bottom,keeper],'633820',BAG,HIDE,closed=False)
+
+    pouch(p,brass,edge,thread)
+
+
+def pouch(p,brass,edge,thread):
+    # A flat calfskin case with folded side gussets. The two straps compress
+    # the leather. Between them the turnover bows under weight and wear.
     def at(x,y,z):
-        return (.122+.778*x-.46*z+.076*y,.866+y-.104*x,
-                -.218+.453*x+.785*z+.119*y)
-    def base(x,y,z):
-        w=.006*cos(x*19.+.4)*sin(y*13)+.014*(x/.166)**2
-        w+=.0023*cos(x*73-y*17)+.0018*sin(37*y+16*x)
-        return at(x,y,z+w)
-    rows=[]
-    for h,k in [(-.117,.81),(-.115,.918),(-.104,.982),(-.088,1.),(.001,1.),(.072,1.),(.086,.972),(.092,.821)]:
+        middle=step(.16,.028,abs(x))
+        softness=step(-.123,.046,y)
+        fold=.007*sin(x*26.+y*4.2)+.0041*cos(48*x+7*y+1)
+        low=y-.012*middle*softness+.003*sin(33*x+7.*y)+.0023*cos(18*y-51*x)
+        depth=z+fold*.36+.006*softness*cos(25*x-8*y)+.0053*cos(24*y+16*x)-.0051*middle
+        return Vector((.127+.939*x-.316*depth+.072*low,.859+low-.115*x-.126*depth,
+                      -.212+.305*x+.943*depth+.153*low))
+
+    def worn(x,y):
+        grain=.057*sin(x*83.+y*37.)+.038*cos(x*137.-y*27.)+.017*sin(99*y+213*x)
+        return 1.+grain+.19*step(.134,.163,abs(x))-.106*exp(-((abs(x)-.098)/.032)**2)
+
+    body=[(.092,-.041),(.059,-.046),(.019,-.047),(-.056,-.052),(-.092,-.054),
+            (-.109,-.051),(-.116,-.044),(-.12,-.031),(-.121,.026),(-.115,.04),
+            (-.107,.046),(-.067,.05),(.042,.049),(.082,.042),(.091,.027)]
+    panels=[]
+    dye=[]
+    width=36
+    for y,z in curve(body,3):
         row=[]
-        for i in range(40):
-            t=tau*i/40
-            x=math.copysign(abs(sin(t))**.35,sin(t))*.168*k
-            z=math.copysign(abs(cos(t))**.36,cos(t))*.048*k
-            row.append(base(x,h,z))
-        rows.append(row)
-    p.seam(rows,'623723',BAG,HIDE,cap=True)
-    for row in [rows[1],rows[-2]]:
-        p.tube(row+[row[0]],.00221,edge,BAG,HIDE,6,cap=False)
+        for i in range(width+1):
+            x=.162*(2*i/width-1)
+            row.append(at(x,y,z))
+            dye.append(worn(x,y))
+        panels.append(row)
+    p.seam(panels,'754328',BAG,HIDE,closed=False,shades=dye)
+    for s,i in [(-1,0),(1,-1)]:
+        side=[]
+        for y in [-.114,-.106,-.076,-.023,.012,.06,.085]:
+            r=.87 if y<-.113 or y>.08 else 1.
+            side.append([at(s*(.161+t*.012*step(-.119,-.02,y)),y,r*z)
+                         for z,t in [(-.052,0),(-.042,.16),(-.031,.126),(-.011,-.44),
+                             (0,-.71),(.012,-.39),(.03,.15),(.046,.12),(.05,0)]])
+        p.seam(side,'61351e',BAG,HIDE,closed=False,reverse=s>0)
+        p.tube([r[4] for r in side],.0017,edge,BAG,HIDE,6)
+        p.tube([r[i] for r in panels],.0032,edge,BAG,HIDE,7)
+        p.tube([r[i] for r in panels[9:28]],.00183,'945937',BAG,HIDE,6)
+
+    # Roll the mouth into the front flap. The lower corners are cut back,
+    # leaving a soft scallop between the two buckle straps.
+    profile=[(-.059,-.061),(-.046,-.062),(-.022,-.06),(.018,-.058),(.067,-.059),
+             (.084,-.057),(.098,-.046),(.105,-.027),(.109,.015),(.105,.036),
+             (.094,.051),(.076,.056),(.045,.054),(.028,.053)]
     flap=[]
-    profile=[(-.027,-.058),(.009,-.058),(.058,-.061),(.085,-.055),(.1,-.043),
-             (.104,-.03),(.108,.001),(.104,.035),(.095,.046),(.075,.054),(.049,.054)]
-    for j,(y,z) in enumerate(profile):
+    dye=[]
+    for j,(y,z) in enumerate(curve(profile,3)):
         row=[]
-        for i in range(23):
-            f=(i-11)/11
-            x=f*(.164 if j>1 else .164-(.009 if j==0 else .002))
-            dy=(.031*abs(f)**4-.005*cos(f*6))*step(2.6,0,j)
-            row.append(base(x,y+dy,z-.0051*cos(f*7.)*step(3,0,j)))
+        for i in range(width+1):
+            f=2*i/width-1
+            x=f*(.168-.006*step(3,0,j))
+            lower=step(9.,0.,j)
+            centre=step(.113,.041,abs(x))
+            corner=abs(f)**6
+            dy=(.036*corner+.009*centre+.0037*cos(f*6))*lower+.0032*sin(12*f+.131*j)
+            dz=-lower*(.0079*cos(5.1*f+.004*j)+.005*cos(f*12+.6)+.0075*corner)
+            dz+=.0045*cos(24*y+2.3*f)*centre*step(19,5,j)
+            row.append(at(x,y+dy,z+dz))
+            dye.append(worn(x,y)*(.991+.12*exp(-((j-18)/5.7)**2)))
         flap.append(row)
-    p.seam(flap,'84523a',BAG,HIDE,closed=False,reverse=True)
-    p.tube(flap[0],.0031,edge,BAG,HIDE,6)
-    p.tube([Vector(v)+Vector((.002,.006,-.002)) for v in flap[0]],.00067,thread,BAG,HIDE,4)
+    p.seam(flap,'925739',BAG,HIDE,closed=False,reverse=True,shades=dye)
+    p.tube(flap[0],.0033,edge,BAG,HIDE,7)
+    p.tube([v+Vector((.0007,.0053,-.0017)) for v in flap[0]],.00088,thread,BAG,HIDE,5)
     for s in sides:
-        x=.102*s
         idx=0 if s<0 else -1
-        p.tube([r[idx] for r in flap],.00221,edge,BAG,HIDE,6)
+        p.tube([r[idx] for r in flap],.003,edge,BAG,HIDE,6)
+        # A tapered buckle tongue and darkened edges on the closing straps.
+        x=.104*s
         catch=[]
-        for y,z,w in [(-.102,-.051,.005),(-.095,-.052,.012),(-.06,-.054,.012),
-                     (-.041,-.062,.012),(.007,-.067,.012),(.063,-.069,.013),
-                     (.087,-.062,.013),(.11,-.033,.013),(.114,.018,.013),(.101,.044,.012)]:
-            catch.append([base(x+dx*w,y,z) for dx in [-1,0,1]])
-        p.seam(catch,'4e2918',BAG,HIDE,closed=False,reverse=True)
-        for k in [0,-1]:p.tube([r[k] for r in catch],.0014,thread,BAG,HIDE,5)
-        for y in [.028,.047,-.075]:
-            p.bead(base(x,y,-.069),(.004,.004,.0024),brass,BAG,METAL,10,5)
-        buckle=[base(x+dx*.016,-.046+dy*.013,-.072) for dx,dy in [(1,1),(1,-1),(-1,-1),(-1,1),(1,1)]]
-        p.tube(buckle,.0028,brass,BAG,METAL,7)
-        p.tube([base(x,-.034,-.074),base(x,-.058,-.074)],.0024,brass,BAG,METAL,7)
-        p.tube([base(x,.066,-.071),base(x,.075,-.069)],.0025,brass,BAG,METAL,6)
+        for y,z,w in [(-.11,-.06,.004),(-.103,-.063,.014),(-.078,-.059,.014),(-.052,-.066,.014),
+                     (-.029,-.069,.014),(.015,-.07,.014),(.063,-.069,.015),
+                     (.087,-.064,.015),(.105,-.047,.015),(.114,-.023,.015),
+                     (.115,.023,.015),(.105,.048,.015),(.067,.061,.014)]:
+            catch.append([at(x+dx*w,y,z-.0028*(1.-dx*dx)) for dx in [-1,-.78,0,.78,1]])
+        p.seam(catch,'62371e',BAG,HIDE,closed=False,reverse=True)
+        for k in [0,-1]:p.tube([r[k] for r in catch],.00171,edge,BAG,HIDE,5)
+        for k in [1,-2]:p.tube([r[k] for r in catch],.00076,'b17647',BAG,HIDE,4)
+        for y in [.019,.045]:
+            p.bead(at(x,y,-.073),(.005,.005,.0033),brass,BAG,METAL,11,6)
+        for y in [-.028,-.088,-.099]:
+            p.bead(at(x,y,-.068),(.0023,.0021,.0017),edge,BAG,HIDE,9,4)
+        buckle=[at(x+dx*.019,-.062+dy*.018,-.073) for dx,dy in [(1,.72),(1,-.72),(.72,-1),
+             (-.72,-1),(-1,-.72),(-1,.72),(-.72,1),(.72,1),(1,.72)]]
+        p.tube(buckle,.00354,brass,BAG,METAL,9)
+        p.tube([at(x,-.043,-.079),at(x,-.082,-.074)],.0033,brass,BAG,METAL,8)
+        x=.117*s
+        ring=[at(x+.026*sin(j*tau/24),.118+.014*cos(j*tau/24),.006) for j in range(25)]
+        p.tube(ring,.0037,brass,BAG,METAL,8,cap=False)
 
 
 def basket(p,cloth):

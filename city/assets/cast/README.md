@@ -7,7 +7,7 @@ The artist scripts fit faces and hands from the [CC0 MakeHuman core](https://www
 * [Poly Wool Herringbone](https://polyhaven.com/a/poly_wool_herringbone) and [Rough Linen](https://polyhaven.com/a/rough_linen) by colormass and Rico Cilliers
 * [Brown Leather](https://polyhaven.com/a/brown_leather) and [Fabric Leather 02](https://polyhaven.com/a/fabric_leather_02) by Rob Tuytel
 
-Repack those materials with [textiles.sh](../../scripts/art/textiles.sh) and [leather.sh](../../scripts/art/leather.sh). The coat and satchel are generated from the patterns in the art scripts. The horse and harness are separate models.
+Repack those materials with [textiles.sh](../../scripts/art/textiles.sh) and [leather.sh](../../scripts/art/leather.sh). The first script also packs the separate face and hand regions of the MakeHuman skins into matching texture atlases. The coat and satchel are generated from the patterns in the art scripts. The horse and harness are separate models.
 
 ## Costume references
 
@@ -16,6 +16,8 @@ The checked cloth and sleeves in [dress.py](../../scripts/art/dress.py) draw on 
 The Met’s [silk bonnet](https://www.metmuseum.org/art/collection/search/104217), [gathered cotton dress](https://www.metmuseum.org/art/collection/search/108095) and [American frock coat](https://www.metmuseum.org/art/collection/search/84364), all dated to about 1840, helped with the construction of the clothes. These are visual references. The game uses original geometry and textile patterns.
 
 The hatless church visitors in [barber.py](../../scripts/art/barber.py) wear styles suggested by two Danish portraits at SMK. C.A. Jensen’s [C.W. Eckersberg (1832)](https://open.smk.dk/artwork/image/KMS1762) informed the elder’s swept silver hair and high collar. Christen Købke’s [Wilhelm Marstrand (1836)](https://open.smk.dk/artwork/image/KMS1348) informed the student’s dark forelock and neckcloth.
+
+The young walker’s stance and short wrapped neckcloth also draw on the Købke portrait and Constantin Hansen’s [Et selskab af danske kunstnere i Rom (1837)](https://open.smk.dk/artwork/image/KMS3236). The Met’s [fur and silk hat from about 1835](https://www.metmuseum.org/art/collection/search/168293) informed the crown and bound brim. The satchel and its handling, including how he catches the shoulder strap, are interpretations.
 
 ## Riding ground
 
@@ -34,6 +36,8 @@ gltfpack -i "$CACHE/saddle.glb" -o assets/cast/saddle.glb -kn -kv -vpf -vtf -cc
 ## Expressions
 
 [expression.py](../../scripts/art/expression.py) fits four poses from the same [CC0 MakeHuman data](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units). The two closest detail levels keep the face on a separate mesh so clothing colours share the facial geometry. The game animates blinking, smiles, speech, brows and gaze. Mouth movements accompany gestures without matching specific words.
+
+At the two closest levels a joint chain for each bare finger follows the wearer’s grip. Hands respond to the reins, market baskets, conversation and the weight of the bag. The mounted figures use pre-shaped riding grips. Nearby walkers sometimes glance or nod to one another.
 
 ## Walking and running
 

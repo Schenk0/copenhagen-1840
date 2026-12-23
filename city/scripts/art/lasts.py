@@ -116,16 +116,21 @@ def trousers(p,colour,high=False,loose=False):
                     t=(y-h-tilt*k-arch*(1-l*direction)+.012*sin(h*28+s))*sharp
                     if abs(t)>2.7:continue
                     pleat+=amp*(1-2*t*t)*exp(-t*t)*step(-.4,.74,l*direction)
-                pleat*=.772
-                pleat+=.0027*cos(theta*5-y*11)+.0018*sin(theta*9+4*y)
+                pleat*=.629 if loose else .394
+                pleat+=.0021*cos(theta*5-y*11)+.00134*sin(theta*9+4*y)
                 if y<.622:
                     q=y+.007*sin(theta+9*y)+s*.007
                     crease=(pinches if l<0 else brush)(.086*k,q)
-                    pleat+=crease*step(-.04,.662,abs(l))
+                    pleat+=crease*step(-.04,.662,abs(l))*(.942 if loose else .733)
                     side=step(.867,.448,abs(l))
                     pleat+=side*(.0034*sin(3*theta+17*y+s)+.0027*cos(6*theta-11*y))
-                    pleat+=.0041*sin(theta*4+y*7)*step(.58,.368,y)
-                    pleat-=.0058*exp(-((y-.155-.025*k)/.021)**2)*side
+                    pleat+=.0029*sin(theta*4+y*7)*step(.58,.368,y)
+                    pleat-=.0041*exp(-((y-.155-.025*k)/.021)**2)*side
+                    # A shallow channel of cloth falls from the pressed
+                    # side seam, meeting the shoe just behind the ankle.
+                    arc=step(.61,.491,y)*step(.143,.231,y)
+                    fold=theta-(2.112+.083*s+.46*(y-.291))
+                    pleat+=arc*(.0038*exp(-(fold/.35)**2)-.0047*exp(-((fold-.25)/.17)**2))
                 ease=(1+.13*step(.81,.324,y)) if loose else 1.
                 dy=step(.169,.092,y)*(.044*max(l,0)**3-.009+.005*k*s-.0032*sin(3*theta+1.6*s))
                 X=cx+(a*ease+pleat)*k

@@ -8,6 +8,7 @@ import type {YardWork} from '../wing'
 import {gilding,iron,lime} from '../holmen/stonework'
 import {slope,type Front} from './fronts'
 import type {House} from './houses'
+import {rose,guards} from './devices'
 import {Lettering} from './lettering'
 import {lights} from './street'
 
@@ -68,7 +69,7 @@ export function fittings(work:YardWork){
       const floor=Math.min(.936,base*.689)
       set('knocker',x-.291,floor+1.106,-.113,0,1.143)
       if(h.lot%3!==0&&h.lot!==13)set('oil',jamb,course-.16,.073,0,.874)
-      if(h.lot!==12){
+      if(![12,17,21,24].includes(h.lot)){
         raised(work.body.wood,join,f,x,course-.083,.17,.587,.247,.089,.023)
         paint.letters('Nº '+h.lot,f,x,course-.093,.266,.52,.217,0xf2dda6)
       }
@@ -77,6 +78,21 @@ export function fittings(work:YardWork){
     if(cells?.length){
       const x=(at(cells[0])+at(cells[cells.length-1]))*.5
       blind(work,linen,f,x,course-.22,Math.min(w-.358,bay*cells.length-.235),tint,h.lot)
+    }
+    if(h.lot===17){
+      rose(work,f,at(3),course-.013,.17,true)
+      paint.board('VÆRTSHUUS',f,at(0),1.607,1.933,.311,true)
+      set('lantern',at(0)-1.174,1.39,.182,.774,.853)
+    }
+    if(h.lot===18)paint.board('ØL  •  VIIN',f,at(4),1.599,1.568,.292)
+    if(h.lot===21)rose(work,f,at(3),course-.014,.175)
+    if(h.lot===22&&h.portal)guards(work,f,h.portal.x,h.portal.w)
+    if(h.lot===23){
+      paint.board('J. K. MØLLER  •  VÆRTSHUUS',f,at(0)-.216,1.668,2.455,.291,true)
+      set('oil',at(0)-1.564,1.647,.189,.177,.66)
+    }
+    if(h.lot===24){
+      paint.board('R. HOLM  •  SEILMAGER',f,w*.775,course+.044,5.076,.496,true)
     }
     if(h.lot===11){
       paint.board('P. RASMUSSEN   •   SKOEMAGER',f,w*.491,course+.047,w*.772,.603)

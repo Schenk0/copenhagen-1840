@@ -15,13 +15,13 @@ def sleeves(p,colour,kind,style='coat'):
     for s in sides:
         # Set the sleeve cap below the slope of the shoulder. The upper arm
         # hangs back slightly, with extra cloth on the outside of the elbow.
-        layers=[(.859,.253,.046,.039,.043),(.872,.253,.042,.044,.048),
-               (.903,.253,.035,.046,.05),(.989,.249,.007,.052,.059),
-               (1.072,.243,-.018,.056,.065),(1.135,.233,-.03,.055,.064),
-               (1.203,.22,-.019,.051,.059),(1.279,.207,-.011,.055,.066),
-               (1.352,.194,-.006,.062,.074),(1.401,.182,-.006,.062,.079),
-               (1.433,.174,-.005,.047,.068),(1.452,.165,-.005,.026,.041),
-               (1.459,.161,-.005,.01,.015)]
+        layers=[(.859,.253,.046,.038,.043),(.872,.253,.042,.041,.046),
+               (.903,.253,.035,.044,.048),(.989,.249,.007,.049,.054),
+               (1.072,.243,-.018,.053,.062),(1.135,.233,-.03,.052,.061),
+               (1.203,.22,-.019,.049,.054),(1.279,.207,-.011,.054,.062),
+               (1.352,.194,-.006,.061,.071),(1.399,.182,-.006,.064,.076),
+               (1.432,.174,-.005,.047,.064),(1.448,.165,-.005,.029,.048),
+               (1.456,.161,-.005,.012,.019)]
         forearm=wrinkles([
             (-.07,.942,.055,.997,.008,.019,-.009),
             (.073,1.008,-.041,1.062,.009,.014,.006),
@@ -36,8 +36,8 @@ def sleeves(p,colour,kind,style='coat'):
             (-.032,1.293,.066,1.256,.008,.019,.008),
             (.022,1.309,.065,1.415,.007,.021,.005)])
         rows=[]
-        n=32 if p.coarse else 47
-        for y,cx,z,a,b in curve(layers,3 if p.coarse else 7):
+        n=32 if p.coarse else 52
+        for y,cx,z,a,b in curve(layers,3 if p.coarse else 9):
             if rolled and y<.995:continue
             row=[]
             for i in range(n):
@@ -68,6 +68,19 @@ def sleeves(p,colour,kind,style='coat'):
                 # taut, slightly buckled run to the cuff.
                 pleat+=.0049*sin(4*theta-8*y+s)*step(.85,.949,y)*step(1.251,1.059,y)
                 pleat+=.0052*cos(3*theta+.6*s)*step(1.189,1.26,y)*step(1.44,1.348,y)
+                if coat:
+                    # At rest broadcloth hangs quietly below the elbow and
+                    # gathers in the crook. Fine folds cross under the seam.
+                    gather=step(.992,1.103,y)*step(1.284,1.139,y)
+                    pleat*=.57+.26*gather
+                    top=y+.018*l+.0026*sin(3*theta+3.1)
+                    fold=top-.029*k*s
+                    pleat+=back*(.0047*exp(-((fold-1.128)/.016)**2)
+                              -.0059*exp(-((fold-1.147)/.014)**2)
+                              +.005*exp(-((fold-1.16)/.021)**2))
+                    pleat+=.0031*exp(-((k-.55)/.2)**2)*step(1.106,1.249,y)*step(1.439,1.391,y)
+                    gather=step(1.329,1.396,y)*step(1.451,1.406,y)
+                    pleat+=gather*(.0013*cos(18*theta+52*y)+.0023*sin(10*theta-21*y))
                 if not coat:
                     large=exp(-((y-1.304)/.12)**2)
                     pleat*=1.24
@@ -86,15 +99,18 @@ def sleeves(p,colour,kind,style='coat'):
                        (s*.25,1.005,0,.065,.067),(s*.25,1.027,-.006,.067,.071),
                        (s*.25,1.047,-.007,.065,.072)],colour,SLEEVE,kind,24)
         else:
-            p.ellipse([(s*.254,.845,.053,.036,.038),(s*.254,.847,.053,.038,.041),
-                       (s*.252,.886,.041,.039,.043)],linen,SLEEVE,COTTON,22)
+            p.ellipse([(s*.254,.842,.054,.036,.039),(s*.254,.845,.053,.038,.042),
+                       (s*.252,.896,.038,.039,.043)],linen,SLEEVE,COTTON,32)
             if coat:
-                p.ellipse([(s*.254,.86,.049,.043,.045),(s*.254,.863,.048,.045,.048),
-                           (s*.254,.886,.04,.046,.051),(s*.253,.919,.03,.052,.056),
-                           (s*.253,.923,.029,.049,.052)],colour,SLEEVE,kind,24)
+                # A turned edge and three low domed buttons on the vent.
+                p.ellipse([(s*.254,.86,.049,.041,.045),(s*.254,.863,.048,.044,.047),
+                           (s*.254,.886,.04,.045,.049),(s*.253,.919,.03,.049,.054),
+                           (s*.253,.923,.029,.048,.052)],colour,SLEEVE,kind,32)
+                p.tube([(s*.29,.861,.023),(s*.293,.879,.018),(s*.295,.921,.002)],
+                       .0014,piping,SLEEVE,kind,6)
                 for j in range(3):
-                    p.bead((s*(.291+.002*j),.874+.015*j,.018-.006*j),(.004,.0064,.006),
-                           '987343',SLEEVE,METAL,9,4)
+                    p.bead((s*(.29+.0016*j),.871+.017*j,.018-.007*j),(.0043,.0068,.0063),
+                           '836443',SLEEVE,METAL,11,5)
 
 
 def shape(y,profile):
@@ -128,16 +144,18 @@ def jacket(p,colour,style,stout=0):
     gold='9a7447' if not long else '725139'
     bottom=1.062 if long else .978
     stress=wrinkles([
-        (-.177,1.085,-.021,1.119,.008,.016,.006),
-        (.118,1.13,-.084,1.072,.007,.013,.012),
-        (-.06,1.141,-.182,1.197,.008,.017,-.008),
-        (.152,1.2,.012,1.13,.008,.016,-.012),
-        (.172,1.298,.062,1.154,.009,.023,-.009),
-        (-.17,1.27,-.052,1.112,.008,.02,-.017),
-        (-.01,1.262,-.143,1.395,.0048,.022,.013),
-        (.148,1.407,.053,1.277,.0054,.019,-.017),
-        (.197,1.352,.098,1.291,.007,.016,-.011),
-        (-.113,1.313,-.18,1.355,.008,.02,-.009)])
+        (-.187,1.098,-.047,1.114,.012,.017,.007),
+        (-.118,1.108,.031,1.087,.006,.009,-.006),
+        (.166,1.096,.013,1.113,.009,.011,-.008),
+        (.174,1.141,.089,1.095,.008,.01,.009),
+        (.19,1.188,.044,1.103,.01,.019,-.009),
+        (.193,1.263,.084,1.144,.012,.016,-.007),
+        (.184,1.335,.078,1.195,.021,.013,-.009),
+        (-.167,1.279,-.067,1.131,.011,.017,-.008),
+        (-.187,1.34,-.099,1.209,.011,.015,.008),
+        (-.024,1.295,-.143,1.393,.014,.026,.005),
+        (.134,1.4,.046,1.316,.007,.024,-.006),
+        (-.124,1.33,-.176,1.362,.008,.013,-.008)])
     def surface(y,t):
         a,b,z=chest_shape(y,stout)
         k,l=sin(t),cos(t)
@@ -151,23 +169,25 @@ def jacket(p,colour,style,stout=0):
         back=step(.02,-.64,l)
         # Diagonal tension ridges flank the tapered side-back seam of each
         # panel, continuing into a pair of shoulder blades and the armhole.
-        seam=.289+.548*step(1.074,1.386,y)-.237*step(1.396,1.48,y)
+        seam=panel(y)
         side=abs(k)-seam
-        pull=.65*step(1.069,1.258,y)+.35*step(1.191,1.407,y)
-        pull*=step(1.477,1.413,y)
-        flare=exp(-((y-1.296-.122*abs(k)+.012*k)/.087)**2)
-        depth=back*(.0087*flare*exp(-((abs(k)-.49)/.29)**2)
-           +.011*pull*exp(-((side+.143)/.141)**2)
-           -.0088*pull*exp(-((side-.055)/.119)**2)
-           +.0056*pull*exp(-((side-.23)/.17)**2)
-           -.004*exp(-(side/.043)**2)-.0037*exp(-(k/.038)**2))
-        depth+=back*(.0028*sin(12*k+3*y)+.0021*sin(21*k-6*y))*step(1.08,1.26,y)
-        w+=depth+stress(k*a,y)*back*1.17
+        pull=step(1.073,1.326,y)*step(1.477,1.413,y)
+        blade=exp(-((y-1.314-.059*abs(k)+.012*k)/.091)**2)
+        depth=back*(.009*blade*exp(-((abs(k)-.509)/.231)**2)
+           +.0047*pull*exp(-((side+.149)/.126)**2)
+           -.005*pull*exp(-((side-.055)/.119)**2)
+           +.0023*exp(-((side-.062)/.036)**2)
+           -.0044*exp(-(side/.033)**2)-.0037*exp(-(k/.024)**2))
+        depth+=back*(.0028*sin(12*k+3*y)+.0018*sin(21*k-6*y))*step(1.08,1.26,y)
+        w=w*.748+depth+stress(k*a,y)*back
         return ((a+w)*k,y,z+(b+w)*l)
-    n=48 if p.coarse else 108
+    def panel(y):
+        return .365+.344*step(1.053,1.432,y)-.121*step(1.369,1.423,y)-.294*step(1.401,1.49,y)
+    n=48 if p.coarse else 132
     rows=[]
-    for j in range(61):
-        y=lerp(bottom,1.504,j/60)
+    count=38 if p.coarse else 79
+    for j in range(count+1):
+        y=lerp(bottom,1.504,j/count)
         row=[]
         for i in range(n):
             x,h,z=surface(y,i*tau/n)
@@ -178,12 +198,12 @@ def jacket(p,colour,style,stout=0):
     for s in sides:
         line=[]
         for y in [lerp(bottom,1.484,j/31) for j in range(32)]:
-            k=.289+.548*step(1.074,1.386,y)-.237*step(1.396,1.48,y)
+            k=panel(y)
             t=pi-math.asin(k)
             x,_,z=surface(y,s*t)
-            line.append((x,y,z-.0027))
-        p.tube(line,.00112,dark,TORSO,kind,5)
-    p.tube([surface(r[0][1],pi) for r in rows],.00142,dark,TORSO,kind,5)
+            line.append((x,y,z-.0022))
+        p.tube(line,.00143,tint(dark,.83),TORSO,kind,5)
+    p.tube([surface(r[0][1],pi) for r in rows],.00157,tint(dark,.82),TORSO,kind,5)
     p.tube(rows[0]+rows[0][:1],.0027,dark,TORSO,kind,6,cap=False)
     def front(x,y,extra):
         a,b,z=chest_shape(y,stout)
@@ -205,8 +225,23 @@ def jacket(p,colour,style,stout=0):
         # A visible V of the waistcoat, linen and cravat inside the lapels.
         facing([(-.006,1.222,.006,.014),(-.044,1.278,.037,.014),(-.069,1.322,.066,.013),(-.084,1.362,.079,.014),(-.105,1.428,.09,.012),
             (-.086,1.464,.071,.011),(-.046,1.483,.046,.011)],'957651',PRINT+VEST)
-    facing([(-.005,1.34,.005,.018),(-.051,1.414,.043,.02),(-.071,1.473,.071,.021),
-            (-.057,1.493,.061,.012)],pale,COTTON)
+    # A single shirt front gathers into the buttoned placket. Let
+    # the pleats disappear under the fall of the silk.
+    shirt=[]
+    for y,left,right,depth in curve([(1.34,-.005,.005,.018),(1.414,-.051,.043,.02),
+                 (1.473,-.071,.071,.021),(1.493,-.057,.061,.012)],7):
+        row=[]
+        width=right-left
+        for i in range(41):
+            x=lerp(left,right,i/40)
+            crease=step(.009,.014,abs(x))*step(.045,.034,abs(x))
+            fold=.00146*sin(441*x+.39*sin(y*61))*crease*step(.024,.057,width)
+            fold+=.0026*step(.009,.006,abs(x))
+            row.append(front(x,y,depth+.0037*sin(pi*i/40)+fold))
+        shirt.append(row)
+    p.seam(shirt,pale,TORSO,COTTON,closed=False)
+    for y in [1.385,1.423]:
+        button(p,*front(.001,y,.027),'d4c196',.0048)
     for s in sides:
         if vest:
             edges=[(.009,1.308,.028,.022),(.02,1.348,.054,.018),
@@ -224,86 +259,149 @@ def jacket(p,colour,style,stout=0):
     fold=[front(-(.004 if vest else .058),bottom+.03*i,.0041) for i in range(7 if not vest else 11)]
     p.tube(fold,.0024,dark,TORSO,kind,5)
     if long:
-        p.ellipse([(0,1.051,-.006,.165+stout*.022,.126+stout*.027),
-                   (0,1.053,-.006,.169+stout*.022,.129+stout*.027),
-                   (0,1.056,-.006,.168+stout*.022,.129+stout*.027),
-                   (0,1.07,-.006,.165+stout*.022,.126+stout*.027),
-                   (0,1.073,-.006,.166+stout*.022,.127+stout*.027),
-                   (0,1.075,-.006,.159+stout*.022,.121+stout*.027)],colour,TORSO,kind,64,cap=False)
+        # The brass-edged covered buttons sit where the side backs meet the inverted box pleats.
+        waist=[[surface(y,tau*i/n) for i in range(n)] for y in (1.054,1.059,1.066)]
+        p.seam(waist,colour,TORSO,kind)
         for s in sides:
-            button(p,.046*s,1.061,-.133-.026*stout,'63503a',.0126,sign=-1)
+            x,y,z=surface(1.059,pi-s*.373)
+            button(p,x,y,z-.009,'8c6e46',.0158,sign=-1)
+            p.bead((x,y,z-.014),(.0119,.0119,.0047),tint(dark,.981),TORSO,kind,13,6)
         tails(p,colour,dark,open_back,stout)
 
 
 def tails(p,c,dark,cutaway,stout):
     # The box pleats open either side of the vent. The narrow centre panel
     # stays still while the outer panels gather into long, asymmetric flutes.
-    base=.551 if cutaway else .578
-    scale=curve([(.545,.234,.188,-.029),(.717,.227,.18,-.024),
-               (.84,.214,.167,-.017),(.933,.201,.154,-.009),
-               (1.,.181,.14,-.005),(1.076,.155,.115,-.007)],4)
+    base=.551 if cutaway else .554
+    scale=curve([(.545,.239,.199,-.023),(.717,.229,.181,-.024),
+               (.84,.213,.162,-.015),(.933,.201,.151,-.009),
+               (1.,.181,.14,-.005),(1.063,.16,.12,-.007)],4)
     for s in sides:
         rows=[]
-        n=32 if p.coarse else 71
-        for j in range(32):
-            f=j/31
-            y=lerp(base,1.075,f)
+        n=32 if p.coarse else 94
+        count=24 if p.coarse else 41
+        shades=[]
+        for j in range(count+1):
+            f=j/count
+            y=lerp(base,1.065,f)
             a,b,z=shape(y,scale)
             a+=.021*stout*f
             b+=.026*stout*f
             z+=.011*stout*f
-            opening=1.31*step(1.062,1.001,y) if cutaway else .293*step(.975,.578,y)
+            opening=1.31*step(1.062,1.001,y) if cutaway else .278*step(.978,.566,y)
             ring=[]
-            pleat=.294+.039*(1-f)+.016*s*sin(f*4)
+            pleat=.373+.033*(1-f)+.017*s*sin(f*3.1)
             for i in range(n+1):
                 t=lerp(opening-.036,pi+.035-.081*(1-f)**2,i/n)
                 arc=pi-t
-                angle=arc+.041*sin(t*4+f*3)+.019*cos(t*7-f*2.35+s)
-                w=(.013*cos(13.45*angle+.21*s)+.007*cos(6.48*t-.92*f)
-                   +.0076*sin(angle*18.6+f*1.67+s))*(.12+.87*step(.21,1.82,t))
+                angle=arc+.039*sin(t*4+f*3)+.025*cos(t*7-f*2.35+s)
+                w=(.012*cos(12.1*angle+.21*s)+.006*cos(6.48*t-.92*f)
+                   +.0047*sin(angle*18.6+f*1.67+s))*(.12+.87*step(.21,1.82,t))
                 w*=step(pleat,pleat+.37,arc)
-                w-=.023*exp(-((arc-pleat)/.074)**2)
-                w+=.018*exp(-((arc-pleat-.114)/.103)**2)
-                w+=.0052*cos(arc*12.+f)*step(pleat+.11,pleat-.04,arc)
-                w*=step(1.,.792,f)*(.71+.31*(1-f))
-                dy=(.0049*sin(6.6*t+s)+.011*cos(t)+.0032*cos(12*t))*(1-f)**1.62
+                w-=.031*exp(-((arc-pleat)/.068)**2)
+                w+=.022*exp(-((arc-pleat-.119)/.107)**2)
+                w+=.0047*cos(arc*11.+f)*step(pleat+.11,pleat-.04,arc)
+                # Fullness gathers just beneath the pleats and flattens
+                # farther down the front, where wool presses on the thigh.
+                w+=.0058*sin(arc*27.4+1.66*f+s)*step(.614,.91,f)*step(.004,.4,arc)
+                w*=step(1.,.83,f)*(.71+.31*(1-f))
+                dy=(.0051*sin(6.6*t+s)+.009*cos(t)+.0032*cos(12*t))*(1-f)**1.62
                 ring.append(((a+w)*s*sin(t),y+dy,z+(b+w)*cos(t)))
+                shades.append(1.-.142*exp(-((arc-pleat)/.093)**2))
             rows.append(ring)
-        p.seam(rows,c,TAIL,WOOL+COAT,closed=False,reverse=s<0)
+        p.seam(rows,c,TAIL,WOOL+COAT,closed=False,reverse=s<0,shades=shades)
         for i in [0,n]:
             p.tube([row[i] for row in rows],.0021,dark,TAIL,WOOL+COAT,6)
         p.tube(rows[0],.0024,dark,TAIL,WOOL+COAT,5)
 
 
 def collar(p,colour,cravat,formal=True):
-    # Gathered shirting and turnover collar behind a wrapped neck-stock.
-    p.ellipse([(0,1.432,.004,.092,.078),(0,1.467,.002,.083,.073),
-               (0,1.491,.003,.075,.073),(0,1.541,.008,.074,.07),
-               (0,1.547,.008,.07,.068)],'f6edce',NECK,COTTON,32)
+    # A folded linen band rises above the stock into two standing points.
+    # The front of the wrap tucks under a loose hand-tied fall.
+    linen='f4ead4'
+    silk=SILK+ACCENT
     rows=[]
-    for j in range(10):
+    for i in range(10):
         row=[]
-        for i in range(44):
-            t=tau*i/44
-            v=j/9
-            y=1.441+.086*v+.009*sin(t-.121)*v
-            depth=.0034*sin(t*1.83+y*186)+.0023*cos(t*5.31-y*104)
-            row.append(((.082+depth)*sin(t),y,(.085+depth)*cos(t)+.008))
+        q=i/9
+        side=.031+.286*q
+        for j in range(49):
+            t=lerp(side,tau-side,j/48)
+            edge=step(.49,.973,cos(t))
+            point=step(.692,.948,cos(t))
+            depth=q*q*(.009+.009*edge)
+            y=1.482+q*(.047+.002*sin(3*t-.91)+.007*point)
+            row.append(((.061+depth)*sin(t),y,.006+(.069+depth)*cos(t)))
         rows.append(row)
-    p.seam(rows,cravat,NECK,WOOL+ACCENT)
+    p.seam(rows,linen,NECK,COTTON,closed=False)
+    p.tube(rows[-1],.00113,linen,NECK,COTTON,5,cap=False)
+
+    layers=[]
+    n=48 if p.coarse else 76
+    for j in range(26):
+        v=j/25
+        row=[]
+        for i in range(n):
+            t=tau*i/n
+            side=sin(t)
+            front=step(-.39,.964,cos(t))
+            cross=sin(t+.17)
+            y=1.459+.071*v-front*(.028-.016*v)+.009*cross*(1.-v*.77)
+            fold=.0047*sin(v*13-.74*cos(t)+2.4*side)+.0023*cos(24*v+3.*side-1.)
+            swell=(.0076*sin(pi*v)+fold)*(.57+.43*front)
+            width=.074+swell-.004*v
+            depth=.074+swell+.043*front*(1-v)**1.37+.007*front
+            row.append((width*side,y,.009+depth*cos(t)))
+        layers.append(row)
+    p.seam(layers,cravat,NECK,silk)
+    p.tube(layers[-1]+layers[-1][:1],.0017,tint(rgb(cravat),.92),NECK,silk,5,cap=False)
+
     for s in sides:
-        points=[(s*x,y,z) for x,y,z in [(.008,1.512,.086),(.045,1.533,.076),(.071,1.522,.046),
-                      (.048,1.493,.099),(.028,1.51,.091)]]
-        p.mesh(points,[(0,1,4),(1,3,4),(1,2,3)],'fff1d2',NECK,COTTON,reverse=s>0)
-        # Two pressed loops with the edges turned back into the knot.
+        # The two ends are caught in the knot and disappear under the
+        # lapels. One lies a little higher and overlaps the shirt front.
+        ends=[]
+        for j in range(13):
+            t=j/12
+            row=[]
+            for i in range(-5,6):
+                u=i/5
+                x=.007+.029*t+.016*u*(1+.35*t)
+                y=1.466-(.047-.004*s)*t-.008*u-.004*t*t*cos(2.1*u+.3)
+                z=.11-.002*s-.006*t+.026*t*t+.0032*sin(4*u-.983*t+s)
+                row.append((s*x,y,z))
+            ends.append(row)
+        p.seam(ends,cravat,SCARF,silk,closed=False,reverse=s<0)
+        # Trace both sides of each flattened loop. The open ends turn
+        # back behind the folded edge and into the darker waist of the knot.
         bands=[]
-        for i in range(9):
-            t=i/8
-            x=(.004+.052*t)*s
-            h=1.462+.003*s+.009*t*s
-            z=.135-.018*t*t
-            bands.append([(x,h+(.011+.012*t)*sin(j*tau/14),z+(.006+.004*t)*cos(j*tau/14)+.0023*cos(j*1.1+t*2.1)) for j in range(14)])
-        p.seam(bands,cravat,SCARF,WOOL+ACCENT,cap=True,reverse=s>0)
+        for j in range(17):
+            t=j/16
+            row=[]
+            for i in range(20):
+                a=tau*i/20
+                w=sin(a)
+                v=cos(a)
+                x=.007+(.042-.002*s)*t-.005*w*t+.002*v
+                y=1.464+.002*s+(.012+.009*t)*w+.005*t*s+.002*v-.004*t*t
+                depth=.0073-.0062*t**4+.0062*sin(pi*t)
+                z=.125-.012*t*t+v*depth+.0041*cos(4*a+2.3*t-s)
+                row.append((x*s,y,z))
+            bands.append(row)
+        p.seam(bands,cravat,SCARF,silk,reverse=s>0)
+        p.tube(bands[-1]+bands[-1][:1],.00132,cravat,SCARF,silk,5,cap=False)
+    # The crossing passes across the front of the knot diagonally.
+    rows=[]
+    for j in range(13):
+        v=j/12
+        row=[]
+        for i in range(22):
+            a=tau*i/22
+            x=.002-.007*v+(.013+.004*sin(pi*v))*sin(a)
+            y=1.445+.038*v+.003*sin(a)+.002*cos(3*a+v*4.)
+            z=.126-.005*v+(.014+.003*sin(pi*v))*cos(a)+.0024*sin(4*a+v*2.)
+            row.append((x,y,z))
+        rows.append(row)
+    p.seam(rows,cravat,SCARF,silk,cap=True)
     if formal:
         # A turnover collar fitted to the neck and swept forward into
         # the notch of the lapel. Deep indigo wool shows over the stock.
@@ -326,5 +424,3 @@ def collar(p,colour,cravat,formal=True):
             p.tube(row,.00247,tint(rgb(colour),.78),TORSO,WOOL+COAT,5)
         for i in [0,-1]:
             p.tube([row[i] for row in rows],.0028,colour,TORSO,WOOL+COAT,6)
-    p.ellipse([(0,1.442,.135,.012,.009),(.002,1.447,.136,.017,.015),(.003,1.469,.138,.016,.013),
-            (-.002,1.477,.135,.021,.011),(-.003,1.481,.133,.012,.009)],cravat,SCARF,WOOL+ACCENT,14)

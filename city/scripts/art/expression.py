@@ -161,16 +161,23 @@ def split_face(actor,pattern):
     face.data=actor.data.copy()
     face.name=face.data.name=actor.name.replace('person','expression')
     bpy.context.scene.collection.objects.link(face)
+    hair=[]
     for item in (actor,face):
         mesh=item.data
         bm=bmesh.new()
         bm.from_mesh(mesh)
         remove=moving if item==actor else ~moving
+        # Removing the expression vertices changes the indices on both
+        # meshes. Keep the fine strands identifiable for the next level.
+        bm.verts.ensure_lookup_table()
+        strands=[bm.verts[i] for i in pattern.flyaways if not remove[i]]
         bmesh.ops.delete(bm,geom=[v for v in bm.verts if remove[v.index]],context='VERTS')
+        bm.verts.index_update()
+        hair.append([v.index for v in strands if v.is_valid])
         bm.to_mesh(mesh)
         bm.free()
         mesh.update()
-    return face
+    return face,hair
 
 
 def combine(item):

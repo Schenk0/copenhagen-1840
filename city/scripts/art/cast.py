@@ -16,7 +16,7 @@ from habit import outfit
 
 # Coat cut, wool, legs, neck cloth, girth, hat and boots.
 men=[
-    ('frock','263849','887862','e4d7b8',.09,'silk',False),
+    ('frock','273c48','aa9472','432b29',.066,'silk',False),
     ('vest','714330','443b31','73452c',.48,'flat',True),
     ('frock','443b34','393533','272220',.1,'stove',False),
     ('vest','6e634c','534635','593629',.91,'knit',False),
@@ -46,7 +46,7 @@ def fit(cache,which,coarse=False):
     p=Pattern(8184+which*23,coarse)
     sitter=Sitter(cache,p,which)
     sitter.face()
-    sitter.hands(which in (7,11),20<=which<=22)
+    sitter.hands(20<=which<=22)
     if which in (23,24):
         elder=which==23
         colour='242423' if elder else '40332f'
@@ -110,10 +110,10 @@ def main():
             proxy=fit(Path(directory),i,True).object('proxy',3)
             reduce(proxy,1850,full.name+'_far')
             bpy.data.objects.remove(proxy,do_unlink=True)
-        face=split_face(full,pattern)
+        face,(locks,lashes)=split_face(full,pattern)
         if lod:
-            reduce(full,20400,full.name+'_close')
-            combine(reduce(face,5700,face.name+'_close'))
+            reduce(full,20400,full.name+'_close',locks)
+            combine(reduce(face,5700,face.name+'_close',lashes))
         combine(face)
         print('Finished',i,len(pattern.pos),round(time.time()-start,2),'seconds',flush=True)
     export(dest)

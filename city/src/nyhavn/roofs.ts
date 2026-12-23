@@ -1,5 +1,7 @@
 import {along,dist,type P,type V,type Frame} from '../geometry'
-import {sash,sides} from '../mason'
+import {sash,sides,shifted} from '../mason'
+import {pierced} from '../palace/masonry'
+import {gallery} from './loggia'
 import {rod} from '../moulding'
 import {pediment} from '../order'
 import {pitched} from '../pitched'
@@ -37,23 +39,50 @@ function hood({body,trim}:YardWork,f:Frame,x:number,h:number,n:number,id:number,
   glass(body.panes,lime,id,p(x-half,low,n),p(x-half,head,n),p(x+half,head,n),p(x+half,low,n),-1,true)
 }
 
-function tallGable(work:YardWork,f:Frame,w:number,d:House,id:number){
-  const {body}=work
-  const x=w*.5,half=w/d.bays*1.065,head=d.eave+2.344
-  const top=head+half*.631,p=f.pos
-  const front=along(f.point(0,.132),f.point(w,.132))
+// A wall dormer carries the house colour up to its own ridge. The
+// height of its cheeks determines where they meet the main roof.
+function tallGable(work:YardWork,h:Front,d:House){
+  const {body,trim}=work,{w,f,depth}=slope(h)
+  const x=w*.5,count=d.gableBays??2
+  const half=w/d.bays*(count*.5+.087),head=d.eave+2.344
+  const high=Math.min(d.rise-2.441,half*(count>2?.975:.631))
+  const top=head+high,p=f.pos,join=depth*.5
+  const front=shifted(f,x-half,.132)
+  const bays=Array.from({length:count},(_,i)=>({
+    x:(i+.5)*half*2/count,y:d.eave+.394,w:Math.min(1.11,half*1.247/count),h:1.576
+  }))
+  const b=body.get(d.family??'render')
+  pierced(b,front,half*2,d.paint,head,bays,d.eave)
+  for(const [i,o] of bays.entries())sash(body,trim,front,{...o,width:o.w,id:h.lot*27+i,frame:d.sash??cream})
   for(const s of sides){
     const u=x+s*half
-    body.stone.quad(d.paint,p(u,d.eave,.123),p(u,head,.123),p(u,head,-3.375),p(u,d.eave,-3.375))
-    body.roof.quad(d.roof,p(x,top,.26),p(x,top,-5.359),p(u,head,-5.359),p(u,head,.26),
-      (half+.149)/2.09,2.91)
+    b.quad(d.paint,p(u,d.eave,.123),p(u,head,.123),p(u,head,-join),p(u,d.eave,-join))
+    body.roof.quad(d.roof,p(x,top,.26),p(x,top,-join),p(u,head,-join),p(u,head,.26),
+      (half+.149)/2.09,join*.547)
     body.stone.box(lime,f,u,head-1.159,.176,.162,2.443,.243)
-    const a=x+s*half*.421
-    body.stone.box(d.paint,f,a,d.eave+1.115,-.069,1.158*half,2.506,.065)
-    sash(body,work.trim,front,{x:a,y:d.eave+.394,width:1.034,h:1.576,id:id+s,frame:cream})
+    if(count<=2)continue
+    for(const [v,y,r] of [[.167,.079,.119],[.199,.204,.062],[.231,.012,.05]]){
+      rod(body.stone,lime,p(u+s*.089,head+y,v),p(x,top+y,v),r,5)
+    }
   }
-  pediment(body,f,x,head,.234,half+.071,half*.631,lime)
-  rod(body.wood,d.roof,p(x,top,.257),p(x,top,-4.779),.093,7)
+  if(count<=2)pediment(body,f,x,head,.234,half+.071,high,lime)
+  else{
+    b.tri(d.paint,p(x-half,head,.131),p(x,top,.131),p(x+half,head,.131),[0,20.5],[1,21.5],[2,20.5])
+    const loft=count===3
+    if(loft){
+      sash(body,trim,shifted(f,0,.341),{x,width:1.051,y:head+.088,h:1.376,id:h.lot*37,frame:cream})
+      gallery(work,f,x,head+.031,1.298,.552)
+      const y=top-.842
+      body.wood.box(0x513627,f,x,y,.862,.164,.161,1.965)
+      rod(body.iron,iron,p(x,y+.471,.131),p(x,y+.037,1.311),.035)
+      rod(trim.iron,iron,p(x,y-.04,1.601),p(x,y-.349,1.601),.027)
+    }else{
+      for(const s of sides)sash(body,trim,shifted(f,0,.316),{
+        x:x+s*.741,width:.939,y:head+.274,h:1.097,id:h.lot*37+s,frame:cream
+      })
+    }
+  }
+  rod(body.wood,d.roof,p(x,top,.257),p(x,top,-join),.093,7)
 }
 
 export function roof(work:YardWork,h:Front,d:House){
@@ -90,8 +119,8 @@ export function roof(work:YardWork,h:Front,d:House){
       rod(body.iron,0x695d50,fw.pos(0,eave,.321),fw.pos(L,eave,.321),.078,7)
     }
     rod(body.wood,d.roof,sky(A,top),sky(B,top),.098,8)
-    if(attic==='gable')tallGable(work,f,w,d,h.lot*27)
-    if(attic==='pediment'||attic==='mansard')pediment(body,f,w*.5,eave,.296,w*.268,1.13,cream)
+    if(attic==='gable')tallGable(work,h,d)
+    if(attic==='pediment'||attic==='mansard'&&h.lot!==22)pediment(body,f,w*.5,eave,.296,w*.268,1.13,cream)
   }
   for(const [i,t] of (d.stacks??[.694]).entries()){
     const x=run*t,y=top-1.974
@@ -102,6 +131,12 @@ export function roof(work:YardWork,h:Front,d:House){
     body.stone.box(0x897262,ridge,x,high-.236,0,width+.087,.116,.881)
     body.stone.box(0x635345,ridge,x,high-.032,0,width+.143,.152,.929)
     body.iron.box(0x2a211e,ridge,x,high+.047,0,width*.784,.018,.726)
+  }
+  if(h.lot===22){
+    gallery(work,f,w*.5,eave+.194,2.168,.713)
+    for(const x of [.171,.5,.829]){
+      hood(work,f,w*x,eave+rise*.53,-1.47,162+x,false)
+    }
   }
   for(const [i,u] of (d.dormers??[]).entries()){
     hood(work,f,w*(1-u),eave,attic==='mansard'?-.067:-.574,h.lot*17+i,d.bays>3&&attic!=='mansard')

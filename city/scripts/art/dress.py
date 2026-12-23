@@ -91,6 +91,13 @@ def gathered(p,colour,kind,style):
          (1.433,.174,-.005,.047,.065),(1.449,.163,-.005,.027,.039),
          (1.456,.156,-.006,.01,.015)]
     tight=tint(rgb(colour),.78)
+    gathering=wrinkles([
+        (-.038,.917,.051,.886,.005,.009,.006),
+        (.057,.924,-.046,.957,.004,.011,-.008),
+        (-.052,.954,.054,.989,.005,.014,-.008),
+        (-.047,1.057,.059,1.091,.006,.013,.008),
+        (.058,1.058,-.053,1.106,.006,.016,-.006),
+        (-.056,1.135,.045,1.074,.008,.014,.013)])
     for s in sides:
         rows=[]
         uv=[]
@@ -115,6 +122,10 @@ def gathered(p,colour,kind,style):
                 fold=cap*(.0054*cos(8*t-4*y+s)+.0047*sin(14*t+y*6.13+s))
                 fold+=.0048*sin(15*t+3.6*y)*step(1.259,1.418,y)*step(1.454,1.421,y)
                 fold+=.0026*sin(6*t+12*y-s)
+                if y<1.149:
+                    flutter=gathering(k*.059,y+.002*s+.003*cos(9.*y+3*t))
+                    fold+=flutter*step(-.86,.513,l)
+                    fold+=.0023*sin(7*t+14.2*y)*step(1.09,.889,y)
                 r=fold+pleat
                 dy=(-.018*k-.004*l)*step(1.285,1.417,y)*step(1.457,1.433,y)
                 row.append(((cx+(a+r)*k)*s,y+dy,z+(b+r)*l))
@@ -129,10 +140,36 @@ def gathered(p,colour,kind,style):
                        (s*.25,1.01,0,.063,.064),(s*.25,1.034,-.006,.071,.074),
                        (s*.25,1.045,-.007,.064,.072)],colour,SLEEVE,kind,36,sub=2)
         else:
-            cuff='ede0c9' if style!='puff' else 'ae875f'
-            p.ellipse([(s*.254,.851,.053,.032,.035),(s*.254,.855,.053,.038,.042),
-                       (s*.253,.877,.044,.04,.045),(s*.253,.885,.041,.039,.043)],
-                       cuff,SLEEVE,PRINT if style=='puff' else COTTON,36)
+            cuff='e2d7bc' if style!='puff' else 'ae875f'
+            lining=PRINT if style=='puff' else COTTON
+            # A folded linen band at the wrist. The standing edge and a
+            # few small gathers below it pick up the light as she speaks.
+            band=[]
+            for h,w,d in [(.851,.034,.037),(.854,.039,.041),(.858,.04,.043),
+                          (.873,.041,.045),(.883,.041,.046),(.885,.039,.044)]:
+                row=[]
+                for j in range(48):
+                    t=tau*j/48
+                    ridge=.0018*sin(7.*t+h*51)+.0012*cos(11*t+.4*s)
+                    y=h+.0035*sin(t-.76*s)+.0016*cos(4*t)
+                    z=.052-.32*(h-.851)
+                    row.append((s*(.254+(w+ridge)*sin(t)),y,z+(d+ridge)*cos(t)))
+                band.append(row)
+            p.seam(band,cuff,SLEEVE,lining,reverse=s<0)
+            for k in (1,-2):
+                rolled_edge(p,band[k],tint(rgb(cuff),.884),SLEEVE,lining,.00131)
+            if style=='fitted':
+                lace=[]
+                for v in [0,.28,.59,.78,1.]:
+                    row=[]
+                    for j in range(88):
+                        t=tau*j/88
+                        r=.036+v*(.0047+.0026*sin(17*t)+.0021*cos(22*t))
+                        y=.855-v*(.012+.0024*sin(11*t))+.003*sin(t-.76*s)
+                        row.append((s*(.254+r*sin(t)),y,.054+(r+.002)*cos(t)))
+                    lace.append(row)
+                p.seam(lace,'eee2cf',SLEEVE,COTTON,reverse=s>0)
+                rolled_edge(p,lace[-1],'ece2cc',SLEEVE,COTTON,.00094)
             button(p,s*.269,.875,.091,'ba9157',.0053,SLEEVE)
 
 

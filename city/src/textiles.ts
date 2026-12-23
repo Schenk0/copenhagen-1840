@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { texture } from './surfaces'
+import palms from '../assets/cast/palms.webp'
 import heads from '../assets/cast/faces.webp'
 import irises from '../assets/cast/iris.webp'
 import wool from '../assets/cast/poly_wool_herringbone.webp'
@@ -17,10 +18,19 @@ export function textiles() {
   mat.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{
       iris:{value:texture(irises,true)},
+      palm:{value:texture(palms,true)},
       linen:{value:texture(linen)},
       hide:{value:texture(hide)},
     })
     shader.vertexShader='varying float textile; varying vec4 cut;\n'+shader.vertexShader
+      .replace('#include <shadowmap_vertex>',`
+        #include <shadowmap_vertex>
+        #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+          // The coarser shadow silhouette can cross the posed cloth and
+          // cheeks. Move the receiver just under half a sun-map texel.
+          vDirectionalShadowCoord[0]+=directionalShadowMatrix[0]*vec4(shadowWorldNormal*.013,0.);
+        #endif
+      `)
       .replace('#include <beginnormal_vertex>',`
         #include <beginnormal_vertex>
         if(floor(uv1.y*128./10.)==6.){
@@ -39,7 +49,7 @@ export function textiles() {
     shader.fragmentShader=`
       varying float textile;
       varying vec4 cut;
-      uniform sampler2D iris, linen, hide;
+      uniform sampler2D iris, linen, hide, palm;
       // Broken-up pores in the unposed face atlas. Fade out each scale
       // before it is small enough to sparkle as the head moves.
       vec3 grainAt(vec2 p){
@@ -102,46 +112,62 @@ export function textiles() {
           // Atlas coordinates follow the same landmarks on every face.
           vec2 tile=fract(st*vec2(4.,2.));
           vec2 f=vec2(tile.x-.651,abs(tile.y-.502));
+          float orbit=length((f-vec2(-.084,.051))*vec2(23.,29.));
+          float bloom=length((f-vec2(-.023,.086))*vec2(14.,21.));
           float cheek=length((f-vec2(-.008,.076))*vec2(13.,24.));
           float nose=length(f*vec2(19.,33.));
           float ear=length((f-vec2(-.073,.203))*vec2(13.,23.));
           float lip=length((f-vec2(.105,0.))*vec2(28.,24.));
           float red=exp(-cheek*cheek)+.76*exp(-nose*nose)+1.2*exp(-ear*ear);
-          float oil=exp(-lip*lip)+max(0.,1.-.81*nose);
+          float oil=1.043*exp(-lip*lip)+max(0.,1.-.81*nose);
+          float warmth=.52*exp(-bloom*bloom);
+          float shade=exp(-orbit*orbit);
           vec3 grain=grainAt(tile*vec2(567.,1046.)+.151*sin(tile.yx*642.));
-          vec3 spots=grainAt(tile*vec2(157.,323.)+.23*sin(tile.yx*113.));
+          vec3 spots=grainAt(tile*vec2(91.,173.)+.23*sin(tile.yx*113.));
+          vec3 tone=grainAt(tile*vec2(49.,85.)+.212*sin(tile.yx*66.));
           float specks=smoothstep(.332,.93,spots.z);
           float freckles=specks*red;
           dye=pow(dye,vec3(.784))*texture2D(map,st).rgb;
           dye*=vec3(.994,.972,.978)*(1.-.14*grain.z);
           if(st.x>.75&&st.y<.5)dye*=1.34;
-          dye*=1.+red*vec3(.054,-.129,-.115);
-          dye*=1.-freckles*vec3(.32,.44,.51);
-          roughnessValue=clamp(.596+.157*grain.z-.163*oil,.401,.752);
-          thread=grain.xy*.816;
+          // Blood beneath the cheeks glows in the thinner flesh.
+          dye*=1.+red*vec3(.037,-.167,-.121)+warmth*vec3(.044,-.121,-.086);
+          dye*=1.+shade*vec3(.021,.017,.103);
+          dye*=1.-warmth*tone.z*vec3(.122,.221,.208);
+          dye*=1.-freckles*vec3(.288,.461,.576);
+          roughnessValue=clamp(.576+.147*grain.z-.188*oil,.362,.741);
+          thread=grain.xy*1.14+spots.xy*.216;
           skin=1.;
         }else if(role==5.){
           dye*=1.+.034*fleck;
           roughnessValue=.649;
+          if(part>=19.){
+            vec3 grain=grainAt(st*vec2(2940.,1370.)+.19*sin(st.yx*617.));
+            vec3 skinTone=texture2D(palm,st).rgb;
+            dye=pow(dye,vec3(.764))*skinTone*vec3(.921,.878,.862);
+            if(st.x>.75&&st.y<.5)dye*=1.34;
+            roughnessValue=.619+.141*grain.z;
+            thread=grain.xy*.85;
+          }
           skin=1.;
         }else if(role==6.){
           vec3 colour=texture2D(iris,st).rgb;
           float grey=dot(colour,vec3(.219,.714,.067));
           vec3 tint=st.x<.5?vec3(.847,.939,.917):vec3(1.34,.957,.704);
-          vec3 ring=mix(tint*grey,colour,.38);
-          vec3 white=vec3(.956,.902,.859)*grey;
+          vec3 ring=mix(tint*grey,colour,.286)*1.291;
+          vec3 white=vec3(.976,.926,.867)*grey*1.019;
           dye=mix(.584+.416*dye,vec3(1.),.21)*mix(ring,white,smoothstep(.13,.41,grey));
           roughnessValue=.207;
         }else if(role==7.){
-          vec2 fibre=st*vec2(738.,2.8);
+          vec2 fibre=st*vec2(529.,3.7);
           float angle=6.28*fibre.x+.62*sin(fibre.y*8.6)+.27*sin(fibre.x*2.7);
           float comb=1.-smoothstep(.19,.52,fwidth(fibre.x));
           float strand=.68*sin(angle)+.35*sin(2.17*angle);
-          dye*=.89+.084*cos(fibre.x*.75)*comb+comb*.37*strand;
+          dye*=.961+.125*cos(fibre.x*.75)*comb+comb*.396*strand;
           dye*=.92+.19*fleck;
           nap=.86;
-          roughnessValue=.676+.056*strand*comb;
-          thread.x=.17*comb*strand;
+          roughnessValue=.711+.093*strand*comb;
+          thread.x=.26*comb*strand;
         }else if(role==3.){
           roughnessValue=.36;
           steel=.79;
@@ -159,7 +185,12 @@ export function textiles() {
           nap=1.;
           roughnessValue=.892-.066*felt+.024*fleck;
           dye*=clamp(.044+fibre.b*2.24+.104*fleck,.41,1.62);
-          dye*=1.+felt*.331*fleck;
+          dye*=1.+felt*.431*fleck;
+          if(felt>.5){
+            vec3 tufts=grainAt(st*vec2(589.,352.));
+            thread+=tufts.xy*1.72;
+            dye*=.924+.591*tufts.z;
+          }
           if(role==10.){
             // Blue warp, madder weft and two narrow pale checks, after
             // the 1840 hvergarn dress at the National Museum.
@@ -194,8 +225,8 @@ export function textiles() {
           }
           if(role==12.){
             nap=.704;
-            roughnessValue=.576+.047*fleck;
-            thread*=.412;
+            roughnessValue=.659+.097*fleck;
+            thread*=.678;
             dye*=.968+.15*lineAt(st.x*107.,.066);
           }
         }
@@ -221,6 +252,16 @@ export function textiles() {
         reflectedLight.indirectSpecular*=glint;
         reflectedLight.directDiffuse*=1.+.24*grazing*nap;
         reflectedLight.indirectDiffuse*=1.+.31*grazing*nap;
+        #if NUM_DIR_LIGHTS > 0
+          if(role==7.){
+            // A band of sunlight travels across the grain when a lock
+            // turns, strongest where it crosses the half-vector at right angles.
+            vec3 midway=normalize(normalize(vViewPosition)+directionalLights[0].direction);
+            float slope=dot(tbn[1],midway);
+            float ribbon=exp(-slope*slope*31.)*smoothstep(.13,.86,dot(normal,midway));
+            reflectedLight.directSpecular+=reflectedLight.directDiffuse*ribbon*vec3(.817,.863,.947);
+          }
+        #endif
         if(skin>0.){
           reflectedLight.indirectDiffuse*=vec3(1.132,1.105,1.073);
           reflectedLight.directSpecular*=.801;
@@ -228,10 +269,12 @@ export function textiles() {
         if(role==6.){
           // Small reflection high on the cornea where the street opens
           // to the sky. Scale it by the light reaching the eyes.
-          vec3 opening=normalize(normalize(vViewPosition)+vec3(.278,.461,.849));
-          float glimmer=pow(max(0.,dot(normal,opening)),416.);
+          vec3 eyeDir=normalize(vViewPosition);
+          vec3 opening=normalize(eyeDir+vec3(.218,.417,.91));
+          float sky=dot(reflect(-eyeDir,normal),viewMatrix[1].xyz);
+          float glimmer=pow(max(0.,dot(normal,opening)),192.)+.041*smoothstep(-.08,.67,sky);
           float light=dot(irradiance,vec3(.83));
-          reflectedLight.indirectSpecular+=glimmer*min(1.37,light)*vec3(.96,.979,1.);
+          reflectedLight.indirectSpecular+=glimmer*min(2.16,light*2.33)*vec3(.96,.979,1.);
         }
       `)
   }
