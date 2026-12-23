@@ -44,6 +44,8 @@ Choose **St. Nicolai Vagttaarn** to cross the old churchyard and enter the fire 
 
 Try **Rundetaarn** from **M**, enter under the crown, then turn left and follow the ramp. The [upper tower](src/trinity/REFERENCE.md) opens early in the game. In 1840 it admitted visitors at noon on Wednesdays and Saturdays. **Sneglegangen** starts midway up. Choose **Rundetaarn · Observatoriet** to go straight to the roof.
 
+Start at **Lærredsboderne** to pass the linen shops. Enter **Helliggeistes Kirke** from Amagertorv, then cross the yard to the burial chapel in the old hospital. The [churchyard notes](src/spirit/REFERENCE.md) describe the altar, organ, lunar dial and the earlier shape of the tower.
+
 At **Vor Frue Kirke**, walk through the west porch into the nave. Look up at the ceiling above the galleries, then find the kneeling angel beside the altar. **Vor Frue · Kirkeskibet** starts in the central aisle. The [church notes](src/latin/REFERENCE.md) explain the early plaster and marble statues and the decision to open the church.
 
 Cross Frue Plads to **Universitetet** and walk through either side of the main building. Find **Konsistoriegården**, the medieval house and the old brick walls. Leave through the Krystalgade passage or return to the square for **Metropolitanskolen**.

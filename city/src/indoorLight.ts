@@ -8,6 +8,8 @@ import courtSamples from '../assets/interiors/vestibule.bin'
 import pavilionSamples from '../assets/interiors/pavilions.bin'
 import stableSamples from '../assets/interiors/stables.bin'
 import towerSamples from '../assets/interiors/nikolaj.bin'
+import hospitalSamples from '../assets/interiors/hospital.bin'
+import spiritSamples from '../assets/interiors/spirit.bin'
 import chapelSamples from '../assets/interiors/kapel.bin'
 import petriSamples from '../assets/interiors/petri.bin'
 import churchSamples from '../assets/interiors/vorFrue.bin'
@@ -58,7 +60,9 @@ const petri=grid(petriSamples,volumes.petri)
 const chapel=grid(chapelSamples,volumes.kapel)
 const riding=grid(expand(stableSamples),volumes.stables)
 const tower=grid(expand(towerSamples),volumes.nikolaj)
-const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower]
+const hospital=grid(expand(hospitalSamples),volumes.hospital)
+const spirit=grid(expand(spiritSamples),volumes.spirit)
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital]
 export const roomUniforms={
   roomLight:{value:market.texture},roomFrame:{value:market.transform},
   probeOffset:{value:market.offset},roomType:{value:0}
@@ -119,7 +123,7 @@ export const interiorLight=`
     // The light church walls keep exchanging light beyond the six
     // calculated reflections. Preserve the warmth of the lower nave.
     if(roomType==${rooms.indexOf(tower)})return vec3(.009,.009,.01)+fill*vec3(1.34,1.412,1.484);
-    if(roomType==${rooms.indexOf(petri)}||roomType==${rooms.indexOf(chapel)})return vec3(.013,.012,.011)+fill*vec3(1.476,1.581,1.641);
+    if(roomType==${rooms.indexOf(petri)}||roomType==${rooms.indexOf(chapel)}||roomType==${rooms.indexOf(spirit)}||roomType==${rooms.indexOf(hospital)})return vec3(.013,.012,.011)+fill*vec3(1.476,1.581,1.641);
     if(roomType==${rooms.indexOf(church)})return vec3(.033,.029,.024)+fill*vec3(2.06,2.2,2.28);
     if(roomType==${rooms.indexOf(riding)}){
       float hall=smoothstep(61.2,63.,abs(q.x))*(1.-smoothstep(29.13,30.77,abs(q.y)));
@@ -178,7 +182,7 @@ export function metering(camera:T.PerspectiveCamera){
       const inside=1-clamp(Math.min(y-watch,loft-y)*.84,0,1)
       return 1+inside*clamp(.918*(.016+ambient/weight)**-.76-1,0,13.13)
     }
-    if(area===petri||area===chapel)return 1+clamp(.918*(.026+ambient/weight)**-.709-1,0,9.742)
+    if(area===petri||area===chapel||area===spirit||area===hospital)return 1+clamp(.918*(.026+ambient/weight)**-.709-1,0,9.742)
     if(area===church)return 1+shade*clamp(1.48*(.038+ambient/weight)**-.663-1,0,11.31)
     return 1+shade*clamp(.839*(.022+ambient/weight)**-.642-1,.018,8.781)
   }

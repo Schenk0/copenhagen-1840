@@ -1,3 +1,4 @@
+import {buildSpirit} from './spirit/build'
 import {collectLions} from './rosenborg/lions'
 import {collectPlants} from './rosenborg/plants'
 import { breeze } from './breeze'
@@ -122,6 +123,7 @@ function start(texture:T.Texture) {
   buildNyhavn(areas)
   buildRosenborg(areas)
   buildNikolaj(areas)
+  buildSpirit(areas)
   buildLatin(areas)
   scene.add(areas)
   fittings()

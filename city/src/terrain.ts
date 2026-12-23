@@ -1,3 +1,4 @@
+import {spiritLimes} from './spirit/plan'
 import {sward} from './rosenborg/sward'
 import {thicket} from './rosenborg/thicket'
 import {limes,parkPlot} from './rosenborg/walks'
@@ -84,11 +85,12 @@ export function terrain() {
   for(const {point:[x,z]} of bourseTrees){
     barrier([[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]])
   }
-  for(const {at:[x,z],scale} of limes){
+  const planted=[...limes,...spiritLimes]
+  for(const {at:[x,z],scale} of planted){
     const r=scale*.162
     barrier([[x-r,z],[x,z-r],[x+r,z],[x,z+r]])
   }
-  const trees=createTrees([...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees,...nikolajTrees],limes)
+  const trees=createTrees([...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees,...nikolajTrees],planted)
   g.add(trees.group)
   return {group:g,update(p:P){trees.update(p);updateGrass(p);updateShrubs(p)}}
 }
