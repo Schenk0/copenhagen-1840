@@ -350,10 +350,11 @@ function horizon(scene:T.Scene){
   return mesh
 }
 
-export function updateHouses(scene: T.Scene, pos: P,height:number) {
+export function updateHouses(scene: T.Scene, pos: P,height:number,reach:number) {
   walker.value.set(...pos)
-  if(height>8&&!panorama)panorama=horizon(scene)
-  if(panorama)panorama.visible=height>8
+  const visible=height>8||reach>0
+  if(visible&&!panorama)panorama=horizon(scene)
+  if(panorama)panorama.visible=visible
   nearbyWork(scene,pos)
   for (const block of blocks.values()) {
     const d = dist(block.center, pos)

@@ -180,7 +180,8 @@ export function harbourWalls(g:T.Group){
     for(let i=0;i<len;i+=48){
       const p=f.point(i,0)
       const detailed=Math.abs(p[0]-30)<254&&Math.abs(p[1]-32)<155||
-        p[0]>510&&p[0]<1030&&p[1]>-486&&p[1]<-130
+        p[0]>510&&p[0]<1030&&p[1]>-486&&p[1]<-130||
+        p[0]>598&&p[0]<841&&p[1]>73&&p[1]<333
       const next=Math.min(i+48,len),mid=(i+next)*.5
       const d=zone(p)
       if(detailed||p[0]>.23*p[1]-140&&p[0]<1250&&p[1]<490&&p[1]>-927)

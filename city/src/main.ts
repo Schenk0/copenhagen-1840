@@ -1,3 +1,4 @@
+import {buildAsiatic} from './asiatisk/build'
 import {buildChristians} from './christians/build'
 import {buildSouthWall} from './christiansvold/build'
 import {loadMonument} from './kongens/monument'
@@ -47,7 +48,7 @@ import { square } from './square'
 import { fittings } from './designs'
 import { updateHouses } from './buildings'
 import { createLandmarks } from './landmarks'
-import { buildBoats,harbour } from './harbour'
+import { buildBoats,harbour,harbourView } from './harbour'
 import { footsteps } from './sound'
 import { createPerson } from './people'
 import {teams} from './teams'
@@ -140,6 +141,7 @@ function start(texture:T.Texture) {
   buildFrelsers(areas)
   buildGates(areas)
   buildChristianshavn(areas)
+  buildAsiatic(areas)
   buildRasphus(areas)
   buildChristians(areas)
   buildKongens(areas)
@@ -563,19 +565,20 @@ function start(texture:T.Texture) {
     animateKongens(clock,pos)
     turnSouth(clock)
     animateBreeze(clock,dt,pos,camera,dog(clock,dt,pos))
-    updateHouses(scene,pos,camera.position.y)
-    // Above the eaves the surrounding country and the opposite
-    // waterfront come into view. Keep the street lens unchanged.
+    // From the open quays the eye can follow the harbour to the far bank.
+    // Extend the same sight line for the ships and the skyline behind them.
     const aboveRoofs=T.MathUtils.smoothstep(camera.position.y,8.5,50)
-    ships(clock,pos,aboveRoofs)
-    const rangeLimit=681+1512*aboveRoofs
+    const reach=Math.max(aboveRoofs,harbourView(pos))
+    updateHouses(scene,pos,camera.position.y,reach)
+    ships(clock,pos,reach)
+    const rangeLimit=681+1512*reach
     const zoom=overhead||!firstPerson?1:Math.abs(camera.zoom-focus)<.001?focus:
       T.MathUtils.lerp(camera.zoom,focus,1-Math.exp(-dt*12))
     if(camera.far!==rangeLimit||camera.zoom!==zoom){
       camera.zoom=zoom
       camera.far=rangeLimit
       camera.updateProjectionMatrix()
-      fog.far=584+1416*aboveRoofs
+      fog.far=584+1416*reach
     }
     moveGround(pos,overhead||player.root.position.y>3.7,camera.position)
     view.adapt(dt)

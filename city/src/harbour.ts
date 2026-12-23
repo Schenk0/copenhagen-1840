@@ -1,3 +1,5 @@
+import {companyBerths} from './asiatisk/quay'
+import {nearest} from './world'
 import {rasphusBerths} from './rasphus/berths'
 import {nyhavnBerths} from './nyhavn/berths'
 import * as T from 'three'
@@ -160,6 +162,7 @@ function berths(scene:T.Scene){
   tie(back,41.37,'tender',7.12,3,{reverse:true})
   tie(back,93.31,'skiff',5.19,5)
   nyhavnBerths(tie)
+  companyBerths(tie)
   rasphusBerths(tie)
 
   const stores=along([911.94,-450.56],[963.47,-578.26])
@@ -182,6 +185,15 @@ export async function buildBoats(){
 }
 
 export function rowingHull(){return stock.get('jolle')!}
+
+// Centre of the navigable channel from Langebro to the roadstead.
+// Blend out the extra distance where the waterfront encloses the streets.
+const channel:P[]=[[-112,691],[287,422],[671,146],[869,-231],[1159,-908],[1401,-1723]]
+export function harbourView(p:P){
+  let d=Infinity
+  for(let i=1;i<channel.length;i++)d=Math.min(d,dist(p,nearest(p,channel[i-1],channel[i])))
+  return .465*(1-T.MathUtils.smoothstep(d,131,262))
+}
 
 export function harbour(scene:T.Scene){
   const ships=berths(scene)
@@ -206,12 +218,12 @@ export function harbour(scene:T.Scene){
   const pos=new T.Vector3()
   const rotation=new T.Euler(0,0,0,'YXZ')
   const dir=new T.Quaternion()
-  return (time:number,eye:P,aboveRoofs:number)=>{
+  return (time:number,eye:P,reach:number)=>{
     t.value=time
     for(const pair of sets.values())for(const batch of pair)batch.count=0
     for(const s of ships){
       s.fromEye=dist(s.origin,eye)
-      if(s.fromEye>s.range*(1+4*aboveRoofs))continue
+      if(s.fromEye>s.range*(1+4*reach))continue
       const {mass:m,origin:[x,z],yaw,phase}=s
       const heave=time*1.515/Math.sqrt(m)+.71*phase
       const wind=time*.743/m+phase
