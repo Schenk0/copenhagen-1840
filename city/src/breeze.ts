@@ -2,6 +2,7 @@ import type {reflectedLight} from './bounce'
 import {fires} from './smoke'
 import {lines} from './washing'
 import {flights} from './flight'
+import {pigeons} from './pigeons'
 import type * as T from 'three'
 import type {P} from './geometry'
 import type {neighbours} from './crowd'
@@ -28,10 +29,12 @@ export function breeze(scene:T.Scene, light:ReturnType<typeof reflectedLight>['u
   const smoke=fires(scene,light,windTime)
   const wash=lines(scene)
   const fly=flights(scene)
-  return (time,dt,pos,camera) => {
+  const doves=pigeons(scene,people)
+  return (time,dt,pos,camera,hound) => {
     windTime.value = time
     smoke(camera)
     wash(time,dt,pos)
     fly(time,camera.position)
+    doves(time,dt,pos,hound)
   }
 }

@@ -8,3 +8,11 @@ The artist scripts fit faces and hands from the [CC0 MakeHuman core](https://www
 * [Brown Leather](https://polyhaven.com/a/brown_leather) and [Fabric Leather 02](https://polyhaven.com/a/fabric_leather_02) by Rob Tuytel
 
 Repack those materials with [textiles.sh](../../scripts/art/textiles.sh) and [leather.sh](../../scripts/art/leather.sh). The coat and satchel are generated from the patterns in the art scripts. The horse and harness are separate models.
+
+## Walking and running
+
+The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+
+The walk profiles use CMU takes 07_05, 08_01, 16_16, 35_29 and 39_09. The run uses 09_01, 09_04, 16_35, 16_55 and 35_19. [gaits.py](../../scripts/art/gaits.py) reads joint tracks from a [pinned GLB conversion](https://huggingface.co/datasets/codepawl/cmu-mocap-glb/tree/acfbd6e18d3f928a83767fa677de1b390f52291d/skeleton) under [CMU's terms](https://mocap.cs.cmu.edu/faqs.php). It aligns footsteps, averages complete cycles and fits periodic curves to the proportions of the dressed figures. The game ships those curves in `gaits.json`. It solves foot placement, turns and the motion of the clothes locally.
+
+Run `python scripts/art/gaits.py CACHE` from `city` with NumPy and SciPy installed. Set `CACHE` to a directory outside the project for the source clips.

@@ -1,3 +1,4 @@
+import {motion as gait,landing,carryingArms,drape} from './stride'
 import {footingPose, marketPose, survey} from './posture'
 import {sell,dip} from './seller'
 import {fetchWater} from './waterwork'
@@ -38,33 +39,47 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const driver=seated?driveTeam(pose):null
   const vendor=trade?marketPose(pose,activity==='stoop',seed):null
   const plant=footingPose(pose)
-  const {pelvis,spine,chest,head,lids,jaw,bag}=pose
-  const limbs=pose.sides.map(side=>({...side,lift:.093,forward:0,pitch:0}))
+  const sweep=carryingArms(pose,player,dress)
+  const settle=drape(pose,dress,player)
+  const {pelvis,spine,chest,head,lids,jaw}=pose
+  const limbs=pose.sides.map(side=>({...side,lift:.093,forward:0,pitch:0,target:{x:0,z:0,lift:.093,pitch:0}}))
   const age=id===2||id===9||id===14||id===18
   const world=new T.Quaternion(),local=new T.Quaternion(),sway=new T.Euler()
   const offset=rand()*11,period=2.78+rand()*2.9
   const gesture=rand(),attention=.047+rand()*.365
   let phase=rand(),pace=0
-  const stance=player?-.98:rand()>.51?-1:1
+  let stance=player?-.98:rand()>.51?-1:1
   const loose=player||activity==='walk'||activity==='talk'||activity==='wait'||activity==='watch'||activity==='tend'||trade
   const glance=rand()
   const separation=player?.109:.068+.079*rand()
   const amount=player?.971:.644+.347*rand()
 
+  const expression=player?1:dress?.71+.218*rand():.835+.263*rand()
+  let striding=false,lastYaw=0,bank=0
+
   function update(time:number,speed:number,dt:number,distance=0,look=0){
     detail(distance)
     const t=time+offset
     pace+=(speed/scale-pace)*(1-Math.exp(-dt*17))
-    const walk=T.MathUtils.smoothstep(pace,.02,.78)
-    const run=dress?0:T.MathUtils.smoothstep(pace,1.89,3.98)
+    const walk=T.MathUtils.smoothstep(pace,.024,.768)
+    const run=dress?0:T.MathUtils.smoothstep(pace,1.797,2.911)
     const {x,y,z}=root.position
     const stairs=(player||activity==='walk')&&distance<19?flight([x,z]):undefined
     const weight=stairs?.weight??0
     const heading=root.rotation.y
+    const yaw=heading-lastYaw
+    const turn=clamp(atan2(sin(yaw),cos(yaw))/Math.max(.001,dt),-5,5)
+    bank+=(turn*.2*walk-bank)*(1-Math.exp(-dt*8))
+    lastYaw=heading
     const along=stairs?sin(heading)*stairs.dx+cos(heading)*stairs.dz:0
     const across=stairs?cos(heading)*stairs.dx-sin(heading)*stairs.dz:0
-    const planar=dress?.764+.265*pace:1.027+.234*pace+Math.max(0,pace-1.71)*.252
+    const planar=dress?.817+.283*pace:1.02+.29*pace+Math.max(0,pace-1.6)*.208
     const stride=planar+weight*(Math.min(1.021,2*(stairs?.depth??0)/scale)-planar)
+    // Start from the foot now bearing the weight. On braking, keep
+    // whichever foot is ahead so the knees never cross on the final step.
+    if(!striding&&pace>.085&&!stairs)phase=stance<0?.025:.525
+    if(walk===1&&!stairs)stance=cos(phase*tau)<0?1:-1
+    striding=pace>(striding?.041:.085)
     const prev=phase
     phase=(phase+Math.max(0,pace)*dt/stride)%1
     const usual=Math.min(.611,(dress?.544:.703+.10*run)/stride)
@@ -84,12 +99,16 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
     const idle=1-walk
     const rest=loose?idle*(1-weight):0
     const shift=stance*(.752+.127*sin(t*.71)+.211*sin(.394*t+1.9))
-    const twist=-swing*.078+rest*stance*.135
+    const flat=walk*(1-weight)
+    const sample=gait(phase,pace,run)
+    const twist=T.MathUtils.lerp(-swing*.078,sample('yaw'),flat)+rest*stance*.135
+    const roll=sample('roll')*.791*flat
     const cycleAt=(t*.19+offset)%1
     const serve=activity==='tend'?Math.max(0,sin(cycleAt*tau))**2:0
     const speech=sitting||activity==='talk'||activity==='tend'
     const talk=speech?Math.max(0,sin(t*.97))*(.77+.22*sin(t*4.82)):0
     let yHip=.937+walk*(-.028-.05*run+cycle*(.045*run-.021))
+    let maxRise=1.1
     for(const limb of limbs){
       const step=(phase+(limb.s<0?.5:0))%1
       const u=step/contact,v=Math.max(0,(step-contact)/(1-contact))
@@ -103,6 +122,14 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       limb.forward=travel+idle*(player?.029:.056)*limb.s+.092*limb.s*sin(twist)
       limb.lift=.093*cos(limb.pitch)+(limb.pitch>0?.173:-.052)*sin(limb.pitch)
         +walk*(.058+.203*run+.094*weight)*sin(PI*v)**2
+      if(flat){
+        const {s}=limb
+        const foot=limb.target=landing(sample,s,step,stride,run,dress)
+        const nx=foot.x-s*.092-sample('sway')
+        const nz=foot.z+.011+s*.092*sin(twist)
+        const maxLeg=Math.sqrt(Math.max(.01,(thigh+shin-.001)**2-nx*nx-nz*nz))
+        maxRise=Math.min(maxRise,foot.lift+maxLeg-s*.092*sin(roll))
+      }
       if(stairs){
         const centre=stairs.station+.095*limb.s*across*root.scale.x+.048*scale*along
         const fixed=centre-(step-contact/2)*stride*scale*along*walk
@@ -124,11 +151,16 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       }
       yHip=Math.min(yHip,limb.lift+Math.sqrt((thigh+shin-.001)**2-limb.forward**2))
     }
-    pelvis.bone.position.set(.006*sin(t*1.07)*idle+.023*wave,yHip,-.011)
+    // Approach full extension softly, avoiding a pop as the knee locks.
+    const desired=sample('rise')+.017
+    const gap=maxRise-desired
+    const rise=(maxRise+desired-Math.sqrt(gap*gap+.00039))*.5
+    yHip=T.MathUtils.lerp(yHip,rise,flat)
+    pelvis.bone.position.set(.006*sin(t*1.07)*idle+T.MathUtils.lerp(.023*wave,sample('sway'),flat),yHip,-.011)
     const ease=shift*rest*amount
     pelvis.bone.position.x+=ease*.051
     pelvis.bone.position.z+=rest*.026
-    pelvis.bone.rotation.set(0,twist,.048*ease)
+    pelvis.bone.rotation.set(0,twist,.048*ease+roll)
     pelvis.bone.position.y-=rest*(player?.014:.022)
     const breath=.005*sin(t*2.39)
     spine.bone.rotation.set(.019+weight*walk*(.068-.078*along)+.051*walk+.13*run+(age?.079:0)+serve*.238,.132*swing+serve*.13,.032*wave)
@@ -147,11 +179,27 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
     head.bone.rotation.y+=glanceAt*rest*(player?.822:.519)
     head.bone.rotation.x+=rest*(.032-.112*glanceAt)
     head.bone.rotation.z+=ease*.031
+    if(flat){
+      const tilt=sample('lean')+.112+(age?.067:0)
+      const upperYaw=sample('twist')-twist
+      const side=sample('side')
+      const blend=T.MathUtils.lerp
+      const spineAngle=spine.bone.rotation,shoulders=chest.bone.rotation
+      spineAngle.set(blend(spineAngle.x,tilt,flat),blend(spineAngle.y,upperYaw*.603,flat),blend(spineAngle.z,side-roll,flat))
+      shoulders.set(blend(shoulders.x,tilt*.355+breath,flat),blend(shoulders.y,upperYaw*.397,flat),
+        blend(shoulders.z,sample('slant')-side,flat))
+      head.bone.rotation.x=blend(head.bone.rotation.x,-1.23*tilt+sample('head')*.686,flat)
+      head.bone.rotation.y=blend(head.bone.rotation.y,-.821*sample('twist')+attentionTo+.071*sin(t*.71),flat)
+      head.bone.rotation.z=blend(head.bone.rotation.z,-.54*sample('slant'),flat)
+      // Shoulders commit to a turn a little after the head.
+      spineAngle.z-=bank*(.048+.082*run)
+      shoulders.y+=bank*.103
+      head.bone.rotation.y+=bank*.302
+    }
     const blink=T.MathUtils.smoothstep(Math.abs(t%period-period*.5),0,.098)
     lids.bone.scale.y=.024+.976*blink
     lids.bone.position.z=lids.position.z-head.position.z+.0024*(1-blink)
     jaw.bone.rotation.x=.072*talk*(1+sin(t*16.1))*.5
-    bag.bone.rotation.set(.012+.07*walk*sin(a*2-1.3)+run*.06,-swing*.036,.026*wave)
     for(const [i,{s,hip,knee,shoe,shoulder,elbow,hand,knuckle,tips,parcel,hem,train,forward,lift,pitch}] of limbs.entries()){
       // Inverse kinematics for the planted heel and the lifted toe.
       const dy=yHip-lift
@@ -160,6 +208,10 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       hip.bone.rotation.set(upper-upperRest,0,0)
       knee.bone.rotation.set(bend-lowerRest+upperRest,0,0)
       shoe.bone.rotation.set(pitch-hip.bone.rotation.x-knee.bone.rotation.x,.051*s-twist*.65,0)
+      if(flat){
+        const foot=limbs[i].target
+        plant(i,foot.x,foot.lift,foot.z,foot.pitch,(.092-.061*run)*s,flat)
+      }
       const off=sin(a-.59)*walk*s
       hem.bone.rotation.x=dress?
         Math.min(-.002,hip.bone.rotation.x*.44)-off*.064:
@@ -187,6 +239,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       hand.bone.rotation.y-=.318*s
       knuckle.bone.rotation.z=-s*(.388+.126*comfortable+.203*run)
       tips.bone.rotation.z=-s*(.394+.151*sin(t*1.62+s)+.291*run)
+      if(flat)sweep(i,sample,run,expression,flat)
       if(carry&&s===1){
         shoulder.bone.rotation.set(.164+.084*lurch,0,.312)
         elbow.bone.rotation.set(-.495,.041,.045)
@@ -224,6 +277,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
         }
       }
     }
+    if(loose&&activity!=='stoop')settle(a,walk,run,bank,t,dt)
     selling?.(t,distance)
     const splash=casting?.(t,distance)
     work?.(t)

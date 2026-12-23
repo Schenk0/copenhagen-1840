@@ -1,10 +1,11 @@
+import {MarketCloth} from './marketCloth'
 import * as T from 'three'
 import { Batch, type P, dist } from './geometry'
 import { houses } from './world'
 import { designs, streetSide, type Front } from './designs'
 import { metal,stone,timber } from './siding'
 import { finishFront,casement } from './detail'
-import { lettering, canvas, shade, notice,paintFront } from './shop'
+import { lettering, shade, notice,paintFront } from './shop'
 import { solid } from './materials'
 import { gutter, channel } from './gutter'
 
@@ -32,7 +33,7 @@ function build(fronts:Front[]){
   group.userData.fixedWorld=true
   group.name='Street joinery'
   const wood=new Batch(),ashlar=new Batch(),iron=new Batch(),stream=new Batch(),bits=new Batch()
-  const letters=new Batch(),cloth=new Batch(),glazed=new Batch()
+  const letters=new Batch(),cloth=new MarketCloth(),glazed=new Batch()
   for(const front of fronts){
     const {face,w,door,seed}=front
     finishFront(wood,ashlar,iron,glazed,front)
@@ -45,7 +46,7 @@ function build(fronts:Front[]){
   }
   glazed.mesh(group,casement,false)
   letters.mesh(group,lettering,false)
-  cloth.mesh(group,canvas)
+  cloth.mesh(group)
   wood.mesh(group,timber)
   ashlar.mesh(group,stone)
   iron.mesh(group,metal)

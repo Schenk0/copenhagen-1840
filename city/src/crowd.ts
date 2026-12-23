@@ -6,7 +6,7 @@ import {footing,length,move,onWalk,pedestrian} from './world'
 import {createPerson,type Activity} from './people'
 
 export const locals: [number, number, number][] = [
-  [-201.89, -220.98, 1.38],
+  [-202.754, -221.353, 1.723],
   [-203.938, -229.496, -2.11],
   [-191.689, -227.422, 1.48],
   [-196.651, -237.602, -2.15],
@@ -52,7 +52,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
   for(const [i,[x,z,a]] of locals.entries()){
     const sailor=i>=15&&i<23
     const costume=sailor?[4,3,5,8,3,2,11,3][i-15]:outfits[(i*13+2)%outfits.length]
-    resident([x,z],a,costume,i%3?'talk':'watch')
+    resident([x,z],a,costume,i===0?'browse':i%3?'talk':'watch')
   }
   harbourTraffic()
   const people=new Map<number,Neighbour>()

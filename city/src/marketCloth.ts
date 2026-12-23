@@ -92,7 +92,7 @@ function linenMaterial(){
   return m
 }
 
-type Point={p:V; grain:[number,number]; slack:number; hem:number}
+export type ClothPoint={p:V; grain:[number,number]; slack:number; hem:number}
 type Pattern={field:number; trim:number; braid:number}
 type Awning=Pattern & {depth:number;drop:number;fall:number;tilt:number}
 // IDs starting at 100 cover the short, gabled ends of the same booths.
@@ -121,7 +121,7 @@ export class MarketCloth {
   private seam:number[]=[]
   private indices:number[]=[]
 
-  private patch(cols:number,rows:number,w:number,spec:Pattern,point:(u:number,v:number)=>Point){
+  patch(cols:number,rows:number,w:number,spec:Pattern,point:(u:number,v:number)=>ClothPoint){
     const first=this.xyz.length/3
     const dye=new T.Color(spec.field),trim=new T.Color(spec.trim)
     for(let i=0;i<=cols;i++){
@@ -150,7 +150,7 @@ export class MarketCloth {
     const {pos}=f
     const h=eaves-.041
     const start=front+.104
-    const edge=(u:number,v:number,hem=0):Point=>{
+    const edge=(u:number,v:number,hem=0):ClothPoint=>{
       const slack=sin(u*PI)
       const wide=sin(u*15.3+id)*.041+sin(7.4*u)*.022
       const billow=sin(v*PI)*(.064+.056*slack+wide)
@@ -212,6 +212,7 @@ export class MarketCloth {
   }
 
   mesh(parent:T.Group){
+    if(!this.indices.length)return
     const g=new T.BufferGeometry()
     const attr=(name:string,a:number[],size=3)=>g.setAttribute(name,new T.Float32BufferAttribute(a,size))
     attr('position',this.xyz)
@@ -221,21 +222,23 @@ export class MarketCloth {
     attr('binding',this.binding,4)
     g.setIndex(this.indices)
     g.computeVertexNormals()
-    const m=new T.Mesh(g,linenMaterial())
-    // Keep moving shades out of the solid rooftop light field. A small
-    // depth bias keeps the fine weave from casting stripes on itself.
-    const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
-    d.onBeforeCompile=shader=>{
-      flutter(shader)
-      shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
-        #include <project_vertex>
-        gl_Position.z+=.000362*gl_Position.w;
-      `)
-    }
-    m.customDepthMaterial=d
+    const m=new T.Mesh(g,clothMaterial)
+    m.customDepthMaterial=clothDepth
     m.layers.enable(1)
     m.userData.moving=true
     m.castShadow=m.receiveShadow=true
     parent.add(m)
   }
 }
+
+// Keep moving shades out of the solid rooftop light field. A small
+// depth bias keeps the fine weave from casting stripes on itself.
+const clothDepth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
+clothDepth.onBeforeCompile=shader=>{
+  flutter(shader)
+  shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
+    #include <project_vertex>
+    gl_Position.z+=.000362*gl_Position.w;
+  `)
+}
+const clothMaterial=linenMaterial()

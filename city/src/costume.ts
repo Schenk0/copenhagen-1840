@@ -25,7 +25,7 @@ export function armature(){
   const head=joint(chest,0,1.544,.009)
   const lids=joint(head,0,1.633,.081)
   const jaw=joint(head,0,1.575,.022)
-  const bag=joint(pelvis,0,1.047,-.134)
+  const bag=joint(pelvis,.121,1.038,-.18)
   const sides=[-1,1].map(s=>{
     const shoulder=joint(chest,s*.192,1.426,.003)
     const elbow=joint(shoulder,s*.244,1.125,-.027)
@@ -112,20 +112,24 @@ function tailor(g:T.BufferGeometry){
       case 6:add(shoe,1);break
       case 7:
       case 8:{
-        const edge=ramp(y,.993,.72)
+        const edge=part===8?ramp(y,.966,.715):ramp(y,.993,.72)
         if(!edge){body();break}
         const right=ramp(x,-.108,.108)
         const front=ramp(z,-.158,-.03)
         add(pelvis,1-edge)
         add(sides[0].train,(1-right)*(1-front)*edge)
         add(sides[1].train,right*(1-front)*edge)
-        // The two folds meet along a single rear vent.
-        add((x<0?sides[0]:sides[1]).hem,front*edge)
+        // Coats split into separate panels. Skirts and aprons remain
+        // continuous where the two sides meet over the knees.
+        if(part===7&&front===1){
+          add(sides[0].hem,(1-right)*edge)
+          add(sides[1].hem,right*edge)
+        }else add(side.hem,front*edge)
         break
       }
       case 9:add(chest,1);break
       case 10:{
-        if(z<-.12&&y<1.087)pair(bag,pelvis,ramp(y,.991,1.075))
+        if(y<1.077)pair(bag,pelvis,ramp(y,.982,1.077))
         else body()
         break
       }

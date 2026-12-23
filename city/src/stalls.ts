@@ -2,7 +2,7 @@ import * as T from 'three'
 import { Batch, frame, random, type V } from './geometry'
 import { paint } from './materials'
 import { timber as aged,metal } from './siding'
-import { visitors } from './marketTrade'
+import { flowers, visitors } from './marketTrade'
 import { roof } from './marketRoof'
 import { MarketCloth } from './marketCloth'
 import { backDoor, boardsAt, plankMaterial, shutter } from './marketWood'
@@ -269,6 +269,7 @@ export function ulfeldtsMarket(parent: T.Group) {
         }
       )
   }
+  flowers()
   wood.mesh(parent, plankMaterial())
   details.mesh(parent, aged)
   fittings.mesh(parent,metal)

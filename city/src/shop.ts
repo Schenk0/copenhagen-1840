@@ -1,3 +1,4 @@
+import type {MarketCloth,ClothPoint} from './marketCloth'
 import * as T from 'three'
 import { type Front,trades } from './designs'
 import { Batch,type V,type Frame } from './geometry'
@@ -119,33 +120,67 @@ export function notice(g:T.Group,front:Pick<Front,'key'|'face'|'door'|'w'>,wood:
   sheet.mesh(g,printers[paper])
 }
 
-export function shade(front:Front,linen:Batch,metal:Batch){
-  const {w,bays,bw,base,y,seed,face,door,awning}=front
+// The rod at the front stays straight. Wind can lift the belly of the
+// cloth and catch the valance below it. A projecting box needs a return
+// over its roof so the shade clears the glass and the wooden cornice.
+export function shade(front:Front,linen:MarketCloth,metal:Batch){
+  const {w,bays,bw,base,y,seed,face,door,awning,hasBay,lane}=front
   if(!awning || bays<3 || front.entry?.gate)return
   const {pos}=face
   const wide=Math.min(3,bays-1)
   const l=door>w*.5?.3:bw+.242
-  const r=l+bw*wide-.554
-  const h=base+y-.293
-  const reach=1.68+(seed%4)*.123
-  const fall=Math.min(1.25,h-2.411)
-  for(const x of [l,r]){
-    rod(metal,0x484333,pos(x,h-1.189,.074),pos(x,h-fall,reach),.023)
-    rod(metal,0x524637,pos(x,h,.059),pos(x,h-fall,reach),.023)
+  const width=bw*wide-.554
+  const h=base+y-.273
+  const rear=hasBay?.421:.083
+  const reach=1.527+(seed%4)*.123
+  const fall=Math.min(1.31,h-2.455)
+  const length=Math.hypot(reach-rear,fall)
+  const shop=lane?.lot
+  const tints=[0x8a4d38,0x32475b,0x94642f,0x465947,0x813e34]
+  const spec={
+    field:[0xe8dbc4,0xe6d4b0,0xdfd5c3,0xeee0c4][seed%4],
+    trim:shop===124?0x913826:tints[seed%tints.length],
+    braid:shop===124||shop===52?3:seed%5===1?2:seed%2,
   }
-  rod(metal,0x474037,pos(l-.066,h-fall,reach),pos(r+.066,h-fall,reach),.032)
-  const stripes=Math.ceil((r-l)/.212)
-  const point=(k:number,t:number)=>{
-    const x=l+(r-l)*(k/stripes)
-    const sag=(.168+.012*Math.sin(16.1*x))*4.*t*(1.-t)+.04*Math.sin(k*2.519)*t
-    return pos(x,h-fall*t-sag,.046+t*reach)
+  const {sin,cos,PI}=Math
+  for(const x of [l,l+width]){
+    const edge=pos(x,h-fall-.021,reach)
+    rod(metal,0x484333,pos(x,h-1.184,.056),edge,.019)
+    rod(metal,0x574a37,pos(x,h-.034,rear),edge,.015)
+    if(hasBay){
+      rod(metal,0x514637,pos(x,h-.028,.026),pos(x,h-.028,rear),.025)
+      rod(metal,0x514637,pos(x,h-.398,.022),pos(x,h-.028,rear),.018)
+    }
+    for(const dy of [-1.184,-.03])metal.box(0x443928,face,x,h+dy,.035,.092,.183,.058)
   }
-  for(let j=0;j<stripes;j++){
-    const c=j%2||seed%3===1?0xfff2d5:seed%4===0?0x749290:seed%4===1?0xc19479:0xe9ddb6
-    for(let i=0;i<6;i++)linen.quad(c,point(j,i/6),point(j,(i+1)/6),point(j+1,(i+1)/6),point(j+1,i/6),.21,.38)
-    const a=point(j,1),b=point(j+1,1)
-    linen.quad(c,a,[a[0],a[1]-.12,a[2]],[b[0],b[1]-.12,b[2]],b,.21,.122)
+  for(const [d,n] of [[fall,reach],[0,rear]]){
+    rod(metal,0x67513a,pos(l-.057,h-d-.031,n),pos(l+width+.057,h-d-.031,n),.029)
   }
+  const folds=Math.round(width/.39)
+  const drop=shop===124?.187:.136+.016*(seed%4)
+  const edge=(u:number,v:number,t=0):ClothPoint=>{
+    const a=sin(PI*u)
+    const b=sin(PI*v)
+    const x=width*u
+    const belly=a*b
+    const crease=sin(PI*(x*4.73+v*.47)+seed)*.015+sin(PI*(x*7.27-u-v*.43))*.006
+    const drape=.085+.042*sin(2*PI*u+seed)+.041*sin(PI*u)
+    const curl=cos(17.37*x)+.43*sin(35.39*x-2*t+seed)
+    const dropHeight=drop+(seed%3===0?.025*cos(folds*2*PI*u):.008*curl)
+    const dy=b*(.018+crease)+belly*(drape+crease)+t*dropHeight
+    const n=rear+(reach-rear+.038)*v+t*(.036+.022*curl*a)
+    return {
+      p:pos(l+x,h-fall*v-dy,n),grain:[x,length*v+t*drop],
+      hem:(1-v)*length+(1-t)*drop,slack:belly*.256+t*(.29+.26*a),
+    }
+  }
+  const steps=folds*7
+  if(hasBay)linen.patch(steps,1,width,spec,(u,v)=>({
+    p:pos(l+width*u,h+.013*(1-v),.034+(rear-.034)*v),
+    grain:[width*u,rear*(v-1)],hem:length+drop,slack:0,
+  }))
+  linen.patch(steps,10,width,spec,edge)
+  linen.patch(steps,4,width,spec,(u,v)=>edge(u,1,v))
 }
 
 /** Short canvas sun blinds seen on both banks in the summer views. */
