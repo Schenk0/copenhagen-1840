@@ -4,7 +4,7 @@ import {along,dist,type Frame} from '../geometry'
 import {type Chapel,brass,cream,grey,iron} from '../latin/craft'
 import {leaf} from '../latin/openings'
 import {lettering} from '../latin/inscriptions'
-import {cornice,sash,sides,wall,type Wall} from '../mason'
+import {cornice,sash,shifted,sides,wall,type Wall} from '../mason'
 import {dress} from '../models'
 import {course,rod} from '../moulding'
 import {dormer,pitched} from '../pitched'
@@ -37,6 +37,8 @@ export type Profile={
   return?:number
   blind?:number
   formal?:boolean
+  projection?:number
+  rear?:number
   roof?:{tile:number;rise:number;hip?:number;stacks:number[];dormers?:number[]}
 }
 const ash=0xaa9e89,slab=0x958777,deep=0x392b24
@@ -149,7 +151,7 @@ export function stringCourse(w:Chapel,f:Frame,l:number,r:number,y:number,c:numbe
 // shell. Each bay is cut to its actual row height and has its own reveals.
 export function house(w:Chapel,wing:Wing,style:Profile){
   const {body,trim}=w
-  const {f,l}=frontage(wing)
+  const {f:base,l}=frontage(wing)
   const {shade,sash:paint=0xebe2ce,edge=cream,rows,high,id,gate,roof}=style
   const p=wing.p
   const line=typeof style.bays==='number'?rhythm(style.bays,l,Math.min(1.45,.593*l/style.bays)):style.bays
@@ -159,6 +161,12 @@ export function house(w:Chapel,wing:Wing,style:Profile){
   for(const [i,bay] of line.entries()){
     const {x}=bay
     const a=i?(x+line[i-1].x)*.5:0,d=i===line.length-1?l:(x+line[i+1].x)*.5
+    const out=(i===0||i===line.length-1)?style.projection:undefined
+    const f=out?shifted(base,0,out):base
+    if(out)for(const edge of [a,d]){
+      const flank=along(base.point(edge,0),base.point(edge,out))
+      wall(b,shade,flank,-.019,out+.006,-.066,high)
+    }
     const entry=i===style.door,under=i===style.basementDoor
     const passage=open&&x>open.x-open.w*.5&&x<open.x+open.w*.5
     if(passage){
@@ -189,6 +197,7 @@ export function house(w:Chapel,wing:Wing,style:Profile){
     }
     wall(b,shade,f,a,d,y,high)
   }
+  const f=base
   if(rows.length>1)stringCourse(w,f,0,l,rows[1][0]-.446,edge)
   cornice(w.body,f,l,high,edge,style.formal)
   pipe(w,f,.174,high)
@@ -202,11 +211,15 @@ export function house(w:Chapel,wing:Wing,style:Profile){
       wall(body.get('render'),0xb7a993,side,0,length,-.057,high)
     }else{
       const pale=i===2
-      front(w,side,length,high,{rows,bays:n,cellar:lower>.711,sash:paint,colour:pale?0xc7ab77:shade,
+      front(w,side,length,high,{rows,bays:n,cellar:lower>.711,sash:paint,colour:pale?(style.rear??0xc7ab77):shade,
         family:pale?'render':style.masonry??'render',cap:edge},id*73+i*19,hole&&{...hole,top})
     }
   }
-  if(open&&gate)through(body,trim,wing,gate.spring,gate.rise,false,gate.paint)
+  if(open&&gate){
+    const out=style.projection
+    const tunnel:Wing=out?{p:[f.point(0,out),f.point(l,out),p[2],p[3]],gate:wing.gate}:wing
+    through(body,trim,tunnel,gate.spring,gate.rise,false,gate.paint)
+  }
   if(roof){
     const stack=pitched(body,p,high,roof.rise,roof.tile,roof.hip??.048)
     for(const u of roof.stacks)stack(u,0x9e8367,.819)

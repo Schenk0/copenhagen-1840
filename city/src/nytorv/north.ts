@@ -24,26 +24,20 @@ const buff=0xd3b783,ash=0xc6b59b,edge=0xefe3c9
 const slate=0x665954,tile=0xa8583d
 const yardRows:Storeys=[[1.278,3.126],[4.542,6.593],[7.914,9.689],[11.047,12.673]]
 
-function yard(w:Chapel,p:Wing,bays:number,count:number,high:number,id:number,shade:number,
+export function yard(w:Chapel,p:Wing,bays:number,count:number,high:number,id:number,shade:number,
   door?:number,rows=yardRows.slice(0,count)){
   const face={rows,bays,colour:shade,door:door===undefined?undefined:[door],family:'render' as const,
     cap:0xe1cc9f,sash:id%2===0?0x554937:0xe6d7b6,cellar:rows[0][0]>1.016}
   const roof={tile:id%3?tile:slate,high,rise:Math.min(3.21,dist(p.p[1],p.p[2])*.487),
     stacks:bays>3?[.243,.811]:[.539],hip:.071}
   buildWing(w,p,{front:face,roof},id*103)
-  if(door!==undefined){
+  if(door!==undefined&&!face.cellar){
     const {f,l}=frontage(p),x=l/bays*(door+.5)
-    const rise=face.cellar?.414:.182
-    const width=Math.min(1.913,.682*l/bays+.136)
-    const count=face.cellar?3:1
-    for(let i=0;i<count;i++){
-      const h=rise*(1-i/count)
-      w.trim.stone.box(i%2?0xa2937f:0x9b9080,f,x,h*.5,.074+i*.244,width,h,.286)
-    }
+    w.trim.stone.box(0x9b9080,f,x,.089,.129,Math.min(1.913,.682*l/bays+.136),.182,.341)
   }
 }
 
-function partyWall(w:Chapel,p:Wing,h:number){
+export function partyWall(w:Chapel,p:Wing,h:number){
   for(const [i,a] of p.p.entries()){
     const b=p.p[(i+1)%4]
     const f=along(a,b),l=dist(a,b)

@@ -4,6 +4,7 @@ import {arches,axis,bars,box,columns,corner,doorway,enclosure,face,hall,local,ma
   shaftZ,sideDoor,span,stage,step,top,visit,yard} from './site'
 import {caritas,wellX,wellN} from './well'
 import {northernSites,northernWays} from './northPlan'
+import {innSites,innWalks,innName} from './innPlan'
 
 function stairs(p:P){
   const [x,n]=local(p),d=Math.abs(x)
@@ -81,6 +82,7 @@ const name='Raad- og Domhuset'
 const sites:Site[]=[
   caritas,
   ...northernSites,
+  ...innSites,
   {name,x:centre[0],z:centre[1],omit:['Vester:1'],footprints:walls},
   {name:'Civilt Arresthuus',x:cell[0],z:cell[1],omit:['Vester:114'],footprints:prison},
 ]
@@ -101,11 +103,14 @@ export const nytorv:District={
       'The jurist Anders Sandøe Ørsted lives one floor above the street. Follow the left arch to a service court where another storey has just been added to the rear house.'),
     visit('Schoulunds Isenkramhandel',[-134.011,18.145],[-139.558,10.513],-.153,
       'A gilded key marks the ironmonger’s shop. The 1840 directory lists the widow Schoulund here. Follow the row of merchants towards the tea dealer and the tailor.'),
+    visit(innName,[-151.311,-50.157],[-166.119,-48.818],-.119,
+      'Adolphsen’s inn occupies the courtyard behind the merchant’s house. The passage through the rear wing leads to the stables. The second yard disappeared in the 1930s.'),
     visit('Gammel Torv',[-125.233,20.672],[-24.3,25.709],-.089,
       'Carl Balsgaard pictured this view towards the courthouse in 1839. Before the fire of 1795 the old town hall stood across the gap between the markets.'),
   ],
   passages:[
     ...northernWays,
+    ...innWalks,
     route([-125.233,20.672],[-113.737,25.736],[-106.385,28.655],[-102.165,27.875],[-96.377,28.578],
       [-89.543,26.198],[-86.792,12.549]),
     route([-91.7,13.43],[-93,20.56],[-100.85,23],[-107.95,21.21],[-109.97,13.93],

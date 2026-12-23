@@ -1,3 +1,4 @@
+import {rasphusTrees} from './rasphus/site'
 import {beds} from './christianshavn/grounds'
 import {havnGrove} from './christianshavn/arbours'
 import {frelsersTrees} from './frelsers/plan'
@@ -98,7 +99,7 @@ export function terrain() {
   for(const {point:[x,z]} of bourseTrees){
     barrier([[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]])
   }
-  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove]
+  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove,...rasphusTrees]
   for(const {at:[x,z],scale} of planted){
     const r=scale*.162
     barrier([[x-r,z],[x,z-r],[x+r,z],[x,z+r]])

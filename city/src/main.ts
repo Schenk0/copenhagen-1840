@@ -1,3 +1,4 @@
+import {buildRasphus} from './rasphus/build'
 import {buildChristianshavn} from './christianshavn/build'
 import {loadCasts} from './nyhavn/academy/casts'
 import {buildGates} from './gates/build'
@@ -134,6 +135,7 @@ function start(texture:T.Texture) {
   buildFrelsers(areas)
   buildGates(areas)
   buildChristianshavn(areas)
+  buildRasphus(areas)
   buildNikolaj(areas)
   buildSpirit(areas)
   buildLatin(areas)
