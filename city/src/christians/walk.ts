@@ -50,6 +50,11 @@ export function churchgoers(){
     {at:141.013,clothes:[19]},
   ])
 
+  promenade(route(
+    [42.211,54.127],[50.551,54.119],[52.042,55.271],[52.105,60.172],[52.122,64.16],
+    [50.632,65.271],[42.083,65.398],[40.759,64.307],[40.716,58.727],[40.858,55.617],
+  ),49,[{at:9.236,clothes:[10],pause:[21.22,5.08]}])
+
   // One of the porters cuts from the street through the warehouse
   // and returns under the green gate of the house.
   promenade(route(

@@ -59,8 +59,7 @@ function wear(){
   m.flipY=false
   return m
 }
-function turf(){
-  const field=wear()
+export function turf(field=wear()){
   const m=new MeshStandardMaterial({
     side:DoubleSide,map:texture(grass,true),normalMap:texture(tufts),roughness:.913,
   })
