@@ -251,7 +251,6 @@ export function bindMap(go: (p: P, angle: number, pitch?: number, height?: numbe
   const extras: [string, P, number, number?, number?][] = [
     ['Nyhavn · Ved bolværket', [600, -367], 2.41],
     ['Amalienborg', [842, -723], 0.82],
-    ['Rosenborg Slot', [-89, -820], -0.52],
     ['Højbro Plads · Flower sellers', [71.946, -43.298], 2.269],
     ['Højbro Plads · Water pump', [82.131, -42.313], 2.032],
     ['Gammel Strand · Fish market', [36, -23], 4.11],

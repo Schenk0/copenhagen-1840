@@ -1,3 +1,5 @@
+import {collectLions} from './rosenborg/lions'
+import {collectPlants} from './rosenborg/plants'
 import { breeze } from './breeze'
 import script from '../assets/papers/HerrVonMuellerhoff-Regular.ttf'
 import fraktur from '../assets/papers/UnifrakturMaguntia-Book.ttf'
@@ -45,6 +47,7 @@ import {buildCastle} from './palace/castle'
 import {buildTrinity} from './trinity/build'
 import {buildLatin} from './latin/build'
 import {animateNyhavn,buildNyhavn} from './nyhavn/build'
+import {buildRosenborg} from './rosenborg/build'
 import {buildHolmen} from './holmen/build'
 import {makeHorses} from './draught'
 import {neighbours} from './crowd'
@@ -115,6 +118,7 @@ function start(texture:T.Texture) {
   buildTrinity(areas)
   buildHolmen(areas)
   buildNyhavn(areas)
+  buildRosenborg(areas)
   buildLatin(areas)
   scene.add(areas)
   fittings()
@@ -552,7 +556,7 @@ function start(texture:T.Texture) {
 
 const movableType=Promise.all([new FontFace('Maguntia',fraktur),new FontFace('Muellerhoff',script)]
   .map(font=>font.load().then(face=>document.fonts.add(face)).catch(()=>undefined)))
-Promise.all([morningSky,movableType.then(loadStock),makeCostumes(),makeHorses(),makeHound(),buildBoats(),buildGarden()]).then(([sky])=>start(sky)).catch((e) => {
+Promise.all([morningSky,movableType.then(loadStock),makeCostumes(),makeHorses(),makeHound(),buildBoats(),buildGarden(),collectPlants(),collectLions()]).then(([sky])=>start(sky)).catch((e) => {
   loading.textContent =
     'The 3D view could not start. Open this file in a browser with WebGL 2 and hardware acceleration enabled.'
   throw e

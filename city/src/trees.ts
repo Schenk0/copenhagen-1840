@@ -92,7 +92,7 @@ function canopy(individual:boolean){
 
 type Tree={at:P;model:T.Matrix4;colour:T.Color}
 
-export function createTrees(points:P[]) {
+export function createTrees(points:P[],planted:{at:P;scale:number;height:number}[] = []) {
   const group=new T.Group()
   group.name='Garden avenues'
   const rnd=random(1840)
@@ -106,10 +106,10 @@ export function createTrees(points:P[]) {
     {wood:trunk,spray},
     {post:trunk,crown:spray}
   ]
-  function grow(at:P,avenue=false):Tree{
+  function grow(at:P,avenue=false,specimen?:{scale:number;height:number}):Tree{
     const h=rampLevel(at)??0
-    const scale=avenue?.894+.187*rnd():1.21+.811*rnd()
-    const stretch=avenue?.869+.149*rnd():scale*(.78+rnd()*.29)
+    const scale=specimen?.scale??(avenue?.894+.187*rnd():1.21+.811*rnd())
+    const stretch=specimen?.height??(avenue?.869+.149*rnd():scale*(.78+rnd()*.29))
     const model=new T.Matrix4().makeRotationY(rnd()*Math.PI*2)
     model.scale(new T.Vector3(scale,stretch,scale*(.96+.13*rnd())))
     model.setPosition(at[0],h,at[1])
@@ -117,6 +117,7 @@ export function createTrees(points:P[]) {
     return {at,model,colour}
   }
   const all=points.map(p=>grow(p)).concat(bourseTrees.map(({point})=>grow(point,true)))
+  for(const t of planted)all.push(grow(t.at,false,t))
   const batches=[0,1].map(id=>{
     const plants=all.filter((_,i)=>i%2===id)
     const levels=parts.map((list,level)=>{

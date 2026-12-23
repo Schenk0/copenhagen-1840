@@ -1,3 +1,4 @@
+import {greenSpan,moat} from './rosenborg/water'
 import {sites as districtSites, replaced, levels, limits, ceilings, visits} from './survey'
 import type {Site, Visit} from './district'
 import returns from '../data/returns.json'
@@ -23,12 +24,16 @@ export const civic = sites as Site[]
 export const landmarks=[...civic.filter(s=>!replaced.has(s.omit[0])),...precincts,...districtSites]
 // A new district may still share parts of the old footprint. Prefer the updated label.
 export const namedSites=[...new Map(landmarks.map(site=>[site.name,site])).values()]
-export const { water, bridges, green, ridges } = land as {
+const {water:canals,bridges:crossings,green,ridges}=land as {
   water: P[][]
   bridges: [number, number, number, number, number][]
   green: P[][]
   ridges: P[][]
 }
+
+export {green,ridges}
+export const water=[...canals,moat]
+export const bridges=[...crossings,greenSpan]
 
 // Approximate centre line of the walk.geojson sketch in metres, with a
 // short approach from the south end of the square to the first stop.

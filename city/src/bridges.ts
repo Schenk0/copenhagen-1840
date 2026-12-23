@@ -1,3 +1,4 @@
+import {greenSpan} from './rosenborg/water'
 import {marbleBridge} from './ridebane/bridge'
 import * as T from 'three'
 import {Batch,along,type Frame,dist,type V,random} from './geometry'
@@ -168,6 +169,7 @@ function hoejbro(g:T.Group,d:Docks,axis:Frame,l:number,w:number){
 export function crossings(g:T.Group){
   const r=random(1839)
   for(const [i,[x,z,u,v,w]] of bridges.entries()){
+    if(bridges[i]===greenSpan)continue
     if(i===3){marbleBridge(g);continue}
     const d=new Docks(),b=d.pine
     const l=dist([x,z],[u,v]),f=along([x,z],[u,v])

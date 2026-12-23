@@ -1,3 +1,7 @@
+import {sward} from './rosenborg/sward'
+import {thicket} from './rosenborg/thicket'
+import {limes,parkPlot} from './rosenborg/walks'
+import {design,copses,lawn} from './rosenborg/meadow'
 import {bourseTrees} from './boursePlan'
 import * as T from 'three'
 import { type P, Batch, along, dist, random } from './geometry'
@@ -16,7 +20,11 @@ export function terrain() {
   const g = new T.Group(),
     turf = new Batch()
   g.add(paving)
-  for (const p of green) turf.surface(0xe4e1c4, p, () => 0.012)
+  const walks=design()
+  copses(walks)
+  lawn(g,walks)
+  const updateGrass=sward(g,walks),updateShrubs=thicket(g,walks)
+  for (const p of green) if(!parkPlot(p[0]))turf.surface(0xe4e1c4, p, () => 0.012)
   for (const line of ridges) {
     // Sloping grass faces of the earthen defences.
     for (let i = 1; i < line.length; i++) {
@@ -57,6 +65,7 @@ export function terrain() {
           Math.abs(z + 460) > 1600 ||
           !inside(q, p) ||
           rnd() < 0.48 ||
+          parkPlot(q) ||
           bridge(q) ||
           water.some((poly) => inside(q, poly))
         )
@@ -74,7 +83,11 @@ export function terrain() {
   for(const {point:[x,z]} of bourseTrees){
     barrier([[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]])
   }
-  const trees=createTrees([...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees])
+  for(const {at:[x,z],scale} of limes){
+    const r=scale*.162
+    barrier([[x-r,z],[x,z-r],[x+r,z],[x,z+r]])
+  }
+  const trees=createTrees([...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees],limes)
   g.add(trees.group)
-  return {group:g,update:trees.update}
+  return {group:g,update(p:P){trees.update(p);updateGrass(p);updateShrubs(p)}}
 }
