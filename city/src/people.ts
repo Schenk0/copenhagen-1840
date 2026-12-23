@@ -57,7 +57,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const expression=player?1:dress?.71+.218*rand():.835+.263*rand()
   let striding=false,lastYaw=0,bank=0
 
-  function update(time:number,speed:number,dt:number,distance=0,look=0){
+  function update(time:number,speed:number,dt:number,distance=0,look=0,exchange=0){
     detail(distance)
     const t=time+offset
     pace+=(speed/scale-pace)*(1-Math.exp(-dt*17))
@@ -106,7 +106,8 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
     const cycleAt=(t*.19+offset)%1
     const serve=activity==='tend'?Math.max(0,sin(cycleAt*tau))**2:0
     const speech=sitting||activity==='talk'||activity==='tend'
-    const talk=speech?Math.max(0,sin(t*.97))*(.77+.22*sin(t*4.82)):0
+    const replying=Math.max(0,Math.abs(exchange)-.28)
+    const talk=!speech?replying:Math.max(0,sin(t*.97))*(.77+.22*sin(t*4.82))
     let yHip=.937+walk*(-.028-.05*run+cycle*(.045*run-.021))
     let maxRise=1.1
     for(const limb of limbs){
@@ -253,6 +254,13 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
         }
         world.setFromEuler(sway.set(.105*wave-.026,.072,.057*off))
         parcel.bone.quaternion.copy(local.invert()).multiply(world)
+      }else if(exchange*s>0){
+        const beat=replying*(.792+.172*sin(t*5.87)+.119*sin(t*3.411))
+        shoulder.bone.rotation.x-=.235*beat
+        elbow.bone.rotation.x-=1.372*beat
+        elbow.bone.rotation.y-=.432*s*beat
+        hand.bone.rotation.z-=.71*s*beat
+        hand.bone.rotation.x+=.237*sin(t*4.559)*beat
       }else if(speech){
         shoulder.bone.rotation.x-=.31*serve+.127*emphasis
         elbow.bone.rotation.x-=.54*serve+1.034*emphasis

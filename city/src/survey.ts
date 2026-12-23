@@ -1,0 +1,10 @@
+import {churchQuarter} from './palace/plan'
+import type {District} from './district'
+
+export const districts: District[] = [churchQuarter]
+export const sites = districts.flatMap(d => d.sites)
+export const visits = districts.flatMap(d => d.visits)
+export const replaced = new Set(sites.flatMap(s => s.omit))
+export const levels = districts.flatMap(d => d.level ?? [])
+export const limits = districts.flatMap(d => d.limit ?? [])
+export const ceilings = districts.flatMap(d => d.blocked ?? [])

@@ -1,3 +1,4 @@
+import {replaced} from './survey'
 import {bourseFootprints} from './boursePlan'
 import {compound} from './quayPlan'
 import * as THREE from 'three'
@@ -444,58 +445,6 @@ function palace(g: Frame) {
     classic(g.at(-95, -58 + s * 14.25), 62, 9, 8.9, plaster, tile, 2, 2.8)
     classic(g.at(-95 + 26 * s, -58), 10, 20, 8.85, plaster, tile, 2, 2.8)
   }
-  const link = g.at(-7, -20.3)
-  link.box(5, 42, 6.6, 5.7, plaster)
-  for (const s of sides) {
-    link.at(0, s * 16).mass(5, 10, 6.6, ashlar)
-    link.at(s * 2.5, 0, -s * 90).repeat(40, 8, (b) => b.window(8, 1.6, 2.8))
-  }
-  hip(link, 5, 42, 12.3, 2, lead)
-  const chapel = g.at(-30.8, -56, -90)
-  chapel.mass(29, 48.4, 17.4, plaster)
-  chapel.box(29.5, 48.9, 0, 1.15, ashlar)
-  chapel.box(29.78, 48.95, 15, 0.53, limestone)
-  chapel.box(29.84, 49.05, 17, 0.6, limestone)
-  chapel.box(29.4, 48.7, 17.6, 1.25, lead, 21, 40)
-  chapel.walls(29, 48.4, (wall, len) => {
-    wall.repeat(len, len > 30 ? 7 : 5, (b) => b.window(5.3, 2.3, 6.6))
-  })
-  const door = chapel.at(0, 24.2)
-  door.window(1, 3.7, 7.3, false, limestone, oak)
-  portico(door, 16.3, 14.7, 4, 6.7)
-  const dome = chapel.at(0, -2)
-  dome.turn(
-    [
-      [17.6, 11.6],
-      [20.1, 11.6],
-      [20.6, 11.95],
-    ],
-    limestone,
-    32
-  )
-  dome.turn(
-    [
-      [20.6, 11.8],
-      [22, 11.6],
-      [24.6, 10.55],
-      [27, 8.9],
-      [29.2, 6.12],
-      [30.4, 3.5],
-      [30.7, 1.27],
-    ],
-    lead,
-    32
-  )
-  dome.turn(
-    [
-      [30.7, 1.4],
-      [31.4, 1.4],
-      [31.7, 0.54],
-    ],
-    limestone,
-    12
-  )
-  cross(dome, 31.7, 3.25)
 }
 
 function holmen(g: Frame) {
@@ -1062,6 +1011,7 @@ export function createLandmarks() {
   const group = new THREE.Group()
   const material = new THREE.MeshLambertMaterial({ vertexColors: true })
   for (const site of sites) {
+    if(replaced.has(site.omit[0]))continue
     const { vertices, colors } = drawSite(site)
     if(!vertices.length)continue
     const geometry = new THREE.BufferGeometry()

@@ -13,6 +13,8 @@ export function opened(seed:number,bay:number,floor:number){
 
 /** One 180-degree Cycles render per room, looking in from the window. */
 export const warehouse=9
+// Tall ceremonial windows, a low mezzanine and unbarred arch glass.
+export const stateRoom=10, mezzanine=11, fanlight=12
 export function glass(batch:Batch,colour:number,id:number,a:V,b:V,c:V,d:V,room=-1,smallPanes=false,open=0) {
   // Fractional coordinates locate the point within the reveal.
   const u=(id%673)+.001
@@ -95,6 +97,9 @@ const windowShader=`
   float info=mod(floor(windowUV.y),32.);
   float room=mod(info,16.)-1.;
   bool storehouse=room==${warehouse}.;
+  bool high=room==${stateRoom}.;
+  bool shortPane=room==${mezzanine}.;
+  bool plain=room==${fanlight}.;
   bool display=room>3.5 && room!=6.;
   float seed=randPane(id);
   float privacy=randPane(id+23.);
@@ -121,14 +126,25 @@ const windowShader=`
   if(open)horizontal=0.;
   float frame=max(paneBar(edge,.051,aa.x),max(stile,horizontal));
   float line=min(edge-.051,min(vertical-w,min((transom-rail)*1.45,(divider-.007)*1.45)));
+  if(high||shortPane){
+    vec2 count=vec2(4.,shortPane?2.:6.);
+    vec2 bar=abs(fract(p*count+.5)-.5)/count;
+    vec2 lightWidth=vec2(.006,shortPane?.012:.0035);
+    float muntins=max(paneBar(bar.x,lightWidth.x,aa.x),paneBar(bar.y,lightWidth.y,aa.y));
+    float ledge=abs(p.y-(shortPane?.5:.6667));
+    frame=max(paneBar(edge,.035,aa.x),max(paneBar(ledge,shortPane?.016:.011,aa.y),
+      max(paneBar(vertical,.027,aa.x),muntins)));
+    line=min(min(bar.x-lightWidth.x,bar.y-lightWidth.y),edge-.034);
+  }
+  if(plain){frame=0.;line=.18;}
   float bevel=.76+.31*smoothstep(-.012,-.004,line)+.05*sign(.5-p.x);
   float lod=smoothstep(.04,.18,max(aa.x,aa.y)*2.3);
   if(room<0.){
     room=floor(4.97*seed);
     if(room>3.5)room=6.;
   }
-  vec3 inside=storehouse?vec3(.039,.032,.026)*(.26+.97*seed):insideRoom(room,p,ray,privacy>.5?1.:-1.);
-  inside*=vec3(1.,.947,.862)*(display?.45:mix(.025,.183,randPane(id+4.)));
+  vec3 inside=storehouse||plain?vec3(.039,.032,.026)*(.26+.97*seed):insideRoom(high||shortPane?float(int(seed*3.)):room,p,ray,privacy>.5?1.:-1.);
+  inside*=vec3(1.,.947,.862)*(high||shortPane||plain?.075:(display?.45:mix(.025,.183,randPane(id+4.))));
   if(!display && privacy<.161)inside*=.12;
   // A separate plane of folded muslin, drawn back near the middle.
   vec2 cloth=p-ray*vec2(.144,.098);
@@ -148,6 +164,7 @@ const windowShader=`
   inside*=.43+.57*smoothstep(.02,.224,edge);
 
   vec2 pane=floor(vec2(p.x*2.,p.y*(info>=16.?4.5:3.)));
+  if(high||shortPane)pane=floor(p*vec2(4.,shortPane?2.:6.));
   float salt=id*8.+pane.x*4.+pane.y;
   vec3 wEye=normalize(vViewPosition*mat3(viewMatrix));
   vec3 tangent=vec3(-glassNormal.z,0.,glassNormal.x);
@@ -161,9 +178,16 @@ const windowShader=`
   vec3 point=cameraPosition-vViewPosition*mat3(viewMatrix);
   vec3 outside=vec3(.165,.202,.258);
   float glassDistance=length(vViewPosition);
-  if(glassDistance<75.){
+  if(glassDistance<87.){
     vec3 local=reflection(point+glassNormal*.16,reflected,facing,.052+.062*privacy);
-    outside=mix(local,outside,smoothstep(52.,75.,glassDistance));
+    outside=mix(local,outside,smoothstep(53.,87.,glassDistance));
+  }
+  if(high||shortPane||plain){
+    // Wide, high sashes catch sky from across the canal and courts.
+    float lit=smoothstep(.082,.459,reflected.y);
+    vec3 sky=mix(vec3(.091,.114,.151),vec3(.886,1.14,1.453),lit);
+    outside=mix(outside,sky,smoothstep(62.,118.,glassDistance));
+    lod=plain?0.:smoothstep(.067,.27,max(aa.x,aa.y)*2.3);
   }
   if(open)outside=vec3(0.);
   float dust=clamp(.65-scratch+.22*(1.-smoothstep(.038,.145,line)),0.,1.);

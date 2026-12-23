@@ -62,7 +62,7 @@ masonry.onBeforeCompile=shader=>{
       float bare=step(3.5,kind)-first;
       float bands=step(2.5,kind)*(1.-bare)*(1.-step(1.,local.y));
       float age=fract(dot(diffuseColor.rgb,vec3(3.422,1.739,5.355)));
-      float years=.361+.593*age-.138*bands;
+      float years=(.361+.593*age-.138*bands)*mix(.67,1.,step(.5,extent.x));
       // The lime binder bleaches in sun. Each application has a different
       // opacity, from fresh opaque paint to a thin veil over fired brick.
       vec2 shift=vec2(1.161*sin(p.x*.31+.276*p.y),1.124*cos(p.x*.43-p.y*.243));
@@ -83,7 +83,9 @@ masonry.onBeforeCompile=shader=>{
       // Water enters at a party wall, trails under sills and pools at
       // the foot of the wall. Keep the stone courses level throughout.
       float drain=min(local.x,extent.x-local.x);
-      float wall=1.-base;
+      // Modelled monuments use raw metre UVs. Only a house facade
+      // carries a measured bay layout for gutter and sill stains.
+      float wall=(1.-base)*step(.5,extent.x);
       float pipe=1.-smoothstep(.025,.141+.098*leaks,drain-.046*streaks);
       float cornice=1.-smoothstep(.012,.148+.128*flaws,extent.y-local.y);
       float joint=wall*max(pipe*.77,cornice);

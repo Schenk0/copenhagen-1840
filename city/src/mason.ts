@@ -57,8 +57,8 @@ export const shifted=(f:Frame,u:number,n:number)=>frame(f.point(u,n),f.dx,f.dz)
 export function wall(b:Batch,c:number,{pos}:Frame,l:number,r:number,base:number,top:number,n=0){
   if(r<=l||top<=base)return
   const a=pos(l,base,n),d=pos(l,top,n),e=pos(r,top,n),g=pos(r,base,n)
-  // Metre-based placement also keeps the render shader's drip courses
-  // continuous across lintels and the strips between adjacent windows.
+  // The unmarked UV range at 20 selects continuous limewash. The
+  // hand-modelled walls have their own reveals and window placements.
   const lo=20.1+base*.276,hi=20.1+top*.276
   b.tri(c,a,d,e,[l*.37,lo],[l*.37,hi],[r*.37,hi])
   b.tri(c,a,e,g,[l*.37,lo],[r*.37,hi],[r*.37,lo])

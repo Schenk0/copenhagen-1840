@@ -1,3 +1,4 @@
+import {visits} from './survey'
 import {exchangeAxis,stage} from './boursePlan'
 import {fishOutline} from './landing'
 import { type P, clamp, dist } from './geometry'
@@ -214,7 +215,7 @@ function render() {
   g.fillText(step + ' m', (x + W - 26) / 2, 45)
 }
 
-export function bindMap(go: (p: P, angle: number) => void) {
+export function bindMap(go: (p: P, angle: number, pitch?: number, height?: number) => void) {
   const summary = el('desc').textContent
   function toggle() {
     atlas.hidden = !atlas.hidden
@@ -247,7 +248,7 @@ export function bindMap(go: (p: P, angle: number) => void) {
     }
     el('list').append(button)
   })
-  const extras: [string, P, number][] = [
+  const extras: [string, P, number, number?, number?][] = [
     ['Nyhavn', [600, -367], 2.41],
     ['Amalienborg', [842, -723], 0.82],
     ['Rosenborg Slot', [-89, -820], -0.52],
@@ -260,13 +261,14 @@ export function bindMap(go: (p: P, angle: number) => void) {
     ['Børsen · Auktionssalen',exchangeAxis.point(stage-.387,.025),Math.atan2(-exchangeAxis.dz,-exchangeAxis.dx)],
     ['Christianshavn', [990, 515], 0.32],
   ]
+  for(const {name,pos,angle,pitch,height} of visits)extras.push([name,pos,angle,pitch,height])
   const select = el('excursion') as HTMLSelectElement
   extras.forEach(([name], i) => select.add(new Option(name, String(i))))
   select.onchange = () => {
     if (!select.value) return
-    const [, q, a] = extras[Number(select.value)]
+    const [, q, a, pitch, height] = extras[Number(select.value)]
     select.selectedIndex = 0
-    go(q, a)
+    go(q, a, pitch, height)
     atlas.hidden = true
   }
   for (const id of ['map', 'dial', 'close']) el(id).onclick = toggle

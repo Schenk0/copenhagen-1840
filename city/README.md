@@ -28,9 +28,11 @@ On a touchscreen, use the lower left stick and drag the scene with another finge
 
 The walk is a proposed route, including a 16 m approach to the first viewing point. The newspaper advertised the sale for this morning. It does not establish that the sale took place. The hour, weather, crowd, clothing, goods, shop signs and mooring positions are staged. The lighting stays fixed.
 
-The plan covers the town within the ramparts, Christianshavn and the harbour islands. The parcel-based house generator draws 4,156 building masses from 3,191 named property IDs and additional rows on public land. A single property can include several wings. The model uses separate geometry for a handful of sites such as the postal yard. The model also includes 19 separately drawn sites, 23 bridge decks and 19 vessels.
+The plan covers the town within the ramparts, Christianshavn and the harbour islands. The parcel-based house generator draws 4,156 building masses from 3,191 named property IDs and additional rows on public land. A single property can include several wings. The model uses separate geometry for a handful of sites such as the postal yard. Separately drawn sites include churches, commercial buildings and civic landmarks. The model also includes 23 bridges and 19 vessels.
 
 The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand and Børsen. Use **M** to visit the flower sellers, the pump, the live fish tubs or the landing steps. Many rear wings and smaller structures are absent. Roofs, facade colours, quay heights, outer earthworks and the edges of the city are approximate. You can explore the interior of Børsen, including the bookshop and auction hall. Most other doors are closed. Boats cannot be boarded. Small props and passers-by may overlap you. The simplified camera may move very close to the character on narrow streets.
+
+To visit the palace chapel, open **M** and choose **Christiansborg Slotskirke**. Walk up the steps between the four Ionic columns, or face left along the square and head through the single arched passage beneath **Nordre Løngang**. See [the reconstruction notes](src/palace/REFERENCE.md) for the drawings and assumptions.
 
 ### How wide was the street?
 
@@ -59,6 +61,8 @@ The lighting study draws on [Købke’s morning at Østerbro, 1836](https://open
 The view towards Løvstræde follows the [photograph attributed to Peter Faber](https://commons.wikimedia.org/wiki/File:Peter_Faber_Ulfeldts_Plads_1840.jpg). The relative positions of the monument, booths and white corner house were checked from a point at street level with a roughly 35° horizontal field of view, following [Berner, pp. 151–153](https://tidsskrift.dk/fundogforskning/article/download/40779/46158#page=10). The in-game walk begins slightly farther into the square and uses a wider lens. The match is approximate. No date or hour for the original exposure is assumed.
 
 [Kraks Vejviser for 1840](https://user-9y8ca5x.cld.bz/Kraks-Vejviser-1840/601/) places the bookshop at Ulfeldts Plads 118, now [Gråbrødre Torv 4](https://www.indenforvoldene.dk/graabroedre-torv-4-4a). Plot 119 beside it includes a five-bay return and dormers. The [house histories around the square](https://www.indenforvoldene.dk/graabroedre-torv) and the [heritage survey for No. 3](https://www.kulturarv.dk/fbb/downloaddokument.htm?dokument=124922106) inform the widths, storey counts and gables in [ulfeldt.ts](src/ulfeldt.ts). Colours, door positions, roof construction and many of the heights are estimates.
+
+Klæstrup shows a dog among the shoppers. The hound in the market is an original model using the proportions of the [Old Danish Pointer](https://www.fci.be/Nomenclature/Education/281g07-PRE-en.pdf). Its markings, breed and behaviour are an interpretation.
 
 ### Løvstræde and the view across Købmagergade
 

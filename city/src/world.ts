@@ -1,3 +1,5 @@
+import {sites as districtSites, replaced, levels, limits, ceilings, visits} from './survey'
+import type {Site, Visit} from './district'
 import returns from '../data/returns.json'
 import {arcadeLevel} from './bankPlan'
 import {rampLevel,hallLevel,exchangeAxis} from './boursePlan'
@@ -8,15 +10,16 @@ import sites from '../data/landmarks.json'
 import land from '../data/waters.json'
 import { type P, clamp, dist } from './geometry'
 
+// Number the original houses first so a new site never repaints unrelated streets.
 const omit = new Set(sites.flatMap((s) => s.omit))
 const propertyLines = plots as [string, P[]][]
 export const cornerStreets = new Map(returns.map(([id,...sides]) => [propertyLines[id][1],sides]))
 export const houses = propertyLines.filter(([id]) => !omit.has(id))
   .map(([key,p],seed)=>[key,p,seed] as const)
-  .filter(([id])=>!custom.has(id))
+  .filter(([id])=>!custom.has(id)&&!replaced.has(id))
 
-export const civic = sites as { name: string; x: number; z: number; omit: string[]; footprints: P[][] }[]
-export const landmarks=[...civic,...precincts]
+export const civic = sites as Site[]
+export const landmarks=[...civic.filter(s=>!replaced.has(s.omit[0])),...precincts,...districtSites]
 export const { water, bridges, green, ridges } = land as {
   water: P[][]
   bridges: [number, number, number, number, number][]
@@ -49,7 +52,7 @@ export const route: P[] = [
   [-57, 7],
   [-94, 29],
 ]
-export const stops: { name: string; pos: P; angle: number; detail: string }[] = [
+export const stops: Visit[] = [
   {
     name: 'Ulfeldts Plads',
     pos: route[0],
@@ -92,6 +95,7 @@ export const stops: { name: string; pos: P; angle: number; detail: string }[] = 
     detail:'Take the ramp and walk through the exchange. People used this shortcut to Christianshavn often enough for the merchants to complain about it in 1833. Inside, keep left for the passage or turn right for the auction room.'
   },
 ]
+export const viewpoints = [...stops,...visits]
 export const distances = [0]
 for (let i = 1; i < route.length; i++) distances.push(distances[i - 1] + dist(route[i - 1], route[i]))
 export const length = distances.at(-1)!
@@ -168,7 +172,11 @@ export function bridge([x, z]: P) {
     return s > -0.65 && s < d + 0.65 && Math.abs((x - a) * (v - b) - (z - b) * (u - a)) < d * (w / 2 - 0.14)
   })
 }
-export function footing(p:P){
+export function footing(p:P, previousHeight=0){
+  for(const level of levels){
+    const y=level(p, previousHeight)
+    if(y!==undefined)return y
+  }
   const low=landing(p)
   if(low)return low.height
   const ramp=rampLevel(p)??hallLevel(p)??arcadeLevel(p)
@@ -201,13 +209,21 @@ export function open(p: P) {
   )
 }
 // Sweep in short steps so sprinting still respects thin quays and oblique walls.
-export function move(p: P, dx: number, dz: number): P {
+export function move(p: P, dx: number, dz: number, height?: number): P {
   const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.18))
-  for (let j = 0; j < n; j++) {
+  sweep: for (let j = 0; j < n; j++) {
     const q: P = [
       clamp(p[0] + dx / n, bounds.west, bounds.east),
       clamp(p[1] + dz / n, bounds.north, bounds.south),
     ]
+    if (height!==undefined) for(const limit of limits){
+      const adjusted=limit(q,height,.38)
+      if(adjusted){
+        p=adjusted
+        height=footing(p,height)
+        continue sweep
+      }
+    }
     for (let i = 0; i < 2; i++)
       for (const e of nearby(q)) {
         if (e.kind === 'shore' && (bridge(q)||landing(q))) continue
@@ -227,12 +243,16 @@ const lintels:{area:P[];height:number}[]=[]
 export function overheadGate(area:P[],height:number){
   lintels.push({area,height})
 }
-export function boom(p: P, dx: number, dz: number, len: number, slope=0) {
+export function boom(p: P, dx: number, dz: number, len: number, slope=0, ground=footing(p)) {
   const low=landing(p)
-  const ground=footing(p)
-  for (let i = 0.18; i < len; i += 0.17) {
+  ray: for (let i = 0.18; i < len; i += 0.17) {
     const q: P = [p[0] + dx * i, p[1] + dz * i]
     const y=ground+1.28+slope*i
+    for(const blocked of ceilings){
+      const hit=blocked(q,y)
+      if(hit)return Math.max(.18,i-.21)
+      if(hit===false)continue ray
+    }
     if(y<(rampLevel(q)??hallLevel(q)??0)+.17)return Math.max(.18,i-.21)
     if(low && y<.22 && y<(landing(q)?.height??0)+.18)return Math.max(.18,i-.21)
     if(y>2.3&&lintels.some(({height,area})=>y+.18>=height&&inside(q,area)))return Math.max(.18,i-.21)

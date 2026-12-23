@@ -1,3 +1,4 @@
+import {company} from './company'
 import {harbourTraffic,passersBy,circuits} from './errands'
 import * as T from 'three'
 import {type P,clamp,dist} from './geometry'
@@ -57,7 +58,9 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
   harbourTraffic()
   const people=new Map<number,Neighbour>()
   const moving=64
+  const firstGroup=cast.length+moving+circuits.reduce((n,c)=>n+c.walkers.length,0)
   const nearby:P[]=[]
+  const pairs=new Set<P>()
   const standing:P[]=[]
   // Let the walker slide past a stationary buyer's shoulder. Travellers
   // have their own avoidance below, so they never shove a stationary player.
@@ -74,16 +77,20 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
     }
     return p
   }
+  let hound:P|undefined
+  function greetHound(p:P|undefined){
+    hound=p&&[p[0],p[1]]
+  }
   let frame=0
 
   function update(clock:number,dt:number,eye:P,footstep:(p:P,v:number)=>void,splash:(p:P)=>void){
     frame++
     nearby.length=standing.length=0
     nearby.push(eye)
-    function show(i:number,p:P,a:number,costume:number,action:Activity,speed=0){
+    pairs.clear()
+    function show(i:number,p:P,a:number,costume:number,action:Activity,speed=0,exchange=0){
       const distance=dist(p,eye)
       if(distance>64)return
-      if(i<cast.length&&distance<2.8)standing.push(p)
       let actor=people.get(i)
       if(!actor){
         const person=createPerson(i+132,costume,action)
@@ -92,37 +99,59 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
         people.set(i,actor)
       }
       const {person}=actor
-      if(speed&&actor.stamp===frame-1){
-        // Pass a companion's shoulder before reaching the foot they stand on.
-        let shift=0
+      const traveller=action==='walk'||action==='haul'
+      if(traveller&&actor.stamp===frame-1){
+        const old=actor.p
+        // Treat two shoulders abreast as one obstruction. Keep passing on
+        // the side chosen last frame instead of aiming between companions.
         const sn=Math.sin(a),cs=Math.cos(a)
+        let left=0,right=0
         for(const q of nearby){
           const x=q[0]-p[0],z=q[1]-p[1]
           const along=x*sn+z*cs,side=x*cs-z*sn
-          if(along<-.36||along>2.65||Math.abs(side)>.84)continue
-          const amount=(.84-Math.abs(side))*clamp(1.63-along,0,1)*clamp((along+.36)*3.2,0,1)
-          if(amount>Math.abs(shift))shift=side>0?-amount:amount
+          const space=pairs.has(q)?1.291:.82
+          if(along<-.43||along>3.1||Math.abs(side)>space)continue
+          const weight=clamp(1.38+space*1.32-along,0,1)*clamp((along+.43)*3.2,0,1)
+          left=Math.min(left,(side-space)*weight)
+          right=Math.max(right,(side+space)*weight)
         }
+        const past=(old[0]-p[0])*cs-(old[1]-p[1])*sn
+        const shift=left+right>past*1.14?left:right
         const target=horses.pass(shift?move(p,cs*shift,-sn*shift):p,actor.p)
-        const old=actor.p
         const dx=target[0]-old[0],dz=target[1]-old[1]
         const d=Math.hypot(dx,dz)
         const mix=Math.min(1,1-Math.exp(-dt*13),dt*(speed+.56)/Math.max(.0001,d))
-        if(d<3.6){
-          p=move(old,dx*mix,dz*mix)
-          speed=Math.min(1.85,dist(p,old)/dt)
-          if(speed>.29)a=Math.atan2(dx,dz)
-          a=actor.a+angle(a-actor.a)*(1-Math.exp(-dt*9))
+        p=horses.separate(move(old,dx*mix,dz*mix),horses.obstacles)
+        // Project against the shoulders after steering. This catches
+        // people crossing the path as well as a walker at a bend.
+        for(const q of nearby){
+          const x=p[0]-q[0],z=p[1]-q[1],r=x*x+z*z
+          const room=pairs.has(q)?1.06:.673
+          if(r>room*room||r<1e-8||Math.abs(footing(p)-footing(q))>.93)continue
+          const k=room/Math.sqrt(r)-1
+          if(k>0)p=move(p,x*k,z*k)
         }
+        speed=Math.min(1.85,dist(p,old)/dt)
+        if(speed>.29)a=Math.atan2(dx,dz)
+        a=actor.a+clamp(angle(a-actor.a)*(1-Math.exp(-dt*9)),-dt*4.85,dt*4.85)
       }
-      if(speed||action==='walk'||action==='haul')p=horses.separate(p,horses.obstacles)
+      if(traveller)p=horses.separate(p,horses.obstacles)
+      if((!traveller||speed<.1)&&distance<2.8)standing.push(p)
       const towards=angle(Math.atan2(eye[0]-p[0],eye[1]-p[1])-a)
       const notice=distance<4.2&&Math.abs(towards)<1.17&&i%3!==2
-      const gaze=notice?towards*clamp(1.19-distance*.19,.12,.87):0
+      const gaze=notice?towards*clamp(1.19-distance*.19,.12,.87):exchange*.839
       actor.gaze+=(gaze-actor.gaze)*(1-Math.exp(-dt*5.2))
       actor.stamp=frame
       actor.p=p
       actor.a=a
+      if(exchange<0){
+        const companion=people.get(i-1)
+        if(companion?.stamp===frame&&dist(companion.p,p)<1.32){
+          const centre:P=[(p[0]+companion.p[0])*.5,(p[1]+companion.p[1])*.5]
+          nearby.push(centre)
+          pairs.add(centre)
+        }
+      }
       nearby.push(p)
       person.root.visible=true
       person.root.position.set(p[0],footing(p),p[1])
@@ -130,18 +159,22 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       // The follow camera can be several metres closer to another walker
       // than the player. Aim detail at the actual viewpoint.
       const sight=Math.hypot(camera.x-p[0],camera.y-person.root.position.y-1.11,camera.z-p[1])
-      const motion=person.update(clock,speed,dt,sight,actor.gaze)
+      const motion=person.update(clock,speed,dt,sight,actor.gaze,exchange)
       if(motion.step)footstep(p,speed)
       if(motion.splash&&actor.stamp>1&&distance<7)splash(p)
     }
     for(const [i,{p,a,costume,action}] of cast.entries())show(i,p,a,costume,action)
+    company(clock,eye,firstGroup,show)
     for(let i=0;i<moving;i++){
       const speed=1.006+(i%7)*.069
       const t=((i*length)/moving+(i%2?length:0)+clock*speed+15.94)%(2*length)
       const direction=t<length?1:-1
       const d=t<length?t:length*2-t
       if(dist(eye,onWalk(d))>68)continue
-      const offset=direction*(1.07+(i%4)*.26)
+      const normal=direction*(1.07+(i%4)*.26)
+      // The booths project into the return lane around the plinth.
+      const offset=direction<0?T.MathUtils.lerp(normal,-.673,
+        T.MathUtils.smoothstep(d,6,12)*(1-T.MathUtils.smoothstep(d,43,59))):normal
       const p=pedestrian(d,offset)
       const ahead=pedestrian(d+direction*.48,offset)
       const heading=Math.atan2(ahead[0]-p[0],ahead[1]-p[1])
@@ -152,5 +185,5 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       if(neighbour.stamp!==frame)neighbour.person.root.visible=false
     }
   }
-  return {update,people,cast,circuits,pass}
+  return {update,people,cast,circuits,pass,greetHound}
 }

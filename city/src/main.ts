@@ -35,6 +35,9 @@ import { buildBoats,harbour } from './harbour'
 import { footsteps } from './sound'
 import { createPerson } from './people'
 import {teams} from './teams'
+import {makeHound,marketHound} from './hound'
+import {buildChapel} from './palace/chapel'
+import {buildGallery} from './palace/gallery'
 import {makeHorses} from './draught'
 import {neighbours} from './crowd'
 import {makeCostumes} from './costume'
@@ -52,6 +55,7 @@ import {
   projection,
   route,
   stops,
+  viewpoints,
 } from './world'
 
 const canvas = el('world') as HTMLCanvasElement
@@ -93,6 +97,10 @@ function start(texture:T.Texture) {
   const bors=exchange()
   scene.add(land.group, square(), quayside(), fishmarket(), streetWork(), backGates(),postOffice(),breweryYard(),weighYard(),canalHouses(),bors.group,nationalBank(),watchhouse(),portTrade(),createLandmarks())
   const ships=harbour(scene)
+  const areas = new T.Group()
+  buildChapel(areas)
+  buildGallery(areas)
+  scene.add(areas)
   fittings()
   const updateStock = arrangeStock(scene)
   const player = createPerson(10, 0)
@@ -121,6 +129,7 @@ function start(texture:T.Texture) {
   const audio = footsteps(el('sound'))
   const horses=teams(scene)
   const crowd = neighbours(addPerson,horses,camera.position)
+  const dog=marketHound(scene,crowd,horses,camera)
   const animateBreeze=breeze(scene,relight.uniforms,crowd.people)
   const defaultRange = 4.815
   const defaultPitch = -.037
@@ -146,6 +155,7 @@ function start(texture:T.Texture) {
   const stick: P = [0, 0]
   let drag: { id: number; x: number; y: number } | undefined
   const turn = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
+  const fieldNotes=new Map(viewpoints.map(s=>[s.name,s.detail]))
   function label() {
     let title = 'København',
       distance = Infinity
@@ -158,14 +168,14 @@ function start(texture:T.Texture) {
         distance = d
       }
     }
-    for (const s of stops) {
+    for (const s of viewpoints) {
       const d = dist(s.pos, pos)
       if (d < 60 && d < distance) {
         title = s.name
-        text = s.detail
         distance = d
       }
     }
+    text=fieldNotes.get(title)??text
     if(title==='Den Kongelige Postgaard'){
       text='Step through the carriage arch on Kjøbmagergade. Cross both yards and turn right to reach Løvstræde. The clock dates from 1840. Its installation month and the presence of the kuglepost carriage this morning are unknown.'
     }else if(title==='Bryggergaarden'){
@@ -280,11 +290,12 @@ function start(texture:T.Texture) {
     pitch = firstPerson ? 0.012 : defaultPitch
     el('view').innerHTML = firstPerson ? '<b>V</b> Third person' : '<b>V</b> Eye level'
   }
-  function go(p: P, a: number) {
+  function go(p: P, a: number, tilt?:number, height=0) {
     bird(false)
     pos = [...p]
     yaw = a
-    pitch = firstPerson ? 0.012 : defaultPitch
+    pitch = tilt ?? (firstPerson ? 0.012 : defaultPitch)
+    player.root.position.y = footing(p,height)
     range = arm = defaultRange
     vx = vz = 0
     player.root.rotation.y = Math.PI - yaw
@@ -403,6 +414,7 @@ function start(texture:T.Texture) {
     const x = key('KeyD') - key('KeyA') + stick[0],
       z = key('KeyW') - key('KeyS') + key('ArrowUp') - key('ArrowDown') + stick[1]
     const before = pos
+    const previousHeight = player.root.position.y
     audio.update(clock,pos,yaw,overhead)
     horses.update(clock,dt,pos,audio.wheel)
     if (guide && (x || z)) guiding(false)
@@ -427,15 +439,15 @@ function start(texture:T.Texture) {
       const mix = 1 - Math.exp(-dt * 14)
       vx += ((x * Math.cos(yaw) + z * Math.sin(yaw)) * k - vx) * mix
       vz += ((x * Math.sin(yaw) - z * Math.cos(yaw)) * k - vz) * mix
-      if (Math.abs(vx) + Math.abs(vz) > 0.002) pos = move(pos, vx * dt, vz * dt)
+      if (Math.abs(vx) + Math.abs(vz) > 0.002) pos = move(pos, vx * dt, vz * dt, previousHeight)
     }
-    pos=horses.separate(crowd.pass(pos,before))
+    if(Math.abs(footing(pos)-previousHeight)<1) pos=horses.separate(crowd.pass(pos,before))
     const speed = dist(before, pos) / dt
     if (speed > 0.05) {
       const a = Math.atan2(pos[0] - before[0], pos[1] - before[1])
       player.root.rotation.y += turn(player.root.rotation.y, a) * (1 - Math.exp(-dt * 14))
     }
-    player.root.position.set(pos[0], footing(pos), pos[1])
+    player.root.position.set(pos[0], footing(pos, previousHeight), pos[1])
     const gait = player.update(clock, speed, dt)
     if (gait.step && !overhead) audio.play(pos,true,speed)
     updateHouses(scene, pos)
@@ -464,7 +476,7 @@ function start(texture:T.Texture) {
       const ax = (dx * back + dz * shoulder) / length
       const az = (dz * back - dx * shoulder) / length
       const slope=range*Math.sin(pitch)/length
-      arm = Math.min(horses.arm(pos,ax,az,boom(pos, ax, az, length,slope),slope), arm + dt * 9)
+      arm = Math.min(horses.arm(pos,ax,az,boom(pos, ax, az, length,slope,ground),slope), arm + dt * 9)
       if (arm <= 1.18) player.actor.layers.disable(0)
       const eye = ground + 1.298
       camera.position.set(
@@ -478,7 +490,7 @@ function start(texture:T.Texture) {
     crowd.update(clock,dt,pos,(p,v)=>{
       if(!overhead)audio.play(p,false,v)
     },audio.splash)
-    animateBreeze(clock,dt,pos,camera)
+    animateBreeze(clock,dt,pos,camera,dog(clock,dt,pos))
     moveGround(pos,overhead||player.root.position.y>3.7,camera.position)
     view.adapt(dt)
     dome.time.value=clock
@@ -516,7 +528,7 @@ function start(texture:T.Texture) {
 
 const movableType=Promise.all([new FontFace('Maguntia',fraktur),new FontFace('Muellerhoff',script)]
   .map(font=>font.load().then(face=>document.fonts.add(face)).catch(()=>undefined)))
-Promise.all([morningSky,movableType.then(loadStock),makeCostumes(),makeHorses(),buildBoats(),buildGarden()]).then(([sky])=>start(sky)).catch((e) => {
+Promise.all([morningSky,movableType.then(loadStock),makeCostumes(),makeHorses(),makeHound(),buildBoats(),buildGarden()]).then(([sky])=>start(sky)).catch((e) => {
   loading.textContent =
     'The 3D view could not start. Open this file in a browser with WebGL 2 and hardware acceleration enabled.'
   throw e
