@@ -9,7 +9,7 @@ import {lintel,opening,passage,rise,soffit,spring} from './plan'
 export const ash=0xbb9a7d,edge=0xd4b698,lime=0xd7b695,base=0x9b8270
 const stone=0x8e7a69
 
-function vault({body,trim}:YardWork,face:Frame,span:number,foot:number,rx:number,start:number,ry:number,count:number){
+export function vault({body,trim}:YardWork,face:Frame,span:number,foot:number,rx:number,start:number,ry:number,count:number){
   const lining=body.get('whitewash')
   const loop=pointed(face,0,start,rx,ry)
   const head=archFace(face,0,start,rx,ry)

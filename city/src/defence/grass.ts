@@ -1,13 +1,18 @@
 import * as T from 'three'
-import {Batch,type P,type V} from '../geometry'
+import {Batch,type Frame,type P,type V} from '../geometry'
 import {soilMaterial} from '../rosenborg/meadow'
 import {axis} from '../rosenborg/site'
-import {local} from '../rosenborg/walks'
+import {type Grove,local} from '../rosenborg/walks'
 import {faces} from './bank'
 import {mills,paths,rows} from './avenue'
 
-const columns=832,lines=4096,offsetU=294,offsetN=1198,scale=1.927
-function tracks(){
+type Landscape={
+  columns:number;lines:number;offsetU:number;offsetN:number;scale:number
+  paths:typeof paths;yards:{at:P;post?:boolean}[]
+  rows:Grove[];toLocal:(p:P)=>P;axis:Frame;faces:typeof faces;name:string
+}
+
+function tracks({columns,lines,offsetU,offsetN,scale,paths,yards,rows,toLocal}:Landscape){
   const sheet=document.createElement('canvas')
   sheet.width=columns
   sheet.height=lines
@@ -26,14 +31,14 @@ function tracks(){
     }
   }
   g.fillStyle='#be0000'
-  for(const {at,post} of mills){
+  for(const {at,post} of yards){
     g.beginPath()
     g.arc(...at,post?6.78:8.992,0,Math.PI*2)
     g.fill()
   }
   g.globalCompositeOperation='lighter'
   for(const tree of rows){
-    const p=local(tree.at)
+    const p=toLocal(tree.at)
     const mark=g.createRadialGradient(...p,.274,...p,tree.scale*2.886)
     mark.addColorStop(0,'#9200fd')
     mark.addColorStop(.24,'#1c00a0')
@@ -53,7 +58,13 @@ function tracks(){
 }
 
 export function embankment(parent:T.Group){
-  const paths=tracks()
+  return landscape(parent,{columns:832,lines:4096,offsetU:294,offsetN:1198,scale:1.927,
+    paths,yards:mills,rows,toLocal:local,axis,faces,name:'Østervold'})
+}
+
+export function landscape(parent:T.Group,plot:Landscape){
+  const {columns,lines,offsetU,offsetN,scale,axis,faces}=plot
+  const paths=tracks(plot)
   const soil=soilMaterial(paths.texture,offsetU,offsetN,columns/scale,lines/scale)
   const turf=new Batch()
   const point=([x,h,n]:V)=>axis.pos(x,h,n)
@@ -61,7 +72,7 @@ export function embankment(parent:T.Group){
   for(const {a,b,c} of faces)turf.tri(0xffffff,point(a),point(b),point(c),uv(a),uv(b),uv(c))
   const bank=turf.mesh(parent,soil,false)
   if(bank){
-    bank.name='Østervold'
+    bank.name=plot.name
     bank.castShadow=true
   }
   return paths.grass

@@ -173,7 +173,7 @@ export function crossings(g:T.Group){
     if(i===3){marbleBridge(g);continue}
     const d=new Docks(),b=d.pine
     const l=dist([x,z],[u,v]),f=along([x,z],[u,v])
-    const gate=i===21,main=i===0,y=(s:number)=>main?highDeck(s,l):.109
+    const gate=i===21||i===23,main=i===0,y=(s:number)=>main?highDeck(s,l):.109
     const count=Math.ceil(l/(main?.553:.81))*2
     for(let j=0;j<count;j++){
       const t=l*(j+.5)/count,width=l/count

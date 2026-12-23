@@ -1,3 +1,4 @@
+import {buildSouthWall} from './christiansvold/build'
 import {loadMonument} from './kongens/monument'
 import {buildKongens} from './kongens/build'
 import {buildRasphus} from './rasphus/build'
@@ -133,6 +134,7 @@ function start(texture:T.Texture) {
   buildNyhavn(areas)
   buildRosenborg(areas)
   const turnMills=buildDefence(areas)
+  const turnSouth=buildSouthWall(areas)
   buildNytorv(areas)
   buildFrelsers(areas)
   buildGates(areas)
@@ -551,6 +553,7 @@ function start(texture:T.Texture) {
     },audio.splash)
     animateNyhavn(clock,pos)
     turnMills(clock)
+    turnSouth(clock)
     animateBreeze(clock,dt,pos,camera,dog(clock,dt,pos))
     updateHouses(scene,pos,camera.position.y)
     // Above the eaves the surrounding country and the opposite

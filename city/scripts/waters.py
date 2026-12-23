@@ -601,8 +601,8 @@ canals = [
         (614, -124),
         (772, -104),  # Gammelholm
         (836, 467),  # Christianshavn
-        (1982, -254),
-        (1857, 20),  # island ponds
+        # The two unnumbered enclosures inside the east bastions are
+        # powder magazines on Sterm’s 1841 Nyholm sheet.
     ]
 ] + [
     Polygon([(53, -23), (66, -24), (74, 5), (62, 8)]),

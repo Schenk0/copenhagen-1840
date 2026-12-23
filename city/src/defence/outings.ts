@@ -1,6 +1,6 @@
 import {resident} from '../crowd'
 import {promenade} from '../company'
-import {pt,outline} from '../rosenborg/site'
+import {pt} from '../rosenborg/site'
 import type {Activity} from '../people'
 import type {P} from '../geometry'
 import {stroll,westWalk} from './site'
@@ -11,12 +11,12 @@ function face(a:P,b:P,coat:number,activity:Activity='watch',turn=0){
 }
 
 // Out along one file of limes and back along the other.
-function outing(start:number,end:number,walk=stroll){
+export function outing(start:number,end:number,walk=stroll,place=pt){
   const path:P[]=[]
   for(let m=start;m<end-2;m+=6.23)path.push(walk(m,.968+Math.sin(m*.126)*.243))
   path.push(walk(end,1.077),walk(end+1.12,-.073))
   for(let m=end;m>start+2;m-=6.23)path.push(walk(m,-1.031+Math.cos(m*.179)*.168))
-  return outline(...path,walk(start,-1.01),walk(start-1.159,.083))
+  return [...path,walk(start,-1.01),walk(start-1.159,.083)].map(p=>place(...p))
 }
 
 export function strollers(){

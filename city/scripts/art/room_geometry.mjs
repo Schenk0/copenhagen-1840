@@ -21,6 +21,7 @@ import {gardenHouses} from './src/nyhavn/gardenside'
 import {buildHouse} from './src/nyhavn/street'
 import {buildSmithy} from './src/rasphus/build'
 import {bench,depth as smithyDepth} from './src/rasphus/school/site'
+import {port} from './src/christiansvold/gate'
 import {through as gateTunnels} from './src/gates/passage'
 import {quarters} from './src/gates/house'
 import {buildNytorv} from './src/nytorv/build'
@@ -49,12 +50,14 @@ for(let j=0;j<ny;j++)for(let v=0;v<nn;v++)for(let i=0;i<nx;i++){
 window.lattice={dx,dz,origin,size,cells}
 window.roomGeometry=(async()=>{
 const elements=new Group()
-if(name==='north'){
+if(name==='north'||name==='amager'){
   const w={body:new Work(),trim:new Work()}
-  gateTunnels(w)
-  quarters(w)
-  w.body.finish(elements,'Nørreport',[x,z])
-  w.trim.finish(elements,'Nørreport · detaljer',[x,z])
+  if(name==='north'){
+    gateTunnels(w)
+    quarters(w)
+  }else port(w)
+  w.body.finish(elements,name,[x,z])
+  w.trim.finish(elements,name+' · detaljer',[x,z])
   const c=[.173,.151,.117]
   triangles.push(-26,-55,-.01,26,-55,-.01,26,23,-.01,...c,
     -26,-55,-.01,26,23,-.01,-26,23,-.01,...c)

@@ -102,7 +102,7 @@ export function storey(work:YardWork,axis:Frame,id:number){
   body.wood.box(0x372b23,axis,0,eaves-.053,0,width,.19,width)
 }
 
-export function gallery(work:YardWork,axis:Frame){
+export function gallery(work:YardWork,axis:Frame,octagonal=false){
   const {body,trim}=work
   const slats=body.wood,oak=0x765741
   const point=(a:number,r:number):P=>axis.point(r*Math.sin(a),r*Math.cos(a))
@@ -119,7 +119,7 @@ export function gallery(work:YardWork,axis:Frame){
       slats.quad(0x49372a,board(a,4.466,y),board(a,8.589,y),board(b,8.589,y),board(b,4.466,y))
     }
     slats.box(oak,edge,w*.5,platform-.086,.034,w+.038,.27,.112)
-    const radius=width*.5/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)))
+    const radius=octagonal?5.908/Math.cos((i%2)*Math.PI/8):width*.5/Math.max(Math.abs(Math.cos(a)),Math.abs(Math.sin(a)))
     const [x,z]=point(a,radius-.16)
     const [u,n]=point(a,8.391)
     const rise=platform-.255

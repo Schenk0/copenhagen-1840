@@ -10,7 +10,7 @@ import {stroll,walkLength,westWalk} from './site'
 import {climbs,westClimbs} from './avenue'
 
 const colour=[0x6d5740,0x765d46,0x694e37,0x7d6851]
-function railwork(parent:Group,start:number,end:number,seed:number,walk=stroll){
+export function railwork(parent:Group,start:number,end:number,seed:number,walk=stroll,place=pt,height=surface){
   const r=random(seed)
   const body=new Work()
   const wood=body.wood
@@ -18,8 +18,8 @@ function railwork(parent:Group,start:number,end:number,seed:number,walk=stroll){
   const m=(i:number)=>start+(end-start)*i/count
   const lane=(t:number)=>walk(t,4.761)
   const post=(i:number)=>{
-    const [u,n]=lane(m(i)),y=surface(u,n)??0
-    return {p:pt(u,n),y}
+    const [u,n]=lane(m(i)),y=height(u,n)??0
+    return {p:place(u,n),y}
   }
   const twin=seed%3===0
   for(let i=0;i<=count;i++){
@@ -48,7 +48,7 @@ function railwork(parent:Group,start:number,end:number,seed:number,walk=stroll){
     }
     barrier([a.p,b.p],'rail')
   }
-  body.finish(parent,'Rækværk ved voldkronen',pt(...lane((start+end)/2)),245)
+  body.finish(parent,'Rækværk ved voldkronen',place(...lane((start+end)/2)),245)
 }
 
 // Leave room to descend the banks at the worn crossings. Raised

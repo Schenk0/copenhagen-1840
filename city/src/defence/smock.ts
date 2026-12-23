@@ -135,12 +135,12 @@ function hood({body,trim}:YardWork,f:Frame,reed:Batch,hub:number){
   rod(body.iron,0x46372b,crank.pos(0,platform+1.27,-.223),crank.pos(0,platform+1.27,1.09),.136,10)
 }
 
-export function smock(work:YardWork,mill:Mill,id:number){
+export function smock(work:YardWork,mill:Mill,id:number,base=storey){
   const f=windward(mill.at)
   const {hub}=dimensions(mill)
   const skin=new Batch()
-  storey(work,f,id)
-  gallery(work,f)
+  base(work,f,id)
+  gallery(work,f,base!==storey)
   mantle(work,f,skin,[0xd2c7af,0xe6d6ba,0xbfb5a4,0,0xf2e5d1,0,0xc0ad96,0x8c867c,0,0xdfd7bd][id],id)
   hood(work,f,skin,hub)
   skin.mesh(work.body.group,covering)

@@ -1,3 +1,5 @@
+import {traverse as aboveAmagerport} from '../src/christiansvold/plan'
+import {amager,cross as atAmager,crown as aboveAmager} from '../src/christiansvold/site'
 import {ascent} from '../src/frelsers/climb'
 import {overpass} from '../src/gates/plan'
 import {north,cross,crown} from '../src/gates/site'
@@ -42,23 +44,26 @@ for (const path of [...passages,...districts.flatMap(d=>d.passages),fishPath,wei
   }
 }
 // The footpath crosses above the carriageway inside the gatehouse.
-function crossGate(path:P[]){
+function crossGate(name:string,path:P[]){
   let p=path[0],y=footing(p)
   for(const q of path.slice(1)){
     const a=p,steps=Math.ceil(dist(a,q)/.151)
     for(let i=0;i<steps;i++){
       p=move(p,(q[0]-a[0])/steps,(q[1]-a[1])/steps,y)
       y=footing(p,y)
-      if(y<5||dist(p,a)>dist(q,a)+.001)throw new Error('Dropped through Nørreport')
+      if(y<5||dist(p,a)>dist(q,a)+.001)throw new Error('Dropped through '+name)
     }
-    if(dist(p,q)>.001)throw new Error('Nørreport passage is blocked')
+    if(dist(p,q)>.001)throw new Error(name+' passage is blocked')
   }
 }
-const centre=north.point(0,cross)
-if(footing(centre)>.01||footing(centre,crown)!==crown)
-  throw new Error('Road and rampart share a floor')
-crossGate(overpass)
-crossGate([...overpass].reverse())
+for(const [name,centre,height,path] of [
+  ['Nørreport',north.point(0,cross),crown,overpass],
+  ['Amagerport',amager.point(0,atAmager),aboveAmager,aboveAmagerport]
+] as const){
+  if(footing(centre)>.01||footing(centre,height)!==height)throw new Error('Road and rampart share a floor at '+name)
+  crossGate(name,path)
+  crossGate(name,[...path].reverse())
+}
 
 // The timber flights and the copper spiral turn above the same paving.
 // Carry the previous tread height through each turn, even on the way down.

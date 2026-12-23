@@ -4,13 +4,13 @@ import {pt,local} from '../frelsers/site'
 
 // Coordinates follow Frelser's crossing. Positive x follows the canal,
 // n runs towards the harbour. The first edge faces the named street.
-function range(x:number,n:number,u:number,v:number,depth:number){
+export function range(x:number,n:number,u:number,v:number,depth:number){
   const a=pt(x,n),b=pt(u,v),face=along(a,b),w=dist(a,b)
   const p:Plan=[a,b,face.point(w,-depth),face.point(0,-depth)]
   return {face,w,depth,p}
 }
 export type Range=ReturnType<typeof range>
-function site(name:string,plots:number[],ranges:Range[],extra:P[][]=[]){
+export function site(name:string,plots:number[],ranges:Range[],extra:P[][]=[]){
   const {face,w,depth}=ranges[0]
   const [x,z]=face.point(w/2,-depth/2)
   return {name,x,z,omit:plots.map(k=>'Christianshavns Kvarter:'+k),
