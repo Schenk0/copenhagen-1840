@@ -9,7 +9,7 @@ import {axis,bay,choir,east,eave,half,hip,point,rect,ridge,sacristy,span,tau,wes
 import {archTop,fold,gold,granite,gunmetal,lead,ledge,lightStone,mould,pointed,sandstone,sphere,turnings,verdigris} from './carving'
 
 const wallTone=0xc4ad8b, rib=0xd7bd97, cap=0xd4c19e
-const glazed=0x594942
+const glazed=0x424243
 const feet=2.21
 const naveSill=2.733,lightH=11.257,lightW=1.029,archRise=1.387
 const bookSill=16.321,bookHeight=2.134,bookWidth=1.706
@@ -292,17 +292,45 @@ function vestry(b:Work,middle:Work){
   const {x,w,depth}=sacristy
   const f=along(point(x+w/2,-half-depth),point(x-w/2,-half-depth))
   const p=rect(f,0,w,0,-depth)
-  wall(b.get('render'),0xd6c4a4,f,0,w,0,3.421)
-  b.stone.box(granite,f,w*.5,.323,-.076,w,.674,.229)
+  const walling=b.get('render')
+  const colour=0xd6c4a4,door=1.392
+  wall(walling,colour,f,0,door-.577,0,3.421)
+  wall(walling,colour,f,door+.577,w,0,3.421)
+  wall(walling,colour,f,door-.577,door+.577,2.746,3.421)
+  for(const [a,d] of [[0,door-.577],[door+.577,w]]){
+    b.stone.box(granite,f,(a+d)*.5,.276,-.076,d-a,.559,.229)
+    middle.stone.box(ledge,f,(a+d)*.5,.591,.027,d-a,.082,.14)
+  }
+  b.wood.box(0x483828,f,door,1.572,-.151,1.169,2.341,.14)
+  for(const s of sides){
+    const u=door+s*.621
+    b.wood.box(0x675238,f,u,1.579,-.011,.142,2.396,.301)
+    middle.wood.box(0x8f7654,f,u,1.609,.132,.108,2.374,.069)
+    for(const [y,h] of [[.961,.678],[1.969,1.05]]){
+      const x=door+s*.251
+      raised(middle.wood,0x78583a,f,x,y,-.089,.477,h,.088,.024)
+      raised(middle.wood,0x4c3b28,f,x,y,-.034,.374,h-.123,.059,.028)
+    }
+  }
+  b.wood.box(0x907757,f,door,2.797,.064,1.552,.174,.243)
+  b.stone.box(ledge,f,door,2.927,.091,1.767,.107,.342)
+  middle.iron.box(gunmetal,f,door+.326,1.404,.034,.093,.239,.045)
+  rod(middle.iron,0xae8549,f.pos(door+.333,1.442,.052),f.pos(door+.333,1.442,.159),.041)
+  rod(middle.iron,0xae8549,f.pos(door+.333,1.442,.135),f.pos(door+.208,1.442,.135),.021)
+  cornice(b,f,w,3.411,0xc0ad8e)
   for(const s of sides){
     const side=along(p[s>0?1:3],p[s>0?2:0])
-    wall(b.get('render'),0xd6c4a4,side,0,depth,0,3.421)
+    const u=depth*.5
+    wall(walling,colour,side,0,u-.546,0,3.421)
+    wall(walling,colour,side,u+.546,depth,0,3.421)
+    wall(walling,colour,side,u-.546,u+.546,0,1.092)
+    wall(walling,colour,side,u-.546,u+.546,2.702,3.421)
+    cornice(b,side,depth,3.411,0xc0ad8e)
     b.stone.box(granite,side,depth*.5,.33,-.073,depth,.676,.211)
-    sash(b,middle,shifted(side,0,.185),{x:depth*.5,width:1.091,y:1.092,h:1.61,id:434+s,frame:0x867b63})
-    middle.wood.box(0x72583e,f,1.277,1.576,.103,1.084,2.218,.168)
+    sash(b,middle,side,{x:depth*.5,width:1.091,y:1.092,h:1.61,id:434+s,frame:0x867b63})
   }
   pitched(b,p,3.421,1.497,glazed)
-  for(let j=0;j<3;j++)b.stone.box(0x8c8173,f,1.277,.083+j*.087,.769-j*.26,1.721,.173+j*.167,.331)
+  for(let j=0;j<3;j++)b.stone.box(0x8c8173,f,door,.083+j*.087,.769-j*.26,1.721,.173+j*.167,.331)
 }
 
 export function nave(main:Work,middle:Work,fine:Work){

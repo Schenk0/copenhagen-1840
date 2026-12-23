@@ -1,4 +1,4 @@
-import {along, clamp, frame, random, type Frame, type P} from '../geometry'
+import {along, clamp, dist, frame, random, type Frame, type P} from '../geometry'
 
 // Fit the surviving corners and cylinder to the later, tighter cadastral
 // boundary. The nave runs diagonally across the map, towards Springgade.
@@ -83,11 +83,39 @@ export const northReturn=front.point(11.36,0), southReturn=front.point(breadth-1
 export const chapelPlan:[P,P,P,P]=[northReturn,southReturn,front.point(breadth-12.47,-chapelDepth),front.point(6.49,-chapelDepth)]
 export const northPlan:[P,P,P,P]=[nw,ne,northReturn,north.point(0,-depth)]
 
-export const limes=path([68.8,5.9],[83.38,-26.91],[109.46,-18.53],[124.79,-42.41])
+export const churchLimes=path([68.8,5.9],[83.38,-26.91],[109.46,-18.53],[124.79,-42.41])
+export const courtLimes=path([24.849,-57.615],[70.37,-60.971],[40.841,-99.369],[49.966,-98.227],[55.2,-109.164],[77.538,-97.741],[74.161,-107.742])
+export const limes=[...churchLimes,...courtLimes]
 export const memorials=[
   {x:62.68,n:-.31,t:0},{x:68.9,n:2.68,t:1},{x:63.6,n:6.7,t:2},
   {x:30.98,n:-24.04,t:2},{x:14.19,n:-23.64,t:1},{x:38.62,n:-15.69,t:3},
 ]
+// Sterm's 1841 plan shows the fenced walk bending towards Springgade.
+// Keep access from it to the church porches and the burial plots.
+const entrance=(j:number)=>{
+  const {i,a,b}=gates[j]
+  return along(yard[i],yard[i+1]).point((a+b)*.5,0)
+}
+export const northGate=entrance(2)
+export const walk=[entrance(0),...path([16.11,-18.427],[41.89,-18.72],[71.443,-18.782],[86.798,-19.281],[93.4,-20.3],[99.72,-22.568],[106.181,-26.854],[114.859,-32.978],[129.337,-41.706]),entrance(1)]
+export const rails=walk.slice(1).flatMap((b,i)=>{
+  const a=walk[i]
+  const f=along(a,b),length=dist(a,b)
+  const open=(j:number)=>[1,2,3,7,9].includes(j)
+  const x=i===0?1.19:open(i)?1.688:0
+  const u=i===walk.length-2?length-1.621:open(i+1)?length-1.688:length
+  return [-1,1].map(s=>[f.point(x,1.457*s),f.point(u,1.457*s)] as [P,P])
+})
+function nearWalk(p:P){
+  return walk.some((a,i)=>{
+    const d=walk[i+1]
+    if(!d)return false
+    const f=along(a,d)
+    const v=clamp((p[0]-f.x)*f.dx+(p[1]-f.z)*f.dz,0,dist(a,d))
+    return dist(p,f.point(v,0))<3.32
+  })
+}
+
 const rand=random(1829)
 export const graves=([
   [8.36,40.31,-24.25,-21.689],[19.71,39.12,-15.71,-13.7],
@@ -100,7 +128,7 @@ export const graves=([
     for(let x=x0;x<x1;x+=3.058+rand()*.933){
       if(rand()<.38||Math.abs(x-85.2)<3.7&&n>-19||Math.abs(x-124.6)<4.87&&n<-30)continue
       const close=memorials.some(t=>Math.hypot(x-t.x,n-t.n)<3.56)
-      if(!close)beds.push({x,n,w:.749+rand()*.537,long:1.829+rand()*.554,stone:rand()<.13,tone:rand()})
+      if(!close&&!nearWalk(point(x,n)))beds.push({x,n,w:.749+rand()*.537,long:1.829+rand()*.554,stone:rand()<.13,tone:rand()})
     }
   }
   return beds

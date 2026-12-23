@@ -513,6 +513,7 @@ bridges = [
     (1522, -645, 1472, -666, 5),  # Ankerøen
     (1597, -749, 1618, -814, 6),  # Nyholm
     (602, -181, 574, -165, 5),  # yard
+    (692.44, 53.42, 704.14, 47.41, 3.8),  # South footbridge across Banegraven
     (1238, -89, 1255, -140, 6),  # Christiansholm
     (924, -1433, 947, -1287, 7),  # Kastellet south gate
     (970, -1761, 932, -1867, 5),  # Kastellet north gate

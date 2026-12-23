@@ -3,6 +3,7 @@ import sys,time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).parent))
 from sewing import *
+from expression import combine,split_face
 from portraits import Sitter,portraits
 from dress import dress
 from baggage import satchel,basket,apron
@@ -82,11 +83,15 @@ def main():
         pattern=fit(Path(directory),i)
         full=pattern.object('person'+str(i),rays)
         if lod:
-            reduce(full,23800,full.name+'_close')
             reduce(full,9750,full.name+'_mid')
             proxy=fit(Path(directory),i,True).object('proxy',3)
             reduce(proxy,1850,full.name+'_far')
             bpy.data.objects.remove(proxy,do_unlink=True)
+        face=split_face(full,pattern)
+        if lod:
+            reduce(full,20400,full.name+'_close')
+            combine(reduce(face,5700,face.name+'_close'))
+        combine(face)
         print('Finished',i,len(pattern.pos),round(time.time()-start,2),'seconds',flush=True)
     export(dest)
 

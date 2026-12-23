@@ -21,6 +21,16 @@ export function textiles() {
       hide:{value:texture(hide)},
     })
     shader.vertexShader='varying float textile; varying vec4 cut;\n'+shader.vertexShader
+      .replace('#include <beginnormal_vertex>',`
+        #include <beginnormal_vertex>
+        if(floor(uv1.y*128./10.)==6.){
+          // Light strikes the bulge of the cornea in front of the iris.
+          vec2 pos=fract(uv*vec2(2.,1.));
+          vec2 delta=pos-(pos.x<.5?.294:.706);
+          vec3 cornea=normalize(vec3(delta*5.7,1.));
+          objectNormal=normalize(mix(cornea,objectNormal,smoothstep(.096,.179,length(delta))));
+        }
+      `)
       .replace('#include <uv_vertex>',`
         #include <uv_vertex>
         textile=floor(uv1.y*128./10.);
@@ -30,6 +40,19 @@ export function textiles() {
       varying float textile;
       varying vec4 cut;
       uniform sampler2D iris, linen, hide;
+      // Broken-up pores in the unposed face atlas. Fade out each scale
+      // before it is small enough to sparkle as the head moves.
+      vec3 grainAt(vec2 p){
+        vec2 cell=floor(p);
+        vec3 noise=fract(cell.xyx*vec3(.1031,.103,.0973));
+        noise+=dot(noise,noise.yzx+33.33);
+        vec3 seed=fract((noise.xxy+noise.yzz)*noise.zyx);
+        vec2 dir=fract(p)-.5-(seed.xy-.5)*.64;
+        float w=length(fwidth(p));
+        float r=.044+.178*seed.x;
+        float point=1.-smoothstep(r*.19,r+.05+w*.5,length(dir));
+        return vec3(dir,seed.z)*point*(1.-smoothstep(.42,.93,w));
+      }
       // Preserve the mean thread colour once the weave is subpixel.
       float lineAt(float x,float width) {
         float aa=fwidth(x)*.63+.001;
@@ -38,8 +61,26 @@ export function textiles() {
         return mix(mask,2.*width,smoothstep(.22,.71,aa));
       }
     `+shader.fragmentShader
+      .replace('#include <lights_physical_pars_fragment>',`
+        #include <lights_physical_pars_fragment>
+        // Approximate light spreading under the skin. Red travels further
+        // across the terminator than green and blue. Retain local shadows.
+        void portraitLight(const in IncidentLight light,const in vec3 point,const in vec3 n,
+                           const in vec3 eye,const in vec3 coat,const in PhysicalMaterial mat,
+                           inout ReflectedLight reflected){
+          RE_Direct_Physical(light,point,n,eye,coat,mat,reflected);
+          if(textile>=3.5&&textile<5.5){
+            float d=dot(n,light.direction);
+            vec3 spread=vec3(.301,.167,.101);
+            vec3 diffuse=max(vec3(.0),(d+spread)/(1.+spread));
+            reflected.directDiffuse+=.72*(diffuse-max(0.,d))*light.color*BRDF_Lambert(mat.diffuseColor);
+          }
+        }
+        #undef RE_Direct
+        #define RE_Direct portraitLight
+      `)
       .replace('#include <map_fragment>',`
-        float fade=smoothstep(.165,.486,vViewPosition.z);
+        float fade=smoothstep(.099,.311,vViewPosition.z);
         if(fade<1.&&fade<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))))discard;
         float role=floor(textile+.5);
         vec2 st=vMapUv;
@@ -58,17 +99,39 @@ export function textiles() {
         float dust=1.-smoothstep(.056,.398,cut.y+.053*fleck);
 
         if(role==4.){
-          dye*=texture2D(map,st).rgb;
-          dye*=vec3(1.,.945,.924);
-          roughnessValue=.68;
+          // Atlas coordinates follow the same landmarks on every face.
+          vec2 tile=fract(st*vec2(4.,2.));
+          vec2 f=vec2(tile.x-.651,abs(tile.y-.502));
+          float cheek=length((f-vec2(-.008,.076))*vec2(13.,24.));
+          float nose=length(f*vec2(19.,33.));
+          float ear=length((f-vec2(-.073,.203))*vec2(13.,23.));
+          float lip=length((f-vec2(.105,0.))*vec2(28.,24.));
+          float red=exp(-cheek*cheek)+.76*exp(-nose*nose)+1.2*exp(-ear*ear);
+          float oil=exp(-lip*lip)+max(0.,1.-.81*nose);
+          vec3 grain=grainAt(tile*vec2(567.,1046.)+.151*sin(tile.yx*642.));
+          vec3 spots=grainAt(tile*vec2(157.,323.)+.23*sin(tile.yx*113.));
+          float specks=smoothstep(.332,.93,spots.z);
+          float freckles=specks*red;
+          dye=pow(dye,vec3(.784))*texture2D(map,st).rgb;
+          dye*=vec3(.994,.972,.978)*(1.-.14*grain.z);
+          if(st.x>.75&&st.y<.5)dye*=1.34;
+          dye*=1.+red*vec3(.054,-.129,-.115);
+          dye*=1.-freckles*vec3(.32,.44,.51);
+          roughnessValue=clamp(.596+.157*grain.z-.163*oil,.401,.752);
+          thread=grain.xy*.816;
           skin=1.;
         }else if(role==5.){
-          roughnessValue=.68;
+          dye*=1.+.034*fleck;
+          roughnessValue=.649;
           skin=1.;
         }else if(role==6.){
           vec3 colour=texture2D(iris,st).rgb;
-          dye*=colour*vec3(.804,.763,.712)+vec3(.006,.003,.001);
-          roughnessValue=.19;
+          float grey=dot(colour,vec3(.219,.714,.067));
+          vec3 tint=st.x<.5?vec3(.847,.939,.917):vec3(1.34,.957,.704);
+          vec3 ring=mix(tint*grey,colour,.38);
+          vec3 white=vec3(.956,.902,.859)*grey;
+          dye=mix(.584+.416*dye,vec3(1.),.21)*mix(ring,white,smoothstep(.13,.41,grey));
+          roughnessValue=.207;
         }else if(role==7.){
           vec2 fibre=st*vec2(738.,2.8);
           float angle=6.28*fibre.x+.62*sin(fibre.y*8.6)+.27*sin(fibre.x*2.7);
@@ -158,6 +221,18 @@ export function textiles() {
         reflectedLight.indirectSpecular*=glint;
         reflectedLight.directDiffuse*=1.+.24*grazing*nap;
         reflectedLight.indirectDiffuse*=1.+.31*grazing*nap;
+        if(skin>0.){
+          reflectedLight.indirectDiffuse*=vec3(1.132,1.105,1.073);
+          reflectedLight.directSpecular*=.801;
+        }
+        if(role==6.){
+          // Small reflection high on the cornea where the street opens
+          // to the sky. Scale it by the light reaching the eyes.
+          vec3 opening=normalize(normalize(vViewPosition)+vec3(.278,.461,.849));
+          float glimmer=pow(max(0.,dot(normal,opening)),416.);
+          float light=dot(irradiance,vec3(.83));
+          reflectedLight.indirectSpecular+=glimmer*min(1.37,light)*vec3(.96,.979,1.);
+        }
       `)
   }
   return mat

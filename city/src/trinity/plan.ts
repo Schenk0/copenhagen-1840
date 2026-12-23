@@ -1,10 +1,11 @@
 import type {District, Visit} from '../district'
 import {along, dist, type P} from '../geometry'
+import {alleys,brewery,equipment,footprints,lodgings,lot,porcelain,school,springgade,stairHouse,walls} from './workshops'
 import {blocked,level,limit} from './climb'
 import {
   axis, bay, boundaries, boundary, cellar, centre, choir, college, core, deck, east, floor, gateWidth,
-  gates, half, hip, inside, local, path, point, radius, rect, ring, sacristy,
-  sector, span, strip, tau, tree, west, yard,graves,memorials,limes,northPlan,chapelPlan,southReturn,
+  walk,northGate,rails, half, hip, inside, local, path, point, radius, rect, ring, sacristy,
+  sector, span, strip, tau, tree, west,graves,memorials,limes,northPlan,chapelPlan,southReturn,
 } from './site'
 
 function visit(name:string, pos:P, look:P, high:number, detail:string, height?:number):Visit{
@@ -31,20 +32,21 @@ const church=[
   rect(axis,sacristy.x-sacristy.w*.5,sacristy.x+sacristy.w*.5,-half,-half-sacristy.depth),
 ]
 const {south,length,depth,portal,opening:w}=college
+const chapelFront=along(chapelPlan[2],chapelPlan[3])
+const clockAt=dist(chapelPlan[2],chapelPlan[3])*.5
 const dormitory=[
   [south.point(0,0),south.point(portal-w*.5,0),south.point(portal-w*.5,-depth),southReturn],rect(south,portal+w*.5,length,-depth,0),
-  northPlan,chapelPlan,
+  northPlan,chapelPlan,rect(chapelFront,clockAt-2.153,clockAt+2.153,0,1.38),
   ...boundary.slice(1).map((b,i)=>strip(boundary[i],b,.35)),
   rect(south,21.955,25.625,-22.135,-18.465),
 ]
 const graveyard=boundaries.map(({a,b,i})=>strip(a,b,i===0?.178:.388))
 graveyard.push(
+  ...rails.map(([a,b])=>strip(a,b,.159)),
   ...graves.filter(g=>g.stone).map(({x,n,w,long})=>rect(axis,x-long/2-.117,x-long/2+.189,n-w*.487,n+w*.487)),
   ...memorials.map(({x,n})=>rect(axis,x-.481,x+.481,n-.604,n+.604)),
   ...limes.map(p=>{const [x,n]=local(p);return rect(axis,x-.294,x+.294,n-.294,n+.294)})
 )
-const ways=gates.map(({i,a,b})=>along(yard[i],yard[i+1]).point((a+b)*.5,0))
-const [fence,spring,landemaerket]=ways
 const deckView=ring(.559,6.968)
 const court=south.point(portal,-17.29)
 
@@ -54,6 +56,10 @@ export const trinity:District={
     {name:'Trinitatis Kirke',x:point(31,0)[0],z:point(31,0)[1],omit:[],footprints:church},
     {name:'Trinitatis Kirkegaard',x:point(81,-13)[0],z:point(81,-13)[1],omit:[],footprints:graveyard},
     {name:'Regensen',x:tree[0],z:tree[1],omit:['Klædeboe:49'],footprints:dormitory},
+    {name:'Den Kongelige Porcelainsfabrik',x:lot(21,56)[0],z:lot(21,56)[1],omit:['Rosenborg:3'],footprints:[...footprints(porcelain),...equipment]},
+    {name:'Bryggergaarden ved Trinitatis',x:lot(21,37)[0],z:lot(21,37)[1],omit:['Rosenborg:2'],footprints:footprints(brewery)},
+    {name:'Waisenhuus',x:lot(49,104)[0],z:lot(49,104)[1],omit:['Rosenborg:6'],footprints:[...footprints(school),stairHouse]},
+    {name:'Købmagergades Gaarde',x:lot(39,81)[0],z:lot(39,81)[1],omit:['Rosenborg:4','Rosenborg:5'],footprints:[...footprints(lodgings),...footprints(springgade),...walls]},
   ],
   visits:[
     visit('Rundetaarn',point(-2.95,-42.35),point(.336,.721),20.03,
@@ -65,14 +71,19 @@ export const trinity:District={
     visit('Rundetaarn · Observatoriet',deckView,ring(.542,90),24.38,
       'The university still observed the stars from here. The low wings stood on a north–south line for timing their passage over the meridian. The stair position and headroom are reconstructed.',deck),
     visit('Regensen',[-244.742,-375.437],[-222.094,-404.796],15.69,
-      'Students lodged in pairs in the three wings of this royal college. A lime tree shaded the court. The large upper windows opposite the tree belonged to the old chapel.'),
+      'Students lodged in pairs around this court. The college added a clock to its chapel wing in 1780. The bell here struck the hours after the bombardment of 1807 silenced the cathedral.'),
+    visit('Den Kongelige Porcelainsfabrik',lot(1.053,66.467),lot(4.85,52.616),5.788,
+      'Pass through the old post yard into four successive courts. Vilhelm Bergsøe, who grew up here, remembered the lime tree in the first, the cone of the kiln and the horses turning the mill.'),
+    visit('Kirkegangen',point(78,-28.3),point(34,-2),17.02,
+      'The fenced public walk connects Springgade and Købmagergade through the burial ground. Beyond the roofs of the porcelain works rises the tapering kiln stack.'),
   ],
   passages:[
     path([-13.15,0],[-8.23,0],[-4.08,0],[-3.72,2],[-2.15,3.54]),
     path([-14,12],[-9.8,14],[.04,14.23],[18,13.89],[36,13.51],[52,13.44],[61,12.95]),
     [south.point(portal,3.4),south.point(portal,0),south.point(portal,-depth),court],
-    [point(-3,-16.77),fence,point(12,-18.68),point(39,-18.62),point(62,-15),point(80,-10),landemaerket],
-    [point(80,-10),point(96,-19.7),point(128,-20.9),point(132.9,-28),point(133,-40),spring],
+    [point(-3,-16.77),...walk],
+    [walk[3],point(71.64,-15.483),point(80,-10),northGate],
+    ...alleys,
   ],
   level,limit,blocked,
 }

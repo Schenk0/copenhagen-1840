@@ -1,13 +1,13 @@
 import {along,dist,type P,type Frame} from '../geometry'
-import {type Work,wall,sash,archFace,bead,sides,cornice} from '../mason'
+import {type Work,wall,sash,plankDoor,archFace,bead,sides,cornice} from '../mason'
 import {front,type Exterior} from '../wing'
 import {through} from '../archway'
 import type {Plan} from '../courts'
 import {dormer,pitched} from '../pitched'
-import {rod,raised} from '../moulding'
+import {rod} from '../moulding'
 import {glass,fanlight} from '../windows'
 import {boundary,chapelPlan,college,northPlan,southReturn,tau,tree} from './site'
-import {archTop,gold,granite,gunmetal,ledge,lightStone,outline,pointed,sandstone} from './carving'
+import {archTop,gold,granite,gunmetal,ledge,lightStone,outline,pointed,sandstone,sphere} from './carving'
 
 const red=0xb06d52,clay=0xad5740,frameColour=0x826b4c,sill=0xb48c68
 const paint=0xa28865
@@ -133,12 +133,58 @@ function chapelLight(b:Work,mid:Work,f:Frame,x:number,id:number){
     b.get('red').box(red,f,x+(r+.061)*s,(low+h)*.5,-.106,.132,h-low,.381)
     b.wood.box(0x7d6142,f,x+r*s,(low+h)*.5,n+.041,.082,h-low,.136)
     mid.wood.box(paint,f,x+.384*s,(low+h)*.5,n+.044,.043,h-low,.081)
-    for(let j=0;j<=7;j++){
-      const y=low+j*(h-low)/7
-      mid.wood.box(paint,f,x,y,n+.043,r*2,.048,.077)
-    }
+  }
+  for(let j=0;j<=7;j++){
+    const y=low+j*(h-low)/7
+    mid.wood.box(paint,f,x,y,n+.043,r*2,.048,.077)
   }
   b.wood.box(paint,f,x,(low+h)*.5,n+.059,.079,h-low,.078)
+}
+
+// The clock was mounted in 1780. A striking bell returned to the
+// courtyard after the bombardment of 1807 silenced the cathedral clock.
+function clock(b:Work,mid:Work,f:Frame,x:number){
+  const high=12.89,face=11.424,r=.876
+  const p=f.pos
+  const w=2.153
+  b.get('red').box(red,f,x,high/2,.567,2*w,high,1.357)
+  b.stone.box(granite,f,x,.398,.637,2*w+.027,.812,1.334)
+  for(const s of sides){
+    b.get('red').box(0xb8754f,f,x+s*(w-.242),high*.504,1.286,.49,high,.161)
+    b.stone.box(sill,f,x+s*(w-.242),.331,1.297,.539,.694,.346)
+    b.stone.box(sandstone,f,x+s*(w-.242),high-.241,1.32,.585,.127,.418)
+    b.roof.tri(clay,p(x+s*w,high,1.555),p(x,high+1.231,1.555),p(x,high+1.231,-3.895))
+    b.get('red').tri(red,p(x+s*w,high,1.376),p(x,high+1.253,1.376),p(x,high,1.376))
+    rod(b.stone,sill,p(x+s*(w+.124),high,1.426),p(x,high+1.258,1.426),.127,6)
+    b.stone.box(ledge,f,x+s*.969,2.088,1.363,.144,3.126,.287)
+  }
+  b.stone.box(sill,f,x,high-.097,1.327,2*w+.354,.206,.46)
+  const offset=along(f.point(0,1.292),f.point(1,1.292))
+  plankDoor(mid,offset,x,1.781,.427,2.65,0x765033)
+  for(let i=0;i<3;i++)b.stone.box(granite,f,x,.061+.092*i,2.006-i*.24,2.424-i*.123,.16+i*.185,.347)
+  const q=archFace(offset,x,3.086,.874,.727)
+  for(let i=0;i<16;i++){
+    const a=i*Math.PI/16,d=(i+1)*Math.PI/16
+    mid.wood.tri(0x413731,p(x,3.086,1.377),q(a,0,.085),q(d,0,.085))
+    if(i%2===0)rod(mid.wood,paint,p(x,3.086,1.393),q(a,0,.106),.023)
+  }
+  bead(b.stone,sandstone,q,.055,.116,.096,16)
+  sash(b,mid,along(f.point(0,1.449),f.point(1,1.449)),{x,width:1.101,y:6.11,h:2.271,id:734,frame:paint,trim:sill})
+  b.stone.box(sill,f,x,9.956,1.314,2*w+.24,.151,.448)
+  outline(b.stone,lightStone,f,x,face,1.389,r+.091,r+.091,.084,24)
+  outline(mid.iron,gold,f,x,face,1.458,r,r,.021,32)
+  const pos=(a:number,radius:number,n:number)=>p(x+radius*Math.sin(a),face+radius*Math.cos(a),n)
+  for(let j=0;j<48;j++){
+    const a=j*tau/48,d=(j+1)*tau/48
+    b.iron.tri(gunmetal,pos(a,r+.039,1.429),pos(d,r+.039,1.429),p(x,face,1.429))
+    rod(mid.iron,gold,pos(a,r-.041,1.456),pos(a,j%4?.772:.691,1.456),j%4?.008:.023)
+    if(j%4===0)rod(mid.iron,gold,pos(a-.043,.688,1.455),pos(a+.043,.688,1.455),.013)
+  }
+  for(const [angle,span] of [[-8.75*tau/12,.513],[-.75*tau,.747]]){
+    rod(mid.iron,gold,pos(angle,-.168,1.486),pos(angle,span,1.486),.027,6)
+    sphere(mid.iron,gold,f,x+span*.692*Math.sin(angle),face+span*.692*Math.cos(angle),1.497,.043,7)
+  }
+  sphere(mid.iron,gold,f,x,face,1.507,.077,8)
 }
 
 function chapel(b:Work,mid:Work){
@@ -171,7 +217,8 @@ function chapel(b:Work,mid:Work){
       b.stone.box(sill,f,x,y-.388,.124,.674,.143,.393)
       b.stone.box(0xb3916b,f,x,.183,.092,.669,.448,.419)
     }
-    pediment(b,mid,f,w*.5,y,w*(j===0?.257:.3),2.191)
+    if(j===0)pediment(b,mid,f,w*.5,y,w*.257,2.191)
+    else clock(b,mid,f,w*.5)
   }
   for(const j of [1,3]){
     const a=along(p[j],p[(j+1)%4])

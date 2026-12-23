@@ -7,6 +7,7 @@ import {belfry,nave} from './church'
 import {tower} from './tower'
 import {spiral} from './spiral'
 import {regensen} from './college'
+import {factories} from './industrial'
 import {graveyard} from './graveyard'
 import {illuminate} from './finishes'
 
@@ -46,4 +47,9 @@ export function buildTrinity(parent:Group){
   college.finish(parent,'Regensen',tree,390)
   yard.finish(parent,'Kirkegaard',point(74,-8),300)
   detail.finish(parent,'Regensen and Kirkegaard · fittings',point(34,-5),147)
+
+  const street=new Work(),shop=new Work()
+  factories(street,shop)
+  street.finish(parent,'Købmagergade · works',point(57,-76),455)
+  shop.finish(parent,'Købmagergade · yard fronts',point(57,-76),141)
 }

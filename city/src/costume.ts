@@ -5,7 +5,7 @@ import {textiles} from './textiles'
 import assets from '../assets/cast/residents.glb'
 
 type Joint={bone:T.Bone;position:T.Vector3;index:number}
-export function armature(){
+export function armature(child=false){
   const bones:T.Bone[]=[]
   function joint(parent:Joint|null,x:number,y:number,z:number){
     const bone=new T.Bone()
@@ -23,10 +23,9 @@ export function armature(){
   const spine=joint(pelvis,0,1.077,-.003)
   const chest=joint(spine,0,1.281,0)
   const head=joint(chest,0,1.544,.009)
-  const lids=joint(head,0,1.633,.081)
-  const jaw=joint(head,0,1.575,.022)
   const bag=joint(pelvis,.121,1.038,-.18)
   const sides=[-1,1].map(s=>{
+    const eye=child?joint(head,s*.034,1.635,.0935):joint(head,s*.03,1.634,.079)
     const shoulder=joint(chest,s*.192,1.426,.003)
     const elbow=joint(shoulder,s*.244,1.125,-.027)
     const hand=joint(elbow,s*.254,.864,.047)
@@ -38,12 +37,12 @@ export function armature(){
     const shoe=joint(knee,s*.1,.093,-.012)
     const hem=joint(pelvis,s*.098,.971,-.012)
     const train=joint(pelvis,s*.102,.936,-.014)
-    return {s,shoulder,elbow,hand,knuckle,tips,parcel,hip,knee,shoe,hem,train}
+    return {s,eye,shoulder,elbow,hand,knuckle,tips,parcel,hip,knee,shoe,hem,train}
   })
-  return {bones,pelvis,spine,chest,head,lids,jaw,bag,sides}
+  return {bones,pelvis,spine,chest,head,bag,sides}
 }
 
-const {pelvis,spine,chest,head,lids,jaw,bag,sides}=armature()
+const {pelvis,spine,chest,head,bag,sides}=armature()
 const ramp=(x:number,a:number,b:number)=>{
   const t=clamp((x-a)/(b-a),0,1)
   return t*t*(3-2*t)
@@ -76,14 +75,8 @@ function tailor(g:T.BufferGeometry){
       else pair(spine,chest,ramp(y,1.123,1.328))
     }
     switch(part){
-      case 1: {
-        const eye=Math.hypot((Math.abs(x)-.03)*.55,y-1.634)
-        if(eye<.015&&z>.078)pair(head,lids,1-ramp(eye,.007,.015))
-        else if(y<1.581&&z>.045)pair(jaw,head,ramp(y,1.55,1.581))
-        else add(head,1)
-        break
-      }
-      case 13:add(lids,1);break
+      case 1:add(head,1);break
+      case 13:add(side.eye,1);break
       case 14:add(pelvis,1);break
       case 15:{
         // Over the upper arms, a shawl follows the moving sleeves.
@@ -223,7 +216,7 @@ function garment(id:number,detail:string,variant:number){
 }
 
 export function dressed(id:number,variant=0){
-  const pose=armature()
+  const pose=armature(id===19)
   const actor=new T.SkinnedMesh(garment(id,'_far',variant),material)
   actor.name='Copenhagen resident '+id
   actor.add(pose.pelvis.bone)
@@ -239,6 +232,16 @@ export function dressed(id:number,variant=0){
   actor.receiveShadow=true
   actor.boundingSphere=new T.Sphere(new T.Vector3(0,.965,0),1.25)
   shade.boundingSphere=actor.boundingSphere
+  // Share the skeleton and layer mask, including eye-level views. Only
+  // nearby faces carry morph targets. Never duplicate them for new dyes.
+  const face=new T.SkinnedMesh(pieces.get('expression'+id),material)
+  face.layers=actor.layers
+  face.visible=false
+  face.name='Portrait'
+  face.receiveShadow=true
+  face.bind(actor.skeleton,actor.bindMatrix)
+  face.boundingSphere=actor.boundingSphere
+  actor.add(face)
   let current='_far'
   function detail(distance:number){
     shade.visible=distance<37
@@ -246,8 +249,14 @@ export function dressed(id:number,variant=0){
     if(level!==current){
       actor.geometry=garment(id,level,variant)
       shade.geometry=garment(id,level===''?'_mid':'_far',0)
+      const portrait=pieces.get('expression'+id+level)
+      face.visible=!!portrait
+      if(portrait){
+        if(!portrait.hasAttribute('skinIndex'))tailor(portrait)
+        face.geometry=portrait
+      }
       current=level
     }
   }
-  return {actor,pose,detail}
+  return {actor,pose,detail,face}
 }

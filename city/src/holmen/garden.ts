@@ -11,7 +11,7 @@ import turf from '../../assets/holmen/grass.webp'
 import turfNormal from '../../assets/holmen/grass-n.webp'
 import path from '../../assets/holmen/path.webp'
 import pathNormal from '../../assets/holmen/path-n.webp'
-import {axis, crossing, gardenUV, holmenLimes, lawns, memorials} from './plan'
+import {axis, crossing, gardenUV, parishLimes, lawns, memorials} from './plan'
 import {ash, cream, lime, sandstone, shadow} from './stonework'
 
 // The lighter walks are trampled soil. A narrow, more scuffed track
@@ -148,7 +148,7 @@ function verges(work:YardWork){
       b.quad(0xdacb93,crossing.pos(u,h,n),crossing.pos(u+.019,h+.018,n+.037),crossing.pos(u+.054,h,n),crossing.pos(u+.028,h,n-.027))
     }
   }
-  for(const p of holmenLimes){
+  for(const p of parishLimes){
     const [x,z]=gardenUV(p)
     for(let j=0;j<44;j++){
       const d=.307+1.932*rng()**1.83,a=rng()*Math.PI*2

@@ -15,6 +15,10 @@ The checked cloth and sleeves in [dress.py](../../scripts/art/dress.py) draw on 
 
 The Met’s [silk bonnet](https://www.metmuseum.org/art/collection/search/104217), [gathered cotton dress](https://www.metmuseum.org/art/collection/search/108095) and [American frock coat](https://www.metmuseum.org/art/collection/search/84364), all dated to about 1840, helped with the construction of the clothes. These are visual references. The game uses original geometry and textile patterns.
 
+## Expressions
+
+[expression.py](../../scripts/art/expression.py) fits four poses from the same [CC0 MakeHuman data](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units). The two closest detail levels keep the face on a separate mesh so clothing colours share the facial geometry. The game animates blinking, smiles, speech, brows and gaze. Mouth movements accompany gestures without matching specific words.
+
 ## Walking and running
 
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

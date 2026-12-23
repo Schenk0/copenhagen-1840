@@ -1,3 +1,4 @@
+import {entrance as navalGate, entryTrees} from './yard/gatePlan'
 import {along, clamp, dist, frame, type Frame, type P} from '../geometry'
 import type {District, Visit} from '../district'
 
@@ -59,13 +60,14 @@ export const screens=[
 export function panels({gates,width}:Screen){
   return [0,...gates.map(g=>g.x+g.w/2)].map((l,i):P=>[l,gates[i]?gates[i].x-gates[i].w/2:width])
 }
-export const holmenLimes=[
+export const parishLimes=[
   point(-17.7,-19.3),point(-19.1,-13.6),
   point(-15.53,15.2),point(-13.96,20.28),point(-10.23,34.32),point(-7.3,40.5),
   point(1.63,38.94),point(11.62,36.92),point(22.69,39.46),point(32.96,39.27),
   point(39.81,31.42),point(45.33,19.36),point(50.22,8.35),point(55.42,-.45),
   point(14.98,15.16),point(23.79,18.42),point(27.63,-8.92),point(41.55,-4.68)
 ]
+export const holmenLimes=[...parishLimes,...entryTrees]
 export const lawns:P[][]=[
   [yard,point(north,-arm),point(-nave,-arm),point(-nave,west)],
   [point(north,arm),...screens.slice(3).map(s=>s.f.point(0,0)),chapelEnd,chapel.point(inset,depth),
@@ -94,7 +96,7 @@ export const holmen:District={
       rect(crossing,sacristy.x,-nave,west-.315,sacristy.far),
       rect(crossing,south,porch.x,-porch.w,porch.w),
       ...memorials.map(([u,n])=>rect(crossing,u-.42,u+.42,n-.53,n+.53)),
-      ...holmenLimes.map(([x,z]):P[]=>[[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]]),
+      ...parishLimes.map(([x,z]):P[]=>[[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]]),
       ...screens.flatMap(s=>s.gates.flatMap(g=>[-1,1].map(side=>{
         const u=g.x+side*g.w/2
         return rect(s.f,u-.059,u+.059,-g.w*.5-.231,0)
@@ -104,7 +106,8 @@ export const holmen:District={
     {name:'Det store Gravkapel',x:landing[0],z:landing[1],omit:[],footprints:[
       [chapel.point(0,-.52),chapel.point(length,-.52),chapelEnd,chapel.point(inset,depth)],
       ...[-1,1].map(s=>rect(chapel,door+s*stair.width*.5-.088,door+s*stair.width*.5+.088,depth,depth+stair.top+stair.run))
-    ]}
+    ]},
+    ...navalGate.sites
   ],
   visits:[
     visit('Holmens Kirke',point(-31,-65),point(1,-14),11.42,
@@ -112,14 +115,16 @@ export const holmen:District={
     visit('Urtegården',outer,great.f.point(entrance+1.251,-5.43),3.12,
       'A carriage gate flanked by two smaller gates opens into the old churchyard of the naval parish. From here the path leads around the organ end of the church to the burial chapel.'),
     visit('Gravkapellet',point(47.5,4.6),chapel.point(door,depth),4.08,
-      'Two rows of burial vaults lie beneath Ernst’s long gallery. The windows towards the burial ground are painted imitations. Frederik IV required a low roof to keep his view across the water.')
+      'Two rows of burial vaults lie beneath Ernst’s long gallery. The windows towards the burial ground are painted imitations. Frederik IV required a low roof to keep his view across the water.'),
+    ...navalGate.visits
   ],
   passages:[
     [point(-32,-13),point(north-1,0),point(-28,12),outer],
     [point(-28,-11),little.f.point(little.gates[0].x,0),point(-15,-12),point(-16,-23)],
     [outer,great.f.point(entrance,-2),point(-11,30),point(0,30),point(0,east+.63)],
     [point(0,30),point(14,29),point(31,13),point(32,0),point(porch.x+.68,0)],
-    [point(32,0),landing,chapel.point(door,depth+.72)]
+    [point(32,0),landing,chapel.point(door,depth+.72)],
+    ...navalGate.passages
   ],
   level:steps
 }

@@ -1,6 +1,6 @@
 """Pattern pieces for the walking characters. The working axes are X left,
 Y up, Z forward and the figures stand 1.75 m high before wardrobe and hats.
-Each outfit is exported as one drawable with its surface and rig IDs in UV1.
+Surface and rig IDs live in UV1. The two nearest levels separate the face.
 """
 import bpy
 import math
@@ -117,6 +117,7 @@ class Pattern:
     def __init__(self,seed,coarse=False):
         self.coarse=coarse
         self.pos=[]
+        self.shapes={}
         self.faces=[]
         self.pairs=[]
         self.rgba=[]
@@ -222,6 +223,11 @@ class Pattern:
         values=np.asarray(self.rgba,dtype=np.float32)
         if rays:values[:,:3]*=occlude(data,rays)[:,None]
         rgba.data.foreach_set("color",values.ravel())
+        for name_,parts in self.shapes.items():
+            field=np.zeros((len(self.pos),3),dtype=np.float32)
+            for start,values in parts:
+                field[start:start+len(values)]=values
+            data.attributes.new(name_,type='FLOAT_VECTOR',domain='POINT').data.foreach_set('vector',field.ravel())
         item=bpy.data.objects.new(name,data)
         bpy.context.scene.collection.objects.link(item)
         return item

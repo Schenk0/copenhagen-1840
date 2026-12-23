@@ -3,30 +3,51 @@ The rest of the figures, including hair, are modelled for this street."""
 from functools import lru_cache
 import numpy as np
 from sewing import *
+from expression import Movement
 
 # Skin atlas slot, interpolation from young adult to old, additional shapes,
 # hair colour, iris (blue/brown), whiskers. These are fictional passers-by.
 portraits = [
-    (0,.09,{'chin-width-incr':.4,'nose-curve-convex':.36,'head-rectangular':.37,'mouth-angles-up':.12},'433328',0,1),
-    (1,.31,{'chin-cleft-incr':.71,'head-round':.45,'cheek-volume-incr':.22,'nose-scale-horiz-incr':.28},'75563b',0,2),
-    (2,.85,{'head-fat-decr':.29,'nose-hump-incr':.52,'mouth-laugh-lines-in':.3,'eye-bag-incr':.47},'b2a693',0,1),
-    (1,.47,{'chin-prominent-incr':.22,'head-fat-incr':.53,'nose-point-up':.29,'cheek-volume-incr':.35},'48382b',1,0),
-    (3,.24,{'mouth-angles-up':.31,'head-oval':.23,'chin-prominent-incr':.46},'2c211c',1,1),
-    (0,.02,{'chin-width-decr':.34,'cheek-bones-incr':.41,'nose-scale-vert-decr':.17},'b08c54',0,0),
-    (4,.19,{'mouth-angles-up':.16,'head-oval':.17,'nose-scale-horiz-decr':.17},'5a3524',1,0),
-    (7,.06,{'head-round':.38,'mouth-upperlip-volume-incr':.33,'nose-point-up':.45,'cheek-volume-incr':.37},'976b3c',0,0),
-    (5,.4,{'head-fat-incr':.44,'cheek-bones-incr':.31,'chin-height-incr':.36,'nose-scale-vert-incr':.21},'5b493a',1,0),
-    (6,.9,{'eye-bag-incr':.26,'mouth-angles-down':.16,'nose-point-down':.25,'head-fat-decr':.25},'c5b9ab',0,0),
-    (4,.23,{'nose-hump-incr':.51,'head-square':.31,'mouth-scale-horiz-incr':.25},'34271f',1,0),
-    (5,.52,{'head-rectangular':.45,'nose-scale-vert-decr':.24,'eye-corner1-up':.18,'mouth-laugh-lines-in':.51},'8c785f',0,0),
-    (1,.073,{'chin-width-incr':.26,'head-oval':.18,'nose-curve-convex':.257,'nose-scale-vert-incr':.16},'73513a',0,1),
-    (0,.162,{'chin-cleft-incr':.52,'head-rectangular':.56,'cheek-volume-incr':.21,'nose-hump-incr':.35},'433021',1,2),
-    (6,.835,{'head-fat-incr':.52,'mouth-laugh-lines-in':.62,'chin-cleft-incr':.21,'nose-hump-incr':.43},'ab9f8c',0,0),
-    (7,.22,{'chin-width-incr':.38,'head-square':.19,'nose-hump-incr':.191,'mouth-angles-up':.51},'52301b',1,0),
-    (4,.385,{'head-round':.35,'eye-corner1-down':.293,'cheek-volume-incr':.53,'nose-curve-convex':.41},'5b3a23',0,0),
-    (5,.325,{'head-rectangular':.26,'nose-point-up':.38,'mouth-upperlip-volume-incr':.24,'chin-height-incr':.54},'493225',0,0),
-    (6,.721,{'cheek-volume-incr':.63,'eye-bag-incr':.52,'nose-scale-horiz-incr':.61,'mouth-angles-up':.21},'837564',1,0),
-    (0,0,{'head-round':.35,'nose-scale-vert-decr':.2,'mouth-angles-up':.42,'cheek-volume-incr':.26},'80522f',0,0),
+    (0,.09,{'chin-width-incr':.4,'nose-curve-convex':.36,'head-rectangular':.37,'mouth-angles-up':.12,
+      'chin-height-decr':.219,'head-diamond':.274,'nose-point-width-decr':.174,'eye-height2-decr':.113,'mouth-lowerlip-volume-incr':.057},'433328',0,1),
+    (1,.31,{'chin-cleft-incr':.71,'head-round':.45,'cheek-volume-incr':.22,'nose-scale-horiz-incr':.28,
+      'head-triangular':.38,'chin-height-decr':.121,'eye-corner2-up':.26,'nose-width3-incr':.191,'mouth-scale-horiz-incr':.189},'75563b',0,2),
+    (2,.85,{'head-fat-decr':.29,'nose-hump-incr':.52,'mouth-laugh-lines-in':.3,'eye-bag-incr':.47,
+      'chin-bones-incr':.38,'chin-height-incr':.336,'eye-eyefold-down':.176,'nose-point-down':.213,'mouth-angles-down':.139},'b2a693',0,1),
+    (1,.47,{'chin-prominent-incr':.22,'head-fat-incr':.53,'nose-point-up':.29,'cheek-volume-incr':.35,
+      'head-round':.273,'nose-flaring-incr':.296,'chin-height-decr':.438,'mouth-dimples-in':.252,'eye-scale-decr':.129},'48382b',1,0),
+    (3,.24,{'mouth-angles-up':.31,'head-oval':.23,'chin-prominent-incr':.46,
+      'head-invertedtriangular':.254,'nose-scale-depth-incr':.244,'chin-height-incr':.15,'eye-corner2-up':.31},'2c211c',1,1),
+    (0,.02,{'chin-width-decr':.34,'cheek-bones-incr':.41,'nose-scale-vert-decr':.17,
+      'head-invertedtriangular':.284,'mouth-scale-horiz-decr':.216,'chin-prominent-decr':.229,'nose-curve-concave':.28,'eye-eyefold-down':.171},'b08c54',0,0),
+    (4,.19,{'mouth-angles-up':.16,'head-oval':.17,'nose-scale-horiz-decr':.17,
+      'head-diamond':.229,'nose-scale-depth-decr':.322,'chin-width-decr':.184,'eye-corner2-up':.215,'mouth-cupidsbow-width-incr':.244},'5a3524',1,0),
+    (7,.06,{'head-round':.38,'mouth-upperlip-volume-incr':.33,'nose-point-up':.45,'cheek-volume-incr':.37,
+      'nose-curve-concave':.246,'chin-height-decr':.366,'mouth-lowerlip-volume-incr':.175,'eye-eyefold-down':.149,'mouth-dimples-in':.287},'976b3c',0,0),
+    (5,.4,{'head-fat-incr':.44,'cheek-bones-incr':.31,'chin-height-incr':.36,'nose-scale-vert-incr':.21,
+      'nose-width2-incr':.41,'head-triangular':.297,'mouth-scale-horiz-incr':.31,'eye-height2-decr':.297},'5b493a',1,0),
+    (6,.9,{'eye-bag-incr':.26,'mouth-angles-down':.16,'nose-point-down':.25,'head-fat-decr':.25,
+      'chin-prominent-incr':.413,'nose-scale-depth-incr':.219,'eye-eyefold-down':.215,'mouth-scale-horiz-decr':.276},'c5b9ab',0,0),
+    (4,.23,{'nose-hump-incr':.51,'head-square':.31,'mouth-scale-horiz-incr':.25,
+      'head-invertedtriangular':.185,'chin-width-decr':.381,'eye-corner2-up':.221,'mouth-upperlip-volume-incr':.19},'34271f',1,0),
+    (5,.52,{'head-rectangular':.45,'nose-scale-vert-decr':.24,'eye-corner1-up':.18,'mouth-laugh-lines-in':.51,
+      'nose-scale-depth-decr':.239,'head-square':.28,'eye-scale-decr':.282,'chin-width-incr':.271,'mouth-scale-horiz-decr':.191},'8c785f',0,0),
+    (1,.073,{'chin-width-incr':.26,'head-oval':.18,'nose-curve-convex':.257,'nose-scale-vert-incr':.16,
+      'nose-width2-incr':.186,'head-round':.294,'mouth-cupidsbow-width-incr':.155,'eye-scale-decr':.146,'chin-bones-incr':.196},'73513a',0,1),
+    (0,.162,{'chin-cleft-incr':.52,'head-rectangular':.56,'cheek-volume-incr':.21,'nose-hump-incr':.35,
+      'head-square':.317,'chin-prominent-incr':.232,'nose-flaring-incr':.169,'eye-height2-decr':.187},'433021',1,2),
+    (6,.835,{'head-fat-incr':.52,'mouth-laugh-lines-in':.62,'chin-cleft-incr':.21,'nose-hump-incr':.43,
+      'chin-bones-incr':.314,'head-triangular':.285,'nose-width3-incr':.27,'eye-eyefold-down':.177},'ab9f8c',0,0),
+    (7,.22,{'chin-width-incr':.38,'head-square':.19,'nose-hump-incr':.191,'mouth-angles-up':.51,
+      'head-diamond':.277,'nose-point-width-decr':.321,'chin-height-decr':.207,'mouth-upperlip-volume-incr':.21},'52301b',1,0),
+    (4,.385,{'head-round':.35,'eye-corner1-down':.293,'cheek-volume-incr':.53,'nose-curve-convex':.41,
+      'nose-scale-depth-incr':.201,'head-triangular':.173,'chin-width-incr':.276,'eye-eyefold-down':.161},'5b3a23',0,0),
+    (5,.325,{'head-rectangular':.26,'nose-point-up':.38,'mouth-upperlip-volume-incr':.24,'chin-height-incr':.54,
+      'head-invertedtriangular':.293,'nose-curve-concave':.147,'mouth-scale-horiz-incr':.198,'eye-corner2-up':.149},'493225',0,0),
+    (6,.721,{'cheek-volume-incr':.63,'eye-bag-incr':.52,'nose-scale-horiz-incr':.61,'mouth-angles-up':.21,
+      'head-triangular':.362,'nose-flaring-incr':.277,'chin-height-decr':.212,'mouth-dimples-in':.322},'837564',1,0),
+    (0,0,{'head-round':.35,'nose-scale-vert-decr':.2,'mouth-angles-up':.42,'cheek-volume-incr':.26,
+      'nose-scale-depth-decr':.299,'chin-height-decr':.376,'nose-point-up':.244,'mouth-scale-horiz-decr':.226,'eye-corner2-up':.117},'80522f',0,0),
 ]
 complexions=['d8a384','c69373','d8a888','855640','e6b69b','d7a88a','bc9279','dbaf96']
 
@@ -87,6 +108,14 @@ class Sitter:
             for key in [s+shape for s in (['l-','r-'] if shape.startswith(('cheek-','eye-')) else [''])]:
                 values=target(cache/(key+'.target'))
                 points[values[:,0].astype(int)]+=values[:,1:]*amount
+        # Let the bridge and lip line deviate a little from symmetry.
+        # The eyes and their joint helpers remain in register.
+        centre=points[455]
+        dx,dy,dz=(points-centre).T.copy()
+        nose=np.exp(-((dy-.26)/.204)**2-((dz-.117)/.171)**2-(dx/.137)**2)
+        lip=np.exp(-(dy/.147)**2-(dz/.216)**2-(dx/.335)**2)
+        points[:,0]+=.019*sin(2.446*which+.6)*nose
+        points[:,1]+=.087*sin(1.861*which+.7)*lip*dx
         self.uv=uv
         self.parts=f
         self.faces=np.array(f['body'])
@@ -96,6 +125,7 @@ class Sitter:
         self.scale=min(.109,max(.094,.112/(self.top-self.centre[1])))
         self.eye=self.at(self.centre)
         self.bvh=None
+        self.movement=None if pattern.coarse else Movement(self,region)
 
     def joint(self,name):
         return self.obj[np.array(self.parts['joint-'+name])[:,:,0].ravel()].mean(axis=0)
@@ -113,6 +143,9 @@ class Sitter:
         # The facial section has its own UV island. Ignore the old eye helpers.
         s=self.uv[subset[:,:,1],0].mean(axis=1)
         skin=subset[s>.61]
+        # Replace the mouth interior, which has its own UV island outside
+        # our skin crop and can poke through a deeply furrowed cheek.
+        if self.movement:skin=skin[self.uv[skin[:,0,1],1]>=.14]
         neck=subset[(s>.22)&(s<.61)]
         neck=neck[(np.abs(points[neck[:,:,0],0]).max(axis=1)<.774)&(mins[mins>self.centre[1]-1.77][(s>.22)&(s<.61)]>self.centre[1]-1.384)]
         vs=np.unique(skin[:,:,0])
@@ -137,7 +170,20 @@ class Sitter:
             v=sat((y-.140625)/.6875)
             return ((.004+.992*u+self.slot%4)/4, (.003+.994*(1-v)+self.slot//4)/2)
         uvs=[[sample(j) for i,j in f] for f in skin]
+        start=len(part.pos)
+        if self.movement:self.movement.record(vs,start)
         part.mesh(positions,faces,'ffffff',HEAD,FACE,uvfaces=uvs)
+        if self.gender=='male' and self.which!=19:
+            # The cool cast along a shaved jaw stops at the mouth.
+            depth=[.161,.273,.136,.248,.232,.088,.155,.188][self.which%8]
+            lip=self.at(self.obj[520]).y
+            for i,(x,y,z) in enumerate(positions):
+                side=step(.014,.041,abs(x))
+                beard=step(1.586+.037*side,1.574+.033*side,y)*step(-.018,.027,z)
+                lipline=(1-step(.019,.032,abs(x)))*(1-step(.006,.019,abs(y-lip)))
+                shade=depth*beard*(1-lipline)
+                rgba=part.rgba[start+i]
+                part.rgba[start+i]=tuple(d*c for d,c in zip(rgba,(1-shade,1-.679*shade,1-.479*shade,1.)))
         vs=np.unique(neck[:,:,0])
         lookup=dict(zip(vs,range(len(vs))))
         part.mesh([clothed(i) for i in vs],[[lookup[i] for i,j in f] for f in neck],self.colour,NECK,FLESH)
@@ -156,6 +202,9 @@ class Sitter:
             c.z+=.00135*step(.081,.095,c.z)
         part.mesh(eyes,[[i for i,j in f] for f in eye_faces],'ffffff',EYE,GLASS,
             uvfaces=[[((uv[j][0]+self.iris)*.5,1-uv[j][1]) for i,j in f] for f in eye_faces])
+        if self.movement:
+            self.movement.eyes()
+            self.movement.mouth()
         self.eyebrows()
         if self.gender=='female':self.coiffure()
         else:self.crop()
@@ -167,22 +216,38 @@ class Sitter:
 
     def eyebrows(self):
         px,h,z=self.eye
-        thick=.0043 if self.gender=='female' else .0054
-        rnd=self.pattern.random
-        hair=mix(self.hair,'231d18',.38)
+        rnd=Random(733+self.which)
+        female=self.gender=='female'
+        thick=(.0046 if female else .0067)*rnd.uniform(.82,1.14)
+        length=.0455 if female else .047
+        hair=mix(self.hair,'231d18',.176)
+        p=self.pattern
         for sign in sides:
+            rise=(.0061 if female else .0036)+rnd.uniform(-.0014,.0011)
+            height=(.013 if female else .0104)+rnd.uniform(-.00087,.00083)
+            end=rnd.uniform(-.0049,-.0027)
             def at(t,lift):
-                x=.009+.0485*t
-                y=h+.016+.0058*sin(t*3.35)-.0031*t+lift*thick*(1-.83*t**1.3)
-                return self.front(sign*x,y,.00021)
-            arc=[at(k/12,0) for k in range(13)]
-            self.pattern.tube(arc,[.0007]+[thick*.42*(1-.81*(k/11)**1.35) for k in range(11)]+[.00007],hair,HEAD,HAIR,7)
-            for j in range(29):
-                t=j/32
-                angle=rnd.uniform(-.72,.085)
-                tint=mix(hair,'af8f72',rnd.uniform(.07,.31))
-                line=[at(t,angle),at(t+.049,angle+.45),at(t+.124,angle+.61)]
-                self.pattern.tube(line,[.00023,.00054,.000092],tint,HEAD,HAIR,4,cap=False)
+                x=.0095+length*t
+                amount=(1-.776*t**1.3)*step(-.037,.156,t)
+                y=h+height+rise*sin(3.43*t-.286)+end*t*t+lift*thick*amount
+                return self.front(sign*x,y,.000147)
+            # Vary the roots along the ridge and sweep the tapered ends
+            # over the temples. The powdered underlayer follows the skin.
+            start=len(p.pos)
+            arc=[[at(k/22,(j/6-.5)*.732) for k in range(23)] for j in range(7)]
+            p.seam(arc,mix(hair,self.colour,.51),HEAD,HAIR,closed=False,reverse=sign<0)
+            for i in range(117):
+                t=(i+rnd.random())/133
+                base=rnd.uniform(-.679,.144)
+                r=rnd.uniform(.000096,.000247)*(1-.32*t)
+                shift=.281*step(.514,.067,t)
+                colour=mix(hair,'af8f72',rnd.uniform(.036,.246))
+                sweep=.054+.049*t+.053*rnd.random()
+                tip=base+.357+shift-.366*t+.171*rnd.random()
+                line=[at(t,base),at(t+sweep*.281,base*.605+tip*.395+.119),
+                      at(t+sweep*.649,tip+.015),at(t+sweep,tip-.062-.217*t)]
+                p.tube(line,[r*.42,r,r*.75,.000037],colour,HEAD,HAIR,3,cap=False)
+            if self.movement:self.movement.brow(start)
 
     def crop(self):
         # The nape and temples show below the hat. Trace the skull from
