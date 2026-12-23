@@ -1,4 +1,5 @@
 import type {District,Visit} from '../district'
+import {streetPass,streetSites} from './streetPlan'
 import {gatesPass,headstones,ledgers,sumps,yardBlocks} from './yardPlan'
 import {clamp,type P} from '../geometry'
 import {
@@ -84,7 +85,7 @@ function blocked(p:P,y:number){
 }
 const start=pt(21.169,.007)
 export const spirit:District={
-  sites:[{name,x:start[0],z:start[1],omit:['Frimands:11'],footprints}],
+  sites:[{name,x:start[0],z:start[1],omit:['Frimands:11'],footprints},...streetSites],
   visits:[
     visit(name,[8.138,-21.416],[26.313,-12.751],-.208,
       'After the 1728 fire J. C. Krieger rebuilt the three aisles to the same height. Enter through either doorway facing Amagertorv. The tower still has its low copper cap.'),
@@ -94,9 +95,12 @@ export const spirit:District={
       'The former hospital ward has served as a burial chapel since 1651. Four brick piers conceal medieval granite columns. Return to the side doors to reach either yard.'),
     visit('Lærredsboderne',[73.937,-20.347],[67.131,-15.261],-.352,
       'Linen and other dry goods trade from the churchyard wall on Lille Helliggeiststræde. Seven booths carry letters and twenty carry numbers. Step through the gate between them.'),
+    visit('Gamle Amagertorv',[70.895,-58.979],[60.467,-52.114],-.216,
+      'Goldsmith Winther and cloth dealer C. A. Møller share No. 9. Look for the hanging book next door at No. 10, where A. T. Speer sells books and Fr. L. Munch deals in silk and cloth.'),
   ],
   passages:[
     ...gatesPass.map(a=>route(...a)),
+    ...streetPass,
     route([western,-32.633],[western,-10.761],[western,0],[12.723,0],[27.174,0],[34.43,0],[42.821,0]),
     route([porch,-44.293],[porch,-10.47],[porch,0],[porch,6.557]),
     route([-9.744,door],[.17,door],[15.651,door],[50.171,door]),

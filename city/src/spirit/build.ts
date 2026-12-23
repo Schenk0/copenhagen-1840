@@ -1,6 +1,7 @@
 import {Group} from 'three'
 import {Chapel} from '../latin/craft'
 import {reredos} from './altar'
+import {amagertorv} from './amagertorv'
 import {additions} from './annex'
 import {choirFurniture} from './choir'
 import {baptism} from './font'
@@ -12,6 +13,7 @@ import {burialGround} from './grounds'
 import {graves} from './graves'
 import {burialHall} from './hospital'
 import {source} from './lights'
+import {kokkegade} from './kokkegade'
 import {lights} from './lighting'
 import {linenShops} from './linen'
 import {kastens} from './organ'
@@ -55,6 +57,8 @@ export function buildSpirit(parent:Group){
   burialHall(parent)
   linenShops(parent)
   morning()
+  kokkegade(parent)
+  amagertorv(parent)
   const yard=new Chapel()
   additions(yard)
   enclosure(yard)
