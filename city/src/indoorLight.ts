@@ -1,3 +1,4 @@
+import studySamples from '../assets/interiors/study.bin'
 import christiansSamples from '../assets/interiors/christians.bin'
 import schoolSamples from '../assets/interiors/school.bin'
 import amagerSamples from '../assets/interiors/amager.bin'
@@ -75,12 +76,13 @@ const hospital=grid(expand(hospitalSamples),volumes.hospital)
 const spirit=grid(expand(spiritSamples),volumes.spirit)
 const christians=grid(expand(christiansSamples),volumes.christians)
 const frelsers=grid(expand(frelsersSamples),volumes.frelsers)
+const study=grid(expand(studySamples),volumes.study)
 const academy=grid(expand(academySamples),volumes.academy)
 const amager=grid(expand(amagerSamples),volumes.amager)
 const school=grid(expand(schoolSamples),volumes.school)
 const north=grid(expand(northSamples),volumes.north)
 const domhus=grid(expand(domhusSamples),volumes.domhus)
-const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy]
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study]
 export const roomUniforms={
   roomLight:{value:market.texture},roomFrame:{value:market.transform},
   probeOffset:{value:market.offset},roomType:{value:0}
@@ -141,7 +143,7 @@ export const interiorLight=`
     // The light church walls keep exchanging light beyond the six
     // calculated reflections. Preserve the warmth of the lower nave.
     if(roomType==${rooms.indexOf(north)}||roomType==${rooms.indexOf(amager)})return vec3(.025,.024,.021)+fill*vec3(1.834,1.926,1.969);
-    if(roomType==${rooms.indexOf(school)}||roomType==${rooms.indexOf(academy)})return vec3(.014,.013,.012)+fill*vec3(1.534,1.683,1.745);
+    if(roomType==${rooms.indexOf(school)}||roomType==${rooms.indexOf(academy)}||roomType==${rooms.indexOf(study)})return vec3(.014,.013,.012)+fill*vec3(1.534,1.683,1.745);
     if(roomType==${rooms.indexOf(frelsers)}||roomType==${rooms.indexOf(christians)})return vec3(.015,.014,.013)+fill*vec3(1.562,1.683,1.728);
     if(roomType==${rooms.indexOf(tower)})return vec3(.009,.009,.01)+fill*vec3(1.34,1.412,1.484);
     if(roomType==${rooms.indexOf(petri)}||roomType==${rooms.indexOf(chapel)}||roomType==${rooms.indexOf(spirit)}||roomType==${rooms.indexOf(domhus)}||roomType==${rooms.indexOf(hospital)}||roomType==${rooms.indexOf(lodging)})return vec3(.013,.012,.011)+fill*vec3(1.476,1.581,1.641);
@@ -211,16 +213,18 @@ export function metering(camera:T.PerspectiveCamera){
       const cover=clamp((-n-.26)*.413,0,1)
       return 1+cover*clamp(.839*(.032+ambient/weight)**-.716-1,0,9.748)
     }
-    if(area===academy){
-      // As the balcony fills the view, meter for the sunlit square.
+    if(area===academy||area===study){
+      // As an open casement or balcony fills the view, meter for the sunlit square.
       // Looking back towards the plaster casts should keep the room bright.
-      const {dx,dz}=academy.volume.frame
+      const {dx,dz}=area.volume.frame
       camera.getWorldDirection(look)
       const facing=T.MathUtils.smoothstep(look.x*dz-look.z*dx,.285,.956)
-      const door=1-T.MathUtils.smoothstep(Math.abs(u),.638,2.658)
+      const aperture=area===study?Math.min(Math.abs(u-29.194),Math.abs(u-52.75)):Math.abs(u)
+      const door=1-T.MathUtils.smoothstep(aperture,.638,2.658)
       const opening=door*facing*(1-T.MathUtils.smoothstep(-n,.827,4.36))
-      const cover=clamp(y>5?(-n-.207)*.519:(u-1.773)*.539,0,1)*(1-.873*opening)
-      return 1+cover*clamp(.918*(.026+ambient/weight)**-.709-1,0,10.741)
+      const cover=clamp(y>5||area===study?(-n-.207)*.519:(u-1.773)*.539,0,1)*(1-.873*opening)
+      const lift=area===study?1+(1-opening)*(.241+.177*T.MathUtils.smoothstep(-n,8,9.7)):1
+      return 1+cover*lift*clamp(.918*(.026+ambient/weight)**-.709-1,0,10.741)
     }
     if(area===christians){
       const cover=clamp((20.39-n)*.387,0,1)

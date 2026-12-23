@@ -180,6 +180,7 @@ function start(texture:T.Texture) {
   const defaultRange = 4.815
   const defaultPitch = -.037
   let firstPerson = false
+  let focus = 1
   let onSteps = 0, downhill = 0
   let pos: P = route[0],
     yaw = stops[0].angle,
@@ -327,6 +328,7 @@ function start(texture:T.Texture) {
     el('walk').classList.toggle('accent', state)
   }
   function bird(active: boolean) {
+    focus = 1
     overhead = active
     el('bird').innerHTML = active ? '<b>B</b> Street' : '<b>B</b> Above'
     fog.near = active ? 142 : 32
@@ -422,7 +424,7 @@ function start(texture:T.Texture) {
   }
   canvas.onpointermove = (e) => {
     if (!drag || drag.id !== e.pointerId) return
-    const scale = e.pointerType === 'touch' ? 0.006 : 0.0042
+    const scale = (e.pointerType === 'touch' ? 0.006 : 0.0042) / camera.zoom
     yaw += (e.clientX - drag.x) * scale
     const dy = (e.clientY - drag.y) * scale
     if (overhead) tilt = clamp(tilt + dy, 0.56, 1.51)
@@ -436,7 +438,11 @@ function start(texture:T.Texture) {
   }
   canvas.onwheel = (e) => {
     if (overhead) altitude = clamp(altitude + e.deltaY * 0.12, 72, 206)
-    else if (!firstPerson) range = clamp(range + e.deltaY * 0.005, 2.2, 9)
+    else if (firstPerson) {
+      const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
+      focus=clamp(focus*Math.exp(-delta*.0016),1,2.5)
+    }
+    else range = clamp(range + e.deltaY * 0.005, 2.2, 9)
   }
   function joystick(e: PointerEvent) {
     const rect = pad.getBoundingClientRect()
@@ -563,7 +569,10 @@ function start(texture:T.Texture) {
     const aboveRoofs=T.MathUtils.smoothstep(camera.position.y,8.5,50)
     ships(clock,pos,aboveRoofs)
     const rangeLimit=681+1512*aboveRoofs
-    if(camera.far!==rangeLimit){
+    const zoom=overhead||!firstPerson?1:Math.abs(camera.zoom-focus)<.001?focus:
+      T.MathUtils.lerp(camera.zoom,focus,1-Math.exp(-dt*12))
+    if(camera.far!==rangeLimit||camera.zoom!==zoom){
+      camera.zoom=zoom
       camera.far=rangeLimit
       camera.updateProjectionMatrix()
       fog.far=584+1416*aboveRoofs

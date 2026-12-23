@@ -8,7 +8,7 @@ Start at the south end of Ulfeldts Plads. Press **2** to try a narrow street, **
 | --- | --- |
 | W A S D | Walk relative to the camera |
 | Shift | Run, including during the guided walk |
-| Drag and scroll | Turn and tilt, scroll to zoom in third person or above the roofs |
+| Drag and scroll | Turn and tilt. Scroll to move the camera, or to zoom in up to 2.5× at eye level. V or a new map stop resets the zoom. |
 | V | Switch between third person and eye level |
 | F | Enable or mute spatial sound |
 | Arrow keys | Move forwards or back and turn |

@@ -1,3 +1,5 @@
+import {observers} from './study/figures'
+import {buildStudy} from './study/build'
 import type {P} from '../geometry'
 import {waiting} from './theatre/carriage'
 import {buildTheatre} from './theatre/build'
@@ -15,6 +17,8 @@ export function animateKongens(clock:number,pos:P){
 
 export function buildKongens(parent:T.Group){
   buildTheatre(parent)
+  buildStudy(parent)
+  observers()
   arrivals=waiting(parent)
   const plaza={body:new Work(),trim:new Work()}
   monument(plaza)

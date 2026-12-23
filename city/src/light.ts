@@ -362,7 +362,6 @@ export function streetView(
       for(const buffer of [target,last,next])buffer.setSize(size.x,size.y)
       bloom.setSize(Math.max(1,Math.floor(size.x/4)),Math.max(1,Math.floor(size.y/4)))
       uniforms.pixel.value.set(1/size.x,1/size.y)
-      slope.set(1/camera.projectionMatrix.elements[0],1/camera.projectionMatrix.elements[5])
       frame=0
     },
     adapt(dt:number){
@@ -380,6 +379,7 @@ export function streetView(
       const jitter=samples[frame%samples.length]
       uniforms.planes.value.y=camera.far
       const proj=camera.projectionMatrix
+      slope.set(1/proj.elements[0],1/proj.elements[5])
       proj.elements[8]=jitter[0]*2/size.x
       proj.elements[9]=jitter[1]*2/size.y
       renderer.setRenderTarget(target)

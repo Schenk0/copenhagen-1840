@@ -117,6 +117,7 @@ export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveC
     eye.getWorldDirection(look)
     look.y*=-1
     camera.lookAt(look.add(camera.position))
+    camera.zoom=eye.zoom
     camera.aspect=eye.aspect
     camera.fov=Math.min(122,eye.fov*1.178)
     camera.far=eye.far
@@ -154,7 +155,7 @@ export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveC
     uniforms.planar.value=above?0:1-T.MathUtils.smoothstep(range,58,87)
     if(uniforms.planar.value>0){
       eye.getWorldDirection(look)
-      const changed=past.distanceToSquared(eye.position)>.021||heading.dot(look)<.998
+      const changed=camera.zoom!==eye.zoom||past.distanceToSquared(eye.position)>.021||heading.dot(look)<.998
       if(changed||time-stamp>.095||stamp<0||time<stamp){
         renderer.getDrawingBufferSize(size)
         const s=Math.min(.59,896/size.x,751/size.y)
