@@ -7,6 +7,8 @@ import {dockHands,washDay} from './labour'
 import {enclosures,mastBoundary} from './enclosures'
 import {repair,stocks} from './slips'
 import {buildSlip} from './ways'
+import {ferryStair,smaloe} from './strait'
+import {mastShop} from './timber'
 import {weighHouse} from './winch'
 import {smithy} from './forge'
 import {buildingBoats,masts} from './masts'
@@ -36,5 +38,8 @@ export function buildShipyard(parent:T.Group){
   assemble('Beddingen',[741,-1],work=>buildSlip(work,stocks),627,143)
   assemble('Kulgården og haverne',[481,22],enclosures,393,212)
   assemble('Frossenborg',[845,-207],mastBoundary,391,168)
+  assemble('Smaløen',[822,-84],smaloe,428,118)
+  assemble('Holmens Færge',[906,-163],ferryStair,478,116)
+  assemble('Mastegraven',[809,-166],mastShop,409,167)
   assemble('Masteværftet',[849,-186],masts,441,154)
 }

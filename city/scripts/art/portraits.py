@@ -54,6 +54,12 @@ portraits = [
       'chin-width-decr':.215,'eye-corner2-up':.336,'mouth-angles-up':.215},'603e2a',0,0),
     (0,.177,{'head-round':.372,'nose-width3-incr':.27,'chin-prominent-incr':.217,
       'eye-eyefold-down':.163,'mouth-dimples-in':.185},'59452f',0,1),
+    (2,.771,{'head-square':.351,'chin-width-incr':.411,'nose-point-down':.203,
+      'nose-scale-horiz-incr':.184,'cheek-volume-incr':.199,'eye-bag-incr':.544,
+      'eye-height2-decr':.281,'mouth-laugh-lines-in':.398},'b5b0a7',0,1),
+    (0,.032,{'head-oval':.243,'head-diamond':.261,'chin-prominent-decr':.171,
+      'cheek-bones-incr':.193,'nose-curve-concave':.187,'mouth-angles-up':.087,
+      'nose-scale-horiz-decr':.164,'eye-corner2-up':.173},'533626',1,1),
 ]
 complexions=['d8a384','c69373','d8a888','855640','e6b69b','d7a88a','bc9279','dbaf96']
 
@@ -212,7 +218,10 @@ class Sitter:
             self.movement.eyes()
             self.movement.mouth()
         self.eyebrows()
-        if self.gender=='female':self.coiffure()
+        if self.which in (23,24):
+            from barber import comb
+            comb(self,self.which==23)
+        elif self.gender=='female':self.coiffure()
         else:self.crop()
 
     def front(self,x,y,depth=0.):

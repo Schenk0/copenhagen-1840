@@ -15,6 +15,8 @@ The checked cloth and sleeves in [dress.py](../../scripts/art/dress.py) draw on 
 
 The Met’s [silk bonnet](https://www.metmuseum.org/art/collection/search/104217), [gathered cotton dress](https://www.metmuseum.org/art/collection/search/108095) and [American frock coat](https://www.metmuseum.org/art/collection/search/84364), all dated to about 1840, helped with the construction of the clothes. These are visual references. The game uses original geometry and textile patterns.
 
+The hatless church visitors in [barber.py](../../scripts/art/barber.py) wear styles suggested by two Danish portraits at SMK. C.A. Jensen’s [C.W. Eckersberg (1832)](https://open.smk.dk/artwork/image/KMS1762) informed the elder’s swept silver hair and high collar. Christen Købke’s [Wilhelm Marstrand (1836)](https://open.smk.dk/artwork/image/KMS1348) informed the student’s dark forelock and neckcloth.
+
 ## Riding ground
 
 The lesson is an imagined scene. Wilhelm Marstrand’s [Ryttere (1831)](https://open.smk.dk/artwork/image/KKSgb5870) informed the coats, hats and riding posture. The long green habit spilling down one side of the horse and the pale mane draw on Johan Thomas Lundbye’s [Erindring fra Ridehuset (22 March 1844)](https://open.smk.dk/artwork/image/KKS1986-7%20verso). Christian David Gebauer’s [Hesten Springer (1822)](https://open.smk.dk/artwork/image/KKSgb12672) guided the grey coat. The horses, clothes and saddles are original models. No rider represents a named person.

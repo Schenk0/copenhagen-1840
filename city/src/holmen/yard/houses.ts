@@ -111,14 +111,26 @@ export function timberHall(work:YardWork,h:House,bays:number,height:number,rise:
   const timbers=dress(f)
   for(let i=0;i<4;i++){
     const {w,f}=face(h,i)
+    if(i!==0){
+      wall(body.wood,tar,f,0,w,-.076,height)
+      const boards=Math.ceil(w/.249),width=w/boards
+      for(let j=0;j<boards;j++){
+        const c=[0x715137,colour,colour,colour,0x765540,0x806344][Math.floor(rng()*6)]
+        wall(body.wood,c,f,j*width,(j+1)*width-.011,0,height,.021+rng()*.012)
+      }
+    }
     if(i===2){
-      wall(body.wood,colour,f,0,w,-.076,height)
       for(let j=0;j<2*bays;j++)body.wood.box(tar,f,j*step*.5,height*.5,.047,.107,height,.114)
     }
     if(i%2){
-      wall(body.wood,colour,f,0,w,-.046,height)
       for(let j=0;j<=4;j++)body.wood.box(tar,f,j*w*.25,height*.5,.069,.156,height,.138)
-      for(const s of sides)beam(body.wood,tar,f.pos(w*.5,.132,.076),f.pos(w*.5*(1+s),height-.134,.076),.157,.183)
+      for(const s of sides){
+        beam(body.wood,tar,f.pos(w*.5,.132,.076),f.pos(w*.5*(1+s),height-.134,.076),.157,.183)
+        for(const y of [.544,height-.596]){
+          trim.iron.box(0x342f2b,f,w*(.5+s*.421),y,.093,w*.157,.087,.033)
+          trim.iron.box(0x423e38,f,w*(.5+s*.484),y,.106,.114,.236,.065)
+        }
+      }
     }
     for(const y of [.119,height-.177])body.wood.box(tar,f,w*.5,y,.043,w,.264,.296)
   }

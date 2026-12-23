@@ -41,3 +41,9 @@ The model covers the principal exteriors. The paired loading doors through the r
 ## The two slips
 
 [Degenkolv, printed p. 19](https://www.kb.dk/e-mat/dod/130020578743.pdf#page=24) places a repair and breaking slip opposite the anchor shop. [Printed p. 24](https://www.kb.dk/e-mat/dod/130020578743.pdf#page=29) describes the northern slip, large enough for a corvette, beside the pitch house and kettle. [Eckersberg's 8 August 1830 drawing from Wilders Plads](https://kk.sites.itera.dk/apps/kk_monuments/pdf/116_3f69__62_samlefil_5.pdf#page=21) shows a dark hull, a light wale and shores on this stretch of the harbour. The model puts a repair pram on the southern ways and a larger ship in frame on the northern ones. Both are speculative examples of work the yard could do. Their lines, equipment, colours and construction stages are invented for this reconstruction.
+
+## The mast basin
+
+[Degenkolv, printed pp. 24–25](https://www.kb.dk/e-mat/dod/130020578743.pdf#page=29) describes submerged timber in the inner basin and the swimming floats in the outer one. A narrow strip called Smaløen carried an open changing shed. Further east, ferries carried people to Christiansholm. [A later photograph by Neuhaus, reproduced on p. 9](https://kk.sites.itera.dk/apps/kk_monuments/pdf/116_7eaf__62_samlefil_4.pdf#page=20), informed the low profile of the open shed. [Henning Henningsen’s history of Dannebrog, pp. 29–31](https://slaegtsbibliotek.dk/923649.pdf#page=31) informed the long tails of the naval ensign before the 1856 change.
+
+The boom and raft dimensions, boats, log storage, landing stair, flag location and staff are interpretations. The two inlet bridges in the account are represented by solid ground in the existing water survey. The visitor can walk the length of Smaløen and under the shelter. The floating platforms and ferry boats are scenery.

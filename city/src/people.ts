@@ -47,7 +47,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const settle=drape(pose,dress,player)
   const {pelvis,spine,chest,head}=pose
   const limbs=pose.sides.map(side=>({...side,lift:.093,forward:0,pitch:0,target:{x:0,z:0,lift:.093,pitch:0}}))
-  const age=id===2||id===9||id===14||id===18
+  const age=id===2||id===9||id===14||id===18||id===23
   const brush=dress&&!sitting&&!trade&&!hold?skirtEdge(pose):null
   const basket=carry?marketBasket(pose,id===11):null
   const offset=rand()*11,period=2.78+rand()*2.9

@@ -1,4 +1,5 @@
 import {errands} from '../../errands'
+import {ferry,island,timberQuay} from './basin'
 
 export function yardRounds(){
   // Clerks from the gate, crafts reaching the sail loft from the stores.
@@ -43,4 +44,23 @@ export function yardRounds(){
     [723.21,-21.31],[730.04,-27.38],[722.47,-36.72],[708.61,-47.23],
     [696.12,-55.76],[688.44,-51.83],[690.09,-36.13]
   ],[3,4,3,2,3,8],1.039,[0,4])
+
+  // The narrow strip between the two basins leads to the landing for
+  // Christiansholm. The return passes the open front of the bathing shed.
+  const shore=island.point,quay=ferry.point
+  errands([
+    shore(2.42,7.36),shore(15.73,9.43),shore(38.91,10.116),shore(63.31,9.348),
+    shore(91.21,11.15),shore(119.31,8.314),shore(130.511,8.466),shore(141.51,9.13),
+    quay(4.034,4.232),quay(14.773,6.51),quay(25.21,6.93),quay(35.28,7.015),
+    quay(39.66,4.81),quay(30.114,4.113),quay(16.831,3.126),quay(2.81,2.932),
+    shore(143.61,8.591),shore(138.11,8.137),shore(134.83,7.611),shore(129.3,4.728),shore(115.84,3.651),shore(92.117,5.244),
+    shore(65.713,6.415),shore(45.29,6.631),shore(25.39,5.576),shore(8.191,4.534)
+  ],[3,4,19,3,4,5,4,3,2],1.199)
+  const wood=timberQuay.point
+  errands([
+    wood(9.98,7.66),wood(18.113,11.461),wood(36.772,11.434),wood(57.117,9.332),
+    wood(82.314,10.904),wood(92.361,12.218),wood(95.31,5.163),wood(87.46,2.915),
+    wood(74.029,2.319),wood(54.133,3.093),wood(41.337,7.614),wood(29.961,8.531),
+    wood(14.196,8.423),wood(8.56,6.493)
+  ],[3,4,3,2,3,4,3],1.036,[0,4])
 }

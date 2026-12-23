@@ -1,4 +1,5 @@
 import {along,type Frame} from '../../geometry'
+import {ferry as frossenborg,timberQuay} from './basin'
 
 type Rig='skiff'|'tender'|'dipping'|'lighter'|'laid'|'ketch'
 type Tie=(quay:Frame,u:number,rig:Rig,length:number,ink:number,settings?:{reverse?:boolean,angle?:number})=>void
@@ -32,4 +33,7 @@ export function navalBerths(tie:Tie){
   tie(boats,41.76,'skiff',6.227,6)
   tie(boats,51.42,'tender',6.84,3,{reverse:true})
   tie(boats,91.776,'skiff',7.166,2,{angle:-.044})
+  tie(timberQuay,8.981,'skiff',5.721,7)
+  tie(frossenborg,26.431,'tender',7.162,5)
+  tie(frossenborg,44.536,'tender',7.728,2,{reverse:true,angle:.041})
 }

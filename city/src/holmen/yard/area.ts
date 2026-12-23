@@ -3,6 +3,7 @@ import type {P} from '../../geometry'
 import {admiralty,anchors,ancient,boatyard,captain,cauldron,cooper,foreman,forge,
   frost,hemp,launches,limeHouse,loft,modern,oldArchive,outfitter,pavilion,pitch,quarters,
   rope,sailLoft,sailmakers,salvage,secondary,spars,stables,stores,surgeon,tarShed,wash,yarn} from './grounds'
+import {ferry,fruitTrees,island,pondBounds} from './basin'
 import {drawbridge} from './gatePlan'
 import {coalBounds,craneBounds,fenceBounds,kettleBounds} from './perimeter'
 import {repair,stocks} from './slips'
@@ -25,7 +26,7 @@ export const shipyardTrees:P[]=[
   [526.55,33.15],[551.76,35.65],[556.36,30.54],[567.45,78.91],
   [443.1,101.78],[409.48,100.63],[419.63,104.7],[466.45,117.57],
   [500.35,-29.56],[512.43,-36.92],[540.51,-49.83],[643.12,-138.38],[732.18,-19.57],
-  [587.88,42.95],[549.11,47.91],[554.34,27.44],[542.6,35.88],[521.86,36.78],[486.61,46.24]
+  [587.88,42.95],[549.11,47.91],[554.34,27.44],[542.6,35.88],[521.86,36.78],[486.61,46.24],...fruitTrees
 ]
 
 export const yard:District={
@@ -46,7 +47,7 @@ export const yard:District={
     ]},
     {name:'Reberbanen',x:604,z:-112,omit:[],footprints:[...ropeEnds.map(h=>h.p),hemp.p,yarn.p,tarShed.p]},
     {name:'Baadebyggerpladsen',x:687,z:-46,omit:[],footprints:[...sheds.map(h=>h.p),launches.p,cauldron.p,surgeon.p,stocks.bounds,kettleBounds]},
-    {name:'Masteværftet',x:863,z:-171,omit:[],footprints:[spars.p,secondary.p,foreman.p,frost.p]}
+    {name:'Masteværftet',x:863,z:-171,omit:[],footprints:[spars.p,secondary.p,foreman.p,frost.p,...pondBounds]}
   ],
   visits:[
     stop('Ankersmedien',[592.21,34.35],[541.3,54.64],7.98,
@@ -54,7 +55,11 @@ export const yard:District={
     stop('Beddingen',[724.12,33.73],[740.23,-3.93],6.38,
       'Eckersberg drew this slip from Wilders Plads in 1830. It could take ships as large as a corvette. The vessel under construction represents that work. The ship and its stage of construction are conjectural.'),
     stop('Holmens Kanal',[441.31,-72.6],[485.63,-68.91],8.707,
-      'A pavilion held the navy’s archive and a high room for its ship models. Two long storehouses met here. The grass strip by the canal was wide enough for a goat to graze.')
+      'A pavilion held the navy’s archive and a high room for its ship models. Two long storehouses met here. The grass strip by the canal was wide enough for a goat to graze.'),
+    stop('Mastegraven',island.point(53.72,14.2),island.point(21.177,88.62),1.927,
+      'The navy kept mast timber under water here. Across the narrow island, soldiers and schoolboys practised swimming from wooden floats. The open shed behind you was their changing room.'),
+    stop('Frossenborg',ferry.point(57.353,2.887),ferry.point(36.717,2.41),4.876,
+      'Two ferries shuttled between the landing stair here and Christiansholm on the way to Nyholm. The little house beside the flag held a guardroom and a smithy for the mast makers.')
   ],
   passages:[
     [drawbridge.point(17.88,.18),[414.43,58.4],[438.23,60.1],[468.19,59.1],[504.63,51.57],[548.5,42.94],[575.95,39.36],[592.21,34.35]],

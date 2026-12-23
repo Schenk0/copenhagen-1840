@@ -46,8 +46,22 @@ def fit(cache,which,coarse=False):
     p=Pattern(8184+which*23,coarse)
     sitter=Sitter(cache,p,which)
     sitter.face()
-    sitter.hands(which in (7,11),which>=20)
-    if which>=20:
+    sitter.hands(which in (7,11),20<=which<=22)
+    if which in (23,24):
+        elder=which==23
+        colour='242423' if elder else '40332f'
+        boots(p)
+        trousers(p,'342f2b' if elder else '877765')
+        start=len(p.pos)
+        jacket(p,colour,'tails' if elder else 'frock',.199 if elder else .053)
+        sleeves(p,colour,WOOL+COAT)
+        collar(p,colour,'e4d7b8' if elder else '302a28')
+        for i in range(start,len(p.pos)):
+            part,code=p.roles[i]
+            if int((1-code)*128)==PRINT+VEST:
+                p.roles[i]=(part,1-(WOOL+.5)/128)
+                p.rgba[i]=(*rgb('302e2a' if elder else '352d29'),1.)
+    elif which>=20:
         outfit(p,which)
     elif which==19:
         errand_boy(p)

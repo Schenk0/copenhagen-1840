@@ -215,7 +215,7 @@ function garment(id:number,detail:string,variant:number){
   const mesh=pieces.get(name)
   if(!mesh)throw new Error('Missing resident '+name)
   if(!mesh.hasAttribute('skinIndex'))tailor(mesh)
-  if(!variant)return mesh
+  if(!variant||id>=20)return mesh
   const key=name+'_'+variant
   if(!dyed.has(key)){
     const index=id<6||id===19?(id+variant-1)%6:6+(id-6+variant-1)%6
