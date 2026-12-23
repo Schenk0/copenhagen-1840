@@ -1,3 +1,4 @@
+import domhusSamples from '../assets/interiors/domhus.bin'
 import {watch,loft} from './nikolaj/site'
 import * as T from 'three'
 import {clamp} from './geometry'
@@ -64,7 +65,8 @@ const tower=grid(expand(towerSamples),volumes.nikolaj)
 const lodging=grid(expand(lodgingSamples),volumes.lodging)
 const hospital=grid(expand(hospitalSamples),volumes.hospital)
 const spirit=grid(expand(spiritSamples),volumes.spirit)
-const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,lodging]
+const domhus=grid(expand(domhusSamples),volumes.domhus)
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging]
 export const roomUniforms={
   roomLight:{value:market.texture},roomFrame:{value:market.transform},
   probeOffset:{value:market.offset},roomType:{value:0}
@@ -125,7 +127,7 @@ export const interiorLight=`
     // The light church walls keep exchanging light beyond the six
     // calculated reflections. Preserve the warmth of the lower nave.
     if(roomType==${rooms.indexOf(tower)})return vec3(.009,.009,.01)+fill*vec3(1.34,1.412,1.484);
-    if(roomType==${rooms.indexOf(petri)}||roomType==${rooms.indexOf(chapel)}||roomType==${rooms.indexOf(spirit)}||roomType==${rooms.indexOf(hospital)}||roomType==${rooms.indexOf(lodging)})return vec3(.013,.012,.011)+fill*vec3(1.476,1.581,1.641);
+    if(roomType==${rooms.indexOf(petri)}||roomType==${rooms.indexOf(chapel)}||roomType==${rooms.indexOf(spirit)}||roomType==${rooms.indexOf(domhus)}||roomType==${rooms.indexOf(hospital)}||roomType==${rooms.indexOf(lodging)})return vec3(.013,.012,.011)+fill*vec3(1.476,1.581,1.641);
     if(roomType==${rooms.indexOf(church)})return vec3(.033,.029,.024)+fill*vec3(2.06,2.2,2.28);
     if(roomType==${rooms.indexOf(riding)}){
       float hall=smoothstep(61.2,63.,abs(q.x))*(1.-smoothstep(29.13,30.77,abs(q.y)));
@@ -186,7 +188,7 @@ export function metering(camera:T.PerspectiveCamera){
       const inside=1-clamp(Math.min(y-watch,loft-y)*.84,0,1)
       return 1+inside*clamp(.918*(.016+ambient/weight)**-.76-1,0,13.13)
     }
-    if(area===petri||area===chapel||area===spirit||area===hospital)return 1+clamp(.918*(.026+ambient/weight)**-.709-1,0,9.742)
+    if(area===petri||area===chapel||area===spirit||area===domhus||area===hospital)return 1+clamp(.918*(.026+ambient/weight)**-.709-1,0,9.742)
     if(area===lodging){
       // A casement fills the eye when standing at the harbour window.
       // Keep the room light when turning back towards the desk.

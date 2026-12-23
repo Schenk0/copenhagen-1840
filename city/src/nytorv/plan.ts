@@ -1,6 +1,6 @@
 import type {District,Flight,Site} from '../district'
 import {along,clamp,dist,type P} from '../geometry'
-import {arches,axis,bars,box,columns,corner,doorway,enclosure,face,local,magistrate,prisonFront,pt,route,
+import {arches,axis,bars,box,columns,corner,doorway,enclosure,face,hall,local,magistrate,prisonFront,pt,route,
   shaftZ,sideDoor,span,stage,step,top,visit,yard} from './site'
 
 function stairs(p:P){
@@ -21,10 +21,20 @@ function flight(p:P):Flight|undefined{
 function level(p:P){
   const a=stairs(p)
   if(a)return a.top-a.drop*clamp(a.station/a.run,0,1)
+  const [x,n]=local(p)
+  if(n>=hall.end-.113&&n<=doorway&&Math.abs(x)<=hall.half)return top
 }
 function blocked(p:P,y:number){
-  if(y<3)return
+  if(y<2.204)return
   const [x,n]=local(p)
+  // Pull the shoulder camera in before an open leaf covers the picture.
+  if(n<=doorway+.139&&n>hall.front-.644&&Math.abs(x)<hall.entry+.283){
+    if(y>5.071||Math.abs(x)>hall.entry-.475)return true
+  }
+  if(y<3)return
+  if(n<hall.front&&n>hall.end&&Math.abs(x)<hall.half){
+    if(y>(n<hall.far||n>hall.near?hall.arch:hall.ceiling)-.174)return true
+  }
   for(const a of arches){
     const u=Math.abs(x-a.x)
     if(u<=a.r&&Math.abs(n-a.n)<a.depth*.5+.132&&y+.148>a.spring+Math.sqrt(a.r*a.r-u*u))return true
@@ -38,7 +48,14 @@ function wall(points:P[]){
 }
 const walls=[
   box(-span,-step.width,face,-25.531),box(step.width,span,face,-25.531),
-  box(-step.width,step.width,doorway,-25.531),
+  box(-step.width,step.width,hall.end,-25.531),
+  ...[-1,1].flatMap(s=>[
+    box(s*hall.entry,s*hall.half,doorway,hall.front),
+    box(s*hall.entry,s*1.086,hall.front,hall.front-.416),
+    ...[hall.near,hall.far].map(z=>box(s*hall.post-.374,s*hall.post+.374,z-.374,z+.374)),
+    ...hall.bay.map(z=>box(s*(hall.half-.542),s*hall.half,z-1.383,z+1.383)),
+    box(s*1.152,s*3.194,hall.end,hall.end+.493),
+  ]),
   route([-span,-25.33],[span,-25.33],...corner,magistrate[1],[-23.19,-56.41],[-28.401,-46.955]),
   box(-span,-35.189,-36.265,-51.064),
   ...wall(yard),
@@ -67,12 +84,16 @@ export const nytorv:District={
   sites,
   visits:[
     visit(name,[-21.588,35.142],[.639,1.374],-.217,
-      'The city council and the courts share C. F. Hansen’s building. Walk between the Ionic columns and up the stairs. The empty niches were meant for statues of Solon and Lycurgus.'),
+      'The city council and the courts share C. F. Hansen’s building. Walk up the stairs between the Ionic columns into the public vestibule. The empty niches were meant for statues of Solon and Lycurgus.'),
+    visit('Hovedvestibulen',[-.471,-14.873],[-1.082,-22.81],-.15,
+      'Daylight enters this hall through six windows on the inner courts. Behind the doors lay the municipal offices, the police chambers and the courts of justice.'),
     visit('Slutterigade',[29.921,-48.613],[40.451,-31.234],-.089,
       'The bridges take prisoners between the jail and the courts above the street. Martinus Rørbye painted the view from this arch in 1831.'),
   ],
   passages:[
-    route([0,24],[0,2.51],[0,-4.229]),
+    route([0,24],[0,2.51],[0,-4.229],[0,-9.173],[0,-15.217],[0,-23.178]),
+    route([-3.818,-8.367],[-3.896,-14.399],[-3.987,-18.111],[-3.663,-22.944],[.043,-23.364],
+      [3.927,-23.048],[3.926,-14.527],[3.808,-8.431]),
     route([-34.123,19.617],[-33.487,1.312],[-33.562,-20.667],[-30.337,-32.475]),
     route([34.122,-51.391],[33.645,-40.145],[34.227,-27.349],[33.478,-1.153],[32.232,9.332]),
     route([33.661,-51.419],[31.818,-53.367],[25.476,-57.818],[-2.778,-70.302],[-20.37,-77.845]),

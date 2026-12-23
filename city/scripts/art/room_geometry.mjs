@@ -17,6 +17,7 @@ import {furnish} from './src/nyhavn/lodging/furnish'
 import {shell} from './src/nyhavn/lodging/shell'
 import {gardenHouses} from './src/nyhavn/gardenside'
 import {buildHouse} from './src/nyhavn/street'
+import {buildNytorv} from './src/nytorv/build'
 import {buildSpirit} from './src/spirit/build'
 import {buildWatchTower} from './src/nikolaj/build'
 import {buildPetri} from './src/latin/petri'
@@ -40,7 +41,16 @@ for(let j=0;j<ny;j++)for(let v=0;v<nn;v++)for(let i=0;i<nx;i++){
 }
 window.lattice={dx,dz,origin,size,cells}
 const elements=new Group()
-if(name==='stables'){
+if(name==='domhus'){
+  const group=new Group()
+  buildNytorv(group)
+  const court=group.getObjectByName('Raad- og Domhuset')
+  if(!court)throw Error('Missing municipal court')
+  elements.add(court)
+  const c=[.193,.165,.135]
+  triangles.push(-41,-43,-.02,41,-43,-.02,41,38,-.02,...c,
+    -41,-43,-.02,41,38,-.02,-41,38,-.02,...c)
+}else if(name==='stables'){
   ranks(elements)
   bends(elements)
   ridingSchool(elements)
@@ -108,6 +118,7 @@ elements.traverse(obj=>{
   const light=obj.name==='Vor Frue skylight'?1.42:obj.name==='Vor Frue window'?.78:
     (obj.name==='Sankt Petri window'||obj.name==='Sankt Petri kapel window')?.85:
     (obj.name==='Helliggeistes window'||obj.name==='Helliggeistes hospital window')?.82:
+    obj.name==='Domhuset window'?.764:obj.name==='Domhuset door'?.38:
     obj.name==='St. Nicolai window'?.79:
     obj.name==='Auktionssalen skylight'||obj.name==='Vestibule transoms'?1:0
   if(!obj.castShadow&&!light)return

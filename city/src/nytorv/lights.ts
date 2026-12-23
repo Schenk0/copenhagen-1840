@@ -83,11 +83,13 @@ export function doorLeaves(w:Chapel,f:Frame,x:number,n:number,sill:number,h:numb
   }
 }
 
-export function door(w:Chapel,f:Frame,x:number,sill:number,r:number,spring:number,paint=green){
+export function door(w:Chapel,f:Frame,x:number,sill:number,r:number,spring:number,paint=green,open=false){
   const {body,trim}=w
   const h=spring-sill
-  body.wood.box(ink,f,x,sill+h*.5,-.294,r*2+.024,h,.051)
-  doorLeaves(w,f,x,-.222,sill,h-.091,r,paint)
+  if(!open){
+    body.wood.box(ink,f,x,sill+h*.5,-.294,r*2+.024,h,.051)
+    doorLeaves(w,f,x,-.222,sill,h-.091,r,paint)
+  }
   const shape=pointed(f,x,spring,r,r)
   const profiles:P[]=[[-.091,-.17],[-.091,.013],[.003,.045],[.061,.066],[.079,.066],[.132,.144],[.167,.137],[.167,-.154]]
   mould(trim.stone,edge,shape,profiles,24)

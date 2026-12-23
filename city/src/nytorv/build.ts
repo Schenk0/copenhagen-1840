@@ -3,6 +3,7 @@ import {Chapel} from '../latin/craft'
 import {connections} from './arch'
 import {prison} from './prison'
 import {watch} from './watch'
+import {vestibule} from './vestibule'
 import {alleys} from './paving'
 import {service} from './service'
 import {morning} from './walk'
@@ -23,6 +24,7 @@ export function buildNytorv(parent:Group){
   service(w)
   alleys(w)
   morning()
+  vestibule(court)
   w.body.finish(court,'Domhuset · Nytorv',centre,413)
   w.trim.finish(court,'Domhuset · gesimser',centre,148)
   w.fine.finish(court,'Domhuset · kapitæler',centre,97)

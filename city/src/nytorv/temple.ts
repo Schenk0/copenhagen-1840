@@ -122,7 +122,8 @@ function mainDoors(w:Chapel){
   breakAt(w,f,-d,d,top,head,positions.map(x=>({x,w:2*r})))
   for(const x of positions){
     cutArch(body.stone,sky,f,x,top,r,spring,head,0,-.394)
-    door(w,f,x,top,r,spring,green)
+    door(w,f,x,top,r,spring,green,x===0)
+    if(x===0)continue
     for(const s of sides){
       const u=x+s*r*.5
       for(let j=0;j<3;j++){

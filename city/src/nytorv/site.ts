@@ -28,7 +28,14 @@ export const shaftZ=5.413
 export const stage={width:11.976,edge:6.759,rise:.493,run:.982,count:3}
 export const step={width:5.587,edge:-3.619,rise:1.591,run:2.966,count:9}
 export const doorway=-5.417,top=stage.rise+step.rise
-export const hall={half:5.597,front:-6.132,end:-17.741,wall:6.192}
+// The c.1826 plan shows a wider spacing between the two pairs of
+// Doric columns than Hansen’s earlier proposed square vestibule.
+export const hall={
+  half:step.width,wall:6.192,front:-6.132,end:-24.609,
+  post:1.923,r:.407,near:-10.426,far:-22.096,
+  arch:6.766,rail:7.802,ceiling:10.827,entry:.794,
+  bay:[-12.371,-16.261,-20.151],
+}
 export const pitch=14.123,cornice=15.879
 export const court=side(0,face,1,0)
 export const back=side(0,doorway,1,0)
