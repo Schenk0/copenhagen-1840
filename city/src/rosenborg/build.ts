@@ -1,3 +1,6 @@
+import {kommandant} from './command'
+import {portbygning} from './westGate'
+import {approach} from './streetGate'
 import {outings} from './outings'
 import {greenBridge} from './bridge'
 import {barracks,rails} from './yard'
@@ -18,6 +21,9 @@ export function buildRosenborg(parent:Group){
   greenBridge(parent)
   const yard={body:new Work(),trim:new Work()}
   barracks(yard)
+  approach(yard)
+  portbygning(yard)
+  kommandant(yard)
   yard.body.finish(parent,'Fodgardens Caserne',pt(-73,-119),505)
   yard.trim.finish(parent,'Vagten',pt(-73,-119),182)
   const fence={body:new Work(),trim:new Work()}

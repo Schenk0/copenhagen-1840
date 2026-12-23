@@ -50,7 +50,7 @@ Cross Frue Plads to **Universitetet** and walk through either side of the main b
 
 Continue to **Sankt Petri Kirke**. Walk under the organ loft, return through the gateway and cross the green to **Sankt Petri · Gravkapellerne**. Follow the brass chandeliers down the aisle to find the burial garden. The [church notes](src/latin/REFERENCE.md) distinguish the surviving monuments from the reconstructed interiors.
 
-Choose **Rosenborg Slot** for a walk through the gardens. Follow the bending rail, turn down to the copper lions at **Grønne Bro** and cross to **Trappetaarnet**. The royal collection took bookings in advance. The castle doors are closed. **Kavalergangen** and **Fodgardens Caserne** show the contrast between the avenues and the regiment’s open parade ground. See the [paintings and plans](src/rosenborg/REFERENCE.md).
+Choose **Rosenborg Slot** for a walk through the gardens. Follow the bending rail, turn down to the copper lions at **Grønne Bro** and cross to **Trappetaarnet**. The royal collection took bookings in advance. The castle doors are closed. **Slotsporten** and **Portbygningen** let you reach the courtyard from Øster Voldgade through both gates. **Kavalergangen** and **Fodgardens Caserne** show the contrast between the avenues and the regiment’s open parade ground. See the [paintings and plans](src/rosenborg/REFERENCE.md).
 
 Choose **Nyhavn** for the view across the canal towards Lille Strandstræde. Walk around the end of the water and look for the open arch at the merchant’s house. The [Nyhavn notes](src/nyhavn/REFERENCE.md) connect the shoemaker, tavern, watchmaker and work yard to the houses in the February census.
 

@@ -1,7 +1,7 @@
 import {resident} from '../crowd'
 import {promenade} from '../company'
 import {company,winding,linden} from './strolls'
-import {pt} from './site'
+import {pt,outline} from './site'
 
 export function outings(){
   const direction=(u:number,n:number,x:number,z:number)=>{
@@ -31,6 +31,17 @@ export function outings(){
     {at:85,clothes:[2,9]},{at:148,clothes:[5]},
     {at:197,clothes:[24,10]},{at:285,clothes:[8,17]},{at:343,clothes:[2,6]},
     {at:381,clothes:[3]},{at:422,clothes:[10,24]},{at:502,clothes:[2]}
+  ])
+
+  // The sentry under the outer gate appears in both Hansen’s print
+  // and a later stereo view from the rampart.
+  resident(pt(-86.765,9.951),direction(-86.765,9.951,-91,8.86),12,'sentry')
+  resident(pt(-80.859,14.518),direction(-80.859,14.518,-79.932,13.775),13,'talk')
+  resident(pt(-79.932,13.775),direction(-79.932,13.775,-80.859,14.518)+.213,8,'watch')
+  promenade(outline([-72.543,9.018],[-64.012,8.445],[-49,7.952],[-41.854,7.055],[-38.87,4.642],
+    [-41.282,2.14],[-46,1.599],[-57,4.964],[-66.722,6.663],[-74.221,7.435],[-75.735,8.673]),82,[
+    {at:3.64,clothes:[2,10],pause:[31.377,9.54]},
+    {at:48.6,clothes:[13]}
   ])
 
   // Two small formations at rest, as in Zeuthen’s view of the parade.
