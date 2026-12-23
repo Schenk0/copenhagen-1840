@@ -85,6 +85,15 @@ function tailor(g:T.BufferGeometry){
       }
       case 13:add(lids,1);break
       case 14:add(pelvis,1);break
+      case 15:{
+        // Over the upper arms, a shawl follows the moving sleeves.
+        const outer=ramp(Math.abs(x),.142,.204)*(1-ramp(y,1.336,1.454)*ramp(Math.abs(x),.247,.149))
+        const upper=ramp(y,1.114,1.321)
+        add(shoulder,outer)
+        add(chest,upper*(1-outer))
+        add(spine,(1-upper)*(1-outer))
+        break
+      }
       case 2:pair(chest,head,ramp(y,1.486,1.587));break
       case 3:{
         if(y>1.326)pair(shoulder,chest,ramp(y,1.336,1.454)*ramp(Math.abs(x),.247,.149))
@@ -111,6 +120,7 @@ function tailor(g:T.BufferGeometry){
       }
       case 6:add(shoe,1);break
       case 7:
+      case 16:
       case 8:{
         const edge=part===8?ramp(y,.966,.715):ramp(y,.993,.72)
         if(!edge){body();break}
@@ -160,12 +170,12 @@ const dyes=[
   [0x534b47,0x5c4836,0x74654d,0x403031,0x523025],
   [0x43332a,0x665545,0x433b37,0x745833,0x483a31],
   [0x201e1c,0x473b30,0x2d3136,0x354448,0x37302a],
-  [0x5f3236,0xc3b89e,0x5b3939,0xc0ad89,0x514233],
-  [0x38483a,0xb3987b,0x51433b,0x77412b,0xd8c6a9],
-  [0x51544a,0x9f7756,0x573828,0xbb976a,0x684338],
-  [0x293d49,0x9e8c74,0x393e3d,0xb49b66,0xe3c7a2],
-  [0x554331,0xb9a894,0x55402a,0xbfae98,0x60403c],
-  [0x323d50,0x92867a,0x383635,0xc39e71,0xe4cba3],
+  [0x823c37,0xcac0a6,0x423738,0xe3d1ac,0x7d4230],
+  [0x33465a,0xd7ccb1,0x3b3832,0x8c412e,0xebe1ca],
+  [0x525944,0xb8947d,0x2d3f49,0xad8750,0x734237],
+  [0x6a483d,0xb6b8a8,0x333e47,0x80362c,0xefe1c7],
+  [0x4e343e,0xc9bdac,0x443738,0x995230,0x8d754b],
+  [0x345454,0xa36f64,0x313336,0xd4c19b,0x694234],
 ]
 const dyed=new Map<string,T.BufferGeometry>()
 function tint(source:T.BufferGeometry,palette:number[]){
@@ -173,11 +183,19 @@ function tint(source:T.BufferGeometry,palette:number[]){
   const ids=source.getAttribute('uv1')
   const g=new T.BufferGeometry()
   const rgb=new Uint8Array(col.count*3)
+  // The occlusion bake is a multiplier on the original fabric dye.
+  // Normalise each material separately so replacing dark wool with linen
+  // preserves both the sunlit crests and the depth of the sleeve folds.
+  const peak=new Float32Array(128)
   for(let i=0;i<col.count;i++){
-    const slot=Math.floor(ids.getY(i)*128)%10
-    const dye=palette[slot-1]
+    const code=Math.floor(ids.getY(i)*128)
+    peak[code]=Math.max(peak[code],col.getX(i)+col.getY(i)+col.getZ(i))
+  }
+  for(let i=0;i<col.count;i++){
+    const code=Math.floor(ids.getY(i)*128)
+    const dye=palette[code%10-1]
     const r=col.getX(i),v=col.getY(i),b=col.getZ(i)
-    const t=clamp(.414+(r+v+b)*.647,.668,1.17)
+    const t=(r+v+b)/Math.max(.01,peak[code])
     rgb[i*3]=dye?Math.min(255,(dye>>16)*t):r*255
     rgb[i*3+1]=dye?Math.min(255,(dye>>8&255)*t):v*255
     rgb[i*3+2]=dye?Math.min(255,(dye&255)*t):b*255
@@ -196,8 +214,10 @@ function garment(id:number,detail:string,variant:number){
   if(!variant)return mesh
   const key=name+'_'+variant
   if(!dyed.has(key)){
-    const index=id<6?(id+variant-1)%6:6+(id-6+variant-1)%6
-    dyed.set(key,tint(mesh,dyes[index]))
+    const index=id<6||id===19?(id+variant-1)%6:6+(id-6+variant-1)%6
+    const palette=[...dyes[index]]
+    if(id===6||id===10)palette[2]=palette[0]
+    dyed.set(key,tint(mesh,palette))
   }
   return dyed.get(key)!
 }

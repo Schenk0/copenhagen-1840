@@ -2,6 +2,7 @@ import * as T from 'three'
 import {clamp,type P} from './geometry'
 import type {armature} from './costume'
 import {reaching} from './handwork'
+import {spring} from './stride'
 
 type Rig=ReturnType<typeof armature>
 const {sin,cos,abs,sqrt}=Math
@@ -139,5 +140,82 @@ export function greeting(pose:Rig,root:T.Group){
     reach(0,palm,dip.setFromEuler(wrist))
     hand.knuckle.bone.rotation.z=.194+.247*idle
     hand.tips.bone.rotation.z=.255+.212*idle
+  }
+}
+
+/** One hand rests over the other in front of the walking dress. A small
+ * adjustment of the grip shades the movement of the shoulders. */
+export function foldedHands(pose:Rig){
+  const reach=reaching(pose)
+  const {sides,pelvis,spine,chest}=pose
+  const shoulder=new T.Quaternion(),turn=new T.Quaternion(),wrist=new T.Euler()
+  const origin=new T.Vector3(),hand=new T.Vector3()
+  return function hold(time:number,converse:number){
+    const shift=.018*sin(time*1.683)
+    shoulder.copy(pelvis.bone.quaternion)
+    origin.copy(spine.bone.position).applyQuaternion(shoulder).add(pelvis.bone.position)
+    shoulder.multiply(spine.bone.quaternion).multiply(chest.bone.quaternion)
+    for(const [i,{s,knuckle,tips}] of sides.entries()){
+      const gesture=s*converse>0?smooth(abs(converse),.26,.981):0
+      hand.set(-s*.013+shift+s*gesture*.183,.028+.026*s+.28*gesture,.267+.018*s+.104*gesture)
+      hand.applyQuaternion(shoulder).add(origin)
+      wrist.set(-.913-.43*gesture,-s*(.918-.531*gesture),-s*(.681-.545*gesture),'YXZ')
+      reach(i,hand,turn.setFromEuler(wrist).premultiply(shoulder))
+      knuckle.bone.rotation.z=-s*(.234+.148*sin(time*1.3+s))
+      tips.bone.rotation.z=-s*.266
+    }
+  }
+}
+
+/** Let the weight pull the arm down. The load swings around the wicker
+ * handle under gravity, with a shorter arc when held high by the elbow. */
+export function marketBasket(pose:Rig,high:boolean){
+  const reach=reaching(pose)
+  const {pelvis,sides}=pose
+  const {parcel,knuckle,tips}=sides[1]
+  const target=new T.Vector3(),wrist=new T.Euler(),grip=new T.Quaternion()
+  const handle=new T.Vector3(-.018,-.016,0)
+  const anchor=parcel.bone.position.clone().add(new T.Vector3(-.024,-.007,.003))
+  const pendulum=spring(1.087,.531),lateral=spring(1.121,.684)
+  return (time:number,phase:number,walk:number,bank:number,dt:number)=>{
+    const adjust=.015*sin(time*1.77)
+    const advance=walk*cos(phase-.54)
+    const height=high?.051:-.053
+    const x=high?.207:.361
+    const z=(high?.444:.372)+.018*advance+adjust
+    target.set(x-.024*advance-.011*bank,height+.009*sin(2*phase)*walk,z)
+    target.add(pelvis.bone.position)
+    const yaw=-Math.atan2(z,x)
+    wrist.set(-.171,yaw,high?1.13:.693,'YXZ')
+    reach(1,target,grip.setFromEuler(wrist))
+    knuckle.bone.rotation.z=-.307
+    tips.bone.rotation.z=-.332
+    const along=pendulum((high?.107:.163)*advance-.034,dt)
+    const roll=lateral(.143*bank-.038*advance+.011,dt)
+    parcel.bone.quaternion.setFromEuler(wrist.set(along,yaw,roll,'YXZ')).premultiply(grip.invert())
+    parcel.bone.position.copy(handle).applyQuaternion(parcel.bone.quaternion).negate().add(anchor)
+  }
+}
+
+/** In a low arm swing the fingers brush the wide, gathered skirt. Check
+ * their position in the frame of the hips and let the elbow yield as
+ * the hand comes alongside. A hand forward of the apron swings freely. */
+export function skirtEdge({pelvis,spine,chest,sides}:Rig){
+  const palm=new T.Vector3()
+  const chains=sides.map(({tips,knuckle,hand,elbow,shoulder})=>
+    [tips,knuckle,hand,elbow,shoulder,chest,spine])
+  return function clear(i:number){
+    const {s,shoulder,elbow,hand}=sides[i]
+    palm.set(-s*.026,-.049,-.004)
+    for(const joint of chains[i]){
+      palm.applyQuaternion(joint.bone.quaternion).add(joint.bone.position)
+    }
+    const height=palm.y+pelvis.position.y
+    const radius=.305+.311*(.738-height)
+    const gap=radius-Math.hypot(palm.x,palm.z+.011)
+    const out=s*.5*(gap+sqrt(gap*gap+.000379))
+    shoulder.bone.rotation.z+=out*.996
+    elbow.bone.rotation.z+=out*.861
+    hand.bone.rotation.z+=out*1.974
   }
 }

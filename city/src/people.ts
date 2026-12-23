@@ -1,5 +1,5 @@
 import {motion as gait,landing,carryingArms,drape} from './stride'
-import {footingPose,greeting,marketPose,survey} from './posture'
+import {skirtEdge,marketBasket,foldedHands,footingPose,greeting,marketPose,survey} from './posture'
 import {sell,dip} from './seller'
 import {fetchWater} from './waterwork'
 import * as T from 'three'
@@ -18,7 +18,8 @@ export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'
 
 export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const player=id===0
-  const boy=activity==='greet'
+  const boy=id===19
+  const atCart=activity==='greet'
   const rand=random((seed+9)*712121)
   const root=new T.Group()
   root.renderOrder=-4
@@ -29,8 +30,8 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const sitting=activity==='net'||activity==='sell'||activity==='flowers'
   const trade=activity==='browse'||activity==='stoop'
   const matched=boy||trade||player||sitting||watch||activity==='brew'||seated||activity==='write'||activity==='pump'
-  const scale=boy?.756:matched?1:(.937+(rand()-.5)*.084+(dress?-.018:.026))
-  const {actor,pose,detail}=dressed(id,player||boy||watch||seed%3===0?0:1+seed%5)
+  const scale=boy?(atCart?.756:.697+.112*rand()):matched?1:(.937+(rand()-.5)*.084+(dress?-.018:.026))
+  const {actor,pose,detail}=dressed(id,player||atCart||watch||seed%3===0?0:1+seed%5)
   root.add(actor)
   const casting=activity==='net'?dip(root,pose):null
   const selling=sitting&&!casting?sell(root,pose,activity==='flowers',seed):null
@@ -38,15 +39,17 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const work=activity==='write'?accounts(root,pose):watch?sentryPose(pose):activity==='brew'?brewWork(root,pose):activity==='haul'?carryTimber(root,pose):null
   root.scale.set(scale*(matched?1:.95+rand()*.138),scale,scale)
   const driver=seated?driveTeam(pose):null
+  const hold=id===10&&!trade?foldedHands(pose):null
   const vendor=trade?marketPose(pose,activity==='stoop',seed):null
   const plant=footingPose(pose)
-  const welcome=boy?greeting(pose,root):null
+  const welcome=atCart?greeting(pose,root):null
   const sweep=carryingArms(pose,player,dress)
   const settle=drape(pose,dress,player)
   const {pelvis,spine,chest,head,lids,jaw}=pose
   const limbs=pose.sides.map(side=>({...side,lift:.093,forward:0,pitch:0,target:{x:0,z:0,lift:.093,pitch:0}}))
   const age=id===2||id===9||id===14||id===18
-  const world=new T.Quaternion(),local=new T.Quaternion(),sway=new T.Euler()
+  const brush=dress&&!sitting&&!trade&&!hold?skirtEdge(pose):null
+  const basket=carry?marketBasket(pose,id===11):null
   const offset=rand()*11,period=2.78+rand()*2.9
   const gesture=rand(),attention=.047+rand()*.365
   let phase=rand(),pace=0
@@ -203,7 +206,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
     lids.bone.scale.y=.024+.976*blink
     lids.bone.position.z=lids.position.z-head.position.z+.0024*(1-blink)
     jaw.bone.rotation.x=.072*talk*(1+sin(t*16.1))*.5
-    for(const [i,{s,hip,knee,shoe,shoulder,elbow,hand,knuckle,tips,parcel,hem,train,forward,lift,pitch}] of limbs.entries()){
+    for(const [i,{s,hip,knee,shoe,shoulder,elbow,hand,knuckle,tips,hem,train,forward,lift,pitch}] of limbs.entries()){
       // Inverse kinematics for the planted heel and the lifted toe.
       const dy=yHip-lift
       const bend=acos(clamp((dy*dy+forward*forward-thigh**2-shin**2)/(2*thigh*shin),-1,1))
@@ -243,20 +246,8 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       knuckle.bone.rotation.z=-s*(.388+.126*comfortable+.203*run)
       tips.bone.rotation.z=-s*(.394+.151*sin(t*1.62+s)+.291*run)
       if(flat)sweep(i,sample,run,expression,flat)
-      if(carry&&s===1){
-        shoulder.bone.rotation.set(.164+.084*lurch,0,.312)
-        elbow.bone.rotation.set(-.495,.041,.045)
-        hand.bone.rotation.set(.091,.005,-.179)
-        // The basket hangs from the hand, with a small delayed pendulum swing.
-        let ancestor:T.Object3D|null=hand.bone
-        local.identity()
-        while(ancestor!==actor && ancestor){
-          local.premultiply(ancestor.quaternion)
-          ancestor=ancestor.parent
-        }
-        world.setFromEuler(sway.set(.105*wave-.026,.072,.057*off))
-        parcel.bone.quaternion.copy(local.invert()).multiply(world)
-      }else if(exchange*s>0){
+      if(carry&&s===1)continue
+      if(exchange*s>0){
         const beat=replying*(.792+.172*sin(t*5.87)+.119*sin(t*3.411))
         shoulder.bone.rotation.x-=.235*beat
         elbow.bone.rotation.x-=1.372*beat
@@ -269,7 +260,10 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
         elbow.bone.rotation.y-=.406*s*emphasis+.14*s*serve
         hand.bone.rotation.z-=.44*s*emphasis
       }
+      brush?.(i)
     }
+    basket?.(t,a,walk,bank,dt)
+    hold?.(t,exchange)
     vendor?.(t)
     welcome?.(t,dt,hound)
     if(rest>0){

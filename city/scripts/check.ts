@@ -4,7 +4,8 @@ import {rampPath,porticoHeight,throughHall,rostrumPath,throughAuction} from '../
 import {weighPass} from '../src/quayPlan'
 import {fishPath,fishWalk} from '../src/landing'
 import { passages } from '../src/courts'
-import { dist, type P } from '../src/geometry'
+import {deck, ring} from '../src/trinity/site'
+import { clamp, dist, type P } from '../src/geometry'
 import { landmarkPlans } from '../src/landmarks'
 import { bridges, footing, civic, landmarks, length, move, onWalk, open, stops } from '../src/world'
 
@@ -30,6 +31,28 @@ for (const path of [...passages,...districts.flatMap(d=>d.passages),fishPath,wei
     traverse(path[i],path[i-1])
   }
 }
+// A plain 2D route check would cut through other turns of the ramp.
+// Keep the height at each footstep on the ascent and the way down.
+function tower(){
+  const path=Array.from({length:1735},(_,i)=>{
+    const t=i*.005
+    return ring(t,4.1+1.45*clamp((t-8.29)/.151,0,1))
+  })
+  let p=ring(0,11),y=0
+  const street=p
+  function go(q:P){
+    p=move(p,q[0]-p[0],q[1]-p[1],y)
+    y=footing(p,y)
+    if(dist(p,q)>.001)throw new Error('Rundetaarn is blocked at '+y+' m')
+  }
+  path.forEach(go)
+  if(Math.abs(y-deck)>.01)throw new Error('Rundetaarn missed the viewing platform')
+  path.reverse().forEach(go)
+  go(street)
+  if(Math.abs(y)>.01)throw new Error('Rundetaarn missed the street')
+}
+tower()
+
 console.log(
   'Verified',
   landmarks.length,

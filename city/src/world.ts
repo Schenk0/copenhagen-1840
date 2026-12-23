@@ -20,6 +20,8 @@ export const houses = propertyLines.filter(([id]) => !omit.has(id))
 
 export const civic = sites as Site[]
 export const landmarks=[...civic.filter(s=>!replaced.has(s.omit[0])),...precincts,...districtSites]
+// A new district may still share parts of the old footprint. Prefer the updated label.
+export const namedSites=[...new Map(landmarks.map(site=>[site.name,site])).values()]
 export const { water, bridges, green, ridges } = land as {
   water: P[][]
   bridges: [number, number, number, number, number][]
@@ -244,7 +246,6 @@ export function overheadGate(area:P[],height:number){
   lintels.push({area,height})
 }
 export function boom(p: P, dx: number, dz: number, len: number, slope=0, ground=footing(p)) {
-  const low=landing(p)
   ray: for (let i = 0.18; i < len; i += 0.17) {
     const q: P = [p[0] + dx * i, p[1] + dz * i]
     const y=ground+1.28+slope*i
@@ -253,8 +254,7 @@ export function boom(p: P, dx: number, dz: number, len: number, slope=0, ground=
       if(hit)return Math.max(.18,i-.21)
       if(hit===false)continue ray
     }
-    if(y<(rampLevel(q)??hallLevel(q)??0)+.17)return Math.max(.18,i-.21)
-    if(low && y<.22 && y<(landing(q)?.height??0)+.18)return Math.max(.18,i-.21)
+    if(y<footing(q,ground)+.17)return Math.max(.18,i-.21)
     if(y>2.3&&lintels.some(({height,area})=>y+.18>=height&&inside(q,area)))return Math.max(.18,i-.21)
     if (nearby(q).some((e) => (e.kind === 'wall'||e.kind==='building') && dist(q, nearest(q, e.a, e.b)) < 0.24))
       return Math.max(0.18, i - 0.16)

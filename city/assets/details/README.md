@@ -6,6 +6,7 @@
 | --- | --- |
 | [Concrete Wall 003](https://polyhaven.com/a/concrete_wall_003) | Dimitrios Savva and Rico Cilliers |
 | [Jolcham Oak Bark 01](https://polyhaven.com/a/jolcham_oak_bark_01) | Charlotte Baglioni |
+| [Marble Rock 02](https://polyhaven.com/a/marble_rock_02) | Amal Kumar |
 | [Old Planks 02](https://polyhaven.com/a/old_planks_02) | Rob Tuytel |
 | [Plastered Wall 03](https://polyhaven.com/a/plastered_wall_03) | Rob Tuytel |
 | [Red Bricks 04](https://polyhaven.com/a/red_bricks_04) | Rob Tuytel |

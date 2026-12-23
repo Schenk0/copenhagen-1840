@@ -26,7 +26,18 @@ export function textiles() {
         textile=floor(uv1.y*128./10.);
         cut=vec4(position,floor(uv1.x*32.));
       `)
-    shader.fragmentShader='varying float textile; varying vec4 cut; uniform sampler2D iris, linen, hide;\n'+shader.fragmentShader
+    shader.fragmentShader=`
+      varying float textile;
+      varying vec4 cut;
+      uniform sampler2D iris, linen, hide;
+      // Preserve the mean thread colour once the weave is subpixel.
+      float lineAt(float x,float width) {
+        float aa=fwidth(x)*.63+.001;
+        float d=abs(fract(x+.5)-.5);
+        float mask=1.-smoothstep(width-aa,width+aa,d);
+        return mix(mask,2.*width,smoothstep(.22,.71,aa));
+      }
+    `+shader.fragmentShader
       .replace('#include <map_fragment>',`
         float fade=smoothstep(.165,.486,vViewPosition.z);
         if(fade<1.&&fade<fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837)))))discard;
@@ -78,7 +89,7 @@ export function textiles() {
           float ageing=clamp((leather.b-.341)*5.21+.215*fleck,-.47,.47);
           dye*=vec3(.825,.79,.78)+ageing*vec3(.96,1.08,1.18);
           dye=mix(dye,vec3(.124,.093,.062),dust*.153);
-        }else if(role==0.){
+        }else if(role==0.||role==10.){
           vec3 fibre=texture2D(normalMap,st*3.3).rgb;
           float felt=1.-step(.5,abs(part-1.));
           thread=(fibre.rg-.5)*1.98;
@@ -86,6 +97,18 @@ export function textiles() {
           roughnessValue=.892-.066*felt+.024*fleck;
           dye*=clamp(.044+fibre.b*2.24+.104*fleck,.41,1.62);
           dye*=1.+felt*.331*fleck;
+          if(role==10.){
+            // Blue warp, madder weft and two narrow pale checks, after
+            // the 1840 hvergarn dress at the National Museum.
+            vec2 sett=st*vec2(18.,16.8);
+            float a=lineAt(sett.x,.211);
+            float b=lineAt(sett.y,.235);
+            float light=max(lineAt(sett.x+.269,.029),lineAt(sett.y-.269,.027));
+            float dark=max(lineAt(sett.x+.384,.036),lineAt(sett.y+.382,.034));
+            dye*=mix(vec3(1.186,.929,.926),vec3(.326,.575,.942),.49*(a+b));
+            dye*=1.-.56*dark;
+            dye+=light*vec3(.077,.059,.044);
+          }
           dye=mix(dye,vec3(.16,.117,.081),dust*.198);
         }else{
           vec3 weave=texture2D(linen,st*3.84).rgb;
@@ -95,12 +118,22 @@ export function textiles() {
           roughnessValue=.78;
           dye*=.37+weave.b*.99;
           if(role==8.){
-            float thread=fract(st.x*37.);
-            dye*=.57+.43*step(.16,thread);
+            dye*=1.-.43*lineAt(st.x*37.,.08);
           }
           if(role==9.){
-            vec2 tile=fract(st*92.);
-            dye*=.53+.29*step(.5,tile.x)+.29*step(.5,tile.y);
+            vec2 tile=st*92.;
+            dye*=.53+.29*lineAt(tile.x,.25)+.29*lineAt(tile.y,.25);
+          }
+          if(role==11.){
+            float stripe=lineAt(st.x*31.,.204);
+            float seam=lineAt(st.x*31.-.326,.023);
+            dye*=mix(vec3(1.071),vec3(.23,.268,.287),stripe)*(1.-.57*seam);
+          }
+          if(role==12.){
+            nap=.704;
+            roughnessValue=.576+.047*fleck;
+            thread*=.412;
+            dye*=.968+.15*lineAt(st.x*107.,.066);
           }
         }
         diffuseColor.rgb=dye;

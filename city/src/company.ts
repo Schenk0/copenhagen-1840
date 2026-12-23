@@ -119,8 +119,11 @@ const post=outing([
   {at:121.9,clothes:[2,6],pause:[43,4.22]}
 ])
 
+const outings=[square,booths,post]
+export function promenade(points:P[],seconds:number,parties:Party[]){
+  outings.push(outing(points,seconds,parties))
+}
+
 export function company(clock:number,eye:P,id:number,visit:Visit){
-  id=square(clock,eye,id,visit)
-  id=booths(clock,eye,id,visit)
-  post(clock,eye,id,visit)
+  for(const pass of outings)id=pass(clock,eye,id,visit)
 }

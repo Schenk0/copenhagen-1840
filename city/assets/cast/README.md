@@ -9,6 +9,12 @@ The artist scripts fit faces and hands from the [CC0 MakeHuman core](https://www
 
 Repack those materials with [textiles.sh](../../scripts/art/textiles.sh) and [leather.sh](../../scripts/art/leather.sh). The coat and satchel are generated from the patterns in the art scripts. The horse and harness are separate models.
 
+## Costume references
+
+The checked cloth and sleeves in [dress.py](../../scripts/art/dress.py) draw on a Danish [hvergarn dress from about 1840](https://samlinger.natmus.dk/dnt/asset/539416). The long mantle, headscarves and market postures draw on Wilhelm Marstrand’s two Copenhagen street scenes from 1831, [figures 6 and 7 in Perspective](https://www.perspectivejournal.dk/en/wilhelm-marstrand-a-cosmopolitan-artist-caught-in-a-vortex-of-images/).
+
+The Met’s [silk bonnet](https://www.metmuseum.org/art/collection/search/104217), [gathered cotton dress](https://www.metmuseum.org/art/collection/search/108095) and [American frock coat](https://www.metmuseum.org/art/collection/search/84364), all dated to about 1840, helped with the construction of the clothes. These are visual references. The game uses original geometry and textile patterns.
+
 ## Walking and running
 
 The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.

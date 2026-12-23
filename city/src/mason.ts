@@ -2,7 +2,7 @@ import {crownGlass,floorboards,whitewash} from './interiorMaterials'
 import {sheet} from './sheet'
 import * as T from 'three'
 import { Batch, type Frame, type P, type V, frame } from './geometry'
-import { metal, stone, timber, redBrick, yellowBrick, masonry } from './siding'
+import { metal, stone, honed, timber, redBrick, yellowBrick, masonry } from './siding'
 import { tiles } from './facade'
 import { glass, glazing } from './windows'
 import { course, raised, rod } from './moulding'
@@ -10,7 +10,7 @@ import { channel,gutter } from './gutter'
 import { solid,paint } from './materials'
 import { dress } from './models'
 
-const materials={red:redBrick,straw:yellowBrick,render:masonry,wood:timber,stone,iron:metal,roof:tiles,sheet,
+const materials={red:redBrick,straw:yellowBrick,render:masonry,wood:timber,stone,honed,iron:metal,roof:tiles,sheet,
   crownGlass,floorboards,whitewash,windows:glazing,water:channel,chips:solid}
 export type Wall='red'|'straw'|'render'|'stone'
 type Craft=keyof typeof materials
@@ -24,6 +24,7 @@ export function updateCraft([x,z]:P){
 // Keep one set of buffers per material and building group. Lightweight
 // walls, windows and roofs remain at distance. Joinery is only seen close.
 export class Work {
+  constructor(private readonly masonry:'stone'|'honed'='stone'){}
   private batches=new Map<Craft,Batch>()
   group=new T.Group()
   get(key:Craft){
@@ -43,7 +44,7 @@ export class Work {
     parent.add(this.group)
   }
   get wood(){return this.get('wood')}
-  get stone(){return this.get('stone')}
+  get stone(){return this.get(this.masonry)}
   get iron(){return this.get('iron')}
   get roof(){return this.get('roof')}
   get panes(){return this.get('windows')}

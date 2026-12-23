@@ -34,6 +34,12 @@ The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand a
 
 To visit the palace chapel, open **M** and choose **Christiansborg Slotskirke**. Walk up the steps between the four Ionic columns, or face left along the square and head through the single arched passage beneath **Nordre Løngang**. See [the reconstruction notes](src/palace/REFERENCE.md) for the drawings and assumptions.
 
+For **Christiansborg Slot**, walk between the sentries and turn inside the vaulted gate to see the stairs. Continue through the court to the 32 columns of **Kolonnaden**. The state rooms remain closed.
+
+Try **Rundetaarn** from **M**, enter under the crown, then turn left and follow the ramp. The [upper tower](src/trinity/REFERENCE.md) opens early in the game. In 1840 it admitted visitors at noon on Wednesdays and Saturdays. **Sneglegangen** starts midway up. Choose **Rundetaarn · Observatoriet** to go straight to the roof.
+
+On the opposite bank from Børsen, try **Holmens Kirke**. Walk from **Urtegården** to the long chapel beside the canal. See the [parish notes](src/holmen/REFERENCE.md) for the church’s pale finish and single-handed clocks.
+
 ### How wide was the street?
 
 Compare **1** (Ulfeldts Plads) and **2** (Løvstræde) at **V** eye level. Ulfeldts Plads opens into a market square. Two rows of stalls, a cart and the monument break up that expanse. At the brewery stop, look left at the yellow frontage and right at the recessed yard gate. The open gutters, stacks of wood and doorsteps show how little of the span might be easy to walk on.
@@ -97,12 +103,12 @@ pnpm build
 pnpm play
 ```
 
-With Bun installed, `bun scripts/check.ts` compares the landmark geometry with its saved outlines and tests the walk, six starting points, interior paths and every bridge centre line against the base collision map.
+With Bun installed, `bun scripts/check.ts` compares the landmark geometry with its saved outlines and tests the walk, six starting points, interior paths, the Round Tower in both directions and every bridge centre line against the base collision map.
 
 The X and Z coordinates are metres east and south of (725000, 6176000) in ETRS89 / UTM zone 32N, EPSG:25832. Y is height above the street. The gameplay coordinate conversion is x = easting − 725000 and z = 6176000 − northing.
 
 - For an individual shop, edit the frontage exceptions in [buildings.ts](src/buildings.ts) or the traders in [stalls.ts](src/stalls.ts) and carts in [square.ts](src/square.ts).
-- For a new landmark, extend [landmarks.ts](src/landmarks.ts) and its site record. List the displaced property IDs in the omit array to remove ordinary housing. Refresh the footprints after changing the massing.
+- For a new landmark, register its [district](src/district.ts) in [survey.ts](src/survey.ts) and add its model in [main.ts](src/main.ts). Put the IDs of displaced parcels in the site’s omit array. Keep the original numbered plots stable so adding a site preserves surrounding house colours. See [the palace plan](src/palace/castlePlan.ts) for an example.
 - To regenerate everything from the included map inputs, install Python with Shapely 2.1 or later and pyproj, plus Bun. Run the following in the city folder. The estimates in [estates.py](scripts/estates.py) refer to district scans scaled to 1,130 pixels wide. The original scans are only needed for reinterpreting the controls.
 
 ```sh

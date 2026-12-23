@@ -266,3 +266,29 @@ turnedStone.onBeforeCompile=shader=>{
       normal=normalize(normal+vec3(poke*.54,0.));
     `)
 }
+
+// A dressed interior stone keeps the tool marks and subtle veins. The
+// stonework on street fronts has a separate, much rougher weathering pass.
+import vein from '../assets/details/marble_rock_02.webp'
+export const honed=new T.MeshStandardMaterial({
+  vertexColors:true,side:T.DoubleSide,map:texture(vein,true),normalMap:texture(linen),
+  normalScale:new T.Vector2(.116,.116),roughness:.659
+})
+honed.onBeforeCompile=shader=>{
+  shader.uniforms.chalk={value:texture(lime,true)}
+  shader.vertexShader=coordinates+shader.vertexShader.replace('#include <uv_vertex>',projection)
+  shader.fragmentShader=coordinates+'uniform sampler2D chalk;\n'+shader.fragmentShader
+    .replace('#include <map_fragment>',`
+      vec2 uv0=vMapUv;
+      vec3 mineral=texture2D(map,uv0*.77).rgb;
+      float shade=texture2D(chalk,uv0*1.73).r;
+      float grains=texture2D(chalk,uv0.yx*.419).r;
+      float edge=1.-smoothstep(.028,.228,place.z);
+      diffuseColor.rgb*=mix(vec3(1.),mineral*vec3(1.47,1.77,2.24),.354+.25*edge);
+      diffuseColor.rgb*=.701+.737*shade+.47*grains;
+    `)
+    .replace('#include <roughnessmap_fragment>',`
+      #include <roughnessmap_fragment>
+      roughnessFactor=clamp(.758-.13*edge+.50*shade-mineral.r*.357,.36,.91);
+    `)
+}

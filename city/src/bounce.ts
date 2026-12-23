@@ -1,5 +1,6 @@
+import {trinityLight} from './trinity/radiance'
 import {overcast} from './airlight'
-import {volume,exchangeLight} from './indoorLight'
+import {roomUniforms,interiorLight} from './indoorLight'
 import * as T from 'three'
 import {span,skylight,sampleSkylight} from './skylight'
 import { probes,reflectionShader } from './reflections'
@@ -130,7 +131,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
   const field=skylight(roofs.depthTexture!,streets.texture,common)
   const reflections=probes(renderer,scene)
   const phase={value:0}
-  const uniforms={roofPlan:{value:roofs.depthTexture},diskPhase:phase,roomLight:{value:volume},...common,...reflections.uniforms,laneSpace:{value:laneSpace},laneSun:{value:laneSun},lightAnchor:{value:sun.target.position},probeAtlas:{value:field.texture}}
+  const uniforms={roofPlan:{value:roofs.depthTexture},diskPhase:phase,...roomUniforms,...common,...reflections.uniforms,laneSpace:{value:laneSpace},laneSun:{value:laneSun},lightAnchor:{value:sun.target.position},probeAtlas:{value:field.texture}}
   const lit=new WeakSet<T.Material>()
   function attach(material:T.Material){
     if(lit.has(material))return
@@ -141,7 +142,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
     const key=material.customProgramCacheKey()
     const actor=!!material.userData.actor
     const indoor=!material.userData.outdoors
-    const functions=indoor?exchangeLight:'' 
+    const functions=indoor?interiorLight:''
     material.customProgramCacheKey=()=>key+(actor?'-actor':'-skylight')+(indoor?'-interior':'')
     material.onBeforeCompile=(shader,context)=>{
       base.call(material,shader,context)
@@ -182,6 +183,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
           }
           ${actor?'totalEmissiveRadiance*=mix(1.,.089,inRoom);':''}
           `:''}
+          ${actor?trinityLight:''}
           irradiance=indirect;
           iblIrradiance=vec3(.0);
           #ifdef RE_IndirectSpecular

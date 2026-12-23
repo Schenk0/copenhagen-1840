@@ -36,10 +36,10 @@ export const locals: [number, number, number][] = [
   [406, -442, 1.5],
 ]
 
-type SceneFigure={p:P;a:number;costume:number;action:Activity}
+type SceneFigure={p:P;a:number;costume:number;action:Activity;elevation?:number}
 const cast:SceneFigure[]=[]
-export function resident(p:P,a:number,costume:number,action:Activity='wait'){
-  cast.push({p,a,costume,action})
+export function resident(p:P,a:number,costume:number,action:Activity='wait',elevation?:number){
+  cast.push({p,a,costume,action,elevation})
 }
 
 const outfits=[7,5,8,2,10,3,11,6,9,5,3,7,10,2,6,11,8,3,7,9]
@@ -64,19 +64,19 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
   const firstGroup=cast.length+moving+circuits.reduce((n,c)=>n+c.walkers.length,0)
   const nearby:P[]=[]
   const pairs=new Set<P>()
-  const standing:P[]=[]
+  const standing:{p:P;ground:number}[]=[]
   // Let the walker slide past a stationary buyer's shoulder. Travellers
   // have their own avoidance below, so they never shove a stationary player.
-  function pass(p:P,last:P){
-    for(const q of standing){
+  function pass(p:P,last:P,height=0){
+    for(const {p:q,ground} of standing){
       const x=p[0]-q[0],z=p[1]-q[1]
       const r=x*x+z*z
-      if(r>.344||r<1e-8||Math.abs(footing(p)-footing(q))>.93)continue
+      if(r>.344||r<1e-8||Math.abs(footing(p,height)-ground)>.93)continue
       const d=Math.sqrt(r)
       const prev=dist(last,q)
       if(prev<=d)continue
       const k=(Math.min(.586,prev)-d)/d
-      if(k>0)p=move(p,x*k,z*k)
+      if(k>0)p=move(p,x*k,z*k,height)
     }
     return p
   }
@@ -91,7 +91,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
     nearby.length=standing.length=0
     nearby.push(eye)
     pairs.clear()
-    function show(i:number,p:P,a:number,costume:number,action:Activity,speed=0,exchange=0){
+    function show(i:number,p:P,a:number,costume:number,action:Activity,speed=0,exchange=0,elevation?:number){
       const distance=dist(p,eye)
       if(distance>64)return
       let actor=people.get(i)
@@ -139,9 +139,10 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
         a=actor.a+clamp(angle(a-actor.a)*(1-Math.exp(-dt*9)),-dt*4.85,dt*4.85)
       }
       if(traveller)p=horses.separate(p,horses.obstacles)
-      if((!traveller||speed<.1)&&distance<2.8)standing.push(p)
+      const ground=elevation??footing(p)
+      if((!traveller||speed<.1)&&distance<2.8)standing.push({p,ground})
       const towards=angle(Math.atan2(eye[0]-p[0],eye[1]-p[1])-a)
-      const notice=distance<4.2&&Math.abs(towards)<1.17&&i%3!==2
+      const notice=distance<4.2&&Math.abs(camera.y-ground-1.6)<2.13&&Math.abs(towards)<1.17&&i%3!==2
       const gaze=notice?towards*clamp(1.19-distance*.19,.12,.87):exchange*.839
       actor.gaze+=(gaze-actor.gaze)*(1-Math.exp(-dt*5.2))
       actor.stamp=frame
@@ -155,9 +156,10 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
           pairs.add(centre)
         }
       }
-      nearby.push(p)
+      // A walker on the street cannot meet someone on a higher turn of the ramp.
+      if(elevation===undefined)nearby.push(p)
       person.root.visible=true
-      person.root.position.set(p[0],footing(p),p[1])
+      person.root.position.set(p[0],ground,p[1])
       person.root.rotation.y=a
       // The follow camera can be several metres closer to another walker
       // than the player. Aim detail at the actual viewpoint.
@@ -166,7 +168,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       if(motion.step)footstep(p,speed)
       if(motion.splash&&actor.stamp>1&&distance<7)splash(p)
     }
-    for(const [i,{p,a,costume,action}] of cast.entries())show(i,p,a,costume,action)
+    for(const [i,{p,a,costume,action,elevation}] of cast.entries())show(i,p,a,costume,action,0,0,elevation)
     company(clock,eye,firstGroup,show)
     for(let i=0;i<moving;i++){
       const speed=1.006+(i%7)*.069

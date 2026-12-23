@@ -2,7 +2,7 @@ import {visits} from './survey'
 import {exchangeAxis,stage} from './boursePlan'
 import {fishOutline} from './landing'
 import { type P, clamp, dist } from './geometry'
-import { houses, bridges, green, landmarks, open, route, stops, water } from './world'
+import { houses, bridges, green, landmarks, namedSites, open, route, stops, water } from './world'
 
 export const el = (id: string) => document.getElementById(id)!
 const plan = el('plan') as HTMLCanvasElement
@@ -109,7 +109,7 @@ function draw(g: CanvasRenderingContext2D, w: number, h: number, c: P, scale: nu
     const occupied: P[] = []
     for (const [label, p] of [
       ...labels,
-      ...(zoom > 0.46 ? landmarks.map((l): [string, P] => [l.name.split(' og ')[0], [l.x, l.z]]) : []),
+      ...(zoom > 0.46 ? namedSites.map((l): [string, P] => [l.name.split(' og ')[0], [l.x, l.z]]) : []),
     ]) {
       if (
         occupied.some((q) => Math.abs(p[0] - q[0]) * zoom < 159 && Math.abs(p[1] - q[1]) * zoom < 22) ||

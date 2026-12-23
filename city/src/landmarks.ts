@@ -333,76 +333,7 @@ function pediment(g: Frame, w: number, y: number, rise: number) {
   g.box(w + 0.5, 0.8, y + 0.14, rise, lead, 0, 0.8)
 }
 
-// C. F. Hansen's second palace. The drawing K.S.73c has six giant-order
-// columns above a high base, two little end pediments and no tower.
-function palace(g: Frame) {
-  const block = g.at(-22.5, 57, -90)
-  block.mass(114, 45, 29, plaster)
-  block.box(114.6, 45.55, 0, 1.5, ashlar)
-  block.box(114.5, 45.42, 12.1, 0.65, ledge)
-  block.box(114.7, 45.52, 28.46, 0.5, limestone)
-  hip(block, 114, 45, 29, 8.7, slate, 0.96)
-  const front = block.at(0, 22.5)
-  for (const s of sides) {
-    const wing = front.at(26.5 * s, 0)
-    wing.repeat(28, 6, (b) => {
-      b.window(1.7, 1.74, 1.5)
-      b.window(5.1, 2.1, 4.2)
-      b.window(10.47, 1.82, 1.14)
-      b.window(14, 2.37, 5.1)
-      b.window(21, 2.25, 4.1)
-      b.window(26.85, 1.88, 1.24)
-      b.at(0, 0.15).box(3.12, 0.42, 19.37, 0.35, limestone)
-    })
-    const end = front.at(48.75 * s, 0.25)
-    end.box(16.5, 0.75, 0, 29, plaster)
-    const facade = end.at(0, 0.39)
-    for (const [y, h] of [
-      [1.8, 1.65],
-      [5, 4.15],
-      [14.4, 5.1],
-      [21.5, 3.8],
-    ])
-      facade.window(y, 2.45, h)
-    facade.box(16.6, 0.6, 12.15, 0.56, ledge)
-    pediment(facade, 16.9, 29.3, 3.3)
-    const side = block.at(57 * s, 0, -s * 90)
-    side.repeat(43, 8, (b) => {
-      for (const y of [5, 14, 21]) b.window(y, 2, 4.25)
-    })
-    for (let i = 0; i < 5; i++) block.at(10 * s + i * 8 * s, 0).box(1.5, 1.6, 36, 2.9, ashlar)
-  }
-  const main = front.at(0, 1.4)
-  main.box(25, 3, 0, 12.6, limestone)
-  main.box(25.75, 3.75, 12.4, 0.74, ledge)
-  main.at(0, 1.59).window(0.1, 4.4, 9.5, true, ashlar, oak)
-  main.repeat(25, 5, (b, i) => {
-    if (i !== 2) b.at(0, 1.54).window(4.5, 1.64, 4.9, true, ledge, dark)
-    b.at(0, -1.34).window(14.1, 2.2, 5.2)
-    b.at(0, -1.34).window(20.8, 2.25, 4.35)
-  })
-  main.repeat(27.5, 6, (b) => column(b.at(0, 0.38), 13, 14.4, 1.03))
-  main.box(25.7, 3.6, 27.25, 1.65, limestone)
-  pediment(main.at(0, 1.67), 26.2, 29.1, 5.05)
-
-  const court = block.at(0, -22.5, 180)
-  court.repeat(66, 13, (b) => {
-    for (const y of [4, 14, 21]) b.window(y, 2.3, 4.2)
-  })
-  for (const s of sides) {
-    classic(g.at(-77, 57 + s * 45.4), 65, 23.2, 28.94, plaster, slate, 4, 8.6)
-    classic(g.at(-107, 57 + s * 38), 24, 32, 28.97, plaster, slate, 4, 8.6)
-    // The open colonnade faces the riding ground.
-    classic(g.at(-111, 57 + s * 19.5), 12, 7, 9, plaster, lead, 1, 1.5)
-  }
-  const arcade = g.at(-109, 57, 90)
-  arcade.repeat(33, 8, (b) => {
-    column(b.at(0, 2.3), 0, 8.9, 0.68)
-    column(b.at(0, -2.3), 0, 8.9, 0.68)
-  })
-  arcade.box(33, 7, 8.85, 1.1, limestone)
-  hip(arcade, 33, 7, 10, 1.25, lead)
-
+function stables(g: Frame) {
   // Royal stables and old theatre flanking the arena. Leave the bridge axis clear.
   for (const s of sides) {
     classic(g.at(-174, 57 + s * 76), 122, 14, 10.8, plaster, slate, 2, 5.2)
@@ -974,7 +905,7 @@ function germanChurch(g: Frame) {
 }
 
 const drawings: Record<string, [angle: number, draw: (g: Frame) => void]> = {
-  'Strand:89': [-35.9, palace],
+  'Strand:89': [-35.9, stables],
   'Øster:265': [33.5, holmen],
   'Frimands:11': [-35, holyGhost],
   'Øster:97': [-13.3, nikolaj],

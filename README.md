@@ -6,6 +6,8 @@ It is Wednesday morning. Walk from the bookshop and butchers’ booths on Ulfeld
 
 Drag to look around, walk with **WASD** or press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** for the map and excursions. **6** takes you to the west entrance of Børsen.
 
+From **M**, choose **Christiansborg Slot** to walk through the palace vestibule and the court. **Rundetaarn** takes you to the foot of the tower, where you can walk the spiral to the roof. **Holmens Kirke** opens the view of the naval church and its chapel along the canal.
+
 ## Build locally
 
 With Node.js 24 and pnpm installed, run the following from the repository root.

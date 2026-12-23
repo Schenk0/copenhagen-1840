@@ -16,6 +16,8 @@ from mathutils.bvhtree import BVHTree
 TORSO, HEAD, NECK, SLEEVE, HAND, LEG, SHOE, SKIRT, TAIL, SCARF, BAG, CARRY, LACE, EYE = range(14)
 # The last digit of a material is the palette slot.
 WOOL, COTTON, HIDE, METAL, FACE, FLESH, GLASS, HAIR, PRINT, CHECK = range(0,100,10)
+PLAID, TICKING, SILK = 100,110,120
+MANTLE,CLOAK = 15,16
 COAT, VEST, TROUSER, ACCENT, COVER = range(1,6)
 sides = (-1,1)
 

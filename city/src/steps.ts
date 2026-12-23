@@ -1,3 +1,4 @@
+import {stairRun,flight as gateSteps,hall as vestibule} from './palace/castlePlan'
 import { clamp,type P } from './geometry'
 import { fishWalk,landing,strand } from './landing'
 import { auctionSpring,exchangeAxis as axis,halfRise,porticoHeight as level,rampRise,
@@ -17,6 +18,8 @@ function steps(station:number,dx:number,dz:number,top:number,run:number,drop:num
 }
 
 export function flight(p:P){
+  const rise=stairRun(p)
+  if(rise)return steps(rise.station,rise.dx,rise.dz,vestibule.floor+gateSteps.rise,gateSteps.run,gateSteps.rise,gateSteps.count,0)
   const [u,n]=roomCoords(p)
   if(Math.abs(n)<2.57){
     if(u< -63)return steps(-u-63-stepAt(n),-axis.dx,-axis.dz,level,1.423,rampRise,5,0)

@@ -10,20 +10,12 @@ def button(p,x,y,z,c,r=.009,part=TORSO,sign=1,kind=METAL):
 
 def sleeves(p,colour,kind,style='coat'):
     linen='ede3c9'
-    dress=style in ['puff','working','bell']
     coat=style=='coat'
-    rolled=style in ['rolled','working']
+    rolled=style=='rolled'
     for s in sides:
-        layers=[(.859,.253,.046,.039,.043),(.872,.253,.042,.044,.048),
-               (.903,.253,.035,.046,.05),(.989,.252,.007,.052,.059),
-               (1.072,.246,-.018,.059,.067),(1.135,.24,-.023,.058,.067),
-               (1.203,.233,-.016,.057,.063),(1.279,.224,-.008,.061,.071),
-               (1.354,.213,.000,.072,.077),(1.414,.2,.004,.079,.084),
-               (1.459,.188,.004,.061,.063),(1.475,.181,.001,.031,.034)]
         # Set the sleeve cap below the slope of the shoulder. The upper arm
         # hangs back slightly, with extra cloth on the outside of the elbow.
-        if not dress:
-            layers=[(.859,.253,.046,.039,.043),(.872,.253,.042,.044,.048),
+        layers=[(.859,.253,.046,.039,.043),(.872,.253,.042,.044,.048),
                (.903,.253,.035,.046,.05),(.989,.249,.007,.052,.059),
                (1.072,.243,-.018,.056,.065),(1.135,.233,-.03,.055,.064),
                (1.203,.22,-.019,.051,.059),(1.279,.207,-.011,.055,.066),
@@ -44,18 +36,9 @@ def sleeves(p,colour,kind,style='coat'):
             (-.032,1.293,.066,1.256,.008,.019,.008),
             (.022,1.309,.065,1.415,.007,.021,.005)])
         rows=[]
-        n=32 if dress or p.coarse else 47
+        n=32 if p.coarse else 47
         for y,cx,z,a,b in curve(layers,3 if p.coarse else 7):
             if rolled and y<.995:continue
-            large=exp(-((y-1.304)/(.153 if style=='bell' else .12))**2)
-            if dress:
-                puff=.035 if style=='puff' else .017
-                a=(a+large*puff)*.854
-                b=(b+large*puff)*.92
-                cx-=.028*step(1.052,1.37,y)
-                if style=='working':
-                    a*=1.-.086*step(1.161,1.03,y)
-                    b*=1.-.139*step(1.157,1.018,y)
             row=[]
             for i in range(n):
                 theta=tau*i/n
@@ -69,24 +52,24 @@ def sleeves(p,colour,kind,style='coat'):
                         pleat+=deep*(1-2*t*t)*exp(-t*t)*step(-.76,.63,l*front)
                 pleat*=.71*(.98-.63*abs(k)**3)
                 pleat+=.0014*sin(theta*5.+y*4)+.00081*cos(theta*12.-y*7)
-                if not dress:
-                    # Folds on the bias spiral up and away from the crook
-                    # of the elbow. Leave one long undisturbed seam behind.
-                    back=step(.24,-.78,l)
-                    rise=step(1.026,1.14,y)*step(1.415,1.29,y)
-                    pleat+=rise*(.0047*sin(4*theta-13*y+s)+.0023*cos(6*theta+5*y))
-                    pleat-=.004*back*exp(-((y-1.228-.063*k)/.033)**2)
-                    pleat+=.0062*back*exp(-((y-1.18-.057*k)/.037)**2)
-                    pleat-=.0038*exp(-((k-.3+.28*sin(y*15))/.24)**2)*back
-                    pleat+=.0031*k*cos(theta*4-y*11+s)*step(.872,.94,y)*step(1.14,1.053,y)
-                    crease=forearm(.078*k,y+.007*s)
-                    if l<0:crease=elbow(.078*k,y+.002*s)
-                    pleat+=.96*crease*step(-.05,.72,abs(l))
-                    # Extra volume near the crook softens into a long,
-                    # taut, slightly buckled run to the cuff.
-                    pleat+=.0049*sin(4*theta-8*y+s)*step(.85,.949,y)*step(1.251,1.059,y)
-                    pleat+=.0052*cos(3*theta+.6*s)*step(1.189,1.26,y)*step(1.44,1.348,y)
-                if dress or not coat:
+                # Folds on the bias spiral up and away from the crook
+                # of the elbow. Leave one long undisturbed seam behind.
+                back=step(.24,-.78,l)
+                rise=step(1.026,1.14,y)*step(1.415,1.29,y)
+                pleat+=rise*(.0047*sin(4*theta-13*y+s)+.0023*cos(6*theta+5*y))
+                pleat-=.004*back*exp(-((y-1.228-.063*k)/.033)**2)
+                pleat+=.0062*back*exp(-((y-1.18-.057*k)/.037)**2)
+                pleat-=.0038*exp(-((k-.3+.28*sin(y*15))/.24)**2)*back
+                pleat+=.0031*k*cos(theta*4-y*11+s)*step(.872,.94,y)*step(1.14,1.053,y)
+                crease=forearm(.078*k,y+.007*s)
+                if l<0:crease=elbow(.078*k,y+.002*s)
+                pleat+=.96*crease*step(-.05,.72,abs(l))
+                # Extra volume near the crook softens into a long,
+                # taut, slightly buckled run to the cuff.
+                pleat+=.0049*sin(4*theta-8*y+s)*step(.85,.949,y)*step(1.251,1.059,y)
+                pleat+=.0052*cos(3*theta+.6*s)*step(1.189,1.26,y)*step(1.44,1.348,y)
+                if not coat:
+                    large=exp(-((y-1.304)/.12)**2)
                     pleat*=1.24
                     pleat+=(.0043*cos(theta*9+1.4*y)+.0036*sin(theta*14-y*4.3))*large
                 dy=(-.011*k-.003*l)*step(1.369,1.442,y)*step(1.46,1.432,y)
@@ -105,13 +88,13 @@ def sleeves(p,colour,kind,style='coat'):
         else:
             p.ellipse([(s*.254,.845,.053,.036,.038),(s*.254,.847,.053,.038,.041),
                        (s*.252,.886,.041,.039,.043)],linen,SLEEVE,COTTON,22)
-            if coat or dress:
+            if coat:
                 p.ellipse([(s*.254,.86,.049,.043,.045),(s*.254,.863,.048,.045,.048),
                            (s*.254,.886,.04,.046,.051),(s*.253,.919,.03,.052,.056),
                            (s*.253,.923,.029,.049,.052)],colour,SLEEVE,kind,24)
-                for j in range(3 if coat else 1):
+                for j in range(3):
                     p.bead((s*(.291+.002*j),.874+.015*j,.018-.006*j),(.004,.0064,.006),
-                           '987343' if coat else 'c9b894',SLEEVE,METAL,9,4)
+                           '987343',SLEEVE,METAL,9,4)
 
 
 def shape(y,profile):

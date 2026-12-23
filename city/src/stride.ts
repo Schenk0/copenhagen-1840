@@ -79,7 +79,7 @@ export function carryingArms({pelvis,spine,chest,sides}:Rig,player:boolean,dress
 
 /** Integrate a damped rotation exactly over dt. Cloth can trail a change of
  * direction, while the knee and the heel are hard stops on the return. */
-function spring(frequency:number,damping:number) {
+export function spring(frequency:number,damping:number) {
   const w=2*Math.PI*frequency
   const drag=w*damping,angle=Math.sqrt(w*w-drag*drag)
   let value=0,velocity=0

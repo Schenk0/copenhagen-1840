@@ -38,6 +38,9 @@ import {teams} from './teams'
 import {makeHound,marketHound} from './hound'
 import {buildChapel} from './palace/chapel'
 import {buildGallery} from './palace/gallery'
+import {buildCastle} from './palace/castle'
+import {buildTrinity} from './trinity/build'
+import {buildHolmen} from './holmen/build'
 import {makeHorses} from './draught'
 import {neighbours} from './crowd'
 import {makeCostumes} from './costume'
@@ -47,7 +50,7 @@ import {
   footing,
   bridge,
   distances,
-  landmarks,
+  namedSites,
   length,
   move,
   nearest,
@@ -100,6 +103,9 @@ function start(texture:T.Texture) {
   const areas = new T.Group()
   buildChapel(areas)
   buildGallery(areas)
+  buildCastle(areas)
+  buildTrinity(areas)
+  buildHolmen(areas)
   scene.add(areas)
   fittings()
   const updateStock = arrangeStock(scene)
@@ -161,7 +167,7 @@ function start(texture:T.Texture) {
       distance = Infinity
     let text =
       'This reconstruction uses the 1806 property map, checked against Sterm’s 1839–41 plans. Street fronts, courtyards, people and weather are interpretations. Open the map to choose a stop.'
-    for (const l of landmarks) {
+    for (const l of namedSites) {
       const d = dist([l.x, l.z], pos)
       if (d < 95 && d < distance) {
         title = l.name
@@ -169,7 +175,7 @@ function start(texture:T.Texture) {
       }
     }
     for (const s of viewpoints) {
-      const d = dist(s.pos, pos)
+      const d = Math.hypot(dist(s.pos, pos), s.height===undefined?0:s.height-player.root.position.y)
       if (d < 60 && d < distance) {
         title = s.name
         distance = d
@@ -443,7 +449,8 @@ function start(texture:T.Texture) {
       vz += ((x * Math.sin(yaw) - z * Math.cos(yaw)) * k - vz) * mix
       if (Math.abs(vx) + Math.abs(vz) > 0.002) pos = move(pos, vx * dt, vz * dt, previousHeight)
     }
-    if(Math.abs(footing(pos)-previousHeight)<1) pos=horses.separate(crowd.pass(pos,before))
+    pos=crowd.pass(pos,before,previousHeight)
+    if(Math.abs(footing(pos)-previousHeight)<1) pos=horses.separate(pos)
     const speed = dist(before, pos) / dt
     if (speed > 0.05) {
       const a = Math.atan2(pos[0] - before[0], pos[1] - before[1])

@@ -1,7 +1,8 @@
 """Work clothes for outdoor traders on Højbro Plads and Gammel Strand.
 A skirt at rest has the shape of the seated figure and the stool underneath."""
 from sewing import *
-from dress import bodice,shawl,bonnet,skirt,rolled_edge,bow
+from dress import bodice,shawl,skirt
+from millinery import cap,kerchief,rolled_edge
 from tailoring import shape
 
 # Rest hips are at .937. The sitters' hips are at .521 on a .405 seat.
@@ -77,62 +78,22 @@ def lap(p,c,apron,kind,full):
         p.tube(row,.0023,tint(rgb(apron),.86),fixed,kind+VEST,5)
 
 
-def kerchief(p,c,print_kind,side):
-    # Folded square around the hair. The knot can sit at the nape or chin.
-    n=66
-    rows=[]
-    kind=print_kind+COVER
-    for j in range(28):
-        f=j/27
-        row=[]
-        for i in range(n):
-            t=tau*i/n
-            a,b=sin(t),cos(t)
-            drape=.0031*sin(17*t-.88*f)+.0023*cos(28*t+3*f)+.0052*cos(9*t+2*f)
-            y0=-1.173+1.538*step(-.328,.69,b)+.047*cos(t*5)
-            v=lerp(y0,pi*.498,f)
-            u=cos(v)*a
-            x=(.111+drape)*u
-            z=(.137+drape)*b*cos(v)-.015+(b-.5)*.021
-            y=1.652+(.141+drape)*sin(v)
-            y+=.019*sin(t+side)*cos(v)
-            if b<0:z-=.041*sin(f*pi)*abs(b)
-            row.append((x,y,z))
-        rows.append(row)
-    p.seam(rows,c,HEAD,kind)
-    rolled_edge(p,rows[0],tint(rgb(c),.867),HEAD,kind,.0052)
-    rolled_edge(p,rows[1],tint(rgb(c),1.16),HEAD,kind,.0031)
-    if side>0:
-        for s in sides:
-            pts=[(s*.115,1.656,.008),(s*.102,1.58,.037),(s*.055,1.534,.071),(.007,1.508,.107)]
-            p.tube(pts,[.022,.023,.013,.008],c,HEAD,kind,9,3)
-        bow(p,(.002,1.512,.115),c,HEAD,kind,.764)
-    else:
-        bow(p,(0,1.603,-.163),c,HEAD,kind,1.14)
-        for side in sides:
-            end=[]
-            for j in range(21):
-                f=j/20
-                end.append([(.006*i*(.62+sin(pi*f)*.61)+side*(.071*f-.012*sin(pi*f)),
-                     1.61-.20*f+.031*f*side+.016*f*abs(i*.142)**2,
-                     -.163-.02*sin(5*f)+.013*sin(i*1.39+f*3.1)) for i in range(-8,9)])
-            p.seam(end,c,NECK,kind,closed=False)
-
-
+# Aprons range from unbleached linen and dark wool through narrow
+# indigo ticking. The brighter neck cloths sit above the counters.
 outfits=[
-    ('35435a','3a4046','866354',COTTON,'795141','working','d7cdb5',COTTON,.51),
-    ('4b3636','302729','955856',PRINT,'bfb394','bell','37332c',WOOL,.14),
-    ('78513f','393937','46605c',CHECK,'8c5c37','puff','843e35',COTTON,.48),
-    ('33485f','51483a','d9cdb4',COTTON,'a87941','working','97412b',CHECK,.37),
-    ('3c4041','333b4e','80524b',PRINT,'614238','working','ece1c7',COTTON,.764),
+    ('35435a','3a4046','c8c0ab',TICKING,'744736','working','d7cdb5',COTTON,.51,'short'),
+    ('543a3a','302729','915049',PRINT,'d8c8a9','bell','5c3533',PRINT,.14,'cross'),
+    ('67402f','423e36','486763',CHECK,'504644','puff','843e35',COTTON,.48,'cross'),
+    ('33485f','51483a','d9cdb4',COTTON,'9e523a','working','97412b',CHECK,.37,'stock'),
+    ('41534f','333b4e','80524b',PRINT,'5a4136','working','ece1c7',COTTON,.764,'long'),
 ]
 
 
 def trader(p,i):
-    top,base,apron,weave,wrap,style,c,cloth,full=outfits[i-14]
+    top,base,apron,weave,wrap,style,c,cloth,full,cut=outfits[i-14]
     if i<17:lap(p,base,apron,weave,full)
     else:skirt(p,base,(apron,weave),False,full)
-    bodice(p,top,style,full,False)
-    shawl(p,wrap,False,full)
-    if i==14:bonnet(p,7,c)
-    else:kerchief(p,c,cloth,1 if i in (15,18) else -1)
+    bodice(p,top,style,full,False,sleeve='dbcdb4' if i in (15,17) else None)
+    shawl(p,wrap,False,full,cut)
+    if i in (14,18):cap(p,c,i==14)
+    else:kerchief(p,c,cloth,1 if i==15 else -1)
