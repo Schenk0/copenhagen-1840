@@ -1,3 +1,4 @@
+import {salt} from './saltPlan'
 import {limes,schoolPlot,yardWalls,yardWays} from './yardPlan'
 import type {District,Flight} from '../district'
 import {clamp,type P} from '../geometry'
@@ -72,7 +73,7 @@ export const christiansTrees=limes.map(p=>pt(...p))
 export const christians:District={
   sites:[{name:churchName,x:axis.x,z:axis.z,omit:['Christianshavns Kvarter:57'],footprints:walls},
     {name:'Frederiks Kirkegaard',x:pt(37.331,4.172)[0],z:pt(37.331,4.172)[1],omit:[],footprints:yardWalls},
-    {name:'Borgerdydskolen',x:pt(63.53,34.171)[0],z:pt(63.53,34.171)[1],omit:[],footprints:[schoolPlot]}],
+    {name:'Borgerdydskolen',x:pt(63.53,34.171)[0],z:pt(63.53,34.171)[1],omit:[],footprints:[schoolPlot]},...salt.sites],
   visits:[
     visit(churchName,[1.17,126.13],[0,9],-.263,
       'The church of the German congregation stands squarely across the end of Strandgade. Its sandstone tower rose in two campaigns, with the spire finished in 1770. The central steps lead to the church.'),
@@ -82,7 +83,7 @@ export const christians:District={
       'The larger burial ground still serves the congregation. Through the trees stand the south gable and the broad windows of the galleries. A second gate leads out to Lille Kongensgade.'),
   ],
   passages:[
-    ...yardWays,
+    ...yardWays,...salt.passages,
     route([1.173,60.123],[.74,36.57],[0,25.172],[0,21.03],[0,13.47],[0,6.57],[0,1.344],[0,-4.807]),
     route([-12.029,-4.738],[-12.073,4.917],[-6.392,4.89],[0,4.399],[6.457,4.918],[12.028,4.96],[12.084,-5.026]),
     route([-12,-2.085],[-3.508,-2.17],[.022,-2.168],[3.529,-2.201],[12.048,-2.124]),

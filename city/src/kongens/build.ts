@@ -1,3 +1,4 @@
+import {buildHarsdorff} from './harsdorff/build'
 import {observers} from './study/figures'
 import {buildStudy} from './study/build'
 import type {P} from '../geometry'
@@ -19,6 +20,7 @@ export function buildKongens(parent:T.Group){
   buildTheatre(parent)
   buildStudy(parent)
   observers()
+  buildHarsdorff(parent)
   arrivals=waiting(parent)
   const plaza={body:new Work(),trim:new Work()}
   monument(plaza)
