@@ -2,7 +2,7 @@ import {crownGlass,floorboards,whitewash} from './interiorMaterials'
 import {sheet} from './sheet'
 import * as T from 'three'
 import { Batch, type Frame, type P, type V, frame } from './geometry'
-import { metal, stone, honed, timber, redBrick, yellowBrick, masonry } from './siding'
+import { metal, stone, honed, graniteSetts, timber, redBrick, yellowBrick, masonry } from './siding'
 import { tiles } from './facade'
 import { glass, glazing } from './windows'
 import { course, raised, rod } from './moulding'
@@ -10,7 +10,7 @@ import { channel,gutter } from './gutter'
 import { solid,paint } from './materials'
 import { dress } from './models'
 
-const materials={red:redBrick,straw:yellowBrick,render:masonry,wood:timber,stone,honed,iron:metal,roof:tiles,sheet,
+const materials={red:redBrick,straw:yellowBrick,render:masonry,wood:timber,stone,honed,graniteSetts,iron:metal,roof:tiles,sheet,
   crownGlass,floorboards,whitewash,windows:glazing,water:channel,chips:solid}
 export type Wall='red'|'straw'|'render'|'stone'
 type Craft=keyof typeof materials

@@ -500,7 +500,8 @@ bridges = [
     (59.14, -30, 67.23, 13, 7.72),  # Højbro
     (217, 107, 249, 67, 9),  # Holmens Bro
     (-191, 237, -151, 207, 9),  # Stormbroen
-    (-133, 310, -94, 283, 8),  # Marmorbroen
+    # Centre Marmorbroen between the landings of Strand 89 on the 1860 survey.
+    (-126.185, 315.048, -94.142, 291.865, 15.1),  # Marmorbroen
     (-74, 388, -36, 359, 9),  # Prinsens Bro
     (380, 56, 397, 60, 6),  # Holmens Kanal
     (557, 248, 620, 306, 8),  # Knippelsbro

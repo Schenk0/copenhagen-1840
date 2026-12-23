@@ -1,41 +1,60 @@
 import * as T from 'three'
-import {clamp,type Frame,type P} from './geometry'
-import {exchangeAxis,roomCoords} from './boursePlan'
-import {axis,local} from './palace/plan'
-import {mid,gateAxis,hall,palace,flight} from './palace/castlePlan'
+import {clamp} from './geometry'
+import {hall,palace,flight} from './palace/castlePlan'
+import {volumes,type Volume} from './lightSurvey'
 import exchangeSamples from '../assets/interiors/irradiance.bin'
 import courtSamples from '../assets/interiors/vestibule.bin'
+import pavilionSamples from '../assets/interiors/pavilions.bin'
 
 // Two half-metre grids per room, incident energy and dominant direction.
 // Keep a single active volume so extra interiors cost no new texture units.
-function grid(samples:Uint8Array<ArrayBuffer>,nx:number,nn:number,ny:number,u0:number,n0:number,f:Frame){
+function grid(samples:Uint8Array<ArrayBuffer>,volume:Volume){
+  const {frame:f,origin:[u0,n0],size:[nx,nn,ny]}=volume
+  if(samples.byteLength!==nx*nn*ny*8)throw new Error('Rebake the interior lighting after resizing the volume.')
   const texture=new T.Data3DTexture(samples,nx,nn,ny*2)
   texture.format=T.RGBAFormat
   texture.magFilter=texture.minFilter=T.LinearFilter
   texture.needsUpdate=true
   const transform=new T.Vector4(f.x,f.z,f.dx,f.dz)
   const offset=new T.Vector3(.5-2*u0,.5-2*n0,.20)
-  return {samples,nx,nn,ny,texture,transform,offset}
+  const u1=u0+(nx-1)*.5,n1=n0+(nn-1)*.5
+  function locate(x:number,z:number){
+    const u=(x-f.x)*f.dx+(z-f.z)*f.dz,n=(x-f.x)*f.dz-(z-f.z)*f.dx
+    const distance=(u-clamp(u,u0,u1))**2+(n-clamp(n,n0,n1))**2
+    return {u,n,distance}
+  }
+  return {samples,nx,nn,ny,texture,transform,offset,locate,volume}
 }
-const market=grid(exchangeSamples,253,39,20,-63,-9.5,exchangeAxis)
-const gallery=grid(courtSamples,79,61,17,-19.5,-27,axis(mid,0))
+const market=grid(exchangeSamples,volumes.exchange)
+const gallery=grid(courtSamples,volumes.vestibule)
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions)]
 export const roomUniforms={
   roomLight:{value:market.texture},roomFrame:{value:market.transform},
-  probeOffset:{value:market.offset},inPalace:{value:false}
+  probeOffset:{value:market.offset},roomType:{value:0}
 }
 
 export const interiorLight=`
   uniform highp sampler3D roomLight;
   uniform vec4 roomFrame;
   uniform vec3 probeOffset;
-  uniform bool inPalace;
+  uniform int roomType;
   vec3 roomLocation(vec3 p){
     vec2 d=p.xz-roomFrame.xy;
     return vec3(dot(d,roomFrame.zw),dot(d,vec2(roomFrame.w,-roomFrame.z)),p.y);
   }
   float shelter(vec3 q){
     float wall;
-    if(inPalace){
+    if(roomType>1){
+      // A chamber can narrow to an arch, split or rise into a cupola.
+      // Let the occupied probes describe the shape of the room.
+      vec3 size=vec3(textureSize(roomLight,0));
+      vec3 cell=probeOffset+q*2.;
+      vec3 end=vec3(size.xy,size.z*.5);
+      if(any(lessThan(cell,vec3(0.,0.,-.27)))||any(greaterThan(cell,end)))return 0.;
+      cell.z=clamp(cell.z,.5,end.z-.5);
+      return smoothstep(.196,.788,texture(roomLight,cell/size).a);
+    }
+    if(roomType==1){
       vec2 d=abs(q.xy-vec2(0.,${hall.centre}));
       wall=max(d.x-${palace.gate},max(q.y-${palace.nose},${palace.entrance}-q.y));
       wall=min(wall,max(d.x-${hall.edge},d.y-${(hall.from-hall.to)/2}));
@@ -56,7 +75,7 @@ export const interiorLight=`
   vec3 fromRoom(vec3 p,vec3 n) {
     vec3 local=vec3(dot(n.xz,roomFrame.zw),dot(n.xz,vec2(roomFrame.w,-roomFrame.z)),n.y);
     vec3 q=roomLocation(p)+local*.349;
-    if(!inPalace)q.xy=clamp(q.xy,vec2(-62.02,-8.60),vec2(62.02,8.60));
+    if(roomType==0)q.xy=clamp(q.xy,vec2(-62.02,-8.60),vec2(62.02,8.60));
     vec3 size=vec3(textureSize(roomLight,0));
     vec3 uvw=(probeOffset+2.*q)/size;
     uvw.z=clamp(uvw.z,.5/size.z,.5-.5/size.z);
@@ -64,7 +83,7 @@ export const interiorLight=`
     vec3 incident=colour.rgb*(255./237.)/max(.49,colour.a);
     vec3 dir=(texture(roomLight,uvw+vec3(0.,0.,.5)).rgb*255.-128.)/127.;
     float scattering=clamp(1.+1.53*dot(local,dir),.21,2.4);
-    vec3 baseline=inPalace?vec3(.008,.008,.009):vec3(.017,.016,.014);
+    vec3 baseline=roomType!=0?vec3(.008,.008,.009):vec3(.017,.016,.014);
     return baseline+incident*incident*scattering*vec3(2.22,2.17,2.08);
   }
 `
@@ -73,31 +92,44 @@ export const interiorLight=`
 // A broad average avoids pumping as a single post crosses the camera.
 export function metering(camera:T.PerspectiveCamera){
   const {x,y,z}=camera.position
-  const p:P=[x,z]
-  const nearGate=(x-gateAxis[0])**2+(z-gateAxis[1])**2<95*95
-  const area=nearGate?gallery:market
+  let area=market,where=area.locate(x,z)
+  for(const candidate of rooms){
+    const at=candidate.locate(x,z)
+    if(at.distance<where.distance){
+      area=candidate
+      where=at
+    }
+  }
   const {samples,nx,nn,ny,texture,transform,offset}=area
   roomUniforms.roomLight.value=texture
-  roomUniforms.inPalace.value=nearGate
+  roomUniforms.roomType.value=rooms.indexOf(area)
   roomUniforms.roomFrame.value=transform
   roomUniforms.probeOffset.value=offset
-  const [a,n]=nearGate?local(p):roomCoords(p)
-  const u=nearGate?a-mid:a
+  const {u,n,distance}=where
+  if(distance>.72)return 1
   let shade=0
-  if(nearGate){
+  if(area===gallery){
     if(y>8.3||Math.abs(u)>flight.stop||n>palace.nose||n<palace.entrance)return 1
     const limit=Math.abs(n-hall.centre)
     if((Math.abs(u)>palace.gate&&limit>7.93)||(Math.abs(u)>hall.edge&&limit>flight.half))return 1
     shade=clamp(Math.min(palace.nose-n,n-palace.entrance)*.422,0,1)
-  }else{
+  }else if(area===market){
     if(y>9.9||Math.abs(n)>9.31||Math.abs(u)>63.43)return 1
     shade=clamp((63.43-Math.abs(u))*.607,0,1)
+  }else{
+    if(!area.volume.contains(u,n,y))return 1
+    shade=1
   }
   const ix=Math.floor(u*2+offset.x),iz=Math.floor(n*2+offset.y),iy=Math.floor(y*2+offset.z)
-  let ambient=0
+  let ambient=0,weight=0
   for(const a of [-2,0,2])for(const b of [-2,0,2])for(const c of [-1,0,1]){
     const cell=clamp(ix+a,2,nx-3)+nx*(clamp(iz+b,2,nn-3)+nn*clamp(iy+c,0,ny-1))
     ambient+=(samples[4*cell+1]/237)**2
+    weight+=samples[4*cell+3]/255
+  }
+  if(area!==market&&area!==gallery){
+    if(weight<2)return 1
+    return 1+shade*clamp(.839*(.022+ambient/weight)**-.642-1,.018,8.781)
   }
   return 1+shade*clamp(1.08*(.0028+ambient/27)**-.599-1,.216,13.16)
 }

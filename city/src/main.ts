@@ -38,6 +38,7 @@ import {teams} from './teams'
 import {makeHound,marketHound} from './hound'
 import {buildChapel} from './palace/chapel'
 import {buildGallery} from './palace/gallery'
+import {buildRidebane} from './ridebane/build'
 import {buildCastle} from './palace/castle'
 import {buildTrinity} from './trinity/build'
 import {buildHolmen} from './holmen/build'
@@ -104,6 +105,7 @@ function start(texture:T.Texture) {
   buildChapel(areas)
   buildGallery(areas)
   buildCastle(areas)
+  buildRidebane(areas)
   buildTrinity(areas)
   buildHolmen(areas)
   scene.add(areas)

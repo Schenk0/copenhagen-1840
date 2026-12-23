@@ -292,3 +292,23 @@ honed.onBeforeCompile=shader=>{
       roughnessFactor=clamp(.758-.13*edge+.50*shade-mineral.r*.357,.36,.91);
     `)
 }
+
+import granite from '../assets/details/cobblestone_floor_08.webp'
+import graniteNormal from '../assets/details/cobblestone_floor_08-n.webp'
+// Stone laid in courses, with the rows set by the bridge or gateway.
+export const graniteSetts=new T.MeshStandardMaterial({
+  map:texture(granite,true),normalMap:texture(graniteNormal),vertexColors:true,
+  normalScale:new T.Vector2(.826,.826),side:T.DoubleSide,roughness:.773
+})
+graniteSetts.onBeforeCompile=shader=>{
+  shader.uniforms.soil={value:texture(lime,true)}
+  shader.fragmentShader='uniform sampler2D soil;\n'+shader.fragmentShader
+    .replace('#include <map_fragment>',`
+      vec2 uv0=vMapUv;
+      vec3 stone=texture2D(map,uv0).rgb;
+      float warm=texture2D(soil,uv0*.558).r;
+      float dirt=texture2D(soil,uv0.yx*.187).r;
+      float film=smoothstep(.206,.478,dirt+.297*warm);
+      diffuseColor.rgb*=mix(stone,vec3(.269,.193,.117),film*.71)*(.57+.82*warm);
+    `)
+}

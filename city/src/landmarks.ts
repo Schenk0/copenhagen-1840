@@ -344,7 +344,6 @@ function stables(g: Frame) {
       [-260, 65],
       [-266, 53],
       [-268, 40],
-      [-269, 25],
     ]
     for (let i = 1; i < turn.length; i++) {
       const [x, z] = turn[i - 1],
@@ -356,18 +355,6 @@ function stables(g: Frame) {
       for (const side of sides)
         bay.at(0, side * 6.5, side < 0 ? 180 : 0).repeat(w, 3, (b) => b.window(1.2, 2.2, 5.8, true))
     }
-    const gate = g.at(-271, 57 + s * 17)
-    classic(gate, 14, 19, 10.7, plaster, slate, 2, 4.35)
-    gate.box(14, 19, 11, 5.3, patina, 7, 10)
-    gate.box(7, 10, 16.3, 1.6, copper, 4, 6)
-    gate.turn(
-      [
-        [17.8, 0.26],
-        [20.7, 0],
-      ],
-      gold,
-      6
-    )
   }
 
   // The coach house was being adapted for Thorvaldsen's museum. Keep the

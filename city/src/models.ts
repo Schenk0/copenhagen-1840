@@ -27,6 +27,8 @@ import wheels from '../assets/workshop/wheels.glb'
 import wheelSizes from '../assets/workshop/wheels.json'
 import market from '../assets/workshop/market.glb'
 import marketSizes from '../assets/workshop/market.json'
+import pediments from '../assets/workshop/petzold.glb'
+import festoons from '../assets/workshop/petzold.json'
 import royal from '../assets/workshop/royal.glb'
 import royalSizes from '../assets/workshop/royal.json'
 import classic from '../assets/workshop/classic.glb'
@@ -37,7 +39,7 @@ import fittings from '../assets/workshop/fittings.glb'
 import fittingSizes from '../assets/workshop/fittings.json'
 import { type Frame,type P, type V, clamp } from './geometry'
 
-export const dimensions={...stockSizes,...fittingSizes,...marketSizes,...wheelSizes,...stoneSizes,...royalSizes,...bourseSizes,...pierSizes,...salonSizes,...shopSizes,...springSizes,...fruitSizes,...shoreSizes,...fishSizes}
+export const dimensions={...stockSizes,...fittingSizes,...marketSizes,...wheelSizes,...stoneSizes,...festoons,...royalSizes,...bourseSizes,...pierSizes,...salonSizes,...shopSizes,...springSizes,...fruitSizes,...shoreSizes,...fishSizes}
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 export const loadModel=async (bytes:Uint8Array<ArrayBuffer>)=>(await loader.parseAsync(bytes.buffer,'')).scene
 export type Model=keyof typeof dimensions
@@ -72,7 +74,7 @@ function airing(){
 }
 
 export async function loadStock(){
-  const scene=await Promise.all([loadModel(stock),loadModel(fittings),loadModel(market),loadModel(wheels),loadModel(classic),loadModel(bourse),loadModel(pier),loadModel(salon),loadModel(shops),loadModel(spring),loadModel(fruit),loadModel(shores),loadModel(fish),loadModel(royal)])
+  const scene=await Promise.all([loadModel(stock),loadModel(fittings),loadModel(market),loadModel(wheels),loadModel(classic),loadModel(bourse),loadModel(pier),loadModel(salon),loadModel(shops),loadModel(spring),loadModel(fruit),loadModel(shores),loadModel(fish),loadModel(royal),loadModel(pediments)])
   const goods=wares(),book=wares(daybook()),cloth=airing()
   const cod=swimming(false),eel=swimming(true)
   for(const kit of scene.slice(2))kit.traverse(o=>{
@@ -184,7 +186,7 @@ export function arrangeStock(parent:T.Scene){
     small:name in marketSizes||name in salonSizes||name in shopSizes,
     bindings:name==='calf'||name==='volumes'||name==='books',
     monument:name==='dragons',
-    sculpture:name in royalSizes,
+    sculpture:name in royalSizes||name in festoons,
     near:batch(name,items.length),
     far:source.has(name+'_far')?batch(name+'_far',items.length):undefined
   }))
