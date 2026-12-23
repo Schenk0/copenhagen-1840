@@ -19,7 +19,7 @@ const sky=([x,z]:P,y:number):V=>[x,y,z]
 const brown=0x594637
 
 // The old street has many very low dormers with a shallow metal bonnet.
-function hood({body,trim}:YardWork,f:Frame,x:number,h:number,n:number,id:number,wide:boolean){
+export function hood({body,trim}:YardWork,f:Frame,x:number,h:number,n:number,id:number,wide:boolean){
   const half=wide?.742:.631
   const head=h+1.654,low=h+.464
   const p=f.pos

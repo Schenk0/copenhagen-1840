@@ -12,6 +12,15 @@ import {quayside} from './quayside'
 import {kirketerp} from './kirketerp'
 import {oldTown} from './head'
 import {gardenRow} from './quiet'
+import {walks} from './garden/paths'
+import {border} from './garden/border'
+import {collections} from './garden/arboretum'
+import {furrows} from './garden/herbs'
+import {fountain} from './garden/fountain'
+import {summer} from './garden/work'
+import {students} from './garden/stroll'
+import {orangeryRow} from './garden/orangery'
+import {glasshouses} from './garden/glasshouse'
 import {deliveries} from './shade'
 import {boel} from './boel'
 import {shell} from './lodging/shell'
@@ -30,6 +39,7 @@ import {port} from './sailmaker'
 import type {YardWork} from '../wing'
 
 let cross:ReturnType<typeof ferries>
+let updateBorder: ReturnType<typeof border>
 
 export function buildNyhavn(parent:Group){
   cross=ferries(parent)
@@ -70,10 +80,21 @@ export function buildNyhavn(parent:Group){
   lodgingWork.trim.finish(parent,'Andersens gamle logi • paneler',point(4,6),47)
   polish(lodgingWork.body.group)
   polish(lodgingWork.trim.group)
+  updateBorder=border(parent,walks(parent))
+  district('Botanisk Have',79,[],work=>{
+    orangeryRow(work)
+    glasshouses(work)
+    collections(work)
+    furrows(work)
+    fountain(work)
+    summer(work)
+  },-86)
   quayRounds()
+  students()
 }
 
 export function animateNyhavn(t:number,eye?:P){
   moveCargo(t)
   cross(t,eye)
+  if(eye)updateBorder(eye)
 }

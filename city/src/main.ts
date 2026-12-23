@@ -1,3 +1,4 @@
+import {collectBorder} from './nyhavn/garden/border'
 import {buildDefence} from './defence/build'
 import {buildSpirit} from './spirit/build'
 import {collectLions} from './rosenborg/lions'
@@ -575,7 +576,7 @@ function start(texture:T.Texture) {
 
 const movableType=Promise.all([new FontFace('Maguntia',fraktur),new FontFace('Muellerhoff',script)]
   .map(font=>font.load().then(face=>document.fonts.add(face)).catch(()=>undefined)))
-Promise.all([morningSky,movableType.then(loadStock),makeCostumes(),makeHorses(),makeHound(),buildBoats(),buildGarden(),collectPlants(),collectLions()]).then(([sky])=>start(sky)).catch((e) => {
+Promise.all([morningSky,movableType.then(loadStock),makeCostumes(),makeHorses(),makeHound(),buildBoats(),buildGarden(),collectPlants(),collectBorder(),collectLions()]).then(([sky])=>start(sky)).catch((e) => {
   loading.textContent =
     'The 3D view could not start. Open this file in a browser with WebGL 2 and hardware acceleration enabled.'
   throw e

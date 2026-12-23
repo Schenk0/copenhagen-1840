@@ -1,3 +1,4 @@
+import {botanicalPlot,botanicalTrees} from './nyhavn/garden/plan'
 import {embankment} from './defence/grass'
 import {bankLevel} from './defence/bank'
 import {rows} from './defence/avenue'
@@ -31,7 +32,7 @@ export function terrain() {
   lawn(g,walks)
   const onBank=embankment(g)
   const updateGrass=sward(g,walks,onBank),updateShrubs=thicket(g,walks,onBank)
-  for (const p of green) if(!parkPlot(p[0]))turf.surface(0xe4e1c4, p, () => 0.012)
+  for (const p of green) if(!parkPlot(p[0])&&!botanicalPlot(p[0]))turf.surface(0xe4e1c4, p, () => 0.012)
   for (const line of ridges) {
     if(line===rampart)continue
     // Sloping grass faces of the earthen defences.
@@ -74,7 +75,7 @@ export function terrain() {
           !inside(q, p) ||
           rnd() < 0.48 ||
           bankLevel(q)!==undefined ||
-          parkPlot(q) ||
+          parkPlot(q) || botanicalPlot(q) ||
           bridge(q) ||
           water.some((poly) => inside(q, poly))
         )
@@ -92,7 +93,7 @@ export function terrain() {
   for(const {point:[x,z]} of bourseTrees){
     barrier([[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]])
   }
-  const planted=[...limes,...spiritLimes,...rows]
+  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees]
   for(const {at:[x,z],scale} of planted){
     const r=scale*.162
     barrier([[x-r,z],[x,z-r],[x+r,z],[x,z+r]])
