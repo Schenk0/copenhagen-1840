@@ -138,7 +138,7 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
   if(wing.gate&&h.portal&&side%2===0)gates.push({
     x:front?wing.gate[0]:w-wing.gate[1],y:-.094,w:wing.gate[2],h:h.portal.spring+h.portal.rise+.094
   })
-  const count=front?d.bays:Math.max(1,Math.round(w/(back?2.54:2.328)))
+  const count=front?d.bays:!back&&d.sideBays?d.sideBays:Math.max(1,Math.round(w/(back?2.54:2.328)))
   const {base,bay,level,at}=lights(w,{...d,bays:count})
   const top=d.eave,cap=d.family==='red'?0xd3c0a3:lime
   const lower:Light[]=[],upper:Light[]=[]
@@ -183,7 +183,7 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
           upper.push(aperture)
           continue
         }
-        const tavern=front&&d.tavern===i
+        const tavern=front&&(Array.isArray(d.tavern)?d.tavern.includes(i):d.tavern===i)
         const pane={x,y:tavern?.02:.206,w:tavern?1.187:width*.852,h:tavern?base+.333:base-.367}
         lower.push(pane)
         if(tavern)upper.push(pane)

@@ -12,6 +12,7 @@ import {rose,guards,lamb} from './devices'
 import {fan,pilasters,tablets} from './larsen'
 import {Lettering} from './lettering'
 import {lights} from './street'
+import {elephant,sugarBaker} from './trades'
 
 const {sin,cos,PI}=Math
 
@@ -69,8 +70,8 @@ export function fittings(work:YardWork){
       const x=at(d.door),jamb=x+(x>w*.5?-1:1)*bay*.5
       const floor=Math.min(.936,base*.689)
       set('knocker',x-.291,floor+1.106,-.113,0,1.143)
-      if(h.lot%3!==0&&h.lot!==13)set('oil',jamb,course-.16,.073,0,.874)
-      if(![12,17,21,24,26,34].includes(h.lot)){
+      if(h.lot%3!==0&&h.lot!==13&&h.lot!==2)set('oil',jamb,course-.16,.073,0,.874)
+      if(![1,2,8,12,17,21,24,26,34].includes(h.lot)){
         raised(work.body.wood,join,f,x,course-.083,.17,.587,.247,.089,.023)
         paint.letters('Nº '+h.lot,f,x,course-.093,.266,.52,.217,0xf2dda6)
       }
@@ -80,6 +81,23 @@ export function fittings(work:YardWork){
       const x=(at(cells[0])+at(cells[cells.length-1]))*.5
       blind(work,linen,f,x,course-.22,Math.min(w-.358,bay*cells.length-.235),tint,h.lot)
     }
+    if(h.lot===1){
+      paint.board('S. RAVN  •  HOSEKRÆMMER',f,w*.618,course+.079,w*.678,.421,true)
+    }
+    if(h.lot===2){
+      paint.board('BARBEER',f,at(1)-.243,course-.064,2.184,.412)
+      paint.board('J. P. SVANE',f,at(5),1.519,1.489,.254,true)
+    }
+    if(h.lot===5){
+      for(const [i,t] of ['1','6','8','1'].entries()){
+        paint.letters(t,f,w*(.91-i*.216),d.eave+2.057,.291,.371,.479,iron)
+      }
+    }
+    if(h.lot===6&&h.portal){
+      sugarBaker(work,f,h.portal.x,h.portal.rise+h.portal.spring+.247)
+      paint.board('H. P. HARBOE',f,w*.684,course+.052,3.911,.493,true)
+    }
+    if(h.lot===8)elephant(work,paint,f,at(3),course+.029)
     if(h.lot===17){
       rose(work,f,at(3),course-.013,.17,true)
       paint.board('VÆRTSHUUS',f,at(0),1.607,1.933,.311,true)

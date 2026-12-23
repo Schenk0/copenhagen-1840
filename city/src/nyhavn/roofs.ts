@@ -1,6 +1,7 @@
 import {along,dist,type P,type V,type Frame} from '../geometry'
 import {sash,sides,shifted} from '../mason'
 import {pierced} from '../palace/masonry'
+import {oldGable,wineRoof} from './oldRoofs'
 import {cornerRoof,lambWindow} from './kirketerpRoof'
 import {gallery} from './loggia'
 import {rod} from '../moulding'
@@ -90,6 +91,7 @@ export function roof(work:YardWork,h:Front,d:House){
   const {body}=work
   const {p,f,w}=slope(h)
   const {eave,rise,attic}=d
+  if(h.lot===1)return wineRoof(work,h,d)
   const [a,b,c,z]=p
   const top=eave+rise
   const A=mix(a,z,.5),B=mix(b,c,.5)
@@ -121,6 +123,7 @@ export function roof(work:YardWork,h:Front,d:House){
     }
     rod(body.wood,d.roof,sky(A,top),sky(B,top),.098,8)
     if(attic==='gable')tallGable(work,h,d)
+    if(h.lot===5)oldGable(work,h,d)
     if(h.lot===25)cornerRoof(work,h,d)
     if(h.lot===26)lambWindow(work,f,w,d)
     if(attic==='pediment'||attic==='mansard'&&h.lot!==22)pediment(body,f,w*.5,eave,.296,w*.268,1.13,cream)

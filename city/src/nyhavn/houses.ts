@@ -4,6 +4,7 @@ import type {Arch} from './fronts'
 export type House={
   floors:number
   bays:number
+  sideBays?:number
   eave:number
   rise:number
   paint:number
@@ -11,7 +12,7 @@ export type House={
   door?:number
   coach?:Arch
   paired?:boolean
-  tavern?:number
+  tavern?:number|[number,number]
   sash?:number
   join?:number
   family?:Wall
@@ -34,6 +35,25 @@ export type House={
 // has the broken roof and pediment of Edvard Gram's 1799 alteration.
 const red=0x9b472f, slate=0x534e49, umber=0x79402b
 export const houses:Record<number,House>={
+  1:{floors:3,bays:4,sideBays:7,eave:11.198,rise:4.513,paint:0xe6cc9f,roof:red,door:3,
+    sash:0x5e5645,join:0x70402e,base:.999,shutters:[0],framed:true},
+  2:{floors:3,bays:8,eave:10.616,rise:5.173,paint:0xb35946,roof:umber,door:1,
+    sash:0xf1dfbf,join:0x485246,tavern:5,attic:'pediment',dormers:[.157,.789],stacks:[.503],ironwork:true},
+  3:{floors:3,bays:5,eave:10.932,rise:5.269,paint:0xd9d3bb,roof:red,door:4,tavern:0,
+    sash:0xb9baa9,join:0x464536,dormers:[.314,.583],stacks:[.58],framed:true,shop:5},
+  4:{floors:2,bays:5,eave:7.677,rise:4.714,paint:0xd99c46,roof:0x984932,door:2,
+    sash:0x555a4d,join:0x455353,dormers:[.16,.464,.764],stacks:[.31],shutters:[3,4]},
+  5:{floors:2,bays:5,eave:7.189,rise:5.919,paint:0x7d90a6,roof:umber,door:0,
+    sash:0xf1e3be,join:0x4b4035,stacks:[.831],ironwork:true},
+  6:{floors:4,bays:5,eave:14.304,rise:4.971,paint:0x974634,roof:red,
+    sash:0xead8b8,join:0x414838,dormers:[.116,.368,.629,.867],stacks:[.299,.798],shop:6},
+  7:{floors:2,bays:4,eave:7.441,rise:4.465,paint:0xdfbe75,roof:0x85402f,door:1,
+    sash:0xe9ddc9,join:0x484035,dormers:[.181,.723],stacks:[.351],blinds:[2,3],ironwork:true},
+  8:{floors:3,bays:4,eave:9.928,rise:4.617,paint:0x7c927a,roof:0x844535,door:3,
+    sash:0xecdcb9,join:0x5b3931,dormers:[.283,.737],stacks:[.534],ironwork:true},
+  9:{floors:3,bays:6,sideBays:5,eave:10.434,rise:4.292,paint:0xd3a34f,roof:red,door:2,
+    sash:0x3e4543,join:0x40473f,dormers:[.215,.747],tavern:[0,4],stacks:[.476],framed:true},
+
   10:{floors:3,bays:4,eave:10.58,rise:4.587,paint:0xc9a566,roof:umber,door:3,
     sash:0xe5d6b3,join:0x493729,dormers:[.264,.734],stacks:[.668],shutters:[0],blinds:[0,1,2],attic:'hip'},
   11:{floors:3,bays:5,eave:11.198,rise:4.941,paint:0xaeb6ad,roof:red,door:4,tavern:2,

@@ -10,6 +10,8 @@ import {quayRounds} from './duties'
 import {mouth} from './mouth'
 import {quayside} from './quayside'
 import {kirketerp} from './kirketerp'
+import {oldTown} from './head'
+import {traders} from './traders'
 import {grocer} from './grocer'
 import {houses} from './houses'
 import {lille,lodging} from './lille'
@@ -37,6 +39,7 @@ export function buildNyhavn(parent:Group){
     work.body.finish(parent,name,p,431)
     work.trim.finish(parent,name+' • rammer',p,123)
   }
+  district('Store Strandstræde',37,oldTown,traders)
   district('Lille Strandstræde',119,lille,work=>{
     cargo(work)
     buildHouse(work,lodging,{floors:3,bays:2,eave:10.35,rise:3.595,paint:0xc2b39b,

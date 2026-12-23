@@ -12,7 +12,7 @@ import type {House} from './houses'
 
 const {cos,sin,PI}=Math
 
-function oculus({body,trim}:YardWork,f:Frame,x:number,h:number,n:number,r:number){
+export function oculus({body,trim}:YardWork,f:Frame,x:number,h:number,n:number,r:number){
   const at=(t:number)=>f.pos(x+r*cos(t),h+r*sin(t),n)
   for(let i=0;i<20;i++)body.iron.tri(0x282728,f.pos(x,h,n),at(i*PI/10),at((i+1)*PI/10))
   ring(body.stone,cream,f,x,h,n+.021,r,.074,0,20)
