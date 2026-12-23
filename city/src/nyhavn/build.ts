@@ -11,6 +11,9 @@ import {mouth} from './mouth'
 import {quayside} from './quayside'
 import {kirketerp} from './kirketerp'
 import {oldTown} from './head'
+import {gardenRow} from './quiet'
+import {deliveries} from './shade'
+import {boel} from './boel'
 import {traders} from './traders'
 import {grocer} from './grocer'
 import {houses} from './houses'
@@ -26,7 +29,7 @@ let cross:ReturnType<typeof ferries>
 
 export function buildNyhavn(parent:Group){
   cross=ferries(parent)
-  function district(name:string,u:number,block:Front[],build:(work:YardWork)=>void){
+  function district(name:string,u:number,block:Front[],build:(work:YardWork)=>void,n=17){
     const work={body:new Work(),trim:new Work()}
     const shops=fittings(work)
     for(const h of block){
@@ -35,7 +38,7 @@ export function buildNyhavn(parent:Group){
     }
     shops.finish()
     build(work)
-    const p=quay(u,17)
+    const p=quay(u,n)
     work.body.finish(parent,name,p,431)
     work.trim.finish(parent,name+' • rammer',p,123)
   }
@@ -52,6 +55,10 @@ export function buildNyhavn(parent:Group){
   })
   district('Madam Toftes Gård',274,kirketerp,grocer)
   district('Kvæsthusgade',353,mouth,quayside)
+  district('Charlottenborgsiden',172,gardenRow,work=>{
+    boel(work)
+    deliveries(work)
+  },-52)
   quayRounds()
 }
 

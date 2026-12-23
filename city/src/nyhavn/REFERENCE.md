@@ -51,3 +51,17 @@ Two sources describe a double warehouse built in 1805 for the merchant Suhr and 
 [Degenkolv, pp. 24–25](https://www.kb.dk/e-mat/dod/130020578743.pdf#page=29) describes the passage from Gammelholm to Christiansholm. [Krak’s guide for 1916](https://user-9y8ca5x.cld.bz/Kraks-Vejviser-1916-del-1/105/) lists rowing boats at the end of Nyhavn. This later reference cannot establish the exact service in 1840.
 
 One boat turns by the naval steps and crosses towards Christiansholm. Two others travel the length of Nyhavn and cross the basin. These are imagined journeys. Rowers shorten a stroke to turn and the blades leave a pair of swirls in the water. Passengers stay aboard. The boats have no timetable or boarding mechanic.
+
+## The houses on Charlottenborgsiden
+
+[No. 273](https://www.indenforvoldene.dk/nyhavn-6-6a-b) gained its fourth floor facing the canal in 1829. The back is simplified here and matches the height of the front, as it would only from 1849. [No. 274](https://www.indenforvoldene.dk/nyhavn-8) and [no. 279](https://www.indenforvoldene.dk/nyhavn-18-18a) still have their three original floors. The brick front and two roundels use [a later survey](https://commons.wikimedia.org/wiki/File:Nyhavn_8_-_Opm%C3%A5ling_1931-32.jpg) as a guide. [Nos. 275 and 276](https://www.indenforvoldene.dk/nyhavn-10-10a-12-12a-b) retain their contrasting roof shapes before the former gained its top floor in 1850.
+
+The raven over the gate of [Christian Wendelboe’s house](https://www.indenforvoldene.dk/nyhavn-14-16-16a) gives it the name Den Sorte Ravn. The third storey of the neighbouring warehouse dates from 1816. The courts follow the separate holdings before their merger in 1904. The [present buildings](https://commons.wikimedia.org/wiki/File:Nyhavn_14%E2%80%9316_(Copenhagen).jpg) and [a photograph of the old timber framing on p. 40](https://static1.squarespace.com/static/5da838791d16a03ba949bcb2/t/611a2339d18cc452cfce8933/1629102966713/VISION%2BMagazine%2B2021.pdf#page=40) informed the model. The exact divisions of the yards and their contents are conjectural.
+
+[No. 282](https://www.indenforvoldene.dk/nyhavn-22-24) has a central hoist and two double dormers above nine bays. The placement of the gate follows [a photograph before the hotel conversion](https://commons.wikimedia.org/wiki/File:Nyhavn_20-22_(1i5o).jpg). The corner house beyond is an estimate based on the [census for no. 283](https://api.rigsarkivet.dk/ao/v1/images/153637). The present building dates from the twentieth century.
+
+## Andersen’s former lodgings
+
+The twin gables at what is now [Nyhavn 20](https://www.indenforvoldene.dk/nyhavn-20-20a-d) date from around 1780. The [register on p. 80](https://slaegtsbibliotek.dk/2023/904163.pdf#page=80) places the legal merger of the two parcels in 1844. The [1840 census for no. 280](https://api.rigsarkivet.dk/ao/v1/images/153631) lists widow Karen Sophie Larsen, born Kjøller, and her family on the second floor. [No. 281](https://api.rigsarkivet.dk/ao/v1/images/153633) had a separate household on that floor. Andersen himself had already moved out in 1838.
+
+[Museum Odense publishes his drawing and extracts from his letter of 1 January 1835](https://samlinger.museumodense.dk/HCA/XXIII-A-1-0023). Andersen describes a building with two gates. Only the western carriageway survives. The matching eastern gate is an interpretation, shown closed. The back of the court opens towards the garden. [The large storehouse now behind the property](https://elgaardarchitecture.com/project/boels-gaard/) dates from 1845.

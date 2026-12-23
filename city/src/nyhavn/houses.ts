@@ -1,3 +1,4 @@
+import {gardenHouses} from './gardenside'
 import type {Wall} from '../mason'
 import type {Arch} from './fronts'
 
@@ -35,6 +36,7 @@ export type House={
 // has the broken roof and pediment of Edvard Gram's 1799 alteration.
 const red=0x9b472f, slate=0x534e49, umber=0x79402b
 export const houses:Record<number,House>={
+  ...gardenHouses,
   1:{floors:3,bays:4,sideBays:7,eave:11.198,rise:4.513,paint:0xe6cc9f,roof:red,door:3,
     sash:0x5e5645,join:0x70402e,base:.999,shutters:[0],framed:true},
   2:{floors:3,bays:8,eave:10.616,rise:5.173,paint:0xb35946,roof:umber,door:1,

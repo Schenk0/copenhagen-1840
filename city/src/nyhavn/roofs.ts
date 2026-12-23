@@ -1,6 +1,7 @@
 import {along,dist,type P,type V,type Frame} from '../geometry'
 import {sash,sides,shifted} from '../mason'
 import {pierced} from '../palace/masonry'
+import {gardenGables} from './gabled'
 import {oldGable,wineRoof} from './oldRoofs'
 import {cornerRoof,lambWindow} from './kirketerpRoof'
 import {gallery} from './loggia'
@@ -122,11 +123,12 @@ export function roof(work:YardWork,h:Front,d:House){
       rod(body.iron,0x695d50,fw.pos(0,eave,.321),fw.pos(L,eave,.321),.078,7)
     }
     rod(body.wood,d.roof,sky(A,top),sky(B,top),.098,8)
-    if(attic==='gable')tallGable(work,h,d)
+    if([275,276,280,282].includes(h.lot))gardenGables(work,h,d)
+    else if(attic==='gable')tallGable(work,h,d)
     if(h.lot===5)oldGable(work,h,d)
     if(h.lot===25)cornerRoof(work,h,d)
     if(h.lot===26)lambWindow(work,f,w,d)
-    if(attic==='pediment'||attic==='mansard'&&h.lot!==22)pediment(body,f,w*.5,eave,.296,w*.268,1.13,cream)
+    if(attic==='pediment'||attic==='mansard'&&h.lot!==22&&h.lot!==276)pediment(body,f,w*.5,eave,.296,w*.268,1.13,cream)
   }
   for(const [i,t] of (d.stacks??[.694]).entries()){
     const x=run*t,y=top-1.974
@@ -137,6 +139,9 @@ export function roof(work:YardWork,h:Front,d:House){
     body.stone.box(0x897262,ridge,x,high-.236,0,width+.087,.116,.881)
     body.stone.box(0x635345,ridge,x,high-.032,0,width+.143,.152,.929)
     body.iron.box(0x2a211e,ridge,x,high+.047,0,width*.784,.018,.726)
+  }
+  if(h.lot===277||h.lot===278){
+    for(const u of h.lot===277?[.5]:[.121,.372,.632,.881])hood(work,f,w*u,eave+rise*.416,-2.841,h.lot+u,false)
   }
   if(h.lot===22){
     gallery(work,f,w*.5,eave+.194,2.168,.713)

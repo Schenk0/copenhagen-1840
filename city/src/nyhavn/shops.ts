@@ -11,6 +11,7 @@ import type {House} from './houses'
 import {rose,guards,lamb} from './devices'
 import {fan,pilasters,tablets} from './larsen'
 import {Lettering} from './lettering'
+import {frieze,raven} from './raven'
 import {lights} from './street'
 import {elephant,sugarBaker} from './trades'
 
@@ -80,6 +81,20 @@ export function fittings(work:YardWork){
     if(cells?.length){
       const x=(at(cells[0])+at(cells[cells.length-1]))*.5
       blind(work,linen,f,x,course-.22,Math.min(w-.358,bay*cells.length-.235),tint,h.lot)
+    }
+    if(h.lot===274)frieze(work,f,w,course+level)
+    if(h.lot===277&&h.portal){
+      const {x,spring,rise}=h.portal
+      raven(work,f,x,spring+rise+.332)
+      fan(work,f,h.portal)
+    }
+    if(h.lot===278){
+      for(const s of sides)work.body.stone.box(lime,f,w*(.5+s*.241),course+level,.044,w*.402,.284,.112)
+    }
+    if(h.lot===280&&h.portal){
+      guards(work,f,h.portal.x,h.portal.w)
+      fan(work,f,h.portal)
+      set('oil',3.856,3.291,.073,-.314,1.139)
     }
     if(h.lot===1){
       paint.board('S. RAVN  •  HOSEKRÆMMER',f,w*.618,course+.079,w*.678,.421,true)
