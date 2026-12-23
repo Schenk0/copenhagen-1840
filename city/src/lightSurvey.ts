@@ -1,3 +1,4 @@
+import {schoolVolume} from './rasphus/school/site'
 import {frelsersTowerVolume} from './frelsers/probes'
 import {domhusVolume} from './nytorv/probes'
 import {gateVolume} from './gates/probes'
@@ -29,7 +30,7 @@ const {abs,min,max}=Math
 const pavilionDepth=(portal.front+portal.rear)/2
 const gallery=portico(1)
 export const volumes={
-  north:gateVolume,frelsers:frelsersTowerVolume,
+  school:schoolVolume,north:gateVolume,frelsers:frelsersTowerVolume,
   vorFrue,stables,petri:petriVolume,kapel:kapelVolume,nikolaj:nikolajVolume,
   spirit:spiritVolume,hospital:hospitalVolume,domhus:domhusVolume,lodging:lodgingVolume,academy:academyVolume,
   exchange:{

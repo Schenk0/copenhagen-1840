@@ -19,6 +19,8 @@ import {furnish} from './src/nyhavn/lodging/furnish'
 import {shell} from './src/nyhavn/lodging/shell'
 import {gardenHouses} from './src/nyhavn/gardenside'
 import {buildHouse} from './src/nyhavn/street'
+import {buildSmithy} from './src/rasphus/build'
+import {bench,depth as smithyDepth} from './src/rasphus/school/site'
 import {through as gateTunnels} from './src/gates/passage'
 import {quarters} from './src/gates/house'
 import {buildNytorv} from './src/nytorv/build'
@@ -56,6 +58,17 @@ if(name==='north'){
   const c=[.173,.151,.117]
   triangles.push(-26,-55,-.01,26,-55,-.01,26,23,-.01,...c,
     -26,-55,-.01,26,23,-.01,-26,23,-.01,...c)
+}else if(name==='school'){
+  buildSmithy(elements)
+  // Trace the burning core of the live hearth. The other forge is cold.
+  const n=-smithyDepth*.5
+  const rim=a=>[bench+.482*Math.cos(a),n+.328*Math.sin(a),1.182]
+  for(let i=0;i<16;i++){
+    triangles.push(bench,n,1.252,...rim(i*Math.PI/8),...rim((i+1)*Math.PI/8),-11.84,-1.92,-.194)
+  }
+  const floor=[.155,.123,.093]
+  triangles.push(-21,-14,.001,21,-14,.001,21,24,.001,...floor,
+    -21,-14,.001,21,24,.001,-21,24,.001,...floor)
 }else if(name==='domhus'){
   const group=new Group()
   buildNytorv(group)
