@@ -34,7 +34,7 @@ export function enclosure({body,trim}:YardWork,edges:ReturnType<typeof yardWalls
 
 // The clerk writes beside the consignments. The quill dips at the
 // coordinates shared with the stationery at the exchange.
-function tally(f:Frame){
+export function tally(f:Frame){
   const put=dress(f)
   put('table',0,0,-.284,0,[1.3,1.207,.944])
   prop(rectangle(f,0,-.284,1.421,.644))

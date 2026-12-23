@@ -133,9 +133,11 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
   const {body,trim}=work,H=slope(h),{w,f}=face(H,side)
   const front=!side,back=side===2
   const wing=streetWing(h)
-  const gate=wing.gate&&h.portal&&side%2===0?{
+  const closed=front?d.coach:undefined
+  const gates:Hole[]=[]
+  if(wing.gate&&h.portal&&side%2===0)gates.push({
     x:front?wing.gate[0]:w-wing.gate[1],y:-.094,w:wing.gate[2],h:h.portal.spring+h.portal.rise+.094
-  }:undefined
+  })
   const count=front?d.bays:Math.max(1,Math.round(w/(back?2.54:2.328)))
   const {base,bay,level,at}=lights(w,{...d,bays:count})
   const top=d.eave,cap=d.family==='red'?0xd3c0a3:lime
@@ -147,10 +149,24 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
   const span=front&&d.projection?bay*d.projection:0
   const raisedFront=shifted(f,0,.129)
   const l=(w-span)*.5,r=l+span
-  if(gate){upper.push(gate);lower.push(gate)}
+  if(closed){
+    const {x,w,spring,rise}=closed
+    const leaf={x,y:-.09,w,h:spring+rise+.09,rise}
+    gates.push(leaf)
+    doorLeaf(work,f,leaf,.255,join)
+    arch(body.stone,sandstone,archFace(f,x,spring,w*.5,rise),0,.193,-.02,.148,11)
+    for(const s of sides){
+      const u=x+s*(w*.5+.106)
+      raised(body.stone,sandstone,f,u,spring*.5,-.047,.212,spring,.197,.025)
+      body.stone.box(lime,f,u,spring,.067,.37,.14,.245)
+      body.stone.post(granite,f.point(u,.143),-.091,.563,.192,.117)
+    }
+  }
+  upper.push(...gates)
+  lower.push(...gates)
   for(let i=0;i<count;i++){
-    const x=at(i)
     for(let j=0;j<d.floors;j++){
+      const x=at(i)+(front&&d.paired&&j?(i%2?.282:-.282):0)
       const y=base+level*(j+.213)
       const tall=j===d.floors-1?.589:.652
       const balcony=front&&j===d.floors-1&&d.gallery?.includes(i)
@@ -158,7 +174,7 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
       const light={x,y:y-foot,w:width,h:Math.min(level*tall,2.214)+foot}
       if(balcony)gallery(work,f,x,y-foot-.038,width+.266,.36)
       if(!j){
-        if(gate&&Math.abs(gate.x-x)<(width+gate.w)*.5+.112)continue
+        if(gates.some(g=>Math.abs(g.x-x)<(width+g.w)*.5+.112))continue
         if(door===i){
           const sill=Math.min(.936,base*.689)
           const aperture={x,y:sill,w:Math.min(1.48,bay*.74),h:y+light.h-sill,rise:id%3===0?.178:0}

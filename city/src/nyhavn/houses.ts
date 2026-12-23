@@ -1,4 +1,5 @@
 import type {Wall} from '../mason'
+import type {Arch} from './fronts'
 
 export type House={
   floors:number
@@ -8,6 +9,8 @@ export type House={
   paint:number
   roof:number
   door?:number
+  coach?:Arch
+  paired?:boolean
   tavern?:number
   sash?:number
   join?:number
@@ -78,4 +81,14 @@ export const houses:Record<number,House>={
     sash:0xf0e3c9,join:0x324142,dormers:[.238,.757],stacks:[.315],ironwork:true},
   31:{floors:3,bays:4,eave:10.109,rise:4.74,paint:0xddd2bb,roof:0x90412d,door:3,
     sash:0x667065,join:0x58442e,stacks:[.712],shutters:[0],ironwork:true},
+
+  32:{floors:3,bays:5,eave:11.462,rise:5.483,paint:0xb27558,roof:0x564f45,
+    family:'red',join:0x504033,stacks:[.171,.679],projection:3,base:1.381,sash:0xf0dfc7},
+  33:{floors:4,bays:9,eave:13.373,rise:5.151,paint:0xad7060,roof:umber,door:0,
+    family:'red',join:0x46342e,attic:'gable',gableBays:3,stacks:[.299,.806],sash:0xe9dfbd,
+    base:.684,coach:{x:1.841,w:2.501,spring:2.547,rise:.735}},
+  34:{floors:3,bays:4,eave:10.881,rise:5.102,paint:0xe1d6ba,roof:slate,door:0,
+    join:0x3e4444,dormers:[.316,.748],stacks:[.723],paired:true},
+  35:{floors:3,bays:8,eave:10.633,rise:4.936,paint:0xc79551,roof:0xa9543a,door:4,
+    join:0x444d45,sash:0xe6d6c1,tavern:6,attic:'hip',dormers:[.257,.546,.747],blinds:[0,1,2],stacks:[.336,.717]},
 }

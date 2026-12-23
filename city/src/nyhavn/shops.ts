@@ -9,6 +9,7 @@ import {gilding,iron,lime} from '../holmen/stonework'
 import {slope,type Front} from './fronts'
 import type {House} from './houses'
 import {rose,guards,lamb} from './devices'
+import {fan,pilasters,tablets} from './larsen'
 import {Lettering} from './lettering'
 import {lights} from './street'
 
@@ -69,7 +70,7 @@ export function fittings(work:YardWork){
       const floor=Math.min(.936,base*.689)
       set('knocker',x-.291,floor+1.106,-.113,0,1.143)
       if(h.lot%3!==0&&h.lot!==13)set('oil',jamb,course-.16,.073,0,.874)
-      if(![12,17,21,24,26].includes(h.lot)){
+      if(![12,17,21,24,26,34].includes(h.lot)){
         raised(work.body.wood,join,f,x,course-.083,.17,.587,.247,.089,.023)
         paint.letters('Nº '+h.lot,f,x,course-.093,.266,.52,.217,0xf2dda6)
       }
@@ -103,6 +104,24 @@ export function fittings(work:YardWork){
       paint.letters('HLE      KNH',f,at(2),course+.002,.329,1.176,.154,0xf0cd88)
     }
     if(h.lot===27)paint.board('NICOLAY NISSON  &  Co.',shifted(f,0,.174),w*.566,course+.031,w*.594,.648,true)
+    if(h.lot===32&&h.portal){
+      fan(work,f,h.portal)
+      tablets(work,paint,f,at,course+level)
+    }
+    if(h.lot===33&&d.coach){
+      pilasters(work,f,w,d.eave)
+      const {x,spring,rise}=d.coach
+      rose(work,f,x,spring+rise+.247,.175,true)
+      paint.letters('1737',f,x,spring+rise-.084,.351,.571,.214,0xede0c6)
+    }
+    if(h.lot===34){
+      raised(work.body.stone,0x9c7658,f,at(0),course-.033,.094,.586,.404,.147,.039)
+      paint.letters('1737',f,at(0),course-.033,.251,.51,.223,0xf2dda6)
+    }
+    if(h.lot===35){
+      paint.board('VÆRTSHUUS',f,at(6),1.762,1.782,.26,true)
+      set('oil',at(6)-1.026,1.647,.189,.177,.86)
+    }
     if(h.lot===11){
       paint.board('P. RASMUSSEN   •   SKOEMAGER',f,w*.491,course+.047,w*.772,.603)
       paint.board('ØL  &  BRÆNDEVIIN',f,at(2),1.561,2.184,.321,true)

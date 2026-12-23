@@ -60,7 +60,7 @@ export function hoisting({body,trim}:YardWork,h:Hoist,offset:number){
     body.wood.box(0x846645,f,x,seat-.016,reach+(i-2)*.188,1.116,.061,.182)
     body.wood.box(0x634733,f,x,land-.042,ledge*(i+.5)/5,1.263,.084,ledge/5-.004)
   }
-  prop(rectangle(f,x,reach*.587,1.29,reach+.843))
+  prop(rectangle(f,x,reach*.5+.293,1.29,reach+.543))
   const axes=new T.Group(),[a,b]=f.point(x,0)
   axes.position.set(a,0,b)
   axes.rotation.y=-Math.atan2(f.dz,f.dx)

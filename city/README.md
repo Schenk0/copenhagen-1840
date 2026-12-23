@@ -52,6 +52,8 @@ Choose **Nyhavn** for the view across the canal towards Lille Strandstræde. Wal
 
 Continue east towards Toldbodgade or select **Sejlmagerens gård**. Look for an outstretched sail, then try the vaulted passage two plots back. Further east, choose **Madam Toftes Gård**. Watch the hoist lift a cask to the upper hatch. The households and building phases draw on the [1840 census and dated building records](src/nyhavn/REFERENCE.md).
 
+From **Suhrs Pakhus** at the canal mouth, follow the sunny bank west towards the old timber yards. Step through the long warehouse passage into the courts behind Larsen’s house.
+
 On the opposite bank from Børsen, try **Holmens Kirke**. Walk from **Urtegården** to the long chapel beside the canal. See the [parish notes](src/holmen/REFERENCE.md) for the church’s pale finish and single-handed clocks.
 
 Enter the naval works at **Kongeligt Værft** and take the bridge towards **Ankersmedien**. Look back along the workshops to see Holmens Kirke. From **Holmens Kanal** walk along the storehouses to the ropewalk. Try **Beddingen** to see two hulls on the stocks. Continue to **Mastegraven** and the ferry steps at **Frossenborg**. Stop at **Mønten** for the gated court. The [yard notes](src/holmen/REFERENCE.md#gammelholm) distinguish the surviving views from the reconstructed streets.

@@ -4,6 +4,8 @@ import {merchant} from './merchant'
 import {quay,type Front} from './fronts'
 import {cargo} from './landing'
 import {quayRounds} from './duties'
+import {mouth} from './mouth'
+import {quayside} from './quayside'
 import {kirketerp} from './kirketerp'
 import {grocer} from './grocer'
 import {houses} from './houses'
@@ -40,6 +42,7 @@ export function buildNyhavn(parent:Group){
     port(work)
   })
   district('Madam Toftes Gård',274,kirketerp,grocer)
+  district('Kvæsthusgade',353,mouth,quayside)
   quayRounds()
 }
 export {animateNyhavn} from './tackle'

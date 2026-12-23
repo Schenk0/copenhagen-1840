@@ -11,7 +11,7 @@ import {face,type House} from '../holmen/yard/plan'
 
 const oak=0x5a402f
 
-function casement({body,trim}:YardWork,f:Frame,o:Hole,id:number,colour:number){
+export function casement({body,trim}:YardWork,f:Frame,o:Hole,id:number,colour:number){
   const {x,y,w,h}=o,p=f.pos
   const l=x-w*.5,r=x+w*.5
   recess(body.stone,f,o,shadow,.181)
@@ -21,7 +21,7 @@ function casement({body,trim}:YardWork,f:Frame,o:Hole,id:number,colour:number){
   for(const z of [y+.031,y+h*.613,y+h-.026])trim.wood.box(colour,f,x,z,-.107,w,.055,.128)
 }
 
-function shutter({body,trim}:YardWork,f:Frame,o:Hole,c:number){
+export function shutter({body,trim}:YardWork,f:Frame,o:Hole,c:number){
   const {x,y,w,h}=o
   recess(body.stone,f,o,0x6a5139,.614)
   wall(body.wood,0x211c13,f,x-w*.5,x+w*.5,y,y+h,-.601)
