@@ -1,3 +1,6 @@
+import {pt as atNicolai,roof as battlements} from '../src/nikolaj/site'
+import {runs} from '../src/nikolaj/stair'
+import {flight} from '../src/steps'
 import {districts, visits} from '../src/survey'
 import {bankLane,colonnade} from '../src/bankPlan'
 import {rampPath,porticoHeight,throughHall,rostrumPath,throughAuction} from '../src/boursePlan'
@@ -52,6 +55,39 @@ function tower(){
   if(Math.abs(y)>.01)throw new Error('Rundetaarn missed the street')
 }
 tower()
+
+// A return stair puts several landings on the same spot on the map.
+// Walk from the porch through every flight and check the way down.
+function watchtower(){
+  const path:P[]=[atNicolai(15.81,0),atNicolai(3.77,0)]
+  for(const [i,r] of runs.entries()){
+    const n=(r.south+r.north)/2
+    path.push(atNicolai(r.x-r.sign*(i?.74:1.122),n))
+    for(let j=0;j<r.steps;j++){
+      const q=atNicolai(r.x+r.tread*(j+.5),n)
+      const y=r.low+r.rise*(j+.5)
+      const tread=flight(q,y)
+      if(!tread || Math.abs(tread.height(tread.station)-y)>.001)
+        throw new Error('No matching tread at St. Nicolai '+y+' m')
+      path.push(q)
+    }
+    path.push(atNicolai(r.k+r.sign*.74,n))
+  }
+  let p=path[0],y=footing(p)
+  for(const target of [battlements,y]){
+    for(const q of path){
+      const a=p,count=Math.ceil(dist(a,q)/.124)
+      for(let j=0;j<count;j++){
+        p=move(p,(q[0]-a[0])/count,(q[1]-a[1])/count,y)
+        y=footing(p,y)
+      }
+      if(dist(p,q)>.001)throw new Error('St. Nicolai stair blocked at '+y+' m')
+    }
+    if(Math.abs(y-target)>.01)throw new Error('St. Nicolai stair misses level '+target)
+    path.reverse()
+  }
+}
+watchtower()
 
 console.log(
   'Verified',

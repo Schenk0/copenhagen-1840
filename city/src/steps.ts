@@ -1,3 +1,4 @@
+import {flights} from './survey'
 import {stairRun,flight as gateSteps,hall as vestibule} from './palace/castlePlan'
 import { clamp,type P } from './geometry'
 import { fishWalk,landing,strand } from './landing'
@@ -17,7 +18,11 @@ function steps(station:number,dx:number,dz:number,top:number,run:number,drop:num
   return {station,dx,dz,weight,depth,height}
 }
 
-export function flight(p:P){
+export function flight(p:P,y:number){
+  for(const locate of flights){
+    const t=locate(p,y)
+    if(t)return steps(t.station,t.dx,t.dz,t.top,t.run,t.drop,t.count,t.first)
+  }
   const rise=stairRun(p)
   if(rise)return steps(rise.station,rise.dx,rise.dz,vestibule.floor+gateSteps.rise,gateSteps.run,gateSteps.rise,gateSteps.count,0)
   const [u,n]=roomCoords(p)
@@ -44,8 +49,8 @@ export function flight(p:P){
     return steps(place.out,-strand.dz,strand.dx,0,fishWalk.run,-fishWalk.deck,fishWalk.steps)
 }
 
-export function paceLimit(p:P,speed:number){
-  const tread=flight(p)
+export function paceLimit(p:P,speed:number,y:number){
+  const tread=flight(p,y)
   if(!tread)return speed
   const limit=speed>3?1.672:speed>2?1.298:.907
   return speed+(Math.min(speed,limit)-speed)*tread.weight

@@ -1,3 +1,4 @@
+import {watch,loft} from './nikolaj/site'
 import * as T from 'three'
 import {clamp} from './geometry'
 import {hall,palace,flight} from './palace/castlePlan'
@@ -6,6 +7,7 @@ import exchangeSamples from '../assets/interiors/irradiance.bin'
 import courtSamples from '../assets/interiors/vestibule.bin'
 import pavilionSamples from '../assets/interiors/pavilions.bin'
 import stableSamples from '../assets/interiors/stables.bin'
+import towerSamples from '../assets/interiors/nikolaj.bin'
 import chapelSamples from '../assets/interiors/kapel.bin'
 import petriSamples from '../assets/interiors/petri.bin'
 import churchSamples from '../assets/interiors/vorFrue.bin'
@@ -55,7 +57,8 @@ const church=grid(churchSamples,volumes.vorFrue)
 const petri=grid(petriSamples,volumes.petri)
 const chapel=grid(chapelSamples,volumes.kapel)
 const riding=grid(expand(stableSamples),volumes.stables)
-const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel]
+const tower=grid(expand(towerSamples),volumes.nikolaj)
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower]
 export const roomUniforms={
   roomLight:{value:market.texture},roomFrame:{value:market.transform},
   probeOffset:{value:market.offset},roomType:{value:0}
@@ -115,6 +118,7 @@ export const interiorLight=`
     vec3 fill=incident*incident*scattering*vec3(2.22,2.17,2.08);
     // The light church walls keep exchanging light beyond the six
     // calculated reflections. Preserve the warmth of the lower nave.
+    if(roomType==${rooms.indexOf(tower)})return vec3(.009,.009,.01)+fill*vec3(1.34,1.412,1.484);
     if(roomType==${rooms.indexOf(petri)}||roomType==${rooms.indexOf(chapel)})return vec3(.013,.012,.011)+fill*vec3(1.476,1.581,1.641);
     if(roomType==${rooms.indexOf(church)})return vec3(.033,.029,.024)+fill*vec3(2.06,2.2,2.28);
     if(roomType==${rooms.indexOf(riding)}){
@@ -169,6 +173,11 @@ export function metering(camera:T.PerspectiveCamera){
     if(weight<2)return 1
     if(area===riding&&Math.abs(u)>61.4&&Math.abs(n)<30.6)
       return 1+clamp(1.067*(.022+ambient/weight)**-.69-1,.018,10.382)
+    if(area===tower){
+      // Broad arches open directly onto the city at watch level.
+      const inside=1-clamp(Math.min(y-watch,loft-y)*.84,0,1)
+      return 1+inside*clamp(.918*(.016+ambient/weight)**-.76-1,0,13.13)
+    }
     if(area===petri||area===chapel)return 1+clamp(.918*(.026+ambient/weight)**-.709-1,0,9.742)
     if(area===church)return 1+shade*clamp(1.48*(.038+ambient/weight)**-.663-1,0,11.31)
     return 1+shade*clamp(.839*(.022+ambient/weight)**-.642-1,.018,8.781)

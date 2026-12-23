@@ -6,7 +6,7 @@ import {designs} from './designs'
 import {houses} from './world'
 import {random, type V} from './geometry'
 import type {reflectedLight} from './bounce'
-import {daylight} from './light'
+import {daylight} from './sun'
 
 type Light = ReturnType<typeof reflectedLight>['uniforms']
 

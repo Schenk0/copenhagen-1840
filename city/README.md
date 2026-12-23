@@ -40,6 +40,8 @@ For **Christiansborg Slot**, walk between the sentries and turn inside the vault
 
 From **Marmorbroen**, follow either marble footway to **Pavillonerne**. Look up under the dome and walk out into the riding ground. Watch the riders cross the sand at **Christiansborg Ridebane** or walk around the bends under **Buegangene**. Enter **Det Kongelige Ridehus** through the centre of one arcade and **Marmorstalden** through the opposite one. See the [reconstruction of the bridge and riding ground](src/ridebane/REFERENCE.md).
 
+Choose **St. Nicolai Vagttaarn** to cross the old churchyard and enter the fire watch through the pointed arch. The stair turns back on itself. Walk onto the eastern terrace, go higher to the narrow balcony and climb through **Taarnvagten** to the battlements. The [watch and market notes](src/nikolaj/REFERENCE.md) explain the lost spire, the water tanks and the butchers’ booths.
+
 Try **Rundetaarn** from **M**, enter under the crown, then turn left and follow the ramp. The [upper tower](src/trinity/REFERENCE.md) opens early in the game. In 1840 it admitted visitors at noon on Wednesdays and Saturdays. **Sneglegangen** starts midway up. Choose **Rundetaarn · Observatoriet** to go straight to the roof.
 
 At **Vor Frue Kirke**, walk through the west porch into the nave. Look up at the ceiling above the galleries, then find the kneeling angel beside the altar. **Vor Frue · Kirkeskibet** starts in the central aisle. The [church notes](src/latin/REFERENCE.md) explain the early plaster and marble statues and the decision to open the church.
@@ -125,7 +127,7 @@ pnpm build
 pnpm play
 ```
 
-With Bun installed, `bun scripts/check.ts` compares the landmark geometry with its saved outlines and tests the walk, six starting points, interior paths, the Round Tower in both directions and every bridge centre line against the base collision map.
+With Bun installed, `bun scripts/check.ts` compares the landmark geometry with its saved outlines and tests the walk, six starting points, interior paths, the Round Tower and St. Nicolai stairs in both directions and every bridge centre line against the base collision map.
 
 The X and Z coordinates are metres east and south of (725000, 6176000) in ETRS89 / UTM zone 32N, EPSG:25832. Y is height above the street. The gameplay coordinate conversion is x = easting − 725000 and z = 6176000 − northing.
 

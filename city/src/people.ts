@@ -77,7 +77,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
     const walk=T.MathUtils.smoothstep(pace,.024,.768)
     const run=dress?0:T.MathUtils.smoothstep(pace,1.797,2.911)
     const {x,y,z}=root.position
-    const stairs=(player||activity==='walk')&&distance<19?flight([x,z]):undefined
+    const stairs=(player||activity==='walk')&&distance<19?flight([x,z],y):undefined
     const weight=stairs?.weight??0
     const heading=root.rotation.y
     const yaw=heading-lastYaw
@@ -316,7 +316,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       weights[2]=clamp(talk*syllable*1.36+greet*.193,0,1)
       weights[3]=Math.min(1,.12+.53*talk+.74*greet+.39*Math.max(0,sin(t*1.38+glance))**6)
     }
-    return {splash,step:pace>.3&&(prev<.5)!==(phase<.5),bob:-.011*walk*cycle}
+    return {stairs,splash,step:pace>.3&&(prev<.5)!==(phase<.5),bob:-.011*walk*cycle}
   }
   return {root,update,actor,driver,acknowledge}
 }

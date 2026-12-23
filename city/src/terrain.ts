@@ -2,6 +2,7 @@ import {sward} from './rosenborg/sward'
 import {thicket} from './rosenborg/thicket'
 import {limes,parkPlot} from './rosenborg/walks'
 import {design,copses,lawn} from './rosenborg/meadow'
+import {nikolajTrees} from './nikolaj/plan'
 import {bourseTrees} from './boursePlan'
 import * as T from 'three'
 import { type P, Batch, along, dist, random } from './geometry'
@@ -87,7 +88,7 @@ export function terrain() {
     const r=scale*.162
     barrier([[x-r,z],[x,z-r],[x+r,z],[x,z+r]])
   }
-  const trees=createTrees([...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees],limes)
+  const trees=createTrees([...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees,...nikolajTrees],limes)
   g.add(trees.group)
   return {group:g,update(p:P){trees.update(p);updateGrass(p);updateShrubs(p)}}
 }

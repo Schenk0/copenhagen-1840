@@ -27,7 +27,8 @@ import { breweryYard } from './brewery'
 import { updateCraft } from './mason'
 import { backGates } from './passage'
 import { reflectedLight } from './bounce'
-import { morningSky, sky, daylight, streetView } from './light'
+import {daylight} from './sun'
+import { morningSky, sky, streetView } from './light'
 import { streetWork } from './yard'
 import { square } from './square'
 import { fittings } from './designs'
@@ -48,6 +49,7 @@ import {buildTrinity} from './trinity/build'
 import {buildLatin} from './latin/build'
 import {animateNyhavn,buildNyhavn} from './nyhavn/build'
 import {buildRosenborg} from './rosenborg/build'
+import {buildNikolaj} from './nikolaj/build'
 import {buildHolmen} from './holmen/build'
 import {makeHorses} from './draught'
 import {neighbours} from './crowd'
@@ -119,6 +121,7 @@ function start(texture:T.Texture) {
   buildHolmen(areas)
   buildNyhavn(areas)
   buildRosenborg(areas)
+  buildNikolaj(areas)
   buildLatin(areas)
   scene.add(areas)
   fittings()
@@ -154,6 +157,7 @@ function start(texture:T.Texture) {
   const defaultRange = 4.815
   const defaultPitch = -.037
   let firstPerson = false
+  let onSteps = 0, downhill = 0
   let pos: P = route[0],
     yaw = stops[0].angle,
     pitch = defaultPitch,
@@ -319,6 +323,7 @@ function start(texture:T.Texture) {
     pitch = tilt ?? levelPitch()
     player.root.position.y = footing(p,height)
     range = arm = defaultRange
+    onSteps = downhill = 0
     vx = vz = 0
     player.root.rotation.y = Math.PI - yaw
     guiding(false)
@@ -457,7 +462,7 @@ function start(texture:T.Texture) {
         player.root.rotation.y = Math.PI - yaw
       }
     } else {
-      const k = paceLimit(pos,sprint ? 4.4 : stick[0] || stick[1] ? 2.8 : 1.4) / Math.max(1, Math.hypot(x, z))
+      const k = paceLimit(pos,sprint ? 4.4 : stick[0] || stick[1] ? 2.8 : 1.4, previousHeight) / Math.max(1, Math.hypot(x, z))
       const mix = 1 - Math.exp(-dt * 14)
       vx += ((x * Math.cos(yaw) + z * Math.sin(yaw)) * k - vx) * mix
       vz += ((x * Math.sin(yaw) - z * Math.cos(yaw)) * k - vz) * mix
@@ -483,6 +488,13 @@ function start(texture:T.Texture) {
     const dx = -Math.sin(yaw),
       dz = Math.cos(yaw)
     const ground = player.root.position.y
+    // A long street camera can see through the landing above a stair.
+    // Bring it in on steep flights and look down the run on the descent.
+    const tread=gait.stairs
+    const weight=tread && tread.depth<.338?tread.weight:0
+    const fall=tread?Math.max(0,-tread.dx*dx-tread.dz*dz)*weight:0
+    onSteps+=(weight-onSteps)*(1-Math.exp(-dt*11))
+    downhill+=(fall-downhill)*(1-Math.exp(-dt*12))
     // Keep the walker casting a shadow in first person and tight passages.
     player.actor.layers.enable(0)
     if (overhead) {
@@ -496,12 +508,14 @@ function start(texture:T.Texture) {
     } else {
       // Keep pitching up after the boom reaches street level. A tall
       // facade stays in view when changing from shoulder to eye height.
-      const back = range * Math.cos(Math.max(-.57,pitch))
-      const shoulder = Math.min(.806,back*.186)
+      const reach=range+onSteps*(Math.min(2.773,range)-range)
+      const tilt=pitch+downhill*Math.max(0,.576-pitch)*clamp(1+pitch*1.617,0,1)
+      const back=reach*Math.cos(Math.max(-.57,tilt))
+      const shoulder=Math.min(.806,back*.186)*(1-.442*onSteps)
       const length = Math.hypot(back, shoulder)
       const ax = (dx * back + dz * shoulder) / length
       const az = (dz * back - dx * shoulder) / length
-      const slope=Math.max(-.62,range*Math.sin(pitch))/length
+      const slope=Math.max(-.62,reach*Math.sin(tilt))/length
       arm = Math.min(horses.arm(pos,ax,az,boom(pos, ax, az, length,slope,ground),slope), arm + dt * 9)
       if (arm <= 1.18) player.actor.layers.disable(0)
       const eye = ground + 1.298
@@ -511,7 +525,7 @@ function start(texture:T.Texture) {
         pos[1] + az * arm
       )
       const shift = (shoulder * arm) / length
-      const aim = camera.position.y - Math.tan(pitch)*back*arm/length
+      const aim = camera.position.y - Math.tan(tilt)*back*arm/length
       camera.lookAt(pos[0] + dz * shift, aim, pos[1] - dx * shift)
     }
     crowd.update(clock,dt,pos,(p,v)=>{

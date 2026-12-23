@@ -1,3 +1,4 @@
+import {nikolaj} from './nikolaj/plan'
 import {rosenborg} from './rosenborg/plan'
 import {nyhavn} from './nyhavn/plan'
 import {vogngaard} from './vogngaard/plan'
@@ -9,10 +10,11 @@ import {royalQuarter} from './palace/castlePlan'
 import {churchQuarter} from './palace/plan'
 import type {District} from './district'
 
-export const districts: District[] = [churchQuarter, royalQuarter, horseback, vogngaard, trinity, holmen, latin, nyhavn, rosenborg]
+export const districts: District[] = [churchQuarter, royalQuarter, horseback, vogngaard, trinity, holmen, latin, nyhavn, rosenborg, nikolaj]
 export const sites = districts.flatMap(d => d.sites)
 export const visits = districts.flatMap(d => d.visits)
 export const replaced = new Set(sites.flatMap(s => s.omit))
 export const levels = districts.flatMap(d => d.level ?? [])
 export const limits = districts.flatMap(d => d.limit ?? [])
 export const ceilings = districts.flatMap(d => d.blocked ?? [])
+export const flights = districts.flatMap(d => d.flight ?? [])

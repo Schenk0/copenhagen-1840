@@ -6,8 +6,7 @@ import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 import type { reflectedLight } from './bounce'
 import skyMap from '../assets/sky/june.webp'
 
-// Approximate local solar time, 08:45 on 10 June at 55.68° N. +Z is south.
-export const daylight = new T.Vector3(85, 81, 34)
+import {daylight} from './sun'
 
 export const morningSky = new T.TextureLoader().loadAsync(skyMap)
 export function sky(scene: T.Scene, renderer:T.WebGLRenderer,texture:T.Texture) {
