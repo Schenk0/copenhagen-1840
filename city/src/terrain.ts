@@ -1,3 +1,4 @@
+import {christiansTrees} from './christians/plan'
 import {schoolTrees} from './rasphus/school/site'
 import {banks,poplars} from './christiansvold/grounds'
 import {margin,lawns,rise as southBank,bankLevel as southLevel} from './christiansvold/site'
@@ -115,7 +116,7 @@ export function terrain() {
     const r=scale*.162
     barrier([[x-r,z],[x,z-r],[x+r,z],[x,z+r]])
   }
-  const trees=createTrees([...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees,...nikolajTrees,...frelsersTrees],planted)
+  const trees=createTrees([...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees,...nikolajTrees,...frelsersTrees,...christiansTrees],planted)
   g.add(trees.group)
   return {group:g,update(p:P){trees.update(p);updateGrass(p);updateShrubs(p)}}
 }

@@ -1,3 +1,4 @@
+import {buildChristians} from './christians/build'
 import {buildSouthWall} from './christiansvold/build'
 import {loadMonument} from './kongens/monument'
 import {buildKongens,animateKongens} from './kongens/build'
@@ -140,6 +141,7 @@ function start(texture:T.Texture) {
   buildGates(areas)
   buildChristianshavn(areas)
   buildRasphus(areas)
+  buildChristians(areas)
   buildKongens(areas)
   buildNikolaj(areas)
   buildSpirit(areas)

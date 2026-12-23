@@ -26,6 +26,7 @@ import {through as gateTunnels} from './src/gates/passage'
 import {quarters} from './src/gates/house'
 import {buildNytorv} from './src/nytorv/build'
 import {buildSpirit} from './src/spirit/build'
+import {buildChristiansChurch} from './src/christians/build'
 import {buildFrelsersChurch} from './src/frelsers/build'
 import {buildWatchTower} from './src/nikolaj/build'
 import {buildPetri} from './src/latin/petri'
@@ -118,8 +119,9 @@ if(name==='north'||name==='amager'){
   const c=[.193,.165,.135]
   triangles.push(-23,-35,-.02,36,-35,-.02,-23,48,-.02,...c,
     -23,48,-.02,36,-35,-.02,36,48,-.02,...c)
-}else if(name==='frelsers'){
-  buildFrelsersChurch(elements)
+}else if(name==='frelsers'||name==='christians'){
+  if(name==='christians')buildChristiansChurch(elements)
+  else buildFrelsersChurch(elements)
   const c=[.173,.161,.122]
   triangles.push(-55,-35,-.02,41,-35,-.02,-55,35,-.02,...c,
     -55,35,-.02,41,-35,-.02,41,35,-.02,...c)
@@ -164,6 +166,7 @@ elements.traverse(obj=>{
     (obj.name==='Sankt Petri window'||obj.name==='Sankt Petri kapel window')?.85:
     (obj.name==='Helliggeistes window'||obj.name==='Helliggeistes hospital window')?.82:
     obj.name==='Domhuset window'?.764:obj.name==='Domhuset door'?.38:
+    obj.name==='Christians window'?.825:obj.name==='Christians door'?.47:
     obj.name==='Vor Frelsers window'?.873:obj.name==='St. Nicolai window'?.79:
     obj.name==='Auktionssalen skylight'||obj.name==='Vestibule transoms'?1:0
   if(!obj.castShadow&&!light)return
