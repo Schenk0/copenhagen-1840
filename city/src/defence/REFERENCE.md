@@ -1,4 +1,4 @@
-# Østervold, 10 June 1840
+# Østervold and Nørrevold, 10 June 1840
 
 ## What the visitor can follow
 
@@ -22,6 +22,19 @@ C. H. C. von der Recke, [De gamle møller på Københavns volde](https://slaegts
 | 501a | [Lille Kongens](https://slaegtsbibliotek.dk/2024/942349.pdf#page=36) | A post mill nearest Østerport. Destroyed by fire in 1842. |
 
 The two post mills stand on a timber trestle with a rear stair and long tail pole. [Karlstrup mill](https://commons.wikimedia.org/wiki/File:Karlstrup_m%C3%B8lle.jpg) provides a surviving construction analogue. The four larger mills share a masonry base and a tapering octagonal body. The wind, timing, cloth, paint, doors and handrails are interpretive. The cottage by Dronningens Mølle uses a later photograph as a guide. The visitor can walk around the buildings. The working interiors are outside this reconstruction.
+
+## The westward walk
+
+Cross the upper passage at [Nørreport](../gates/REFERENCE.md) and follow the inside edge of the bastions towards Vesterport. The walk continues for about 875 metres. On the modelled section of the earthwork the road, visitors, trees and railings use the same height profile. The spacing of the trees, breaks for paths and grade of the slope are estimates.
+
+| Nørrevold plot | Mill | Where to look |
+| --- | --- | --- |
+| 236 | [Ahlefeldts Mølle](https://slaegtsbibliotek.dk/2024/942349.pdf#page=26) | Above Nørregade, the first mill after the city gate. Recke records a Dutch mill here by 1801. |
+| 235 | [Ny Mølle](https://slaegtsbibliotek.dk/2024/942349.pdf#page=24) | On Hahns Bastion. [Ejlersen](https://slaegtsbibliotek.dk/910387.pdf#page=36) describes the move to the Dutch type. |
+| 234 | [Sankt Peders Mølle](https://slaegtsbibliotek.dk/2024/942349.pdf#page=22) | The smaller post mill at the turn on Helmers Bastion. An [earlier panorama](https://slaegtsbibliotek.dk/910387.pdf#page=37) shows the octagonal enclosure around the foot. The [later Dutch mill](https://www.moelle-forum.dk/rundt-til-danske-m-ller/register/n/nr.-jernl-se-m-lle) dates from 1853. |
+| 233 | [Store Kongens Mølle](https://slaegtsbibliotek.dk/2024/942349.pdf#page=20) | At Schacks Bastion. See [the 1768 construction drawing](https://slaegtsbibliotek.dk/910387.pdf#page=39). The 1845 fire was still five years away. |
+
+A [drawing attributed to H. G. F. Holm](https://commons.wikimedia.org/wiki/File:M%C3%B8lle_paa_Ahlefeldts_Bastion_(H.G.F._Holm).jpg) shows a post mill with a boarded shed but is labelled Ahlefeldts Bastion. It is a useful reference for the form of a post mill. This reconstruction follows the written history for the mill type at each site. Individual mill dimensions and finishes remain conjectural.
 
 ## Surface credit
 

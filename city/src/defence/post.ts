@@ -1,4 +1,4 @@
-import type {Frame} from '../geometry'
+import {along,type Frame} from '../geometry'
 import {shifted,sides} from '../mason'
 import {beam,ring} from '../timbers'
 import {rod} from '../moulding'
@@ -112,9 +112,32 @@ function tail(work:YardWork,f:Frame){
   ring(trim.iron,0x4f4139,f,-.749,deck+.32,-10.761,.143,.029)
 }
 
+// The mill on Helmers Bastion had an octagonal shed round its post.
+function skirt(work:YardWork,f:Frame){
+  const {body,trim}=work
+  const p=(j:number,h:number,r:number)=>f.pos(Math.sin(j*PI/4)*r,h,Math.cos(j*PI/4)*r)
+  for(let i=0;i<8;i++){
+    const a=i-.5,b=i+.5
+    const wall=along(f.point(sin(a*PI/4)*3.462,cos(a*PI/4)*3.462),
+                     f.point(sin(b*PI/4)*3.462,cos(b*PI/4)*3.462))
+    const y=deck+1.879,w=2*3.462*sin(PI/8)
+    body.wood.box(tar,wall,w/2,deck+.969,-.065,w,1.931,.121)
+    for(let j=0;j<14;j++)trim.wood.box([0x8e6e4d,0x775a43,0x785940][(i+j)%3],wall,(j+.5)*w/14,deck+.951,.011,w/14-.008,1.851,.039)
+    body.stone.box(0x706456,wall,w/2,deck+.091,.006,w,.221,.142)
+    if(i===2)plank(work,shifted(wall,w/2,.046),deck+.051,1.2,1.728,0x544235)
+    for(let j=0;j<4;j++){
+      const y1=y+.157*j,y2=y1+.165,r=3.746-j*.671
+      body.wood.quad(j%2?0x43332a:0x544238,p(a,y1,r),p(b,y1,r),p(b,y2,r-.738),p(a,y2,r-.738),w,.764)
+      beam(trim.wood,tar,p(a,y1,r),p(b,y1,r),.076,.054)
+    }
+    beam(trim.wood,heart,p(a,y,3.736),p(a,y+.617,1.024),.08,.04)
+  }
+}
+
 export function postMill(work:YardWork,mill:Mill,id:number){
   const f=windward(mill.at)
   trestle(work,f)
+  if(id===8)skirt(work,f)
   hull(work,f,id)
   turnRoof(work,f,dimensions(mill).hub)
   tail(work,f)

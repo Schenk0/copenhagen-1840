@@ -3,7 +3,7 @@ import {hitched} from './farm'
 import * as T from 'three'
 import {type P,clamp,dist} from './geometry'
 import {court,mailAngle} from './courts'
-import {move} from './world'
+import {footing,move} from './world'
 import {circuit,lanes} from './lanes'
 import {draught} from './draught'
 import {line,under,wagon,type Load} from './wain'
@@ -24,7 +24,8 @@ const journeys:[lane:number,at:number,pace:number,coat:number,goods:Load][]=[
   [3,685.74,1.331,2,'casks'],
   [3,765.213,1.276,0,'timber'],
   [4,393,1.284,2,'timber'],
-  [4,154,1.323,0,'casks']
+  [4,154,1.323,0,'casks'],
+  [5,3.44,1.393,0,'grain']
 ]
 
 // Both animals face the hitching rail along the stable wall.
@@ -119,7 +120,7 @@ export function teams(scene:T.Scene){
       cart.root.visible=distance<94
       if(!cart.root.visible)continue
       const {x,z,yaw,steer}=road.position(t.d)
-      cart.root.position.set(x,0,z)
+      cart.root.position.set(x,footing([x,z]),z)
       cart.root.rotation.y=yaw
       const bed=body(x,z,yaw,.035,1.39,.971)
       const horse=body(x+.976*cos(yaw),z-.976*sin(yaw),yaw+steer,1.947,1.598,.487)

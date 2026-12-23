@@ -17,6 +17,8 @@ import {furnish} from './src/nyhavn/lodging/furnish'
 import {shell} from './src/nyhavn/lodging/shell'
 import {gardenHouses} from './src/nyhavn/gardenside'
 import {buildHouse} from './src/nyhavn/street'
+import {through as gateTunnels} from './src/gates/passage'
+import {quarters} from './src/gates/house'
 import {buildNytorv} from './src/nytorv/build'
 import {buildSpirit} from './src/spirit/build'
 import {buildWatchTower} from './src/nikolaj/build'
@@ -41,7 +43,16 @@ for(let j=0;j<ny;j++)for(let v=0;v<nn;v++)for(let i=0;i<nx;i++){
 }
 window.lattice={dx,dz,origin,size,cells}
 const elements=new Group()
-if(name==='domhus'){
+if(name==='north'){
+  const w={body:new Work(),trim:new Work()}
+  gateTunnels(w)
+  quarters(w)
+  w.body.finish(elements,'Nørreport',[x,z])
+  w.trim.finish(elements,'Nørreport · detaljer',[x,z])
+  const c=[.173,.151,.117]
+  triangles.push(-26,-55,-.01,26,-55,-.01,26,23,-.01,...c,
+    -26,-55,-.01,26,23,-.01,-26,23,-.01,...c)
+}else if(name==='domhus'){
   const group=new Group()
   buildNytorv(group)
   const court=group.getObjectByName('Raad- og Domhuset')

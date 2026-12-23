@@ -1,7 +1,7 @@
 import {nearYard} from './yard'
 import {type P,type V,dist} from '../geometry'
 import {local} from '../rosenborg/walks'
-import {stations,station} from './site'
+import {approach,western,stations,station} from './site'
 
 type Face={a:V;b:V;c:V;inv:number}
 export const faces:Face[]=[]
@@ -27,18 +27,22 @@ function hillock([u,n]:P){
   return .194+.219*Math.cos(u*.228+n*.049)*Math.cos(n*.191)+.167*Math.sin(u*.146-n*.164)+
     .093*Math.cos(n*.33)*Math.sin(u*.461)
 }
-let row=station(1,0,hillock)
-for(let i=1;i<stations.length;i++){
-  const steps=Math.ceil(dist(stations[i-1].lip,stations[i].lip)/3.884)
-  for(let j=1;j<=steps;j++){
-    const next=station(i,j/steps,hillock)
-    for(let k=1;k<next.length;k++){
-      triangle(row[k-1],row[k],next[k])
-      triangle(row[k-1],next[k],next[k-1])
+function trace(path:typeof stations){
+  let row=station(path,1,0,hillock)
+  for(let i=1;i<path.length;i++){
+    const steps=Math.ceil(dist(path[i-1].lip,path[i].lip)/3.884)
+    for(let j=1;j<=steps;j++){
+      const next=station(path,i,j/steps,hillock)
+      for(let k=1;k<next.length;k++){
+        triangle(row[k-1],row[k],next[k])
+        triangle(row[k-1],next[k],next[k-1])
+      }
+      row=next
     }
-    row=next
   }
 }
+trace([approach(1),...stations])
+trace([approach(-1),...western])
 
 // The feet, grass, fences and the visible slope share one triangulation.
 export function surface(u:number,n:number){
@@ -53,6 +57,6 @@ export function surface(u:number,n:number){
   }
 }
 export function bankLevel(p:P){
-  if(p[0]<-628||p[0]>537||p[1]>-540||p[1]<-1660)return
+  if(p[0]<-1024||p[0]>537||p[1]>229||p[1]<-1660)return
   return surface(...local(p))
 }

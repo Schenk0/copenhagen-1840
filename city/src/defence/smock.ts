@@ -141,7 +141,7 @@ export function smock(work:YardWork,mill:Mill,id:number){
   const skin=new Batch()
   storey(work,f,id)
   gallery(work,f)
-  mantle(work,f,skin,[0xd2c7af,0xe6d6ba,0xbfb5a4,0,0xf2e5d1][id],id)
+  mantle(work,f,skin,[0xd2c7af,0xe6d6ba,0xbfb5a4,0,0xf2e5d1,0,0xc0ad96,0x8c867c,0,0xdfd7bd][id],id)
   hood(work,f,skin,hub)
   skin.mesh(work.body.group,covering)
 }

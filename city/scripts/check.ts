@@ -1,3 +1,5 @@
+import {overpass} from '../src/gates/plan'
+import {north,cross,crown} from '../src/gates/site'
 import {pt as atNicolai,roof as battlements} from '../src/nikolaj/site'
 import {runs} from '../src/nikolaj/stair'
 import {flight} from '../src/steps'
@@ -34,6 +36,25 @@ for (const path of [...passages,...districts.flatMap(d=>d.passages),fishPath,wei
     traverse(path[i],path[i-1])
   }
 }
+// The footpath crosses above the carriageway inside the gatehouse.
+function crossGate(path:P[]){
+  let p=path[0],y=footing(p)
+  for(const q of path.slice(1)){
+    const a=p,steps=Math.ceil(dist(a,q)/.151)
+    for(let i=0;i<steps;i++){
+      p=move(p,(q[0]-a[0])/steps,(q[1]-a[1])/steps,y)
+      y=footing(p,y)
+      if(y<5||dist(p,a)>dist(q,a)+.001)throw new Error('Dropped through Nørreport')
+    }
+    if(dist(p,q)>.001)throw new Error('Nørreport passage is blocked')
+  }
+}
+const centre=north.point(0,cross)
+if(footing(centre)>.01||footing(centre,crown)!==crown)
+  throw new Error('Road and rampart share a floor')
+crossGate(overpass)
+crossGate([...overpass].reverse())
+
 // A plain 2D route check would cut through other turns of the ramp.
 // Keep the height at each footstep on the ascent and the way down.
 function tower(){

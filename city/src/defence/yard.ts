@@ -22,6 +22,10 @@ export const millSites=mills.map(({name,at,post},i)=>{
     footprint(f,-.519,-6.852,1.249,7.732),
     footprint(f,0,-2.729,4.226,.581)
   ]:[footprint(f,0,0,11.928,11.928)]
+  if(i===8)footprints.push(Array.from({length:8},(_,j)=>{
+    const a=(j-.5)*Math.PI/4
+    return f.point(3.488*Math.sin(a),3.488*Math.cos(a))
+  }))
   if(!i)footprints.push(cottages[0].p,cottages[1].p)
   if(i===4)footprints.push(cottages[2].p)
   return {x:f.x,z:f.z,name,footprints,omit:[]}

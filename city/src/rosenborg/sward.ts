@@ -25,7 +25,7 @@ export function sward(parent:T.Group,{grass:allowed}:Paths,onBank:Paths['grass']
     last=[...pos]
     for(const row of rows)row.clear()
     const [x,z]=local(pos)
-    if(x>=-288&&x<400&&z> -425&&z<917){
+    if(x>=-288&&x<400&&z> -1208&&z<917){
       for(let j=Math.floor(x)-19;j<=x+19;j++)for(let k=Math.floor(z)-19;k<=z+19;k++){
         if((j+.5-x)**2+(k+.5-z)**2>361)continue
         const hill=surface(j+.5,k+.5)!==undefined

@@ -6,17 +6,17 @@ import {rod} from '../moulding'
 import {pt} from '../rosenborg/site'
 import {barrier} from '../world'
 import {surface} from './bank'
-import {stroll,walkLength} from './site'
-import {climbs} from './avenue'
+import {stroll,walkLength,westWalk} from './site'
+import {climbs,westClimbs} from './avenue'
 
 const colour=[0x6d5740,0x765d46,0x694e37,0x7d6851]
-function railwork(parent:Group,start:number,end:number,seed:number){
+function railwork(parent:Group,start:number,end:number,seed:number,walk=stroll){
   const r=random(seed)
   const body=new Work()
   const wood=body.wood
   const count=Math.ceil((end-start)/3.233)
   const m=(i:number)=>start+(end-start)*i/count
-  const lane=(t:number)=>stroll(t,4.761)
+  const lane=(t:number)=>walk(t,4.761)
   const post=(i:number)=>{
     const [u,n]=lane(m(i)),y=surface(u,n)??0
     return {p:pt(u,n),y}
@@ -59,5 +59,10 @@ export function railing(parent:Group){
     const width=m===420?1.439:2.564
     railwork(parent,start,m-width,734+index)
     start=m+width
+  }
+  start=1.871
+  for(const [index,m] of [...westClimbs,westWalk.walkLength-26].entries()){
+    railwork(parent,start,m-2.551,847+index,westWalk.stroll)
+    start=m+2.55
   }
 }

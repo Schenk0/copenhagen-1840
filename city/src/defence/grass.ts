@@ -6,7 +6,7 @@ import {local} from '../rosenborg/walks'
 import {faces} from './bank'
 import {mills,paths,rows} from './avenue'
 
-const columns=1280,lines=4096,offsetU=288,offsetN=417,scale=3
+const columns=832,lines=4096,offsetU=294,offsetN=1198,scale=1.927
 function tracks(){
   const sheet=document.createElement('canvas')
   sheet.width=columns

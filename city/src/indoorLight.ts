@@ -1,4 +1,5 @@
 import domhusSamples from '../assets/interiors/domhus.bin'
+import northSamples from '../assets/interiors/north.bin'
 import {watch,loft} from './nikolaj/site'
 import * as T from 'three'
 import {clamp} from './geometry'
@@ -65,8 +66,9 @@ const tower=grid(expand(towerSamples),volumes.nikolaj)
 const lodging=grid(expand(lodgingSamples),volumes.lodging)
 const hospital=grid(expand(hospitalSamples),volumes.hospital)
 const spirit=grid(expand(spiritSamples),volumes.spirit)
+const north=grid(expand(northSamples),volumes.north)
 const domhus=grid(expand(domhusSamples),volumes.domhus)
-const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging]
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,north]
 export const roomUniforms={
   roomLight:{value:market.texture},roomFrame:{value:market.transform},
   probeOffset:{value:market.offset},roomType:{value:0}
@@ -126,6 +128,7 @@ export const interiorLight=`
     vec3 fill=incident*incident*scattering*vec3(2.22,2.17,2.08);
     // The light church walls keep exchanging light beyond the six
     // calculated reflections. Preserve the warmth of the lower nave.
+    if(roomType==${rooms.indexOf(north)})return vec3(.025,.024,.021)+fill*vec3(1.834,1.926,1.969);
     if(roomType==${rooms.indexOf(tower)})return vec3(.009,.009,.01)+fill*vec3(1.34,1.412,1.484);
     if(roomType==${rooms.indexOf(petri)}||roomType==${rooms.indexOf(chapel)}||roomType==${rooms.indexOf(spirit)}||roomType==${rooms.indexOf(domhus)}||roomType==${rooms.indexOf(hospital)}||roomType==${rooms.indexOf(lodging)})return vec3(.013,.012,.011)+fill*vec3(1.476,1.581,1.641);
     if(roomType==${rooms.indexOf(church)})return vec3(.033,.029,.024)+fill*vec3(2.06,2.2,2.28);
@@ -183,6 +186,12 @@ export function metering(camera:T.PerspectiveCamera){
     if(weight<2)return 1
     if(area===riding&&Math.abs(u)>61.4&&Math.abs(n)<30.6)
       return 1+clamp(1.067*(.022+ambient/weight)**-.69-1,.018,10.382)
+    if(area===north){
+      // Stay sensitive to the sunlit end of the passage. The transverse
+      // gallery above it is short enough to see daylight on both sides.
+      const cover=y>5.9?4.72-Math.abs(u):Math.min(-n,36.423+n)
+      return 1+clamp(cover*.321,0,1)*clamp(.854*(.026+ambient/weight)**-.741-1,0,8.78)
+    }
     if(area===tower){
       // Broad arches open directly onto the city at watch level.
       const inside=1-clamp(Math.min(y-watch,loft-y)*.84,0,1)

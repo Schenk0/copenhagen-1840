@@ -2,7 +2,7 @@ import {millSites} from './yard'
 import type {District} from '../district'
 import {pt} from '../rosenborg/site'
 import {visit} from '../rosenborg/plan'
-import {climbs,paths} from './avenue'
+import {climbs,paths,westClimbs} from './avenue'
 import {bankLevel} from './bank'
 
 export const defence:District={
@@ -20,7 +20,15 @@ export const defence:District={
       'Look under the weatherboards for the huge timber post. To catch the wind the miller turns the whole house on that pivot. This is the smaller mill also called Lille Svane.'),
     visit('Dronningens Mølle',[-6.666,851.021],[1,809],10.549,
       'Two mills share Rosenkrantz Bastion. Pass the red roof of the mill house and turn back towards Østerport. The smaller of the two, Lille Kongens Mølle, will be lost to fire in 1842.'),
+    visit('Ahlefeldts Mølle',[-136,-522],[-169,-550],12.394,
+      'Look for the wooden gallery above the square masonry base. Agent Carl August Sandberg owns this mill above Nørregade, a short walk from the gate.'),
+    visit('Ny Mølle',[-136.546,-777.143],[-152.213,-815],13.479,
+      'The sails are still above Hahns Bastion. Take the walk along the inner face of the rampart and look down towards the roofs of the Latin Quarter.'),
+    visit('Sankt Peders Mølle',[-95,-1084],[-132,-1092],9.015,
+      'The tail pole extends down beside the steps to the little mill house. The whole building above the trestle turns to face the wind.'),
+    visit('Store Kongens Mølle',[-19.478,-1109.31],[7.143,-1116.317],12.363,
+      'Above Vestergade stands the great mill of Schacks Bastion. The cap turns over the fixed storeys. The mill will burn in 1845.'),
   ],
-  passages:paths.slice(0,climbs.length+1).map(({points})=>points.map(p=>pt(...p))),
+  passages:paths.slice(0,climbs.length+2+westClimbs.length).map(({points})=>points.map(p=>pt(...p))),
   level:bankLevel
 }

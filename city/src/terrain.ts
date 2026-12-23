@@ -3,7 +3,7 @@ import {botanicalPlot,botanicalTrees} from './nyhavn/garden/plan'
 import {embankment} from './defence/grass'
 import {bankLevel} from './defence/bank'
 import {rows} from './defence/avenue'
-import {rampart} from './defence/site'
+import {curtain,rampart} from './defence/site'
 import {spiritLimes} from './spirit/plan'
 import {sward} from './rosenborg/sward'
 import {thicket} from './rosenborg/thicket'
@@ -35,7 +35,7 @@ export function terrain() {
   const updateGrass=sward(g,walks,onBank),updateShrubs=thicket(g,walks,onBank)
   for (const p of green) if(!parkPlot(p[0])&&!botanicalPlot(p[0]))turf.surface(0xe4e1c4, p, () => 0.012)
   for (const line of ridges) {
-    if(line===rampart)continue
+    if(line===rampart||curtain.includes(line))continue
     // Sloping grass faces of the earthen defences.
     for (let i = 1; i < line.length; i++) {
       const a = line[i - 1],

@@ -53,13 +53,13 @@ function door(work:YardWork,f:Frame,colour:number){
   body.stone.box(0x8c8275,f,0,deck+.022,.093,2.57,.14,.591)
 }
 
-const tones=[0x4e5243,0x6d3329,0x494138,0x615049,0x425148]
+const tones=[0x4e5243,0x6d3329,0x494138,0x615049,0x425148,0,0x444635,0x4c3f33,0,0x693d31]
 export function storey(work:YardWork,axis:Frame,id:number){
   const {body,trim}=work
   const r=random(id+981)
   const half=width/2
   const colour=tones[id]
-  const dress=id===0||id===2?'render':id===4?'straw':'red'
+  const dress=id===0||id===2||id===6?'render':id===4||id===9?'straw':'red'
   const tint=dress==='render'?(id===2?0xc0ad8e:0xd9c999):0xebc99e
   const base=body.get(dress)
   for(let i=0;i<4;i++){

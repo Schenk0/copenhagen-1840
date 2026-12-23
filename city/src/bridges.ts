@@ -173,7 +173,7 @@ export function crossings(g:T.Group){
     if(i===3){marbleBridge(g);continue}
     const d=new Docks(),b=d.pine
     const l=dist([x,z],[u,v]),f=along([x,z],[u,v])
-    const main=i===0,y=(s:number)=>main?highDeck(s,l):.109
+    const gate=i===21,main=i===0,y=(s:number)=>main?highDeck(s,l):.109
     const count=Math.ceil(l/(main?.553:.81))*2
     for(let j=0;j<count;j++){
       const t=l*(j+.5)/count,width=l/count
@@ -200,7 +200,7 @@ export function crossings(g:T.Group){
           d.iron.post(iron,f.point(t,n),base,base+1.013,.028,.021,7)
           d.iron.post(iron,f.point(t,n),base+.01,base+.118,.054,.047)
           d.iron.post(iron,f.point(t,n),base+1.021,base+1.09,.043,.018)
-        }else b.box(0x4c4236,f,t,base+.341,n,.16,1.629,.16)
+        }else b.box(gate?0x754133:0x4c4236,f,t,base+.341,n,.16,1.629,.16)
       }
       for(const h of [.207,.581,1.023]){
         if(main){
@@ -210,13 +210,14 @@ export function crossings(g:T.Group){
               rod(d.iron,iron,f.pos(a,y(a)+h,n),f.pos(c,y(c)+h,n),h>1?.026:.014)
             }
           }
-        }else beam(d.pine,0x6a543f,f.pos(0,.109+h,n),f.pos(l,.109+h,n),.127,.106)
+        }else beam(d.pine,gate?0x804632:0x6a543f,f.pos(0,.109+h,n),f.pos(l,.109+h,n),.127,.106)
       }
       if(!main){
         beam(b,0x594734,f.pos(0,-.17,n),f.pos(l,-.17,n),.304,.331)
         const spans=Math.max(2,Math.round((l-6.2)/5.8))
         for(let j=0;j<spans;j++){
           const t=3.1+(j+.5)*(l-6.2)/spans
+          if(gate&&t<59)continue
           for(const v of [n,n*.32]){
             beam(b,0x57412f,f.pos(t,-1.774,v),f.pos(t,-.353,v),.312,.317,0,f)
             for(const dir of sides){

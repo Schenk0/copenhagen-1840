@@ -3,7 +3,7 @@ import {promenade} from '../company'
 import {pt,outline} from '../rosenborg/site'
 import type {Activity} from '../people'
 import type {P} from '../geometry'
-import {stroll} from './site'
+import {stroll,westWalk} from './site'
 
 function face(a:P,b:P,coat:number,activity:Activity='watch',turn=0){
   const pos=pt(...a),[x,z]=pt(...b)
@@ -11,12 +11,12 @@ function face(a:P,b:P,coat:number,activity:Activity='watch',turn=0){
 }
 
 // Out along one file of limes and back along the other.
-function outing(start:number,end:number){
+function outing(start:number,end:number,walk=stroll){
   const path:P[]=[]
-  for(let m=start;m<end-2;m+=6.23)path.push(stroll(m,.968+Math.sin(m*.126)*.243))
-  path.push(stroll(end,1.077),stroll(end+1.12,-.073))
-  for(let m=end;m>start+2;m-=6.23)path.push(stroll(m,-1.031+Math.cos(m*.179)*.168))
-  return outline(...path,stroll(start,-1.01),stroll(start-1.159,.083))
+  for(let m=start;m<end-2;m+=6.23)path.push(walk(m,.968+Math.sin(m*.126)*.243))
+  path.push(walk(end,1.077),walk(end+1.12,-.073))
+  for(let m=end;m>start+2;m-=6.23)path.push(walk(m,-1.031+Math.cos(m*.179)*.168))
+  return outline(...path,walk(start,-1.01),walk(start-1.159,.083))
 }
 
 export function strollers(){
@@ -53,4 +53,24 @@ export function strollers(){
     {at:360,clothes:[2]},{at:423,clothes:[5,7]},{at:555,clothes:[24]},
     {at:679,clothes:[2,19]}
   ])
+  const w=westWalk.stroll
+  promenade(outing(18,292,w),465,[
+    {at:11,clothes:[9,17]},{at:47,clothes:[5],pause:[66,4.78]},
+    {at:104.2,clothes:[2,19]},{at:198.113,clothes:[8]},{at:304,clothes:[12]},
+    {at:421.647,clothes:[3,7]},{at:504,clothes:[2]}
+  ])
+  promenade(outing(309,571,w),451,[
+    {at:35,clothes:[10]},{at:117,clothes:[11,8]},{at:214.48,clothes:[19]},
+    {at:323,clothes:[6]},{at:413.29,clothes:[5,9],pause:[433,6.21]}
+  ])
+  promenade(outing(584,835,w),423,[
+    {at:8,clothes:[12]},{at:46,clothes:[24,10]},{at:141,clothes:[3]},
+    {at:287,clothes:[6,19]},{at:382,clothes:[17]},{at:478,clothes:[2,7]}
+  ])
+  face(w(119.99,-5),w(120.781,-5.535),19,'talk',.35)
+  face(w(120.781,-5.535),[-175,-542],5,'watch',-.23)
+  face(w(387,4.216),[-41,-823],2)
+  face(w(642.776,-3.628),[-122,-1091],3)
+  face(w(758.442,4.132),w(757.648,4.2),7,'talk',-.427)
+  face(w(757.648,4.2),w(758.442,4.132),8,'watch',-.26)
 }

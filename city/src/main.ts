@@ -1,3 +1,4 @@
+import {buildGates} from './gates/build'
 import {buildFrelsers} from './frelsers/build'
 import {buildNytorv} from './nytorv/build'
 import {collectBorder} from './nyhavn/garden/border'
@@ -129,6 +130,7 @@ function start(texture:T.Texture) {
   const turnMills=buildDefence(areas)
   buildNytorv(areas)
   buildFrelsers(areas)
+  buildGates(areas)
   buildNikolaj(areas)
   buildSpirit(areas)
   buildLatin(areas)
