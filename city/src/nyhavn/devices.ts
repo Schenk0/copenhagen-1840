@@ -47,3 +47,17 @@ export function guards({body,trim}:YardWork,f:Frame,x:number,w:number){
     for(const h of [.297,.349,.943])rod(trim.iron,0x5f584d,f.pos(u,h,n),f.pos(u,h+.025,n),h>.8?.139:.165,10)
   }
 }
+
+// A small painted overdoor panel at the house known as Lammet.
+export function lamb(work:YardWork,f:Frame,x:number,y:number){
+  const {body,trim}=work
+  raised(body.stone,0xcebb95,f,x,y,.181,1.344,.593,.082,.021)
+  raised(trim.wood,0x524536,f,x,y,.251,1.224,.472,.037,.021)
+  const fleece=0xefdcb1
+  for(let j=0;j<4;j++)sphere(trim.stone,fleece,f,x+(j-1.5)*.064,y,.283,.114,8,.112)
+  sphere(trim.stone,fleece,f,x-.211,y+.077,.312,.077,8,.089)
+  for(const s of sides)for(const d of sides){
+    const u=x+s*.118+d*.021
+    rod(trim.stone,fleece,f.pos(u,y-.016,.341),f.pos(u+d*.037,y-.181,.338),.015)
+  }
+}

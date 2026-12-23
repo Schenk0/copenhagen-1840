@@ -1,6 +1,7 @@
 import {along,dist,type P,type V,type Frame} from '../geometry'
 import {sash,sides,shifted} from '../mason'
 import {pierced} from '../palace/masonry'
+import {cornerRoof,lambWindow} from './kirketerpRoof'
 import {gallery} from './loggia'
 import {rod} from '../moulding'
 import {pediment} from '../order'
@@ -120,6 +121,8 @@ export function roof(work:YardWork,h:Front,d:House){
     }
     rod(body.wood,d.roof,sky(A,top),sky(B,top),.098,8)
     if(attic==='gable')tallGable(work,h,d)
+    if(h.lot===25)cornerRoof(work,h,d)
+    if(h.lot===26)lambWindow(work,f,w,d)
     if(attic==='pediment'||attic==='mansard'&&h.lot!==22)pediment(body,f,w*.5,eave,.296,w*.268,1.13,cream)
   }
   for(const [i,t] of (d.stacks??[.694]).entries()){

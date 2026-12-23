@@ -144,6 +144,9 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
   const join=d.join??teal
   const sash=d.sash??(back?0xbba888:ivory)
   const width=Math.min(1.364,bay*.637)
+  const span=front&&d.projection?bay*d.projection:0
+  const raisedFront=shifted(f,0,.129)
+  const l=(w-span)*.5,r=l+span
   if(gate){upper.push(gate);lower.push(gate)}
   for(let i=0;i<count;i++){
     const x=at(i)
@@ -172,7 +175,8 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
       }
       upper.push(light)
       const open=front?opened(id,i,j):0
-      casement(work,f,light,id*231+i*11+j,sash,front&&!j?(d.shop??-1):-1,open,!!(d.framed&&front&&j===1))
+      const face=span&&j>0&&x>l&&x<r?raisedFront:f
+      casement(work,face,light,id*231+i*11+j,sash,front&&!j?(d.shop??-1):-1,open,!!(d.framed&&front&&j===1))
       if(!j&&front&&d.shutters?.includes(i))shutters(trim,f,x,y,width*.906,light.h,join)
     }
   }
@@ -184,6 +188,15 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
     course(body.stone,cap,f,.008,w-.008,y,[
       [-.092,-.002],[-.092,.089],[-.023,.102],[.012,.154],[.087,.154],[.087,-.001]
     ])
+    if(span){
+      const holes=upper.filter(v=>v.y>y&&v.x>l&&v.x<r).map(v=>({...v,x:v.x-l}))
+      const masonry=body.get(d.family??'render')
+      pierced(masonry,shifted(raisedFront,l,0),span,d.paint,top,holes,y)
+      for(const x of [l,r])masonry.quad(d.paint,f.pos(x,y,0),f.pos(x,top,0),
+        raisedFront.pos(x,top,0),raisedFront.pos(x,y,0))
+      body.stone.box(cap,f,w*.5,y,.16,span+.115,.173,.188)
+      body.stone.box(cap,f,w*.5,top-.061,.167,span+.171,.224,.36)
+    }
     trim.drain(f,w,door===undefined?-1:at(door),3*id)
     rainwater(work,f,w,top)
     if(d.ironwork){

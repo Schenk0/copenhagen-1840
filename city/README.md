@@ -48,7 +48,7 @@ Cross Frue Plads to **Universitetet** and walk through either side of the main b
 
 Choose **Nyhavn** for the view across the canal towards Lille Strandstræde. Walk around the end of the water and look for the open arch at the merchant’s house. The [Nyhavn notes](src/nyhavn/REFERENCE.md) connect the shoemaker, tavern, watchmaker and work yard to the houses in the February census.
 
-Continue east towards Toldbodgade or select **Sejlmagerens gård**. Look for an outstretched sail, then try the vaulted passage two plots back. The two yards are on the properties of the merchant and the captain, reconstructed from the [1840 census and dated building records](src/nyhavn/REFERENCE.md).
+Continue east towards Toldbodgade or select **Sejlmagerens gård**. Look for an outstretched sail, then try the vaulted passage two plots back. Further east, choose **Madam Toftes Gård**. Watch the hoist lift a cask to the upper hatch. The households and building phases draw on the [1840 census and dated building records](src/nyhavn/REFERENCE.md).
 
 On the opposite bank from Børsen, try **Holmens Kirke**. Walk from **Urtegården** to the long chapel beside the canal. See the [parish notes](src/holmen/REFERENCE.md) for the church’s pale finish and single-handed clocks.
 

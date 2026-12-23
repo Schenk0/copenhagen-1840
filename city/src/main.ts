@@ -44,7 +44,7 @@ import {liveHorses} from './ridebane/horses'
 import {buildCastle} from './palace/castle'
 import {buildTrinity} from './trinity/build'
 import {buildLatin} from './latin/build'
-import {buildNyhavn} from './nyhavn/build'
+import {animateNyhavn,buildNyhavn} from './nyhavn/build'
 import {buildHolmen} from './holmen/build'
 import {makeHorses} from './draught'
 import {neighbours} from './crowd'
@@ -513,6 +513,7 @@ function start(texture:T.Texture) {
     crowd.update(clock,dt,pos,(p,v)=>{
       if(!overhead)audio.play(p,false,v)
     },audio.splash)
+    animateNyhavn(clock)
     animateBreeze(clock,dt,pos,camera,dog(clock,dt,pos))
     moveGround(pos,overhead||player.root.position.y>3.7,camera.position)
     view.adapt(dt)

@@ -15,6 +15,7 @@ export type House={
   attic?:'mansard'|'pediment'|'gable'|'hip'
   gableBays?:number
   dormers?:number[]
+  projection?:number
   gallery?:number[]
   stacks?:number[]
   shop?:number
@@ -62,4 +63,19 @@ export const houses:Record<number,House>={
   24:{floors:3,bays:5,eave:10.927,rise:4.157,paint:0xe1d2b4,roof:red,door:0,
     sash:0xece3cd,join:0x38494c,attic:'hip',dormers:[.344,.67],stacks:[.273,.788],
     blinds:[2,3,4],shutters:[1],framed:true},
+
+  25:{floors:2,bays:5,eave:8.354,rise:5.683,paint:0xc98668,roof:0x514c44,
+    sash:0xe9d5af,join:0x534135,dormers:[.093,.912],stacks:[.35,.782],projection:3,framed:true},
+  26:{floors:3,bays:3,eave:10.722,rise:4.631,paint:0xd49737,roof:red,door:2,
+    sash:0xf0dfbb,join:0x41392e,attic:'gable',stacks:[.671],ironwork:true},
+  27:{floors:3,bays:5,eave:11.197,rise:4.977,paint:0xb75c47,roof:slate,
+    join:0x41493e,dormers:[.114,.494,.882],stacks:[.35,.742],projection:3,shop:6},
+  28:{floors:3,bays:3,eave:10.306,rise:4.839,paint:0xd9aa54,roof:umber,door:2,
+    join:0x48322a,attic:'gable',gableBays:1,stacks:[.791],base:.919},
+  29:{floors:3,bays:3,eave:9.531,rise:4.775,paint:0xc68a7f,roof:red,door:2,tavern:0,
+    sash:0xefe0bd,join:0x533932,dormers:[.476],stacks:[.798],blinds:[0,1],framed:true},
+  30:{floors:3,bays:4,eave:10.824,rise:4.634,paint:0x87a5a7,roof:red,door:0,
+    sash:0xf0e3c9,join:0x324142,dormers:[.238,.757],stacks:[.315],ironwork:true},
+  31:{floors:3,bays:4,eave:10.109,rise:4.74,paint:0xddd2bb,roof:0x90412d,door:3,
+    sash:0x667065,join:0x58442e,stacks:[.712],shutters:[0],ironwork:true},
 }

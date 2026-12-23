@@ -1,6 +1,6 @@
 import {along,type Frame} from '../geometry'
 import {MarketCloth} from '../marketCloth'
-import {sides} from '../mason'
+import {shifted,sides} from '../mason'
 import {dress} from '../models'
 import {raised,rod} from '../moulding'
 import {ring} from '../timbers'
@@ -8,7 +8,7 @@ import type {YardWork} from '../wing'
 import {gilding,iron,lime} from '../holmen/stonework'
 import {slope,type Front} from './fronts'
 import type {House} from './houses'
-import {rose,guards} from './devices'
+import {rose,guards,lamb} from './devices'
 import {Lettering} from './lettering'
 import {lights} from './street'
 
@@ -69,7 +69,7 @@ export function fittings(work:YardWork){
       const floor=Math.min(.936,base*.689)
       set('knocker',x-.291,floor+1.106,-.113,0,1.143)
       if(h.lot%3!==0&&h.lot!==13)set('oil',jamb,course-.16,.073,0,.874)
-      if(![12,17,21,24].includes(h.lot)){
+      if(![12,17,21,24,26].includes(h.lot)){
         raised(work.body.wood,join,f,x,course-.083,.17,.587,.247,.089,.023)
         paint.letters('Nº '+h.lot,f,x,course-.093,.266,.52,.217,0xf2dda6)
       }
@@ -94,6 +94,15 @@ export function fittings(work:YardWork){
     if(h.lot===24){
       paint.board('R. HOLM  •  SEILMAGER',f,w*.775,course+.044,5.076,.496,true)
     }
+    if(h.lot===25){
+      paint.letters('17          44',f,w*.5,d.eave+3.173,.279,4.688,.899,0x493328)
+      set('oil',1.624,4.119,.221,0,.98)
+    }
+    if(h.lot===26){
+      lamb(work,f,at(2),course)
+      paint.letters('HLE      KNH',f,at(2),course+.002,.329,1.176,.154,0xf0cd88)
+    }
+    if(h.lot===27)paint.board('NICOLAY NISSON  &  Co.',shifted(f,0,.174),w*.566,course+.031,w*.594,.648,true)
     if(h.lot===11){
       paint.board('P. RASMUSSEN   •   SKOEMAGER',f,w*.491,course+.047,w*.772,.603)
       paint.board('ØL  &  BRÆNDEVIIN',f,at(2),1.561,2.184,.321,true)
