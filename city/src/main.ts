@@ -1,3 +1,4 @@
+import {buildDock} from './dokken/build'
 import {buildAsiatic} from './asiatisk/build'
 import {buildWilders} from './wilders/build'
 import {buildChristians} from './christians/build'
@@ -142,6 +143,7 @@ function start(texture:T.Texture) {
   buildFrelsers(areas)
   buildGates(areas)
   buildChristianshavn(areas)
+  const pump=buildDock(areas)
   buildAsiatic(areas)
   buildRasphus(areas)
   buildWilders(areas)
@@ -476,6 +478,7 @@ function start(texture:T.Texture) {
     const before = pos
     const previousHeight = player.root.position.y
     audio.update(clock,pos,yaw,overhead)
+    pump(clock,pos)
     horses.update(clock,dt,pos,audio.wheel)
     if (guide && (x || z)) guiding(false)
     const sprint = key('ShiftLeft') || key('ShiftRight')

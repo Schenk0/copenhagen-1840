@@ -28,7 +28,7 @@ On a touchscreen, use the lower left stick and drag the scene with another finge
 
 The walk is a proposed route, including a 16 m approach to the first viewing point. The newspaper advertised the sale for this morning. It does not establish that the sale took place. The hour, weather, crowd, clothing, goods, shop signs and mooring positions are staged. The lighting stays fixed.
 
-The plan covers the town within the ramparts, Christianshavn and the harbour islands. The parcel-based house generator draws 4,156 building masses from 3,191 named property IDs and additional rows on public land. A single property can include several wings. The model uses separate geometry for a handful of sites such as the postal yard. Separately drawn sites include churches, commercial buildings and civic landmarks. The model also includes 24 bridges and 19 vessels.
+The plan covers the town within the ramparts, Christianshavn and the harbour islands. In v0.16.0 the generator draws 3,934 building masses across 3,073 property IDs and the public rows in Nyboder, Kastellet and Holmen. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 25 bridge crossings. The 140 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
 
 The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand and Børsen. Use **M** to visit the flower sellers, the pump, the live fish tubs or the landing steps. Many rear wings and smaller structures are absent. Roofs, facade colours, quay heights, outer earthworks and the edges of the city are approximate. You can explore the interior of Børsen, including the bookshop and auction hall. Most other doors are closed. Boats cannot be boarded. Small props and passers-by may overlap you. The simplified camera may move very close to the character on narrow streets.
 
@@ -89,6 +89,16 @@ From either shore you can watch the watermen cross the basin. One boat turns at 
 On the opposite bank from Børsen, try **Holmens Kirke**. Walk from **Urtegården** to the long chapel beside the canal. See the [parish notes](src/holmen/REFERENCE.md) for the church’s pale finish and single-handed clocks.
 
 Enter the naval works at **Kongeligt Værft** and take the bridge towards **Ankersmedien**. Look back along the workshops to see Holmens Kirke. From **Holmens Kanal** walk along the storehouses to the ropewalk. Try **Beddingen** to see two hulls on the stocks. Continue to **Mastegraven** and the ferry steps at **Frossenborg**. Stop at **Mønten** for the gated court. The [yard notes](src/holmen/REFERENCE.md#gammelholm) distinguish the surviving views from the reconstructed streets.
+
+### From Strandgade to the shipyards
+
+At **Holms Pakhus** follow the passage through the loading floor and round the stable yard. Nearby **Abraham Lehns Gaard** leads to the walled garden. Choose **Kongestolen** to see the galleries of [Frederiks tydske Kirke](src/christians/REFERENCE.md) from the nave.
+
+At **Asiatisk Compagni**, walk between the two matching façades. **Udsigten mod Slotsholmen** puts you on the wharf near [Eckersberg’s viewpoint](src/asiatisk/REFERENCE.md). Press **V** and scroll in for the skyline.
+
+At **Dokken** climb the gangway or select **Ombord paa Linieskibet** for the view along the deck. Circle the basin to **Agterspeilet** and **Den lille Hestegang**. The [naval records](src/dokken/REFERENCE.md) explain the two horses and the weight of an old ship in an idle dock. The identity of a ship here that day is unknown.
+
+Cross **Wilders Bro** for the [private shipyards](src/wilders/REFERENCE.md). Visit **Wilders Plads** to see the hull on the slipway and **Wilders Pakhus** for the cargo hoists. The walk continues to **Grønlandske Handels Plads**.
 
 ### How wide was the street?
 

@@ -1,3 +1,4 @@
+import {excavation} from './dokken/site'
 import {bankShader,tides} from './coast'
 import * as T from 'three'
 import stones from '../assets/stone/setts.webp'
@@ -76,7 +77,7 @@ surface.onBeforeCompile=(shader)=>{
       transformed.y+=groundLevel;
     }
   `)
-  shader.fragmentShader=bankShader+shape+`
+  shader.fragmentShader=bankShader+excavation+shape+`
     uniform sampler2D rocks,rocksN,stones,stonesN;
     vec2 tilt(sampler2D image,vec2 uv,vec2 dx,vec2 dy){
       return textureGrad(image,uv,dx,dy).xy*2.-1.;
@@ -85,7 +86,7 @@ surface.onBeforeCompile=(shader)=>{
     .replace('#include <map_fragment>',`
       vec2 p=ground;
       float bank=canalDepth(p);
-      if(bank>.015)discard;
+      if(bank>.015||dryDock(p))discard;
       vec2 bed=beds(p);
       vec2 dx=dFdx(bed),dy=dFdy(bed);
       // XY normal, diffuse green and height share a single texture.

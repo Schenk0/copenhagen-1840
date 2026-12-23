@@ -1,3 +1,4 @@
+import type {Frame} from '../geometry'
 import * as T from 'three'
 import {bankShader,tides} from '../coast'
 import {traffic} from '../paving'
@@ -87,25 +88,31 @@ function ballast(){
 }
 
 export function spoil(parent:T.Group){
-  const pos=[],uv=[],faces=[],weight=[]
   const patches=[
     [211,333,38,34],[211,307,28,21],[239,304,16,31],[246,236,48,57],[274,194,71,34],
     [296,228,35,46],[180,192,11,38],[318,264,22,17],[379,270,9,38],
     [412,204,41,12],[462,243,9,36],[548,244,12,43],
   ]
-  const columns=223,rows=118
+  spread(parent,'Wilders Plads · oplaget',axis,139,139,223,118,patches)
+}
+
+export function spread(parent:T.Group,name:string,frame:Frame,left:number,base:number,columns:number,rows:number,
+    patches:number[][]){
+  const pos=[],uv=[],faces=[],weight=[]
   for(let i=0;i<rows;i++)for(let j=0;j<columns;j++){
-    const x=139+2*j,n=139+2*i
+    const x=left+2*j,n=base+2*i
     let cover=-1
     for(const [u,v,a,b] of patches){
       let dx=x-u,dn=n-v
-      if(v<245)dn-=dx*.079
-      else dx-=dn*.159
+      if(frame===axis){
+        if(v<245)dn-=dx*.079
+        else dx-=dn*.159
+      }
       cover=Math.max(cover,1.32-1.071*((dx/a)**2+(dn/b)**2))
     }
     const here=pos.length/3,above=here-columns
     const h=.015+.009*Math.sin(.631*x+.287*n)*Math.sin(.113*x-.768*n)
-    pos.push(...axis.pos(x,h,n))
+    pos.push(...frame.pos(x,h,n))
     uv.push(x,n)
     weight.push(cover)
     if(i===0||j===0||Math.max(cover,weight[here-1],weight[above],weight[above-1])<-.49)continue
@@ -118,7 +125,7 @@ export function spoil(parent:T.Group){
   geo.setIndex(faces)
   geo.computeVertexNormals()
   const mesh=new T.Mesh(geo,ballast())
-  mesh.name='Wilders Plads · oplaget'
+  mesh.name=name
   mesh.receiveShadow=true
   parent.add(mesh)
 }

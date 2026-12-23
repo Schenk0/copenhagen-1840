@@ -15,7 +15,7 @@ export type Exterior={
 }
 type Roof={high:number;rise:number;tile:number;dormers?:number[];stacks?:number[];hip?:number}
 type Entry={spring:number;rise:number;colour?:number}
-type WingDesign={front:Exterior;back?:Exterior;end?:Exterior;entry?:Entry;roof:Roof}
+type WingDesign={front:Exterior;back?:Exterior;end?:Exterior;otherEnd?:Exterior;entry?:Entry;roof:Roof}
 
 export function front(work:YardWork,f:Frame,w:number,height:number,p:Exterior,n:number,
   gap?:{x:number;w:number;top:number}){
@@ -104,7 +104,7 @@ export function buildWing(work:YardWork,wing:Wing,design:WingDesign,n:number){
   const blank={...face,closed:true,post:false}
   for(let i=0;i<4;i++){
     const a=wing.p[i],b=wing.p[(i+1)%4],w=dist(a,b)
-    const profile=i===0?face:i===2?back??blank:i===1?end??blank:blank
+    const profile=i===0?face:i===2?back??blank:i===1?end??blank:design.otherEnd??blank
     const opening=i%2===0&&entry?archway(wing,i===2):undefined
     front(work,along(a,b),w,high,profile,n+i*43,
          opening&&entry?{...opening,top:entry.spring+entry.rise}:undefined)
