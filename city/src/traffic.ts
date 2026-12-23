@@ -1,3 +1,4 @@
+import {wildersTracks} from './wilders/site'
 import { exchangeAxis } from './boursePlan'
 import { lanes } from './lanes'
 import * as T from 'three'
@@ -19,7 +20,8 @@ const tracks:P[][]=[
   [[-59,-129],[7,-144],[42,-160],[74,-175],[115,-200]],
   [[47,-157],[58,-124],[70,-90],[78,-61],[60,-35],[26,-26],[-18,-9],[-52,3],[-92,27],[-120,44]],
   [[101,-62],[85,-52],[60,-39],[37,-30],[3,-21],[-50,2]],
-  [[549,-387],[599,-367],[622,-359],[667,-343],[700,-333],[750,-317],[831,-291]]
+  [[549,-387],[599,-367],[622,-359],[667,-343],[700,-333],[750,-317],[831,-291]],
+  ...wildersTracks
 ]
 const span=96
 const groundContacts:{x:number,z:number,angle:number,a:number,b:number,strength:number}[]=[]

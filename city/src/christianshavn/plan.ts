@@ -6,7 +6,7 @@ import {sites} from './site'
 export const christian:District={
   sites,
   visits:[
-    look('Søkvæsthuset',pt(178.26,145.587),pt(158.478,100.237),5.233,
+    look('Søkvæsthuset',pt(210.519,147.516),pt(166.34,100.237),4.486,
       'Across the water stands the former naval hospital. By 1840 the sick had moved to Nyboder. Families, pensioners and prisoners shared the old establishment on the canal.'),
     look('Baadsmandsstræde',pt(104.815,18.066),pt(113.1,70.73),3.985,
       'The long red wing of the naval establishment faces the street. Beyond its garden wall, the sentry at the newly built barracks looks out over the open ground.'),

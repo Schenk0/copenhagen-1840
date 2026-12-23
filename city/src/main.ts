@@ -1,4 +1,5 @@
 import {buildAsiatic} from './asiatisk/build'
+import {buildWilders} from './wilders/build'
 import {buildChristians} from './christians/build'
 import {buildSouthWall} from './christiansvold/build'
 import {loadMonument} from './kongens/monument'
@@ -143,6 +144,7 @@ function start(texture:T.Texture) {
   buildChristianshavn(areas)
   buildAsiatic(areas)
   buildRasphus(areas)
+  buildWilders(areas)
   buildChristians(areas)
   buildKongens(areas)
   buildNikolaj(areas)

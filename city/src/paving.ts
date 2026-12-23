@@ -10,7 +10,7 @@ import { texture } from './surfaces'
 import { roadUse } from './traffic'
 import type {P} from './geometry'
 
-const traffic=roadUse()
+export const traffic=roadUse()
 const surface=new T.MeshStandardMaterial({roughness:.79,polygonOffset:true,polygonOffsetUnits:1.8})
 const shape=`
   uniform sampler2D deep, roadMask, earth;

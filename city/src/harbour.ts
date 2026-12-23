@@ -1,6 +1,7 @@
 import {companyBerths} from './asiatisk/quay'
 import {nearest} from './world'
 import {rasphusBerths} from './rasphus/berths'
+import {wildersBerths} from './wilders/berths'
 import {nyhavnBerths} from './nyhavn/berths'
 import * as T from 'three'
 import {along,dist,type Frame,type P,random,type V} from './geometry'
@@ -164,6 +165,7 @@ function berths(scene:T.Scene){
   nyhavnBerths(tie)
   companyBerths(tie)
   rasphusBerths(tie)
+  wildersBerths(tie)
 
   const stores=along([911.94,-450.56],[963.47,-578.26])
   const tollHouse=along([1016.35,-714.83],[1094.91,-908.68])

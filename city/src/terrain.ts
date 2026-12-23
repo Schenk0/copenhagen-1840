@@ -1,4 +1,5 @@
 import {companyTrees} from './asiatisk/site'
+import {wildersBank} from './wilders/site'
 import {christiansTrees} from './christians/plan'
 import {schoolTrees} from './rasphus/school/site'
 import {banks,poplars} from './christiansvold/grounds'
@@ -49,7 +50,7 @@ export function terrain() {
   })
   const updateShrubs=thicket(g,walks,onBank,[...kitchen.plants,...south.plants])
   for(const p of green){
-    if(p===green[60]||parkPlot(p[0])||botanicalPlot(p[0]))continue
+    if(p===green[60]||parkPlot(p[0])||botanicalPlot(p[0])||wildersBank(p))continue
     for(const lawn of p===margin?lawns:[p])turf.surface(0xe4e1c4,lawn,()=>.012)
   }
   for (const line of ridges) {
@@ -82,7 +83,7 @@ export function terrain() {
   // Clumps of pollarded trees and park avenues
   const treePoints: P[] = []
   for (const p of green) {
-    if(p===green[60])continue
+    if(wildersBank(p)||p===green[60])continue
     const X = p.map((q) => q[0]),
       Z = p.map((q) => q[1])
     const spacing = Math.max(...X) - Math.min(...X) > 630 ? 65 : 20
