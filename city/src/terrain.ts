@@ -1,3 +1,4 @@
+import {frelsersTrees} from './frelsers/plan'
 import {botanicalPlot,botanicalTrees} from './nyhavn/garden/plan'
 import {embankment} from './defence/grass'
 import {bankLevel} from './defence/bank'
@@ -98,7 +99,7 @@ export function terrain() {
     const r=scale*.162
     barrier([[x-r,z],[x,z-r],[x+r,z],[x,z+r]])
   }
-  const trees=createTrees([...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees,...nikolajTrees],planted)
+  const trees=createTrees([...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees,...nikolajTrees,...frelsersTrees],planted)
   g.add(trees.group)
   return {group:g,update(p:P){trees.update(p);updateGrass(p);updateShrubs(p)}}
 }

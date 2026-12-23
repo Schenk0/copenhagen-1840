@@ -62,6 +62,8 @@ Choose **Østervold** to look down through the gates from the [rampart](src/defe
 
 Choose **Rosenborg Slot** for a walk through the gardens. Follow the bending rail, turn down to the copper lions at **Grønne Bro** and cross to **Trappetaarnet**. The royal collection took bookings in advance. The castle doors are closed. **Slotsporten** and **Portbygningen** let you reach the courtyard from Øster Voldgade through both gates. **Kavalergangen** and **Fodgardens Caserne** show the contrast between the avenues and the regiment’s open parade ground. See the [paintings and plans](src/rosenborg/REFERENCE.md).
 
+Choose **Vor Frelsers Kirke** to see the gilded stair from across Christianshavn. Start at **Sankt Annægade** to enter through the gate, or go straight to **Vor Frelsers Kirkegaard** for the [churchyard paths](src/frelsers/REFERENCE.md).
+
 Choose **Botanisk Have** for the [university garden](src/nyhavn/REFERENCE.md#the-university-garden-at-charlottenborg) at Charlottenborg. Stop at the fountain, follow the planted beds to the early glasshouses and find the students’ entrance from Nyhavn. This Wednesday visit assumes special permission.
 
 Choose **Nyhavn** for the view across the canal towards Lille Strandstræde. Walk around the end of the water and look for the open arch at the merchant’s house. The [Nyhavn notes](src/nyhavn/REFERENCE.md) connect the shoemaker, tavern, watchmaker and work yard to the houses in the February census.
