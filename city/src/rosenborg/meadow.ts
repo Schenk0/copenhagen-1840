@@ -85,15 +85,14 @@ export function design():Paths{
   return {texture:map,grass}
 }
 
-export function lawn(parent:T.Group,paths:Paths){
-  const turf=new Batch()
+export function soilMaterial(plan:T.Texture,u:number,n:number,w:number,h:number){
   const soil=new T.MeshStandardMaterial({map:texture(ground,true),normalMap:texture(tufts),roughness:.899,side:T.DoubleSide})
   soil.userData.outdoors=true
   soil.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{
-      walkPlan:{value:paths.texture},verge:{value:texture(clover,true)},
+      walkPlan:{value:plan},field:{value:new T.Vector4(u,n,w,h)},verge:{value:texture(clover,true)},
       peaShingle:{value:texture(gravel,true)},pebbles:{value:texture(sand)}})
-    shader.fragmentShader='uniform sampler2D walkPlan,verge,peaShingle,pebbles;\n'+shader.fragmentShader
+    shader.fragmentShader='uniform sampler2D walkPlan,verge,peaShingle,pebbles; uniform vec4 field;\n'+shader.fragmentShader
       .replace('#include <map_fragment>',`
         vec2 p=vMapUv;
         mat2 angle=mat2(.832,.554,-.554,.832);
@@ -104,7 +103,7 @@ export function lawn(parent:T.Group,paths:Paths){
         float hill=textureLod(peaShingle,p.yx*.038,4.1).g;
         vec2 tint=texture2D(map,f*.127).gr;
         vec2 streak=.166*(tint-.076)*vec2(4.,3.)+.15*(stones.rg-.17);
-        vec2 xy=(p+vec2(112.,258.)+streak)/544.;
+        vec2 xy=(p+field.xy+streak)/field.zw;
         vec3 groundPlan=texture2D(walkPlan,xy).rgb;
         vec3 edge=textureLod(walkPlan,xy,2.38).rgb;
         if(groundPlan.g>.529)discard;
@@ -121,6 +120,16 @@ export function lawn(parent:T.Group,paths:Paths){
         float stain=clamp(.634*groundPlan.b+.264*edge.b,0.,1.);
         lawn=mix(lawn,lawn*vec3(.553,.403,.332),stain);
         lawn*=.411+.34*scatter+.345*hill;
+        // Dry crowns of the bastions, greener gullies and grain left
+        // standing along their edges. Use the same coordinates on slopes.
+        if(field.w>1000.){
+          float crown=.412*sin(.171*p.x-.117*p.y)+.261*cos(.281*p.y)+.283*sin(.453*p.x+.165*p.y);
+          float spur=sin(.923*acres.x+2.7*sin(.142*acres.y))*.173;
+          float dry=smoothstep(-.044,.932,crown+spur+.814*(scatter-.452));
+          float weaving=cos(acres.y*2.311+.699*cos(.76*acres.x)+8.*tint.x);
+          lawn*=mix(vec3(.735,.812,.687),vec3(1.746,1.187,.886),dry)*(.966+.066*weaving);
+          lawn=mix(lawn,stones*vec3(.921,.818,.682),.27*smoothstep(.384,1.071,dry+.663*mottling+.11*weaving));
+        }
         vec3 longGrain=texture2D(peaShingle,angle*p*.21).rgb;
         stones=mix(stones,longGrain,.327+.122*sin(f.x*.21));
         vec3 trail=stones*vec3(1.295,1.113,.929)*(.773+.773*tint.r+.766*hill);
@@ -134,6 +143,12 @@ export function lawn(parent:T.Group,paths:Paths){
         normal=normalize(tbn*vec3(mix(blades*1.82,grit*1.661,path),1.));
       `)
   }
+  return soil
+}
+
+export function lawn(parent:T.Group,paths:Paths){
+  const turf=new Batch()
+  const soil=soilMaterial(paths.texture,112,258,544,544)
   turf.surface(0xffffff,grounds,()=>.017,local)
   const m=turf.mesh(parent,soil,false)
   if(m)m.name='Kongens Have · grus og plæner'

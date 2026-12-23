@@ -1,3 +1,4 @@
+import {buildDefence} from './defence/build'
 import {buildSpirit} from './spirit/build'
 import {collectLions} from './rosenborg/lions'
 import {collectPlants} from './rosenborg/plants'
@@ -122,6 +123,7 @@ function start(texture:T.Texture) {
   buildHolmen(areas)
   buildNyhavn(areas)
   buildRosenborg(areas)
+  const turnMills=buildDefence(areas)
   buildNikolaj(areas)
   buildSpirit(areas)
   buildLatin(areas)
@@ -534,6 +536,7 @@ function start(texture:T.Texture) {
       if(!overhead)audio.play(p,false,v)
     },audio.splash)
     animateNyhavn(clock,pos)
+    turnMills(clock)
     animateBreeze(clock,dt,pos,camera,dog(clock,dt,pos))
     moveGround(pos,overhead||player.root.position.y>3.7,camera.position)
     view.adapt(dt)

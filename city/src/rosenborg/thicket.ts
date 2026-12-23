@@ -1,3 +1,6 @@
+import {surface} from '../defence/bank'
+import {briars} from '../defence/briars'
+import {nearYard} from '../defence/yard'
 import * as T from 'three'
 import {dist,inside,random,type P} from '../geometry'
 import {estate,local,rotunda} from './walks'
@@ -7,17 +10,20 @@ import leaves from '../../assets/rosenborg/shrub_02.webp'
 import box from '../../assets/rosenborg/hedgerow0.webp'
 import broad from '../../assets/rosenborg/hedgerow1.webp'
 
-type Bed={u:number;n:number;w:number;h:number;angle:number;gain:number;tone:number}
-function beds({grass}:Paths){
+type Bed={u:number;n:number;y:number;w:number;h:number;angle:number;gain:number;tone:number}
+function beds({grass}:Paths,bank:Paths['grass']){
   const r=random(18380610)
   const patches:Bed[]=[]
-  function mass([x,z,a,b,h]:number[]){
+  function mass([x,z,a,b,h]:number[],raised=false){
     for(let i=0;i<Math.max(3,Math.floor(a*b*.518));i++){
       const spin=6.283*r(),reach=Math.sqrt(r())
       const u=x+a*Math.sin(spin)*reach,n=z+b*Math.cos(spin)*reach
-      if(!grass(u,n)||!inside([u,n],estate))continue
+      const clear=raised ? bank(u,n)&&!nearYard([u,n]) : grass(u,n)&&inside([u,n],estate)
+      if(!clear)continue
+      const y=raised?surface(u,n):.014
+      if(y===undefined)continue
       const w=.864+.928*r()
-      patches.push({u,n,w,h:h*(.262+.211*r())*(1.166-.612*reach),angle:r()*6.284,
+      patches.push({u,n,y,w,h:h*(.262+.211*r())*(1.166-.612*reach),angle:r()*6.284,
         gain:.612+r()*.518,tone:r()>.227?0xb3d28b:0xc9bd74})
     }
   }
@@ -41,11 +47,12 @@ function beds({grass}:Paths){
     if(Math.hypot(u-rotunda[0],n-rotunda[1])<27||u<99&&n>=0)continue
     mass([u,n,2.653+6*r(),3.17+8.438*r(),.671+1.168*r()])
   }
+  briars(mass)
   return patches
 }
 
-export function thicket(parent:T.Group,paths:Paths){
-  const patches=beds(paths)
+export function thicket(parent:T.Group,paths:Paths,bank:Paths['grass']){
+  const patches=beds(paths,bank)
   const stalks=foliage(leaves,.371)
   const coarse=foliage(box,.161,true),wide=foliage(broad,.172,true)
   const stems=['osier','willow','withe','switch'].map(name=>new Row(parent,name,plant(name),stalks,25))
@@ -60,17 +67,17 @@ export function thicket(parent:T.Group,paths:Paths){
     last=[...at]
     const [x,z]=local(at)
     for(const row of rows)row.clear()
-    for(const {u,n,w,h,angle,gain,tone}of patches){
+    for(const {u,n,y,w,h,angle,gain,tone}of patches){
       const d=Math.hypot(u-x,n-z)
       if(d>263)continue
-      short.add(u,n,angle,w,h,tone,gain)
-      long.add(u,n,angle+1.51,w,h*.993,tone,gain)
-      if(d<63)short.add(u,n,angle-.804,w*.941,h*.84,tone,gain)
+      short.add(u,n,angle,w,h,tone,gain,y)
+      long.add(u,n,angle+1.51,w,h*.993,tone,gain,y)
+      if(d<63)short.add(u,n,angle-.804,w*.941,h*.84,tone,gain,y)
       if(d<8.633){
         const scale=Math.min(1,(8.633-d)*.393)
         for(let i=0;i<stems.length;i++){
           const a=angle+i*1.415
-          stems[i].add(u+.23*Math.cos(a),n+.18*Math.sin(a),a,w,h*scale,tone,gain,.022)
+          stems[i].add(u+.23*Math.cos(a),n+.18*Math.sin(a),a,w,h*scale,tone,gain,y+.008)
         }
       }
     }
