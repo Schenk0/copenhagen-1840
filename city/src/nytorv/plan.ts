@@ -2,6 +2,7 @@ import type {District,Flight,Site} from '../district'
 import {along,clamp,dist,type P} from '../geometry'
 import {arches,axis,bars,box,columns,corner,doorway,enclosure,face,hall,local,magistrate,prisonFront,pt,route,
   shaftZ,sideDoor,span,stage,step,top,visit,yard} from './site'
+import {caritas,wellX,wellN} from './well'
 
 function stairs(p:P){
   const [x,n]=local(p),d=Math.abs(x)
@@ -77,6 +78,7 @@ const prison=[
 const centre=pt(0,-12.518),cell=pt(46.549,-20.88)
 const name='Raad- og Domhuset'
 const sites:Site[]=[
+  caritas,
   {name,x:centre[0],z:centre[1],omit:['Vester:1'],footprints:walls},
   {name:'Civilt Arresthuus',x:cell[0],z:cell[1],omit:['Vester:114'],footprints:prison},
 ]
@@ -89,8 +91,12 @@ export const nytorv:District={
       'Daylight enters this hall through six windows on the inner courts. Behind the doors lay the municipal offices, the police chambers and the courts of justice.'),
     visit('Slutterigade',[29.921,-48.613],[40.451,-31.234],-.089,
       'The bridges take prisoners between the jail and the courts above the street. Martinus Rørbye painted the view from this arch in 1831.'),
+    visit('Caritasbrønden',[-86.792,12.549],[wellX,wellN],-.075,
+      'Water from Emdrup feeds ten dragon mouths. Iron railings and a second ring of stone posts with hanging chains keep the bustle of the market away from the pool.'),
   ],
   passages:[
+    route([-91.7,13.43],[-93,20.56],[-100.85,23],[-107.95,21.21],[-109.97,13.93],
+      [-107.86,6.53],[-100.85,4.91],[-93.712,6.158],[-91.7,13.43]),
     route([0,24],[0,2.51],[0,-4.229],[0,-9.173],[0,-15.217],[0,-23.178]),
     route([-3.818,-8.367],[-3.896,-14.399],[-3.987,-18.111],[-3.663,-22.944],[.043,-23.364],
       [3.927,-23.048],[3.926,-14.527],[3.808,-8.431]),

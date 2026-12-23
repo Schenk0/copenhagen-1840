@@ -66,6 +66,8 @@ Choose **Rosenborg Slot** for a walk through the gardens. Follow the bending rai
 
 Choose **Vor Frelsers Kirke** to see the gilded stair from across Christianshavn. Start at **Sankt Annægade** to enter through the gate, or go straight to **Vor Frelsers Kirkegaard** for the [churchyard paths](src/frelsers/REFERENCE.md).
 
+Choose **Charlottenborg** for the [Academy](src/nyhavn/REFERENCE.md#the-royal-danish-academy-at-charlottenborg). Walk under the arch to **Maleren i baggården**, where a student is at work in oils. Across town, **Caritasbrønden** takes you to the [old fountain](src/nytorv/REFERENCE.md#caritasbrønden) on Gammel Torv.
+
 Choose **Botanisk Have** for the [university garden](src/nyhavn/REFERENCE.md#the-university-garden-at-charlottenborg) at Charlottenborg. Stop at the fountain, follow the planted beds to the early glasshouses and find the students’ entrance from Nyhavn. This Wednesday visit assumes special permission.
 
 Choose **Nyhavn** for the view across the canal towards Lille Strandstræde. Walk around the end of the water and look for the open arch at the merchant’s house. The [Nyhavn notes](src/nyhavn/REFERENCE.md) connect the shoemaker, tavern, watchmaker and work yard to the houses in the February census.

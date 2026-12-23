@@ -12,6 +12,7 @@ import {quayside} from './quayside'
 import {kirketerp} from './kirketerp'
 import {oldTown} from './head'
 import {gardenRow} from './quiet'
+import {palace} from './academy/palace'
 import {walks} from './garden/paths'
 import {border} from './garden/border'
 import {collections} from './garden/arboretum'
@@ -89,6 +90,7 @@ export function buildNyhavn(parent:Group){
     fountain(work)
     summer(work)
   },-86)
+  district('Charlottenborg',-7,[],palace,-70)
   quayRounds()
   students()
 }
