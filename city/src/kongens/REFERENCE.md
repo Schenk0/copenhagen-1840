@@ -1,0 +1,24 @@
+# Kongens Nytorv, 10 June 1840
+
+## Hesten
+
+Sterm places the statue on the sightline from Charlottenborg’s balcony. Compare his [1840 Øster plan](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70678/da/) with the [1841 Kjøbmager plan](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70347/da/). The latter shows approximately forty dots around a circle with a radius near 32 metres. The equestrian group faces towards the old theatre side of the square. Its bearing, the gate openings and the extent of the paving work on this day are estimates.
+
+The [two elevations of the monument](https://samlinger.natmus.dk/dmr/asset/174164) in Nationalmuseet give the proportions of the pedestal and its projecting seats, the line of ironwork and the two levels of stone kerbs. The museum dates the sheet only to 1688–1900. It is a design reference and may include proposals. [Local copy, Nationalmuseet DMR 174164](../../assets/kongens/174164.jpg), marked [Public Domain](https://creativecommons.org/share-your-work/public-domain/) by the museum. See also [Frederik Riise’s photograph](https://commons.wikimedia.org/wiki/File:Christian_V_by_Frederik_Riise.jpg) for the pose of the rider and [the lead horse from the side](https://commons.wikimedia.org/wiki/File:Christian_V_statue_(original).JPG). These later photographs served only as visual references.
+
+[The Lapidarium](https://pure.kb.dk/ws/portalfiles/portal/9665557/C4s_Bryghus_Lapidarium_DK.pdf#page=17) describes the gilded lead, the loss of the gold and the gradual collapse of the group before it was recast in bronze in the twentieth century. The rendering estimates a weathered grey metal with a little warmth left on the surface. The crossed legs and stance take their cue from the lead group. How far the lead had sagged by 1840 is uncertain.
+
+[The four figures](https://www.hovedstadshistorie.dk/kongens-nytorv/kongens-nytorv/) include Minerva with a spear and Hercules with a club facing the Academy, and a queen with an urn and Alexander with the Gordian knot facing the opposite side. The reconstruction adapts costume and drapery, particularly on the fallen figure of Envy beneath the horse. Faces are studies of forms in shadow. They use the [same CC0 base](../../assets/cast/README.md) as the Børsen figures.
+
+The [mounted group](../../assets/kongens/hesten.glb) was modelled for the walk. Its [Blender script](../../scripts/art/kongens/hesten.py) bends the working horse from [anatomy.py](../../scripts/art/anatomy.py) into a collected trot in diagonal support, then adds a rider, Envy and the four seated [figures](../../scripts/art/kongens/sculpture.py). To rebuild from `city`, prepare the same MakeHuman cache as for the walking figures. With Blender and gltfpack on PATH run
+
+```sh
+python scripts/art/anatomy.py /tmp/horse.npz
+PORTRAITS=/tmp/mh blender -b --python-exit-code 1 -P scripts/art/kongens/hesten.py -- /tmp/horse.npz /tmp/kongens.glb
+```
+
+## Crossing the square
+
+In [*København i Kristian den Ottendes og Frederik den Syvendes Tid*, pp. 172–73](https://www.kb.dk/e-mat/dod/130018785952-bw.pdf#page=183), Villads Christensen describes two stone walks towards Bredgade through the enclosure. The paths disappeared when trees were planted in 1855–56. The exact width and alignment are conjectural. N. Koch’s [winter view of 1845](https://www.hcandersen-homepage.dk/wp-content/uploads/2012/04/hca_vingaardstraede.pdf#page=14) shows the lower rail surrounding the grille. [An 1853 print at SMK](https://open.smk.dk/artwork/image/KKSgb5624) gives an impression of the scale of that expanse, the scattered groups of people and the routes taken by carts and horses. Routes in the simulation are staged.
+
+The square had a long reputation for muddy cobbles and unfinished repairs. Christensen records the nickname **Schæfferhøj** for the piles of paving stones. The joke was at the expense of the mayor responsible for the work. [Steffen Linvald, *By og Trafik gennem 700 Aar*, p. 63](https://slaegtsbibliotek.dk/2024/932553.pdf#page=64) also dates completion of the paving to 1840–41. The paver’s wooden rammer follows the description in [H. C. Andersen, *To Jomfruer*, 1853](https://tekstnet.dk/books/andersen-hc_to-jomfruer/singlepage/). The workers, their timetable and the locations and size of the piles are imagined.

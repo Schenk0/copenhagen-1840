@@ -1,3 +1,5 @@
+import {loadMonument} from './kongens/monument'
+import {buildKongens} from './kongens/build'
 import {buildRasphus} from './rasphus/build'
 import {buildChristianshavn} from './christianshavn/build'
 import {loadCasts} from './nyhavn/academy/casts'
@@ -136,6 +138,7 @@ function start(texture:T.Texture) {
   buildGates(areas)
   buildChristianshavn(areas)
   buildRasphus(areas)
+  buildKongens(areas)
   buildNikolaj(areas)
   buildSpirit(areas)
   buildLatin(areas)
@@ -596,7 +599,7 @@ function start(texture:T.Texture) {
 
 const movableType=Promise.all([new FontFace('Maguntia',fraktur),new FontFace('Muellerhoff',script)]
   .map(font=>font.load().then(face=>document.fonts.add(face)).catch(()=>undefined)))
-Promise.all([morningSky,movableType.then(loadStock),makeCostumes(),makeHorses(),makeHound(),buildBoats(),buildGarden(),collectPlants(),collectBorder(),collectLions(),loadCasts()]).then(([sky])=>start(sky)).catch((e) => {
+Promise.all([morningSky,movableType.then(loadStock),makeCostumes(),makeHorses(),makeHound(),buildBoats(),buildGarden(),collectPlants(),collectBorder(),collectLions(),loadCasts(),loadMonument()]).then(([sky])=>start(sky)).catch((e) => {
   loading.textContent =
     'The 3D view could not start. Open this file in a browser with WebGL 2 and hardware acceleration enabled.'
   throw e

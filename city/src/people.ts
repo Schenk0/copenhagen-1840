@@ -8,6 +8,7 @@ import {brewWork,driveTeam,carryTimber,sentryPose} from './handwork'
 import {flight} from './steps'
 import {accounts} from './ledger'
 import {painting} from './nyhavn/academy/painter'
+import {pavingStones} from './kongens/rammer'
 import {draughtsman} from './nyhavn/academy/pencil'
 import {dressed} from './costume'
 
@@ -16,7 +17,7 @@ const tau=2*PI
 const thigh=hypot(.429,.035),shin=hypot(.415,.036)
 const upperRest=atan2(-.035,.429),lowerRest=atan2(.036,.415)
 
-export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'paint'|'draw'|'pump'|'sell'|'flowers'|'net'|'browse'|'stoop'|'greet'
+export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'paint'|'draw'|'ram'|'pump'|'sell'|'flowers'|'net'|'browse'|'stoop'|'greet'
 
 export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const player=id===0
@@ -33,7 +34,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const sitting=sketch||activity==='net'||activity==='sell'||activity==='flowers'
   const trade=activity==='browse'||activity==='stoop'
   const easel=activity==='paint'
-  const matched=easel||boy||trade||player||sitting||watch||activity==='brew'||seated||activity==='write'||activity==='pump'
+  const matched=activity==='ram'||easel||boy||trade||player||sitting||watch||activity==='brew'||seated||activity==='write'||activity==='pump'
   const scale=boy?(atCart?.756:.697+.112*rand()):matched?1:(.937+(rand()-.5)*.084+(dress?-.018:.026))
   const {actor,pose,detail,face}=dressed(id,player||atCart||watch||seed%3===0?0:1+seed%5)
   root.add(actor)
@@ -41,6 +42,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const selling=sitting&&!casting&&!sketch?sell(root,pose,activity==='flowers',seed):null
   const pump=activity==='pump'?fetchWater(root,pose):null
   const work=easel?painting(root,pose):sketch?draughtsman(root,pose):
+    activity==='ram'?pavingStones(root,pose):
     activity==='write'?accounts(root,pose):watch?sentryPose(pose):
     activity==='brew'?brewWork(root,pose):activity==='haul'?carryTimber(root,pose):null
   root.scale.set(scale*(matched?1:.95+rand()*.138),scale,scale)

@@ -1,3 +1,4 @@
+import {promenade,escort} from './kongens/traffic'
 import * as T from 'three'
 import {clamp,type P} from './geometry'
 import {dressed} from './costume'
@@ -138,13 +139,13 @@ function mount(id:Rider){
 
 // Independent tracks keep the horses clear of one another, even when a
 // walker interrupts a lesson. The inner horse changes rein across the yard.
-function track(id:Rider){
+function track(id:Rider,route?:P[]){
   const course:P[]=id===20?
     [[2,243],[21,242],[32,232],[34,212],[34,181],[31,166],[21,156],[0,155],[-21,156],[-29,168],[-34,187],[-34,216],[-32,231],[-21,242]]:
     id===21?[[0,235],[-13,232],[-23,223],[-26,204],[-24,180],[-15,167],[4,164],[19,172],[26,189],[26,210],[18,229]]:
     [[-11,219],[0,221],[11,218],[15,210],[8,202],[-9,194],[-14,185],[-8,177],[5,176],[14,182],[14,192],[2,199],[-12,206],[-15,213]]
-  const path=new T.CatmullRomCurve3(course.map(([u,d])=>{
-    const [x,z]=pt(u,d)
+  const path=new T.CatmullRomCurve3((route??course).map(([u,d])=>{
+    const [x,z]=route?[u,d]:pt(u,d)
     return new T.Vector3(x,0,z)
   }),true)
   path.arcLengthDivisions=1024
@@ -228,7 +229,7 @@ function sand(scene:T.Scene,{root,feet}:ReturnType<typeof mount>){
 }
 
 export function riders(scene:T.Scene){
-  const school=[track(20),track(21),track(22)]
+  const school=[track(20),track(21),track(22),track(21,promenade),track(22,escort)]
   for(const {rider} of school)scene.add(rider.root)
   const kick=sand(scene,school[0].rider)
   return function update(time:number,dt:number,p:P,obstacles:Obstacle[],close:Obstacle[],
