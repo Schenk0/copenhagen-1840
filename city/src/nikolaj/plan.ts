@@ -2,6 +2,7 @@ import type {District, Visit} from '../district'
 import {dist,type P} from '../geometry'
 import {axis,centre,end,flank,gate,half,inset,inner,oldTrees,path,piers,porch,pt,rect,roof,through,turret,watch,wing} from './site'
 import {booths} from './booths'
+import {crossroads} from './corners'
 import {yardLevel} from './groundPlan'
 import {depots} from './stockyard'
 import {baseStair,blocked,flight,level,limit} from './stair'
@@ -41,17 +42,18 @@ export const nikolaj: District={
       ...booths.flatMap(o=>o.braces),
       ...depots,
     ]},
+    crossroads,
   ],
   visits:[
     visit('St. Nicolai Vagttaarn',pt(71.17,-14.127),pt(3.737,-.11),21.195,
       'After the fire of 1795 the congregation lost its church. Four watchmen took turns looking for smoke from the open arches high above the clock. Walk through the pointed arch to reach the tower.'),
-    visit('Viingaardstræde',pt(122.61,-41.8),pt(1.8,.2),9.3,
-      'The painter H. G. F. Holm looked down this street towards the fire watch. Beyond the wooden booths lay open pitches where dealers traded old clothes and ironware.'),
+    visit('Viingaardstræde',pt(121.689,-41.823),pt(1.8,-15.872),20.13,
+      'H. G. F. Holm painted this view towards the fire watch. Look for the coloured rosette outside glazier Köhler’s house and the great bunch of grapes above the wine cellar opposite.'),
     visit('Slagterboderne',pt(53.161,-37.32),pt(45.21,-33),1.753,
       'The old churchyard held 82 booths and pitches in 1840. Butchers hung meat in the open under the lifted shutters. Try the footpath between the two rows. The arrangement of individual stands is an estimate.'),
     visit('Hvælvingen',pt(-10.744,-15.88),pt(-6.48,1.82),4.63,
       'Look for the low passage through the nearest buttress. It gave pedestrians a way past the tower when this street was even narrower. Its twin on the other side still had a solid foot in 1840.'),
-    visit('Taarnvagten',pt(-2.412,-4.271),pt(36,-86),17,
+    visit('Taarnvagten',pt(2.669,-4.59),pt(32.74,-86),17.886,
       'The city listed four beds, two benches and a table for the watchmen. By day they signalled a fire with flags. The way up is open for this walk. Its stairs and fittings are reconstructed.',watch),
     visit('Over St. Nicolai',pt(-5.178,-3.976),pt(-65,-41),32.14,
       'Here the tower ended in battlements. The copper spire had fallen in 1795. Rainwater from this roof fed two cisterns in the fire watch.',roof),
@@ -64,6 +66,8 @@ export const nikolaj: District={
     path([-10.744,-15.88],[-7.43,-8.4],[-7.28,-2.367],[-7.714,-.1]),
     path([-11.873,-3.18],[-13.179,4.4],[-12.617,13.57]),
     path([18.5,-4.48],[18.08,.917],[20.41,6.1]),
+    path([121.689,-41.823],[117.283,-40.631],[111.266,-39.62],[106.482,-37.679],[98.688,-36.513],[92.962,-35.278]),
+    path([106.84,-52.14],[106.818,-46.643],[106.809,-37.77],[107.468,-30.615],[108.535,-22.165],[107.48,-14.022]),
   ],
   level:(p,h)=>level(p,h)??yardLevel(p),limit,blocked,flight,
 }

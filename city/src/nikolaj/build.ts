@@ -15,6 +15,7 @@ import {earth} from './earth'
 import {store} from './keeper'
 import {yard} from './yard'
 import {visitors} from './visitors'
+import {houses} from './elevations'
 
 export function buildWatchTower(parent:Group){
   const w=new Tower()
@@ -45,5 +46,6 @@ export function buildNikolaj(parent:Group){
   store(parent)
   yard(parent)
   visitors()
+  houses(parent)
   resident(pt(5.245,-2.262),Math.atan2(axis.dx,axis.dz)-.223,23,'watch',watch+.145)
 }

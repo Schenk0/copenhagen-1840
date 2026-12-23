@@ -40,6 +40,8 @@ For **Christiansborg Slot**, walk between the sentries and turn inside the vault
 
 From **Marmorbroen**, follow either marble footway to **Pavillonerne**. Look up under the dome and walk out into the riding ground. Watch the riders cross the sand at **Christiansborg Ridebane** or walk around the bends under **Buegangene**. Enter **Det Kongelige Ridehus** through the centre of one arcade and **Marmorstalden** through the opposite one. See the [reconstruction of the bridge and riding ground](src/ridebane/REFERENCE.md).
 
+Begin in **Viingaardstræde** to see St. Nicolai framed by the glazier’s rosette and the wine merchant’s grapes.
+
 Choose **St. Nicolai Vagttaarn** to cross the old churchyard and enter the fire watch through the pointed arch. The stair turns back on itself. Walk onto the eastern terrace, go higher to the narrow balcony and climb through **Taarnvagten** to the battlements. The [watch and market notes](src/nikolaj/REFERENCE.md) explain the lost spire, the water tanks and the butchers’ booths.
 
 Try **Rundetaarn** from **M**, enter under the crown, then turn left and follow the ramp. The [upper tower](src/trinity/REFERENCE.md) opens early in the game. In 1840 it admitted visitors at noon on Wednesdays and Saturdays. **Sneglegangen** starts midway up. Choose **Rundetaarn · Observatoriet** to go straight to the roof.

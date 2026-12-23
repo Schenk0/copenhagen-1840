@@ -3,7 +3,7 @@ import {resident} from '../crowd'
 import type {P} from '../geometry'
 import {path,pt} from './site'
 
-function face(p:P,at:P,costume:number,action:'talk'|'watch'|'tend'|'stoop'|'wait'='talk'){
+function face(p:P,at:P,costume:number,action:'talk'|'watch'|'tend'|'stoop'|'wait'|'browse'='talk'){
   const a=pt(...p),q=pt(...at)
   resident(a,Math.atan2(q[0]-a[0],q[1]-a[1]),costume,action)
 }
@@ -11,7 +11,7 @@ function face(p:P,at:P,costume:number,action:'talk'|'watch'|'tend'|'stoop'|'wait
 export function visitors(){
   // Holm shows two women together in the shade, a man looking in at
   // a shop and the low frontages of the dealers behind them.
-  face([104.252,-38.717],[103.43,-39.27],5,'watch')
+  face([101.785,-38.098],[101.72,-38.701],2,'browse')
   promenade(path(
     [109.265,-37.824],[114.533,-38.578],[121.644,-38.812],[123.768,-40.001],
     [123.016,-41.362],[119.02,-41.213],[112.71,-40.741],[109.057,-39.73],
@@ -19,8 +19,8 @@ export function visitors(){
     [59.137,-35.739],[57.923,-32.735],[58.743,-29.637],[60.943,-29.927],
     [61.97,-32.545],[68.852,-34.447],[87.441,-33.822],[96.345,-33.551],[103.381,-34.964]
   ),115,[
-    {at:1.04,clothes:[6,10],pause:[114.97,4.62]},
-    {at:28.7,clothes:[4]},
+    {at:140.96,clothes:[7,10],pause:[114.97,4.62]},
+    {at:37.14,clothes:[4]},
     {at:44.43,clothes:[2]},
     {at:78.64,clothes:[7,19],pause:[47.783,5.73]},
     {at:101.91,clothes:[3]},
