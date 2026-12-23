@@ -284,17 +284,19 @@ function start(texture:T.Texture) {
     el('bird').innerHTML = active ? '<b>B</b> Street' : '<b>B</b> Above'
     fog.near = active ? 142 : 32
   }
+  const levelPitch=()=>firstPerson?.012:defaultPitch
   function toggleView() {
     bird(false)
+    const atRest = pitch === levelPitch()
     firstPerson = !firstPerson
-    pitch = firstPerson ? 0.012 : defaultPitch
+    if (atRest) pitch = levelPitch()
     el('view').innerHTML = firstPerson ? '<b>V</b> Third person' : '<b>V</b> Eye level'
   }
   function go(p: P, a: number, tilt?:number, height=0) {
     bird(false)
     pos = [...p]
     yaw = a
-    pitch = tilt ?? (firstPerson ? 0.012 : defaultPitch)
+    pitch = tilt ?? levelPitch()
     player.root.position.y = footing(p,height)
     range = arm = defaultRange
     vx = vz = 0
@@ -376,7 +378,7 @@ function start(texture:T.Texture) {
     yaw += (e.clientX - drag.x) * scale
     const dy = (e.clientY - drag.y) * scale
     if (overhead) tilt = clamp(tilt + dy, 0.56, 1.51)
-    else pitch = clamp(pitch + dy, firstPerson ? -1.35 : -0.37, 1.25)
+    else pitch = clamp(pitch + dy, -1.35, 1.25)
     drag.x = e.clientX
     drag.y = e.clientY
     pan = 2.2
@@ -470,22 +472,25 @@ function start(texture:T.Texture) {
       camera.position.set(pos[0], ground + 1.62 + gait.bob, pos[1])
       camera.lookAt(pos[0] - dx, camera.position.y - Math.tan(pitch), pos[1] - dz)
     } else {
-      const back = range * Math.cos(pitch)
+      // Keep pitching up after the boom reaches street level. A tall
+      // facade stays in view when changing from shoulder to eye height.
+      const back = range * Math.cos(Math.max(-.57,pitch))
       const shoulder = Math.min(.806,back*.186)
       const length = Math.hypot(back, shoulder)
       const ax = (dx * back + dz * shoulder) / length
       const az = (dz * back - dx * shoulder) / length
-      const slope=range*Math.sin(pitch)/length
+      const slope=Math.max(-.62,range*Math.sin(pitch))/length
       arm = Math.min(horses.arm(pos,ax,az,boom(pos, ax, az, length,slope,ground),slope), arm + dt * 9)
       if (arm <= 1.18) player.actor.layers.disable(0)
       const eye = ground + 1.298
       camera.position.set(
         pos[0] + ax * arm,
-        Math.max(ground + 0.35, eye + (range * Math.sin(pitch) * arm) / length),
+        eye + slope*arm,
         pos[1] + az * arm
       )
       const shift = (shoulder * arm) / length
-      camera.lookAt(pos[0] + dz * shift, eye, pos[1] - dx * shift)
+      const aim = camera.position.y - Math.tan(pitch)*back*arm/length
+      camera.lookAt(pos[0] + dz * shift, aim, pos[1] - dx * shift)
     }
     crowd.update(clock,dt,pos,(p,v)=>{
       if(!overhead)audio.play(p,false,v)

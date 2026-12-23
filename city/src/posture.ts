@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {clamp} from './geometry'
+import {clamp,type P} from './geometry'
 import type {armature} from './costume'
 import {reaching} from './handwork'
 
@@ -86,4 +86,58 @@ export function survey(t:number){
   const near=smooth(a,.85,1.31)*(1-smooth(a,2.38,3.04))
   const far=smooth(a,5.19,5.87)*(1-smooth(a,7.77,8.35))
   return .28*near-.54*far
+}
+
+/** After Klæstrup's street scene. The boy puts one foot forward and
+ * offers a hand only when the dog has actually come up to him. */
+export function greeting(pose:Rig,root:T.Group){
+  const reach=reaching(pose),plant=footingPose(pose)
+  const {pelvis,spine,chest,head,sides}=pose
+  const palm=new T.Vector3(),wrist=new T.Euler(),dip=new T.Quaternion()
+  let bend=0,attention=0,turn=0,step=0
+  return (time:number,dt:number,hound:P|undefined)=>{
+    const dx=hound?hound[0]-root.position.x:30
+    const dz=hound?hound[1]-root.position.z:30
+    const distance=Math.hypot(dx,dz)
+    const angle=Math.atan2(dx,dz)-root.rotation.y
+    const yaw=Math.atan2(sin(angle),cos(angle))
+    const see=(1-smooth(abs(yaw),1.25,1.97))*(1-smooth(distance,1.88,3.98))
+    attention+=(see-attention)*(1-Math.exp(-dt*5.96))
+    turn+=(clamp(yaw,-1.27,1.27)*see-turn)*(1-Math.exp(-dt*6.26))
+    const close=(1-smooth(distance,1.056,1.846))*see
+    bend+=(close-bend)*(1-Math.exp(-dt*(close>bend?6.31:3.47)))
+    const stepTo=smooth(attention,.512,.98)
+    step+=clamp(stepTo-step,-2.62*dt,3.167*dt)
+    const advance=smooth(step,0,1)
+    const idle=1-bend,look=survey(time)*idle
+    const shift=.033*sin(time*1.65)*idle
+    const pat=.5+.5*sin(time*4.86+.59*sin(time*1.13))
+    const push=Math.sin(step*Math.PI)
+    pelvis.bone.position.set(.033+shift-.094*bend+.043*push,.909-.077*bend+.006*sin(time*2.15)-.009*advance,
+      .014+.042*advance+.062*bend)
+    pelvis.bone.rotation.set(0,.148+.088*advance,.051*idle-.054*bend)
+    spine.bone.rotation.set(.066+.467*bend,.154*turn-.175*idle,-shift+.043*bend)
+    chest.bone.rotation.set(.021+.146*bend,.244*turn+.121*bend,.054*bend)
+    head.bone.rotation.set(-.021+.392*attention-.378*bend+.026*sin(time*2.041),
+      look-.262*bend+.69*turn,.054*bend+.039*sin(time*1.02))
+    for(const [i,{s,shoulder,elbow,hand}] of sides.entries()){
+      const front=s<0
+      plant(i,s*.128,.093+(front?.066*push:0),front?.079+.292*advance:-.175,
+        front?.079*push:0,front?-.127:.329,1)
+      if(s>0){
+        shoulder.bone.rotation.set(.06+.041*bend,.054,.142+.039*bend)
+        elbow.bone.rotation.set(-.322-.181*bend-.097*sin(time*1.57),0,-.09)
+        hand.bone.rotation.set(.083,.138,-.186)
+      }
+    }
+    const hand=sides[0]
+    const height=.955+.08*pat+.008*sin(time*2.1)
+    palm.set(-.256*idle+(.58*sin(turn)-.032)*bend,
+      .767*idle+height*bend,
+      (.218+.04*sin(time*1.771))*idle+(.764*cos(turn)+.019*pat)*bend)
+    wrist.set(-.471-1.052*bend,.091*idle,-.28-1.283*bend,'ZXY')
+    reach(0,palm,dip.setFromEuler(wrist))
+    hand.knuckle.bone.rotation.z=.194+.247*idle
+    hand.tips.bone.rotation.z=.255+.212*idle
+  }
 }

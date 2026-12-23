@@ -62,7 +62,7 @@ The view towards Løvstræde follows the [photograph attributed to Peter Faber](
 
 [Kraks Vejviser for 1840](https://user-9y8ca5x.cld.bz/Kraks-Vejviser-1840/601/) places the bookshop at Ulfeldts Plads 118, now [Gråbrødre Torv 4](https://www.indenforvoldene.dk/graabroedre-torv-4-4a). Plot 119 beside it includes a five-bay return and dormers. The [house histories around the square](https://www.indenforvoldene.dk/graabroedre-torv) and the [heritage survey for No. 3](https://www.kulturarv.dk/fbb/downloaddokument.htm?dokument=124922106) inform the widths, storey counts and gables in [ulfeldt.ts](src/ulfeldt.ts). Colours, door positions, roof construction and many of the heights are estimates.
 
-Klæstrup shows a dog among the shoppers. The hound in the market is an original model using the proportions of the [Old Danish Pointer](https://www.fci.be/Nomenclature/Education/281g07-PRE-en.pdf). Its markings, breed and behaviour are an interpretation.
+Klæstrup shows a dog among the shoppers. The hound in the market is an original model using the proportions of the [Old Danish Pointer](https://www.fci.be/Nomenclature/Education/281g07-PRE-en.pdf). Its markings, breed and meeting with a boy beside the cart are interpretations.
 
 ### Løvstræde and the view across Købmagergade
 

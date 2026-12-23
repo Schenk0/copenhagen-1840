@@ -26,6 +26,7 @@ portraits = [
     (4,.385,{'head-round':.35,'eye-corner1-down':.293,'cheek-volume-incr':.53,'nose-curve-convex':.41},'5b3a23',0,0),
     (5,.325,{'head-rectangular':.26,'nose-point-up':.38,'mouth-upperlip-volume-incr':.24,'chin-height-incr':.54},'493225',0,0),
     (6,.721,{'cheek-volume-incr':.63,'eye-bag-incr':.52,'nose-scale-horiz-incr':.61,'mouth-angles-up':.21},'837564',1,0),
+    (0,0,{'head-round':.35,'nose-scale-vert-decr':.2,'mouth-angles-up':.42,'cheek-volume-incr':.26},'80522f',0,0),
 ]
 complexions=['d8a384','c69373','d8a888','855640','e6b69b','d7a88a','bc9279','dbaf96']
 
@@ -67,7 +68,7 @@ class Sitter:
     def __init__(self,cache,pattern,which):
         slot,age,adjust,hair,iris,sideburn=portraits[which]
         self.cache=cache
-        self.kerchief=which>=15
+        self.kerchief=15<=which<=18
         self.slot=slot
         self.iris=iris
         self.which=which
@@ -80,7 +81,8 @@ class Sitter:
         self.obj=points=base.copy()
         region="african" if slot==3 else "caucasian"
         stem=region+'-'+self.gender+'-'
-        for shape,amount in {stem+'young':1-age,stem+'old':age,**adjust}.items():
+        stages={stem+'child':1} if which==19 else {stem+'young':1-age,stem+'old':age}
+        for shape,amount in {**stages,**adjust}.items():
             if not amount:continue
             for key in [s+shape for s in (['l-','r-'] if shape.startswith(('cheek-','eye-')) else [''])]:
                 values=target(cache/(key+'.target'))

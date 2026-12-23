@@ -2,10 +2,10 @@
 from sewing import *
 
 
-def boots(p,woman=False,high=False):
+def boots(p,woman=False,high=False,stockings=False):
     for s in sides:
         x=s*.1
-        size=.91 if woman else 1.
+        size=.91 if woman else .969 if stockings else 1.
         sole='34251d'
         edge='4a3322'
         leather='382922' if high else '251e1a'
@@ -57,6 +57,9 @@ def boots(p,woman=False,high=False):
                 h=.073+j*.008
                 z=.085-.0114*j
                 p.tube([(x-a,h-.002,z-.005),(x,h+.003,z+.001),(x+a,h-.002,z-.005)],.00146,'44342a',SHOE,HIDE,5,cap=False)
+        if stockings:
+            p.ellipse([(x,.124,-.01,.037,.039),(x,.166,-.009,.041,.045),(x,.228,-.006,.051,.056),
+                       (x,.312,.007,.063,.065),(x,.423,.015,.059,.067)],'d8cdb5',LEG,COTTON,23,sub=3)
         if woman:
             p.ellipse([(x,.115,-.009,.043,.052),(x,.16,-.007,.036,.042),(x,.255,-.001,.051,.058),
                        (x,.37,.017,.068,.071),(x,.479,.03,.067,.067),(x,.86,-.01,.089,.092)],'c8b99a',LEG,COTTON,18)

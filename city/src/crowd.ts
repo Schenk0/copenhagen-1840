@@ -6,6 +6,8 @@ import type {teams} from './teams'
 import {footing,length,move,onWalk,pedestrian} from './world'
 import {createPerson,type Activity} from './people'
 
+export const boyAt:P=[-207.811,-225.137]
+
 export const locals: [number, number, number][] = [
   [-202.754, -221.353, 1.723],
   [-203.938, -229.496, -2.11],
@@ -55,6 +57,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
     const costume=sailor?[4,3,5,8,3,2,11,3][i-15]:outfits[(i*13+2)%outfits.length]
     resident([x,z],a,costume,i===0?'browse':i%3?'talk':'watch')
   }
+  resident(boyAt,1.255,19,'greet')
   harbourTraffic()
   const people=new Map<number,Neighbour>()
   const moving=64
@@ -159,7 +162,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       // The follow camera can be several metres closer to another walker
       // than the player. Aim detail at the actual viewpoint.
       const sight=Math.hypot(camera.x-p[0],camera.y-person.root.position.y-1.11,camera.z-p[1])
-      const motion=person.update(clock,speed,dt,sight,actor.gaze,exchange)
+      const motion=person.update(clock,speed,dt,sight,actor.gaze,exchange,hound)
       if(motion.step)footstep(p,speed)
       if(motion.splash&&actor.stamp>1&&distance<7)splash(p)
     }

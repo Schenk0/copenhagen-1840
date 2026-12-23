@@ -23,12 +23,31 @@ men=[
 ]
 
 
+def errand_boy(p):
+    # Klæstrup shows a peaked cap, short dark coat and pale stockings.
+    colour='384449'
+    boots(p,stockings=True)
+    trousers(p,'42403a',high=True)
+    jacket(p,colour,'short',.06)
+    sleeves(p,colour,WOOL+COAT)
+    collar(p,colour,'ad643d')
+    put_on(p,'school')
+    # The adult rig is reduced to a height of 1.36 m in the scene. The
+    # growing child's skull has nearly reached its adult dimensions.
+    for i,(x,z,y) in enumerate(p.pos):
+        part=int(p.roles[i][0]*32)
+        if part in (HEAD,EYE):
+            p.pos[i]=(1.225*x,1.183*z,1.633+(y-1.633)*1.163)
+
+
 def fit(cache,which,coarse=False):
     p=Pattern(8184+which*23,coarse)
     sitter=Sitter(cache,p,which)
     sitter.face()
     sitter.hands(which in (7,11))
-    if which>=14:
+    if which==19:
+        errand_boy(p)
+    elif which>=14:
         boots(p,woman=True)
         trader(p,which)
     elif which in (12,13):

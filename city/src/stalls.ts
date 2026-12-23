@@ -94,7 +94,7 @@ export function ulfeldtsMarket(parent: T.Group) {
       box(0x443322, 0, 0.123, s * front, w + 0.09, 0.166, 0.14)
       box(0x543b24, 0, eaves - 0.059, s * front, w + 0.18, 0.135, 0.15)
       for (const t of [-1, 1]) box(0x513722, x, 0.5 * eaves, t * front, 0.105, eaves, 0.1)
-      if((id===26||id===23) && s>0)continue
+      if((id===26||id===23||id===25) && s>0)continue
       wood.quad(
         color,
         pos(x, 0.055, -front),

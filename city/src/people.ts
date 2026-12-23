@@ -1,9 +1,9 @@
 import {motion as gait,landing,carryingArms,drape} from './stride'
-import {footingPose, marketPose, survey} from './posture'
+import {footingPose,greeting,marketPose,survey} from './posture'
 import {sell,dip} from './seller'
 import {fetchWater} from './waterwork'
 import * as T from 'three'
-import {clamp,random} from './geometry'
+import {clamp,random,type P} from './geometry'
 import {brewWork,driveTeam,carryTimber,sentryPose} from './handwork'
 import {flight} from './steps'
 import {accounts} from './ledger'
@@ -14,22 +14,23 @@ const tau=2*PI
 const thigh=hypot(.429,.035),shin=hypot(.415,.036)
 const upperRest=atan2(-.035,.429),lowerRest=atan2(.036,.415)
 
-export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'pump'|'sell'|'flowers'|'net'|'browse'|'stoop'
+export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'pump'|'sell'|'flowers'|'net'|'browse'|'stoop'|'greet'
 
 export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const player=id===0
+  const boy=activity==='greet'
   const rand=random((seed+9)*712121)
   const root=new T.Group()
   root.renderOrder=-4
   const carry=id===7||id===11
-  const dress=(id>=6&&id<=11)||id>=14
+  const dress=(id>=6&&id<=11)||(id>=14&&id<=18)
   const watch=activity==='sentry'
   const seated=activity==='drive'
   const sitting=activity==='net'||activity==='sell'||activity==='flowers'
   const trade=activity==='browse'||activity==='stoop'
-  const matched=trade||player||sitting||watch||activity==='brew'||seated||activity==='write'||activity==='pump'
-  const scale=matched?1:(.937+(rand()-.5)*.084+(dress?-.018:.026))
-  const {actor,pose,detail}=dressed(id,player||watch||seed%3===0?0:1+seed%5)
+  const matched=boy||trade||player||sitting||watch||activity==='brew'||seated||activity==='write'||activity==='pump'
+  const scale=boy?.756:matched?1:(.937+(rand()-.5)*.084+(dress?-.018:.026))
+  const {actor,pose,detail}=dressed(id,player||boy||watch||seed%3===0?0:1+seed%5)
   root.add(actor)
   const casting=activity==='net'?dip(root,pose):null
   const selling=sitting&&!casting?sell(root,pose,activity==='flowers',seed):null
@@ -39,6 +40,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const driver=seated?driveTeam(pose):null
   const vendor=trade?marketPose(pose,activity==='stoop',seed):null
   const plant=footingPose(pose)
+  const welcome=boy?greeting(pose,root):null
   const sweep=carryingArms(pose,player,dress)
   const settle=drape(pose,dress,player)
   const {pelvis,spine,chest,head,lids,jaw}=pose
@@ -57,7 +59,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const expression=player?1:dress?.71+.218*rand():.835+.263*rand()
   let striding=false,lastYaw=0,bank=0
 
-  function update(time:number,speed:number,dt:number,distance=0,look=0,exchange=0){
+  function update(time:number,speed:number,dt:number,distance=0,look=0,exchange=0,hound?:P){
     detail(distance)
     const t=time+offset
     pace+=(speed/scale-pace)*(1-Math.exp(-dt*17))
@@ -269,6 +271,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       }
     }
     vendor?.(t)
+    welcome?.(t,dt,hound)
     if(rest>0){
       for(const [i,limb] of limbs.entries()){
         const {s}=limb

@@ -4,7 +4,7 @@ from sewing import *
 
 def hat(p,style):
     tall=style in ['stove','beaver','silk']
-    colour={'stove':'231e1b','silk':'2b241f','beaver':'4a3324','flat':'654631','knit':'7a3025','tar':'2c2922'}[style]
+    colour={'stove':'231e1b','silk':'2b241f','beaver':'4a3324','flat':'654631','school':'383b3c','knit':'7a3025','tar':'2c2922'}[style]
     face=WOOL+COVER
     band='342726' if style=='beaver' else '211c19'
     if tall or style=='tar':
@@ -57,7 +57,7 @@ def hat(p,style):
                 p.bead((.0983,1.688,.016*s),(.005,.011,.021),band,HEAD,WOOL,10)
             p.bead((.103,1.688,0),(.0045,.012,.007),'37291f',HEAD,HIDE,9)
     else:
-        flat=style=='flat'
+        flat=style in ['flat','school']
         if flat:
             brim=[]
             for i in range(5):
@@ -71,6 +71,9 @@ def hat(p,style):
             p.tube(brim[-1],.0023,'191915',HEAD,HIDE,5,cap=False)
         crowns=[(1.656,.096,.018),(1.678,.107,.016),(1.691,.117,.027),
                (1.711,.128,.037),(1.738,.119,.039),(1.762,.088,.034),(1.78,.031,.021),(1.783,.003,.022)]
+        if style=='school':
+            crowns=[(1.659,.093,.003),(1.682,.098,.006),(1.7,.117,.012),(1.718,.122,.016),
+                    (1.744,.117,.019),(1.762,.101,.017),(1.771,.061,.014),(1.774,.003,.012)]
         if not flat:
             crowns=[(1.65,.095,.013),(1.69,.097,.012),(1.734,.098,.005),
                    (1.774,.081,-.019),(1.81,.057,-.041),(1.83,.012,-.056)]
@@ -88,6 +91,6 @@ def hat(p,style):
         if flat:
             for j in range(0,40,5):
                 p.tube([r[j] for r in layers[5:]],.00151,tint(rgb(colour),.81),HEAD,face,5)
-            p.bead((0,1.784,.021),(.009,.006,.009),colour,HEAD,face)
+            p.bead((0,1.775 if style=='school' else 1.784,.019),(.009,.006,.009),colour,HEAD,face)
         else:
             p.bead((0,1.835,-.062),.019,'692826',HEAD,face)

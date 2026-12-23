@@ -108,7 +108,7 @@ function stride(joints:Joint[],front:boolean,s:number){
   const b=hypot(ankle[0]-knee[0],ankle[1]-knee[1])
   const angles=rest.slice(0,4).map(([x,y],i)=>atan2(rest[i+1][1]-y,rest[i+1][0]-x))
   const side=s>0?.5:0
-  return function step(phase:number,speed:number,walk:number,bob:number,pitch:number,turn:number){
+  return function step(phase:number,speed:number,walk:number,bob:number,pitch:number,turn:number,pawUp=0){
     const trot=ease(speed,.88,1.58)
     const delay=side+(front?.218+.282*trot:0)
     const t=(phase-delay+2)%1
@@ -119,16 +119,16 @@ function stride(joints:Joint[],front:boolean,s:number){
     const fold=sin(PI*v)**2
     const travel=dogStride(speed)*stance*.5
     const dx=u<=1?travel*(1-2*u):travel*(2*v*v*(3-2*v)-1)-.047*sin(tau*v)
-    const push=walk*(u<=1?.088*(1-ease(u,0,.097))+roll*ease(u,.893,1):
+    const push=-.76*pawUp+walk*(u<=1?.088*(1-ease(u,0,.097))+roll*ease(u,.893,1):
       roll-(front?.806:.442)*fold+(.088-roll)*ease(v,.33,.833))
     const lift=(front?.046:.039)*(1+.36*trot)*sin(PI*v)**1.39
     const offset=s*(front?.037:-.049)*(1-walk)
-    const reach=walk*(dx+(front?.036:.041))+offset
+    const reach=.024*pawUp+walk*(dx+(front?.036:.041))+offset
     const foot=paw.bone.position
     foot.x=toe[0]+reach
-    foot.y=Math.max(.022,.022*cos(push)+(push<0?-.043:.033)*sin(push))+walk*lift
+    foot.y=Math.max(.022,.022*cos(push)+(push<0?-.043:.033)*sin(push))+walk*lift+.058*pawUp
     paw.bone.rotation.z=push
-    const angle=front?1.51*reach-.636*walk*fold:2.74*reach+.679*walk*fold
+    const angle=front?1.51*reach-.636*walk*fold-.863*pawUp:2.74*reach+.679*walk*fold
     const wrist=pastern.bone.position
     wrist.x=foot.x+(ankle[0]-toe[0])*cos(angle)-(ankle[1]-toe[1])*sin(angle)
     wrist.y=foot.y+(ankle[0]-toe[0])*sin(angle)+(ankle[1]-toe[1])*cos(angle)
@@ -183,7 +183,7 @@ export function houndRig(parts:T.Object3D){
   skin.layers.enable(1)
   skin.castShadow=skin.receiveShadow=true
   root.add(skin)
-  function pose(time=0,phase=0,speed=0,sniff=0,look=0,turn=0,dist=2){
+  function pose(time=0,phase=0,speed=0,sniff=0,look=0,turn=0,dist=2,beg=0){
     skin.geometry=dist<6.3?close:dist<19?medium:far
     const walk=ease(speed,.026,.594),trot=ease(speed,.88,1.58)
     const a=phase*tau
@@ -192,14 +192,14 @@ export function houndRig(parts:T.Object3D){
     const bob=(.009+.009*trot)*(rapid-.49)*walk+.002*sin(time*2.7)-.043*sniff
     const pitch=-.224*sniff+.042*sin(2*a-.06)*walk*(1-trot)+.008*sin(time*1.8)
     const idle=sin(.957*time)
-    body.bone.position.set(0,.405+bob,.013*beat+.009*idle*(1-walk))
+    body.bone.position.set(0,.405+bob,.013*beat+.009*idle*(1-walk)+.012*beg)
     body.bone.scale.z=1+.016*sin(time*3.771)
     body.bone.rotation.set(-beat*.046+.006*idle,.029*beat,pitch)
     neck.bone.rotation.set(0,.35*turn+.52*look,
-      -.174*walk-.053*walk*rapid+.027*sin(time*2.15)-1.238*sniff+.112*look*look,'YZX')
+      -.174*walk-.053*walk*rapid+.027*sin(time*2.15)-1.238*sniff+.112*look*look+.245*beg,'YZX')
     head.bone.rotation.set(-.073*look-.034*beat+.014*sin(time*2.545),.48*look+.19*turn,
-      .025*sin(time*2.7)+.115*sniff+.11*look*look+.096*walk-.026*walk*sin(2*a),'YZX')
-    const wag=sin(time*8.116)*(.253+.142*idle)
+      .025*sin(time*2.7)+.115*sniff+.11*look*look+.138*beg+.096*walk-.026*walk*sin(2*a),'YZX')
+    const wag=sin(time*8.116)*(.253+.142*idle)+.463*beg*sin(time*12.438)
     tail.bone.rotation.set(0,.32*wag+.16*beat-.24*turn,.154+.252*sniff+.102*idle-.207*walk)
     mid.bone.rotation.set(0,.84*wag+.112*beat,.028*sin(time*3.71)-.087*walk*rapid)
     tip.bone.rotation.set(0,.21*sin(time*8.116-.62)+.113*wag,.096*sin(time*4.876))
@@ -208,7 +208,7 @@ export function houndRig(parts:T.Object3D){
       const flap=.193*walk*(1+.418*trot)*(.52+.53*sin(2*a+.461+s*.342))
       ear.bone.rotation.set(-s*(flap+.09*sniff),s*(.026+.087*beat),.052*idle-.091*walk+1.23*sniff+.094*beat)
       lid.bone.position.y=lid.rest.y-head.rest.y-.0094*blink
-      front.step(phase,speed,walk,bob,pitch,turn)
+      front.step(phase,speed,walk,bob,pitch,turn,s<0?beg:0)
       back.step(phase,speed,walk,bob,pitch,turn)
     }
   }

@@ -9,7 +9,7 @@ import zipfile
 root = "https://raw.githubusercontent.com/makehumancommunity/makehuman/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/"
 archive = "https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip"
 choices = {
-    'macrodetails': ['-'.join(p) for p in product(['caucasian','african'],['male','female'],['young','old'])],
+    'macrodetails': ['-'.join(p) for p in product(['caucasian','african'],['male','female'],['young','old'])] + ['caucasian-male-child'],
     'head': ['head-'+p for p in ['round','square','fat-incr','fat-decr','oval','rectangular']],
     'nose': ['nose-'+p for p in ['scale-vert-incr','scale-vert-decr','point-up','point-down','hump-incr','scale-horiz-incr','scale-horiz-decr','curve-convex']],
     'chin': ['chin-'+p for p in ['width-incr','width-decr','height-incr','cleft-incr','prominent-incr']],
