@@ -46,6 +46,8 @@ At **Vor Frue Kirke**, walk through the west porch into the nave. Look up at the
 
 Cross Frue Plads to **Universitetet** and walk through either side of the main building. Find **Konsistoriegården**, the medieval house and the old brick walls. Leave through the Krystalgade passage or return to the square for **Metropolitanskolen**.
 
+Continue to **Sankt Petri Kirke**. Walk under the organ loft, return through the gateway and cross the green to **Sankt Petri · Gravkapellerne**. Follow the brass chandeliers down the aisle to find the burial garden. The [church notes](src/latin/REFERENCE.md) distinguish the surviving monuments from the reconstructed interiors.
+
 Choose **Nyhavn** for the view across the canal towards Lille Strandstræde. Walk around the end of the water and look for the open arch at the merchant’s house. The [Nyhavn notes](src/nyhavn/REFERENCE.md) connect the shoemaker, tavern, watchmaker and work yard to the houses in the February census.
 
 Continue east towards Toldbodgade or select **Sejlmagerens gård**. Look for an outstretched sail, then try the vaulted passage two plots back. Further east, choose **Madam Toftes Gård**. Watch the hoist lift a cask to the upper hatch. The households and building phases draw on the [1840 census and dated building records](src/nyhavn/REFERENCE.md).

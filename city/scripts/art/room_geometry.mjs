@@ -11,6 +11,7 @@ import {bends} from './src/ridebane/bends'
 import {ridingSchool} from './src/ridebane/exercise'
 import {marbleStables} from './src/ridebane/stalls'
 import {ranks} from './src/ridebane/ranks'
+import {buildPetri} from './src/latin/petri'
 import {buildVorFrue} from './src/latin/cathedral'
 import {buildRidebane} from './src/ridebane/build'
 import {marbleBridge} from './src/ridebane/bridge'
@@ -39,6 +40,11 @@ if(name==='stables'){
   const c=[.238,.189,.146]
   triangles.push(-90,-67,-.02,-90,81,-.02,90,81,-.02,...c,
     -90,-67,-.02,90,81,-.02,90,-67,-.02,...c)
+}else if(name==='petri'||name==='kapel'){
+  buildPetri(elements)
+  const c=[.194,.164,.133]
+  triangles.push(-88,-31,-.02,36,-31,-.02,-88,71,-.02,...c,
+    -88,71,-.02,36,-31,-.02,36,71,-.02,...c)
 }else if(name==='vorFrue'){
   buildVorFrue(elements)
   const c=[.234,.179,.146]
@@ -67,6 +73,7 @@ if(name==='stables'){
 elements.traverse(obj=>{
   if(!obj.isMesh||obj.material===crownGlass||obj.material===glazing)return
   const light=obj.name==='Vor Frue skylight'?1.42:obj.name==='Vor Frue window'?.78:
+    (obj.name==='Sankt Petri window'||obj.name==='Sankt Petri kapel window')?.85:
     obj.name==='Auktionssalen skylight'||obj.name==='Vestibule transoms'?1:0
   if(!obj.castShadow&&!light)return
   const g=obj.geometry.attributes

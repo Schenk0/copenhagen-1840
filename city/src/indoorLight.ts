@@ -6,6 +6,8 @@ import exchangeSamples from '../assets/interiors/irradiance.bin'
 import courtSamples from '../assets/interiors/vestibule.bin'
 import pavilionSamples from '../assets/interiors/pavilions.bin'
 import stableSamples from '../assets/interiors/stables.bin'
+import chapelSamples from '../assets/interiors/kapel.bin'
+import petriSamples from '../assets/interiors/petri.bin'
 import churchSamples from '../assets/interiors/vorFrue.bin'
 
 // The sparse files omit the open air between separated rooms. Restore
@@ -50,8 +52,10 @@ function grid(samples:Uint8Array<ArrayBuffer>,volume:Volume){
 const market=grid(exchangeSamples,volumes.exchange)
 const gallery=grid(courtSamples,volumes.vestibule)
 const church=grid(churchSamples,volumes.vorFrue)
+const petri=grid(petriSamples,volumes.petri)
+const chapel=grid(chapelSamples,volumes.kapel)
 const riding=grid(expand(stableSamples),volumes.stables)
-const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding]
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel]
 export const roomUniforms={
   roomLight:{value:market.texture},roomFrame:{value:market.transform},
   probeOffset:{value:market.offset},roomType:{value:0}
@@ -111,6 +115,7 @@ export const interiorLight=`
     vec3 fill=incident*incident*scattering*vec3(2.22,2.17,2.08);
     // The light church walls keep exchanging light beyond the six
     // calculated reflections. Preserve the warmth of the lower nave.
+    if(roomType==${rooms.indexOf(petri)}||roomType==${rooms.indexOf(chapel)})return vec3(.013,.012,.011)+fill*vec3(1.476,1.581,1.641);
     if(roomType==${rooms.indexOf(church)})return vec3(.033,.029,.024)+fill*vec3(2.06,2.2,2.28);
     if(roomType==${rooms.indexOf(riding)}){
       float hall=smoothstep(61.2,63.,abs(q.x))*(1.-smoothstep(29.13,30.77,abs(q.y)));
@@ -127,7 +132,8 @@ export function metering(camera:T.PerspectiveCamera){
   let area=market,where=area.locate(x,z)
   for(const candidate of rooms){
     const at=candidate.locate(x,z)
-    if(at.distance<where.distance){
+    // The church and the chapel approach share a corner of their grids.
+    if(at.distance<where.distance||(at.distance===0&&candidate.volume.contains(at.u,at.n,y))){
       area=candidate
       where=at
     }
@@ -163,6 +169,7 @@ export function metering(camera:T.PerspectiveCamera){
     if(weight<2)return 1
     if(area===riding&&Math.abs(u)>61.4&&Math.abs(n)<30.6)
       return 1+clamp(1.067*(.022+ambient/weight)**-.69-1,.018,10.382)
+    if(area===petri||area===chapel)return 1+clamp(.918*(.026+ambient/weight)**-.709-1,0,9.742)
     if(area===church)return 1+shade*clamp(1.48*(.038+ambient/weight)**-.663-1,0,11.31)
     return 1+shade*clamp(.839*(.022+ambient/weight)**-.642-1,.018,8.781)
   }

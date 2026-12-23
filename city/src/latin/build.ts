@@ -1,9 +1,13 @@
 import type {Group} from 'three'
+import {promenade} from '../company'
 import {resident} from '../crowd'
 import type {P} from '../geometry'
 import {buildCampus} from './campus'
 import {cp} from './campusPlan'
 import {buildVorFrue} from './cathedral'
+import {buildPetri} from './petri'
+import {pt,sill} from './petriSite'
+import {gardenLoop} from './petriYardPlan'
 import {plinth,point} from './site'
 import {studentWalks} from './students'
 
@@ -17,6 +21,16 @@ function visitors(){
   const professor=cp(-11.336,-5.127),pupil=cp(-12.806,-4.133)
   resident(professor,direction(professor,pupil)+.222,2,'talk')
   resident(pupil,direction(pupil,professor)-.121,5,'watch')
+  const guest=pt(-2.906,10.177),cantor=pt(5.421,15.23)
+  resident(guest,direction(guest,pt(9.383,.146)),10,'watch',sill)
+  resident(cantor,direction(cantor,pt(6.377,11.337)),23,'wait',sill)
+  const widow=pt(-41.854,16.144),boy=pt(-41.421,17.432)
+  resident(widow,direction(widow,boy)-.214,8,'watch')
+  resident(boy,direction(boy,widow)+.053,19,'greet')
+  promenade(gardenLoop,125,[
+    {at:7.482,clothes:[2,10],pause:[116.31,5.1]},
+    {at:38.011,clothes:[5]},
+  ])
   const mother=point(97.488,35.516),child=point(96.554,36.911)
   resident(mother,direction(mother,child)-.226,10,'watch')
   resident(child,direction(child,mother)+.084,19,'greet')
@@ -28,6 +42,7 @@ function visitors(){
 export function buildLatin(parent:Group){
   buildVorFrue(parent)
   buildCampus(parent)
+  buildPetri(parent)
   visitors()
   studentWalks()
 }
