@@ -46,6 +46,8 @@ At **Vor Frue Kirke**, walk through the west porch into the nave. Look up at the
 
 Cross Frue Plads to **Universitetet** and walk through either side of the main building. Find **Konsistoriegården**, the medieval house and the old brick walls. Leave through the Krystalgade passage or return to the square for **Metropolitanskolen**.
 
+Choose **Nyhavn** for the view across the canal towards Lille Strandstræde. Walk around the end of the water and look for the open arch at the merchant’s house. The [Nyhavn notes](src/nyhavn/REFERENCE.md) connect the shoemaker, tavern, watchmaker and work yard to the houses in the February census.
+
 On the opposite bank from Børsen, try **Holmens Kirke**. Walk from **Urtegården** to the long chapel beside the canal. See the [parish notes](src/holmen/REFERENCE.md) for the church’s pale finish and single-handed clocks.
 
 Enter the naval works at **Kongeligt Værft** and take the bridge towards **Ankersmedien**. Look back along the workshops to see Holmens Kirke. From **Holmens Kanal** walk along the storehouses to the ropewalk. Try **Beddingen** to see two hulls on the stocks. Continue to **Mastegraven** and the ferry steps at **Frossenborg**. Stop at **Mønten** for the gated court. The [yard notes](src/holmen/REFERENCE.md#gammelholm) distinguish the surviving views from the reconstructed streets.

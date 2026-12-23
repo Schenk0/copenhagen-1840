@@ -6,6 +6,7 @@ import {crossings} from './bridges'
 import { grass } from './materials'
 import { createTrees } from './trees'
 import {tree as regensenTree,limes as churchyardLimes} from './trinity/site'
+import {nyhavnTrees} from './nyhavn/plan'
 import {latinTrees} from './latin/plan'
 import {holmenLimes} from './holmen/plan'
 import { paving } from './paving'
@@ -73,7 +74,7 @@ export function terrain() {
   for(const {point:[x,z]} of bourseTrees){
     barrier([[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]])
   }
-  const trees=createTrees([...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees])
+  const trees=createTrees([...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees])
   g.add(trees.group)
   return {group:g,update:trees.update}
 }

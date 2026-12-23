@@ -249,7 +249,7 @@ export function bindMap(go: (p: P, angle: number, pitch?: number, height?: numbe
     el('list').append(button)
   })
   const extras: [string, P, number, number?, number?][] = [
-    ['Nyhavn', [600, -367], 2.41],
+    ['Nyhavn · Ved bolværket', [600, -367], 2.41],
     ['Amalienborg', [842, -723], 0.82],
     ['Rosenborg Slot', [-89, -820], -0.52],
     ['Højbro Plads · Flower sellers', [71.946, -43.298], 2.269],

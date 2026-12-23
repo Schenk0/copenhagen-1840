@@ -1,0 +1,15 @@
+# Nyhavn, 10 June 1840
+
+The property numbers here are those of 1806. Sterm’s 1840 plates of [Sankt Annæ Øster](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70695/da/) and [Øster](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70678/da/) locate the two rows. The parcel survey gives the widths of the frontages, the side streets and the courts. The cadastral concordances for [the sunny bank](https://slaegtsbibliotek.dk/2023/904159.pdf#page=10) and [the opposite bank](https://slaegtsbibliotek.dk/2023/904163.pdf#page=78) connect those numbers to the odd and even street addresses introduced in 1859. The city water survey sets the quay lines.
+
+## Lille Strandstræde and the near side of the wharf
+
+[An advertisement reproduced on p. 24](https://slaegtsbibliotek.dk/2023/937221.pdf#page=24) frames the corner from across the canal. The caption dates it to about 1840. The street numbers in the image appear later, so only the composition, general roof profiles, bay counts and street activity informed the reconstruction. A horse and wagon, two laden craft and a small boat frame the landing at the foot of the lane.
+
+The [February 1840 census](https://arkivalieronline.rigsarkivet.dk/da/billedviser?bsid=6528#6528,150007) supplies the businesses. At no. 11 the pages list [shoemaker Peter Rasmussen and his staff](https://api.rigsarkivet.dk/ao/v1/images/150007) and [a cellar inn with two sailors lodging there](https://api.rigsarkivet.dk/ao/v1/images/150008). At no. 13 there was [a watchmaker](https://api.rigsarkivet.dk/ao/v1/images/150010). A [visiting writer in October 1840](https://nypolitivennen.blogspot.com/2017/05/bemrkninger-ved-et-besg-i-nyhavn.html) describes firewood, sawyers and carters competing for customers, and women collecting bark. That hostile account is evidence of the work done here, with no attempt to stage the reported argument.
+
+* [No. 12, now Nyhavn 23](https://www.indenforvoldene.dk/nyhavn-23) had four floors, a stone beer jug and the date 1803 above its entrance.
+* [No. 13](https://www.indenforvoldene.dk/nyhavn-25) had gained its third floor by 1797. [No. 14](https://www.indenforvoldene.dk/nyhavn-27) gained its two-bay attic in 1784. [No. 15](https://www.indenforvoldene.dk/nyhavn-29) gained its extra floor in 1866, after this walk.
+* [No. 16](https://www.indenforvoldene.dk/nyhavn-31-31a-m) has Edvard Gram’s 1799 pediment, third floor, broken roof and two dormers. The two successive side houses stand beside the passage. [The census](https://api.rigsarkivet.dk/ao/v1/images/150015) puts a clerk and two grocers below merchant Knudtzon and broker Giessing. A clerk checks a consignment through the arch. The large [present warehouse](https://nyhavn31e.dk/History.html) dates from about 1900.
+
+The heights and depths of the buildings are estimates. The boarding, paint, glazing, projecting shop signs, cellar openings, roof details, plants, contents of the courts, clothing and exact vessels are interpretations. The cellar entrances are part of the streetscape. The ground does not descend into them. Commercial activity on this particular morning is imagined.

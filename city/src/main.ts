@@ -44,6 +44,7 @@ import {liveHorses} from './ridebane/horses'
 import {buildCastle} from './palace/castle'
 import {buildTrinity} from './trinity/build'
 import {buildLatin} from './latin/build'
+import {buildNyhavn} from './nyhavn/build'
 import {buildHolmen} from './holmen/build'
 import {makeHorses} from './draught'
 import {neighbours} from './crowd'
@@ -113,6 +114,7 @@ function start(texture:T.Texture) {
   liveHorses(areas)
   buildTrinity(areas)
   buildHolmen(areas)
+  buildNyhavn(areas)
   buildLatin(areas)
   scene.add(areas)
   fittings()

@@ -1,19 +1,16 @@
 import * as T from 'three'
 import { type P, type Frame, Batch, frame, random } from './geometry'
-import { timber } from './facade'
 import { solid, paint } from './materials'
 import { marketAxis, marketAngle } from './ulfeldt'
 import { ulfeldtsMarket } from './stalls'
 import { barrow } from './carts'
-import { dress } from './models'
 import { produce } from './produce'
 import { prop } from './world'
 
 const facing = (p: P, a: number) => frame(p, Math.cos(a), Math.sin(a))
 export function square() {
   const g = new T.Group(),
-    b = new Batch(),
-    wood = new Batch()
+    b = new Batch()
   g.renderOrder=-1
   const footprint = ({ point }: Frame, w: number, d: number) => {
     prop([point(-w, -d), point(w, -d), point(w, d), point(-w, d)])
@@ -127,43 +124,13 @@ export function square() {
   )
   plate.mesh(g, new T.MeshLambertMaterial({ map: text, side: T.DoubleSide }), false)
 
-  function barrel(f: Frame, x: number, z: number, h = 0.92) {
-    const w=h*.333
-    dress(f)('cask',x,-.004,z,(f.x+x)*.84,[w/.377,h/.871,w/.377],0,0,
-      h>.97 ? 0xe9ddd2:0xfff9f4)
-    prop(
-      Array.from({ length: 8 }, (_, i) =>
-        f.point(x + w * Math.cos((i * Math.PI) / 4), z + w * Math.sin((i * Math.PI) / 4))
-      )
-    )
-  }
   ulfeldtsMarket(g)
   produce()
   barrow([-207.7,-227.3],-.91,'cloth')
   barrow([-189.596,-227.026],1.71,'empty')
   barrow([70,-74],1.46,'food')
-  barrow([602,-363],.38,'cargo')
   barrow([34,-19],-.46,'empty')
   barrow([45,-140],-.4,'food')
-  const quay = facing([562, -377], 0.39)
-  for (const u of [8, 36, 68, 72, 86, 118, 162, 200, 246, 302]) {
-    barrel(quay, u, 1.4)
-    barrel(quay, u + 1, 1.5, 1.08)
-    barrel(quay, u + 0.3, 2.3, 0.77)
-    prop([
-      quay.point(u + 1.55, 2),
-      quay.point(u + 4.47, 2),
-      quay.point(u + 4.47, 3.8),
-      quay.point(u + 1.55, 3.8),
-    ])
-    for (const side of [-0.92, 0.92]) wood.box(0x503b28, quay, u + 3 + side, 0.868, 2.9, 0.09, 0.04, 1.77)
-    for (let i = 0; i < 5; i++) {
-      const n = 2.2 + i * 0.35
-      wood.box(i % 2 ? 0xa57a4c : 0x906036, quay, u + 3, 0.3, n, 2.84, 0.6, 0.32)
-      wood.box(0xac7a43, quay, u + 3, 0.73, n, 2.9, 0.25, 0.32)
-    }
-  }
-  wood.mesh(g, timber)
   b.mesh(g, solid)
   return g
 }

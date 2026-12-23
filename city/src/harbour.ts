@@ -1,3 +1,4 @@
+import {nyhavnBerths} from './nyhavn/berths'
 import * as T from 'three'
 import {along,dist,type Frame,type P,random,type V} from './geometry'
 import {waterline,strand,fishWalk,landingPosts} from './landing'
@@ -157,17 +158,7 @@ function berths(scene:T.Scene){
   tie(back,6.11,'skiff',6.71,1,{angle:-.047})
   tie(back,41.37,'tender',7.12,3,{reverse:true})
   tie(back,93.31,'skiff',5.19,5)
-  const north=along([562,-377],[901.76,-237.68])
-  const south=along([820.33,-237.68],[552,-348])
-  tie(north,19,'sloop',12,2,{reverse:true})
-  tie(north,48,'coaster',16.12,1)
-  tie(north,103,'sailing',8.557,3,{reverse:true})
-  tie(north,137,'ketch',19,0)
-  tie(north,213,'coaster',14,2,{reverse:true})
-  tie(north,295,'brig',21,3)
-  tie(south,53,'sloop',17,1)
-  tie(south,149,'ketch',13,3,{reverse:true})
-  tie(south,214,'tender',8.19,0)
+  nyhavnBerths(tie)
 
   const stores=along([911.94,-450.56],[963.47,-578.26])
   const tollHouse=along([1016.35,-714.83],[1094.91,-908.68])
