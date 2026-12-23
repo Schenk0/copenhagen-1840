@@ -4,7 +4,7 @@ import {gallery,tau,vase} from './site'
 import {angleAt,around,atStep,edgeAt,entrance,heightAt,innerAt,mouth,onSpiral,rise,treadCount,turns} from './helix'
 import {gold,ochre,spire,type Frelsers} from './fabric'
 
-const under=0x30453d,wear=0x725440
+const under=0x30453d,wear=0x79523c
 type Along=(t:number,y:number,n:number)=>V
 
 function band(b:Batch,c:number,at:Along,i:number,end:number,profile:P[]){
@@ -26,12 +26,18 @@ export function guard(w:Frelsers,at:Along,t:number,u:number,divisions:number,bal
   for(let i=0;i<divisions;i++){
     const p=(j:number,h:number,n=0)=>at(t+(u-t)*(i+j)/divisions,h,n)
     const size=balcony&&i===0?.026:.014
-    rod(b,gold,p(0,0),p(0,1.121),size,5)
+    rod(b,gold,p(0,0),p(0,1.121),size,7)
     const goldFoot=balcony?.227:.187
     for(const s of [-1,1]){
       const x=.5+.5*s
-      rod(f,gold,p(x,.938),p(.5+.333*s,1.015),.013,4)
-      rod(f,gold,p(.5+.333*s,1.015),p(.5,1.041),.013,4)
+      const arch=(j:number)=>p(.5+s*.5*Math.cos(j*Math.PI/6),.936+.118*Math.sin(j*Math.PI/6))
+      for(let j=0;j<3;j++)rod(f,gold,arch(j),arch(j+1),.012,5)
+      const tip=p(x,.842),a=p(x,.928,.025),d=p(x-.183*s,.942,.012)
+      f.tri(gold,tip,a,d)
+      f.tri(ochre,tip,p(x,.923,-.022),d)
+      if(!balcony&&i===0&&s===-1){
+        rod(f,ochre,p(x,.933,-.026),p(x,.933,.028),.021,6)
+      }
       rod(f,ochre,p(x,goldFoot+.048),p(.5+.25*s,goldFoot),.012,4)
       rod(f,gold,p(.5+.25*s,goldFoot),p(.5,.113),.012,4)
     }
@@ -48,9 +54,19 @@ function steps(w:Frelsers){
     const lo=i===0?gallery:h-rise
     const len=(r-l)*outer
     const inner=edgeAt(u)-.017
-    sheet.quad(wear,v(l,h,outer),v(l,h,inside),v(r,h,inside),v(r,h,inner),len,outer-inside)
+    const q=w.steps
+    q.tri(0xffffff,v(l,h,outer),v(l,h,inside),v(r,h,inside),[i,1],[i,0],[i+1,0])
+    q.tri(0xffffff,v(l,h,outer),v(r,h,inside),v(r,h,inner),[i,1],[i+1,0],[i+1,1])
     b.quad(0x5b4638,v(l,lo,inside),v(l,h,inside),v(l,h,outer),v(l,lo,outer))
-    rod(b,0x8c7557,v(l,h,inside+.02),v(l,h,outer),.013,5)
+    rod(b,0x94684c,v(l,h,inside+.02),v(l,h,outer),.013,7)
+    for(const side of [.117,.837]){
+      const r=inside+(outer-inside)*side
+      rod(w.filigree,0x826442,v(l,h-.043,r),v(l-.007,h-.043,r),.014,6)
+    }
+    if(i%3===0){
+      const a=onSpiral(t,1.203),u=onSpiral(t,1.216)
+      rod(w.filigree,0x836a53,a,u,.011,7)
+    }
     b.quad(under,v(l,h,outer),v(l,h-.267,outer),v(r,h-.267,inner),v(r,h,inner))
     band(w.steeple.iron,under,onSpiral,t,u,[
       [-.067,-.086],[.011,.036],[-.046,.072],[-.163,.066],[-.188,.02],
@@ -59,12 +75,26 @@ function steps(w:Frelsers){
     ])
     guard(w,onSpiral,t,u,Math.max(2,Math.round(len/.142)))
   }
-  rod(w.bright,gold,onSpiral(1,-.027),onSpiral(1,1.214),.034)
-  rod(w.bright,gold,onSpiral(1,1.144),around(angleAt(1),vase+1.144,innerAt(vase)),.041)
-  for(let j=1;j<=4;j++){
-    const r=innerAt(vase)+j*.127
-    rod(w.bright,gold,around(angleAt(1),vase-.096,r),around(angleAt(1),vase+1.156,r),.016,6)
+  // A short extension under the globe lets someone stand on the last
+  // tread with the handrail ahead of them, clear of their shoulders.
+  const a=angleAt(1),end=a+.322,r=edgeAt(1),floor=vase-rise*.5
+  const p=(a:number,h:number,n=0)=>around(a,vase+h,r+n)
+  for(let i=0;i<3;i++){
+    const u=a+(end-a)*i/3,v=a+(end-a)*(i+1)/3
+    sheet.quad(wear,around(u,floor,r-.017),around(u,floor,innerAt(vase)-.02),
+      around(v,floor,innerAt(vase)-.02),around(v,floor,r-.017),.13,r-innerAt(vase))
+    b.quad(under,p(u,-.086),p(u,-.283),p(v,-.283),p(v,-.086))
+    band(w.steeple.iron,under,p,u,v,[[-.072,-.021],[-.043,.039],[-.141,.053],
+      [-.263,-.019],[-.365,-.264],[-.467,-.706]])
+    guard(w,p,u,v,1)
   }
+  rod(w.bright,gold,p(end,-.092),p(end,1.214),.034)
+  rod(w.bright,gold,p(end,1.144),around(end,vase+1.144,innerAt(vase)),.041)
+  for(let j=1;j<=4;j++){
+    const d=innerAt(vase)+j*.127
+    rod(w.bright,gold,around(end,vase-.096,d),around(end,vase+1.156,d),.016,6)
+  }
+  b.quad(under,p(end,-.067),p(end,-.317),p(end,-.449,-.69),p(end,-.065,-.69))
 }
 
 function spireWall(w:Frelsers){

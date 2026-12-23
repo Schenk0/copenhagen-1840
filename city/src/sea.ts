@@ -147,10 +147,11 @@ export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveC
       for(const {a,b} of banks)range=Math.min(range,dist(p,nearest(p,a,b)))
       last=p
     }
-    mesh.geometry=range>44||overhead?flat:waves
+    const above=overhead||eye.position.y>15
+    mesh.geometry=range>44||above?flat:waves
     const before=renderer.getRenderTarget()
     if(range<94||!waveReady){wind.update(renderer,time);waveReady=true}
-    uniforms.planar.value=overhead?0:1-T.MathUtils.smoothstep(range,58,87)
+    uniforms.planar.value=above?0:1-T.MathUtils.smoothstep(range,58,87)
     if(uniforms.planar.value>0){
       eye.getWorldDirection(look)
       const changed=past.distanceToSquared(eye.position)>.021||heading.dot(look)<.998

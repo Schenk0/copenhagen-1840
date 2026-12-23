@@ -108,12 +108,12 @@ function standard(w:Frelsers,base:number){
 
 export function sculpture(w:Frelsers){
   const stem:P[]=[
-    [-.133,.618],[1.654,.693],[1.689,.808],[1.729,.859],[1.779,.957],[1.856,.948],[1.912,.893],
+    [-.133,.618],[1.654,.693],[1.727,.808],[1.747,.859],[1.779,.957],[1.856,.948],[1.912,.893],
     [2.134,.73],[2.194,.47],[2.234,.489],[2.32,.481],[2.376,.318],[2.612,.246],[2.681,.317],[2.776,.338],[2.868,.243]
   ]
-  turnings(w.steeple.iron,spire,axis,tower,0,[[vase-.34,.682],[vase+1.549,.703],[vase+1.709,.85]],32)
-  turnings(w.bright,gold,axis,tower,0,stem.slice(1).map(([y,r])=>[y+vase,r]),40)
-  sphere(w.bright,gold,axis,tower,84.698,0,1.247,42)
+  turnings(w.steeple.iron,spire,axis,tower,0,[[vase-.34,.682],[vase+1.861,.697],[vase+1.933,.82]],32)
+  turnings(w.bright,gold,axis,tower,0,stem.slice(1).map(([y,r])=>[y+vase+.201,r]),40)
+  sphere(w.globe,gold,axis,tower,84.698,0,1.247,42)
   standard(w,85.94)
   for(let i=0;i<4;i++)evangelist(w,i)
 }

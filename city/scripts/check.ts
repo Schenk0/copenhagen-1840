@@ -1,3 +1,4 @@
+import {ascent} from '../src/frelsers/climb'
 import {overpass} from '../src/gates/plan'
 import {north,cross,crown} from '../src/gates/site'
 import {pt as atNicolai,roof as battlements} from '../src/nikolaj/site'
@@ -23,7 +24,11 @@ function traverse(from: P, to: P) {
   if (dist(to, end) > 0.001) throw new Error('Blocked at ' + to.join(', '))
 }
 
+// The map and field notes both identify a stop by its public name.
+const labels=new Set<string>()
 for (const { name, pos, height } of [...stops, ...visits]) {
+  if(labels.has(name))throw new Error('Ambiguous map destination at '+name)
+  labels.add(name)
   if (!height && !open(pos)) throw new Error('Inaccessible stop at ' + name)
 }
 for (let d = 0; d < length; d += 0.25) traverse(onWalk(d), onWalk(d + 0.25))
@@ -54,6 +59,22 @@ if(footing(centre)>.01||footing(centre,crown)!==crown)
   throw new Error('Road and rampart share a floor')
 crossGate(overpass)
 crossGate([...overpass].reverse())
+
+// The timber flights and the copper spiral turn above the same paving.
+// Carry the previous tread height through each turn, even on the way down.
+for(const path of [ascent,[...ascent].reverse()]){
+  let p=path[0].p,y=footing(p,path[0].y)
+  for(const stop of path.slice(1)){
+    const a=p,q=stop.p,steps=Math.ceil(dist(a,q)/.148)
+    for(let i=0;i<steps;i++){
+      p=move(p,(q[0]-a[0])/steps,(q[1]-a[1])/steps,y)
+      const next=footing(p,y)
+      if(Math.abs(next-y)>.534)throw new Error('Dropped between turns at Vor Frelsers Kirke')
+      y=next
+    }
+    if(dist(p,q)>.014||Math.abs(y-stop.y)>.032)throw new Error('Stair blocked at Vor Frelsers Kirke, '+stop.y+' m')
+  }
+}
 
 // A plain 2D route check would cut through other turns of the ramp.
 // Keep the height at each footstep on the ascent and the way down.

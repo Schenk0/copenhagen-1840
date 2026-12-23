@@ -150,12 +150,20 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
       shader.fragmentShader=reflectionShader+lightHelpers+functions+shader.fragmentShader
         .replace('#include <fog_fragment>',`
           #ifdef USE_FOG
+           {
             float eyeDistance=length(vViewPosition);
             float airDistance=max(0.,eyeDistance-fogNear);
-            float horizon=smoothstep(fogFar*.612,fogFar,eyeDistance);
-            float fogAmount=1.-exp(-.00048*airDistance)*(1.-horizon);
+            float highView=smoothstep(8.5,50.,cameraPosition.y);
+            float skyline=smoothstep(fogFar*mix(.612,.474,highView),fogFar,eyeDistance);
+            float fogAmount=1.-exp(-mix(.00048,.00089,highView)*airDistance)*(1.-skyline);
             ${indoor?'fogAmount*=1.-.94*shelter(roomLocation(streetPoint));':''}
-            gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogAmount);
+            vec3 wind=normalize(-vViewPosition*mat3(viewMatrix));
+            float forwardScatter=max(.0,dot(wind,normalize(vec3(85.,81.,34.))));
+            vec3 morning=mix(vec3(1.97,1.85,1.76),vec3(2.84,2.38,1.96),pow(forwardScatter,4.));
+            vec3 veil=mix(fogColor,vec3(.474,.592,.743)+.327*pow(forwardScatter,4.),highView);
+            vec3 distantLight=mix(gl_FragColor.rgb,veil,fogAmount);
+            gl_FragColor.rgb=mix(distantLight,morning,skyline*skyline);
+           }
           #endif
         `)
         .replace('#include <opaque_fragment>',`
@@ -206,11 +214,19 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
   const hidden:T.Object3D[]=[]
   const cutouts=new Map<T.Mesh,T.Material>()
   const moored:T.Mesh[]=[]
-  function update([x,z]:P,time:number){
+  let high=false
+  function update([x,z]:P,time:number,height:number){
     common.weatherTime.value=time
     phase.value=(phase.value+.618034)%1
     const ix=cell*Math.round(x/cell),iz=cell*Math.round(z/cell)
-    const refresh=ix!==neighbourhood.x||iz!==neighbourhood.y
+    const outside=height>15
+    const refresh=ix!==neighbourhood.x||iz!==neighbourhood.y||outside!==high
+    if(high!==outside){
+      high=outside
+      const extent=high?467:149
+      Object.assign(wide,{left:-extent,right:extent,bottom:-extent,top:extent,far:high?1574:518})
+      wide.updateProjectionMatrix()
+    }
     const moved=!laneCentre.equals(sun.target.position)
     scene.traverseVisible(obj=>{
       if(obj instanceof T.Mesh){
@@ -228,7 +244,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
     neighbourhood.set(ix,iz)
     overhead.position.set(ix,71,iz)
     overhead.lookAt(ix,0,iz)
-    wide.position.set(ix,0,iz).addScaledVector(direction,2.079)
+    wide.position.set(ix,0,iz).addScaledVector(direction,high?6.532:2.079)
     wide.lookAt(ix,0,iz)
     wide.updateMatrixWorld()
     sunSpace.multiplyMatrices(wide.projectionMatrix,wide.matrixWorldInverse)

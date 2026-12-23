@@ -1,4 +1,4 @@
-import {type Frame} from '../geometry'
+import {along,type Frame} from '../geometry'
 import {shifted,sides} from '../mason'
 import {raised,rod} from '../moulding'
 import {head,line,panel,surround,type Opening} from '../nikolaj/masonry'
@@ -7,7 +7,7 @@ import {ash,blue,chalk,granite,returnCourse,sand,type Frelsers} from './fabric'
 import {capital,escutcheon,garland} from './ornament'
 import {floor,steps} from './site'
 
-function panelled(w:Frelsers,g:Frame,x:number,r:number,top:number,n:number,y:number,colour:number){
+export function panelled(w:Frelsers,g:Frame,x:number,r:number,top:number,n:number,y:number,colour:number){
   const mid=(top+y)*.5
   const b=w.dress.wood
   for(const s of sides){
@@ -34,12 +34,12 @@ function panelled(w:Frelsers,g:Frame,x:number,r:number,top:number,n:number,y:num
   outline(metal,0x8e744b,g,x-.092,y+1.025,n+.141,.057,.083,.013)
 }
 
-function fan(w:Frelsers,g:Frame,h:Opening,n:number,count:number){
+export function fan(w:Frelsers,g:Frame,h:Opening,n:number,count:number,light=true){
   const {x,r,spring:y}=h
   const b=w.dress.iron
   const p=line(h).slice(1,-1)
   panel(w.body.get('crownGlass'),0xc3bca7,g,p,n)
-  panel(w.windows,0xffffff,g,p,n-.01)
+  if(light)panel(w.windows,0xffffff,g,p,n-.01)
   b.box(0x3c3934,g,x,y,n,2*r,.063,.078)
   for(let j=1;j<count;j++){
     const a=Math.PI*j/count
@@ -74,7 +74,26 @@ export function leaf(w:Frelsers,g:Frame,h:Opening){
 // attached pilasters. Most of the old marbling has weathered away.
 export function portal(w:Frelsers,g:Frame,h:Opening){
   threshold(w,g,h.r,floor)
-  panelled(w,g,0,h.r,h.spring,-.191,floor,0x353934)
+  const jamb=0x353934
+  for(const s of sides){
+    const hinge=s*(h.r-.036)
+    const f=along(g.point(hinge,-.039),g.point(hinge,-1.23))
+    const b=w.dress.wood
+    b.box(jamb,f,.598,(floor+h.spring)*.5,0,1.193,h.spring-floor,.082)
+    for(const k of [.093,1.103])b.box(jamb,f,k,2.222,0,.131,3.126,.133)
+    for(const y of [.733,1.874,3.696])b.box(jamb,f,.599,y,0,.979,.128,.122)
+    for(const z of [.64,2.103])w.close.iron.box(0x302d28,f,.341,floor+z,-.055*s,.701,.054,.041)
+    for(const [lo,hi] of [[.829,1.792],[1.954,3.614]]){
+      const y=(lo+hi)*.5
+      raised(w.close.wood,0x525652,f,.602,y,-s*.035,.851,hi-lo,.077,.034)
+      raised(w.close.wood,jamb,f,.602,y,-s*.077,.812,hi-lo-.041,.073,.031)
+      raised(w.close.wood,0x252b28,f,.602,y,-s*.118,.737,hi-lo-.124,.038,.019)
+    }
+    sphere(w.close.iron,0x796149,f,1.103,1.704,-s*.101,.044)
+    outline(w.close.iron,0x9b8054,f,1.103,1.617,-s*.108,.062,.088,.013)
+  }
+  w.dress.wood.box(jamb,g,0,h.spring-.054,-.187,h.r*2+.036,.132,.206)
+  panel(w.windows,0xffffff,g,[[-h.r,floor],[-h.r,h.spring],[h.r,h.spring],[h.r,floor]],-.032)
   fan(w,g,h,-.215,9)
   surround(w.dress.stone,sand,g,h,0,[[0,-.139],[0,.369],[.114,.397],[.142,.418],[.164,.42],
     [.193,.454],[.239,.456],[.257,.482],[.279,.48],[.317,.44],[.348,.41],[.36,-.041]])

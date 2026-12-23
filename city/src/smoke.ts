@@ -1,3 +1,4 @@
+import {stacks as worksFlues} from './christianshavn/site'
 import {ironworksFlues} from './holmen/yard/routes'
 import * as T from 'three'
 import {roofline} from './attics'
@@ -64,8 +65,8 @@ function flues(){
       heading:-.306+(rand()-.5)*.352,distance:0
     })
   }
-  for(const [i,start] of ironworksFlues.entries()){
-    const chimney=i<2
+  for(const [i,start] of [...ironworksFlues,...worksFlues].entries()){
+    const chimney=i<2||i>=ironworksFlues.length
     hearths.push({
       start,size:chimney?.463:.321,power:chimney?1.39:1.04,
       phase:(i*.473+.213)%1,length:chimney?21.34:17.2,height:chimney?10.43:7.39,

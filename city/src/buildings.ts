@@ -306,12 +306,59 @@ function build(block: Block, details: boolean) {
   return g
 }
 
-export function updateHouses(scene: T.Scene, pos: P) {
+const shellRange=688
+const walker={value:new T.Vector2()}
+let panorama:T.Mesh|undefined
+
+// A tower looks over several thousand roofs. Use their actual hips,
+// widths and colours with the street decoration left out. UVs carry
+// the block centre so each roof hands over to its street model as a unit.
+function horizon(scene:T.Scene){
+  const roofs=new Batch()
+  for(const block of blocks.values()){
+    const start=roofs.uv.length
+    for(const {seed,p} of block.houses){
+      const house=designs[seed]
+      const form=roofForm(house,p)
+      form.cover(roofs,false)
+      for(let i=0;i<p.length;i++){
+        const a=p[i],b=p[(i+1)%p.length],length=dist(a,b)
+        if(length<.01)continue
+        const f=along(a,b)
+        roofs.quad(house.color,f.pos(0,-.08,0),f.pos(0,house.h,0),f.pos(length,house.h,0),f.pos(length,-.08,0))
+        form.walls(roofs,i,f,length,0)
+      }
+    }
+    for(let i=start;i<roofs.uv.length;i+=2){
+      roofs.uv[i]=block.center[0]
+      roofs.uv[i+1]=block.center[1]
+    }
+  }
+  const clay=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,userData:{outdoors:true}})
+  clay.onBeforeCompile=shader=>{
+    shader.uniforms.streetFocus=walker
+    shader.vertexShader='uniform vec2 streetFocus;\n'+shader.vertexShader.replace(
+      '#include <project_vertex>',`
+        #include <project_vertex>
+        if(distance(streetFocus,uv)<${shellRange}.)gl_Position=vec4(0.,0.,-2.,1.);`)
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      diffuseColor.rgb*=.445+.26*abs(normalize(vNormal).y);`)
+  }
+  const mesh=roofs.mesh(scene,clay,false)!
+  mesh.name='København · tage i det fjerne'
+  return mesh
+}
+
+export function updateHouses(scene: T.Scene, pos: P,height:number) {
+  walker.value.set(...pos)
+  if(height>8&&!panorama)panorama=horizon(scene)
+  if(panorama)panorama.visible=height>8
   nearbyWork(scene,pos)
   for (const block of blocks.values()) {
     const d = dist(block.center, pos)
     for (const key of ['shell', 'details'] as const) {
-      const near = d < (key === 'shell' ? 688 : 132)
+      const near = d < (key === 'shell' ? shellRange : 132)
       const old = block[key]
       if (near && !old) {
         const made = build(block, key === 'details')

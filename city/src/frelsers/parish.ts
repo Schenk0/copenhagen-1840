@@ -1,6 +1,7 @@
 import {promenade} from '../company'
 import {resident} from '../crowd'
 import type {P} from '../geometry'
+import {shaft,stand,timberTop} from './landings'
 import {path,pt} from './site'
 
 function face(p:P,at:P,costume:number,action:'talk'|'watch'|'stoop'|'wait'='talk'){
@@ -9,6 +10,9 @@ function face(p:P,at:P,costume:number,action:'talk'|'watch'|'stoop'|'wait'='talk
 }
 
 export function parish(){
+  const place=shaft.point(-3.048,.052),eye=shaft.point(-3.866,.008)
+  resident(place,Math.atan2(eye[0]-place[0],eye[1]-place[1]),23,'watch',timberTop+stand)
+
   face([-28.193,-2.613],[-28.812,-3.865],23)
   face([-28.812,-3.865],[-28.193,-2.613],10)
   face([-27.271,3.511],[-27.32,4.91],8,'stoop')

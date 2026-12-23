@@ -1,6 +1,6 @@
 # Vor Frelsers Kirke on 10 June 1840
 
-Follow **Sankt Annægade** under the spire to the stone vases on the west gate. Beyond the plastered wall, three paths meet at Christian V’s portal. The longest way round leads past the little fire-engine house to the graves at the far end of the churchyard. The first stage of this reconstruction shows the exterior. The doors are closed.
+Follow **Sankt Annægade** under the spire to the stone vases on the west gate. Beyond the plastered wall, three paths meet at Christian V’s portal. The longest way round leads past the little fire-engine house to the graves at the far end of the churchyard. For the spire, go through the west portal and turn right in the porch. The doors to the nave and vestry remain closed.
 
 ## Fitting the church to Christianshavn
 
@@ -11,8 +11,16 @@ Follow **Sankt Annægade** under the spire to the stone vases on the west gate. 
 ## The skyline
 
 - [The parish history](https://www.vorfrelserskirke.dk/om-kirken/taarnets-historie/) and [the drawings and building accounts in Danmarks Kirker](https://nmdanmarkskirkerprod.blob.core.windows.net/files/KobenhavnBy2_463-635.pdf#page=71) informed the diminishing copper shaft, Evangelists on the four corners, crown of gold and figure on the globe. [The gilded figure](https://commons.wikimedia.org/wiki/File:Vor_Frelsers_Kirke_Copenhagen_savior.jpg), [spire](https://commons.wikimedia.org/wiki/File:Church_spire,_Christianshavn,_Copenhagen_(30191066057).jpg) and [external stair](https://commons.wikimedia.org/wiki/File:The_spiral_staircase_of_Vor_Frelsers_Kirke_in_Copenhagen,_Denmark.jpg) are useful later views. The sculpture is an interpretation. The four original stone figures were already badly weathered before their later replacement.
-- [The parish visitor guide](https://www.vorfrelserskirke.dk/kontakt/taarnet/) gives 150 steps outside. The stair winds four times anticlockwise and narrows as it rises. In the model the gallery is about 55 m up, the last tread about 81 m and the top of the standard about 90 m. The stair levels are estimates scaled from the elevation.
+- [The parish visitor guide](https://www.vorfrelserskirke.dk/kontakt/taarnet/) gives 150 steps outside. The stair winds four times anticlockwise and narrows as it rises. In the model the gallery is about 55 m up, the last tread about 80 m and the top of the standard about 90 m. The stair levels are estimates scaled from the elevation.
 - [The account of Johann Mercki’s clock](https://nmdanmarkskirkerprod.blob.core.windows.net/files/KobenhavnBy2_463-635.pdf#page=135) dates its first two external dials to 1744. Only the west and north faces carry clocks in this walk. Each has a single hand. Minute hands followed in 1882.
+
+## From the porch to the gilded globe
+
+[The building history](https://nmdanmarkskirkerprod.blob.core.windows.net/files/KobenhavnBy2_463-635.pdf#page=5) records a proposal in 1826 to charge for climbing the spire. The walk assumes access on this particular morning. The watch served from 1737 into the early 1860s. The pair of sleeping alcoves beneath the lantern, their furniture and the watchman’s vantage point interpret the mention of two rooms high in the tower.
+
+- [The account of the porch](https://nmdanmarkskirkerprod.blob.core.windows.net/files/KobenhavnBy2_463-635.pdf#page=86) describes a rising masonry arch leading to the south stair. The landing over the Vieregg vault appears in a drawing of 1853. Its height changed in later alterations. The old northern stair for the organist is omitted behind the closed door. The fanlight and collection chest draw on a [later photograph](https://commons.wikimedia.org/wiki/File:Vor_Frelsers_Kirke_Copenhagen_porch.jpg).
+- The [parish history](https://www.vorfrelserskirke.dk/om-kirken/taarnets-historie/) gives 398 steps. Here nine masonry risers lead to 239 steps on 17 timber flights, then 150 outside. The exact turns, headroom and landings are reconstructed for the walk from the measured section and later views of the [timber stairs](https://commons.wikimedia.org/wiki/File:Vor_Frelsers_Kirke_Copenhagen_tower_stairs.jpg) and [copper treads](https://commons.wikimedia.org/wiki/File:Stair_of_the_Church_of_Our_Saviour_(37188670624).jpg). The parish visitor guide rounds the count to 400 and gives a higher elevation for the last tread.
+- [The inventory of the clock and bells](https://nmdanmarkskirkerprod.blob.core.windows.net/files/KobenhavnBy2_463-635.pdf#page=135) and [a later photograph](https://www.flickr.com/photos/55727763@N02/54758484690) informed the red iron frame, gilded Frederik IV monogram and wheel trains. Mercki’s mechanism of about 1699 stood one storey higher before its move in 1920. The wheels, weights and rods are illustrative. The five bells follow the old inventory, including the large Swedish bell taken at Vänersborg in 1676 and two recast by Tessin in 1725. They do not ring in this scene. The modern carillon came in the 1930s.
 
 ## The working churchyard
 

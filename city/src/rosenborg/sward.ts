@@ -10,7 +10,8 @@ import {grassHeads} from './grass'
 
 // Short grass between patches of taller flowering stalks. Anchor the
 // scattering to field cells so a seed head stays put as the viewer turns.
-export function sward(parent:T.Group,{grass:allowed}:Paths,onBank:Paths['grass']){
+export type Field=(u:number,n:number)=>number|undefined
+export function sward(parent:T.Group,{grass:allowed}:Paths,onBank:Paths['grass'],meadows:(point:P)=>Field|undefined){
   const blades=foliage(grass,.352)
   const gold=foliage(bloom,.409)
   const seed=grassHeads()
@@ -25,18 +26,19 @@ export function sward(parent:T.Group,{grass:allowed}:Paths,onBank:Paths['grass']
     last=[...pos]
     for(const row of rows)row.clear()
     const [x,z]=local(pos)
-    if(x>=-288&&x<400&&z> -1208&&z<917){
+    const field=meadows(pos)
+    if(field||x>=-288&&x<400&&z> -1208&&z<917){
       for(let j=Math.floor(x)-19;j<=x+19;j++)for(let k=Math.floor(z)-19;k<=z+19;k++){
         if((j+.5-x)**2+(k+.5-z)**2>361)continue
-        const hill=surface(j+.5,k+.5)!==undefined
-        if(!hill&&!inside([j+.5,k+.5],estate))continue
+        const hill=!field&&surface(j+.5,k+.5)!==undefined
+        if(!field&&!hill&&!inside([j+.5,k+.5],estate))continue
         const r=random(Math.imul(j+1637,12582917)^Math.imul(k+251,9678123))
         const full=.47+.24*Math.cos(j*.69+.323*k)+.217*Math.sin(j*.29-k*.511)+.35*r()
         const density=4+Math.floor(full*3)
         for(let i=0;i<density;i++){
           const u=j+r(),n=k+r()
-          if(!(hill?onBank:allowed)(u,n))continue
-          const elevation=hill?surface(u,n):.017
+          if(!field&&!(hill?onBank:allowed)(u,n))continue
+          const elevation=field?field(u,n):hill?surface(u,n):.017
           if(elevation===undefined)continue
           const a=Math.PI*2*r(),w=.816+.554*r(),gain=.693+.973*r()
           const tone=r()<.44?0xc3ce94:0xacc98b

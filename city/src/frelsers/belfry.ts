@@ -3,7 +3,7 @@ import {shifted,sides} from '../mason'
 import {course,raised,rod} from '../moulding'
 import {head,line,panel,screen,surround,type Opening} from '../nikolaj/masonry'
 import {turnings} from '../trinity/carving'
-import {ash,blue,brick,burnt,returnCourse,sand,type Frelsers} from './fabric'
+import {ash,blue,brick,returnCourse,sand,type Frelsers} from './fabric'
 import {bells,core,drumSide,eaves,low,stoneTop} from './site'
 import {dial} from './dials'
 
@@ -35,18 +35,23 @@ function louvre(w:Frelsers,g:Frame,h:Opening,y:number,opening:boolean){
     const lower=h0,top=spring-.124
     const x=s*(r+.099)*.5
     const gap=r-.089
-    const f=shifted(g,s*r,-.38)
-    const a=opening?s*1.173:0
-    const d=.5*gap
-    const leaf=shifted(f,-s*d*Math.cos(a),-s*d*Math.sin(a))
-    const dx=f.dx*Math.cos(a)+f.dz*Math.sin(a),dz=f.dz*Math.cos(a)-f.dx*Math.sin(a)
-    const fp=frame([leaf.x,leaf.z],dx,dz)
     const wood=w.steeple.wood
-    wood.box(0x803e2c,fp,0,(lower+top)*.5,0,gap,top-lower,.092)
-    for(const v of [.199,.784]){
-      const z=lower+(top-lower)*v
-      for(const q of sides)wood.box(0x582e20,fp,0,z,q*.048,gap,.124,.086)
-      w.high.iron.box(blue,fp,0,z,.109,gap-.082,.041,.016)
+    // Fold the pairs into the deep reveals to keep the shutter leaves
+    // clear of bell ropes and of the passage at the wall.
+    let f=shifted(g,s*r,opening?-.148:-.38)
+    for(const direction of [1,-1]){
+      const a=opening?s*direction*(direction===1?1.141:1.021):0
+      const d=.25*gap
+      const leaf=shifted(f,-s*d*Math.cos(a),-s*d*Math.sin(a))
+      const dx=f.dx*Math.cos(a)+f.dz*Math.sin(a),dz=f.dz*Math.cos(a)-f.dx*Math.sin(a)
+      const fp=frame([leaf.x,leaf.z],dx,dz)
+      wood.box(0x803e2c,fp,0,(lower+top)*.5,0,gap*.5-.006,top-lower,.092)
+      for(const v of [.199,.784]){
+        const z=lower+(top-lower)*v
+        for(const q of sides)wood.box(0x582e20,fp,0,z,q*.048,gap*.5-.005,.124,.086)
+        w.high.iron.box(blue,fp,0,z,.109,gap*.5-.064,.041,.016)
+      }
+      f=shifted(f,-s*2*d*Math.cos(a),-s*2*d*Math.sin(a))
     }
     b.box(sand,g,s*r*.5,h.y+.048,-.381,r,.14,.839)
     if(!opening){
@@ -96,7 +101,7 @@ export function belfry(w:Frelsers){
     const lower={x:0,r:1.789,y:low+.021,spring:30.38}
     const pair=sides.map(s=>({x:s*1.189,r:.689,y:20.697,spring:22.553}))
     const holes=i===0?[upper]:i===4?[...pair,lower,upper]:[lower,upper]
-    screen(w,g,-core,core,eaves-.063,stoneTop,thickness,holes,brick,burnt)
+    screen(w,g,-core,core,eaves-.063,stoneTop,thickness,holes,brick,0xa18b76)
     if(i===4)for(const h of pair){
       const p=line(h)
       panel(w.windows,0xffffff,g,p,-.391)

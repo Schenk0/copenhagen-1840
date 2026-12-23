@@ -22,7 +22,7 @@ export const square=25*ell, arm=37.5*ell, half=13.625*ell, west=41*ell
 export const core=8*ell, tower=core-west
 export const wall=1.473, base=4*ell, eaves=30*ell, ridge=31.453
 export const floor=.65, gate=1.224, steps=1.38
-export const low=23.964, bells=35.785, stoneTop=44.872, gallery=55.14, vase=80.681
+export const low=23.964, bells=35.785, stoneTop=44.872, gallery=55.14, vase=80.48
 export const sacristy={end:30.54,side:3.58,cut:1.381}
 export const sacristyPlan:P[]=[
   [arm,sacristy.side],[sacristy.end-sacristy.cut,sacristy.side],

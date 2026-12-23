@@ -1,3 +1,5 @@
+import {beds} from './christianshavn/grounds'
+import {havnGrove} from './christianshavn/arbours'
 import {frelsersTrees} from './frelsers/plan'
 import {botanicalPlot,botanicalTrees} from './nyhavn/garden/plan'
 import {embankment} from './defence/grass'
@@ -32,7 +34,9 @@ export function terrain() {
   copses(walks)
   lawn(g,walks)
   const onBank=embankment(g)
-  const updateGrass=sward(g,walks,onBank),updateShrubs=thicket(g,walks,onBank)
+  const kitchen=beds(g)
+  const updateGrass=sward(g,walks,onBank,([x,z])=>x>783&&x<1540&&z>75&&z<689?kitchen.grass:undefined)
+  const updateShrubs=thicket(g,walks,onBank,kitchen.plants)
   for (const p of green) if(!parkPlot(p[0])&&!botanicalPlot(p[0]))turf.surface(0xe4e1c4, p, () => 0.012)
   for (const line of ridges) {
     if(line===rampart||curtain.includes(line))continue
@@ -94,7 +98,7 @@ export function terrain() {
   for(const {point:[x,z]} of bourseTrees){
     barrier([[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]])
   }
-  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees]
+  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove]
   for(const {at:[x,z],scale} of planted){
     const r=scale*.162
     barrier([[x-r,z],[x,z-r],[x+r,z],[x,z+r]])

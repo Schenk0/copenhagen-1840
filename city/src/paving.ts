@@ -11,7 +11,7 @@ import { roadUse } from './traffic'
 import type {P} from './geometry'
 
 const traffic=roadUse()
-const surface=new T.MeshStandardMaterial({roughness:.79})
+const surface=new T.MeshStandardMaterial({roughness:.79,polygonOffset:true,polygonOffsetUnits:1.8})
 const shape=`
   uniform sampler2D deep, roadMask, earth;
   uniform vec2 wearCentre;
@@ -234,7 +234,7 @@ export function grid(samples=32,half=64,rings=4){
   geo.computeVertexNormals()
   return geo
 }
-export const flat=new T.PlaneGeometry(1248,1248).rotateX(-Math.PI/2)
+export const flat=new T.PlaneGeometry(4520,4520).rotateX(-Math.PI/2)
 const relief=grid(48,80,5)
 export const paving=new T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>(relief,surface)
 paving.receiveShadow=true

@@ -66,7 +66,11 @@ Choose **Østervold** to look down through the gates from the [rampart](src/defe
 
 Choose **Rosenborg Slot** for a walk through the gardens. Follow the bending rail, turn down to the copper lions at **Grønne Bro** and cross to **Trappetaarnet**. The royal collection took bookings in advance. The castle doors are closed. **Slotsporten** and **Portbygningen** let you reach the courtyard from Øster Voldgade through both gates. **Kavalergangen** and **Fodgardens Caserne** show the contrast between the avenues and the regiment’s open parade ground. See the [paintings and plans](src/rosenborg/REFERENCE.md).
 
-Choose **Vor Frelsers Kirke** to see the gilded stair from across Christianshavn. Start at **Sankt Annægade** to enter through the gate, or go straight to **Vor Frelsers Kirkegaard** for the [churchyard paths](src/frelsers/REFERENCE.md).
+Choose **Vor Frelsers Kirke** for the gilded spire from across Christianshavn. Start at **Sankt Annægade** and turn right inside the porch. Walk up the masonry stair and seventeen timber flights, then step outside for the final 150 steps. **Taarnuhret** takes you to the clock and **Vor Frelsers Kirkes Spir** to the copper spiral. The [tower notes](src/frelsers/REFERENCE.md#from-the-porch-to-the-gilded-globe) cover each part of the climb. **Vor Frelsers Kirkegaard** takes you to the burial ground.
+
+Look across the canal from **Søkvæsthuset** or pass through the coach gate from the opposite bank. Find vegetables in **Søkvæsthusets Have**, the red wing on **Baadsmandsstræde**, horses at **Ny Artillerikaserne** and the steam rice mill at **Hambros Plads**. See the [map and building sources](src/christianshavn/REFERENCE.md).
+
+Find the [merchant houses and service courts](src/nytorv/REFERENCE.md#gammel-torv--nørre-16) at **Schoulunds Isenkramhandel** and **Assessor Bachmanns Gaard**.
 
 Choose **Charlottenborg** for the [Academy](src/nyhavn/REFERENCE.md#the-royal-danish-academy-at-charlottenborg). Turn left inside the entrance and climb the stair to [**Antiksalen**](src/nyhavn/REFERENCE.md#antiksalen-the-cast-hall). Watch a student sketch the head of a horse or step out onto the balcony above Kongens Nytorv. Back on the ground, follow the arch to **Maleren i baggården**, where a student is at work in oils. Across town, **Caritasbrønden** takes you to the [old fountain](src/nytorv/REFERENCE.md#caritasbrønden) on Gammel Torv.
 

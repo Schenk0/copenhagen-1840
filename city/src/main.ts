@@ -1,3 +1,4 @@
+import {buildChristianshavn} from './christianshavn/build'
 import {loadCasts} from './nyhavn/academy/casts'
 import {buildGates} from './gates/build'
 import {buildFrelsers} from './frelsers/build'
@@ -132,6 +133,7 @@ function start(texture:T.Texture) {
   buildNytorv(areas)
   buildFrelsers(areas)
   buildGates(areas)
+  buildChristianshavn(areas)
   buildNikolaj(areas)
   buildSpirit(areas)
   buildLatin(areas)
@@ -491,7 +493,6 @@ function start(texture:T.Texture) {
     player.acknowledge(crowd.meeting)
     const gait = player.update(clock, speed, dt)
     if (gait.step && !overhead) audio.play(pos,true,speed)
-    updateHouses(scene, pos)
     updateCraft(pos)
     land.update(pos)
     bors.enter(!overhead&&hallLevel(pos)!==undefined)
@@ -546,6 +547,16 @@ function start(texture:T.Texture) {
     animateNyhavn(clock,pos)
     turnMills(clock)
     animateBreeze(clock,dt,pos,camera,dog(clock,dt,pos))
+    updateHouses(scene,pos,camera.position.y)
+    // Above the eaves the surrounding country and the opposite
+    // waterfront come into view. Keep the street lens unchanged.
+    const aboveRoofs=T.MathUtils.smoothstep(camera.position.y,8.5,50)
+    const rangeLimit=681+1512*aboveRoofs
+    if(camera.far!==rangeLimit){
+      camera.far=rangeLimit
+      camera.updateProjectionMatrix()
+      fog.far=584+1416*aboveRoofs
+    }
     moveGround(pos,overhead||player.root.position.y>3.7,camera.position)
     view.adapt(dt)
     dome.time.value=clock
@@ -554,7 +565,7 @@ function start(texture:T.Texture) {
       sz = Math.round(pos[1] / 4) * 4
     sun.position.set(sx, 0, sz).add(daylight)
     sun.target.position.set(sx, 0, sz)
-    relight.update(pos,clock)
+    relight.update(pos,clock,camera.position.y)
     if(sun.shadow.map && !overhead)relight.reflect(pos,dt,ground)
     tide(pos,clock,overhead)
     if (clock - miniAt > 0.1) {

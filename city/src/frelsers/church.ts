@@ -178,14 +178,11 @@ export function church(w:Frelsers){
   // The vault springing and floors close off the roof void and crypt.
   const b=w.body.stone
   for(const [x,length,width] of [[0,square*2-.38,square*2-.38],
-    [(arm-west)*.5,arm+west-.38,2*half-.38],[0,2*half-.38,2*arm-.38]]){
+    [(arm+square)*.5,arm-square-.38,2*half-.38],[0,2*half-.38,2*arm-.38]]){
     b.box(granite,axis,x,floor-.133,0,length,.25,width)
     b.box(chalk,axis,x,16.843,0,length,.147,width)
   }
   for(const dx of sides)for(const dn of sides){
     b.box(chalk,axis,dx*7.419,8.691,dn*7.419,3.519,16.177,3.541)
   }
-  // Organ gallery above the vestibule and the screen to the nave.
-  b.box(ash,axis,-20.47,6.127,0,9.689,.379,14.971)
-  b.box(ash,axis,-15.771,8.375,0,.512,16.603,14.969)
 }

@@ -3,6 +3,7 @@ import {along,clamp,dist,type P} from '../geometry'
 import {arches,axis,bars,box,columns,corner,doorway,enclosure,face,hall,local,magistrate,prisonFront,pt,route,
   shaftZ,sideDoor,span,stage,step,top,visit,yard} from './site'
 import {caritas,wellX,wellN} from './well'
+import {northernSites,northernWays} from './northPlan'
 
 function stairs(p:P){
   const [x,n]=local(p),d=Math.abs(x)
@@ -79,6 +80,7 @@ const centre=pt(0,-12.518),cell=pt(46.549,-20.88)
 const name='Raad- og Domhuset'
 const sites:Site[]=[
   caritas,
+  ...northernSites,
   {name,x:centre[0],z:centre[1],omit:['Vester:1'],footprints:walls},
   {name:'Civilt Arresthuus',x:cell[0],z:cell[1],omit:['Vester:114'],footprints:prison},
 ]
@@ -95,10 +97,15 @@ export const nytorv:District={
       'Water from Emdrup feeds ten dragon mouths. Iron railings and a second ring of stone posts with hanging chains keep the bustle of the market away from the pool.'),
     visit('Fjerkræmarkedet',[-102.165,27.875],[-100.523,25.395],.148,
       'Wednesday is market day. The women beside the fountain sell poultry and eggs. The wooden pumps around the square serve people arriving with their buckets.'),
+    visit('Assessor Bachmanns Gaard',[-112.181,-20.873],[-137.327,-28.892],-.228,
+      'The jurist Anders Sandøe Ørsted lives one floor above the street. Follow the left arch to a service court where another storey has just been added to the rear house.'),
+    visit('Schoulunds Isenkramhandel',[-134.011,18.145],[-139.558,10.513],-.153,
+      'A gilded key marks the ironmonger’s shop. The 1840 directory lists the widow Schoulund here. Follow the row of merchants towards the tea dealer and the tailor.'),
     visit('Gammel Torv',[-125.233,20.672],[-24.3,25.709],-.089,
       'Carl Balsgaard pictured this view towards the courthouse in 1839. Before the fire of 1795 the old town hall stood across the gap between the markets.'),
   ],
   passages:[
+    ...northernWays,
     route([-125.233,20.672],[-113.737,25.736],[-106.385,28.655],[-102.165,27.875],[-96.377,28.578],
       [-89.543,26.198],[-86.792,12.549]),
     route([-91.7,13.43],[-93,20.56],[-100.85,23],[-107.95,21.21],[-109.97,13.93],

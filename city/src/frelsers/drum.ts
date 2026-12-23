@@ -6,13 +6,12 @@ import {outline,sphere,tongue,turnings} from '../trinity/carving'
 import {cypher} from './ornament'
 import {core,drumSide,gallery,stoneTop} from './site'
 import {rail} from './helix'
+import {ledge,octagon,watchFloor as raisedFloor} from './landings'
 import {gold,ochre,spire,type Frelsers} from './fabric'
 import {guard} from './spiral'
 
 const copper=0x30443d
-export const octagon=3.884
 const edge=octagon*Math.tan(Math.PI/8)
-const raisedFloor=stoneTop+1.695
 
 function base(w:Frelsers){
   const sheet=w.steeple.get('sheet')
@@ -84,18 +83,18 @@ function walk(w:Frelsers,g:Frame){
   const r=rail*Math.tan(Math.PI/8)
   const p=(u:number,h:number,n:number)=>g.pos(u,gallery+h,n)
   // Leave the central floor open for the final return of the stairs.
-  const a=-rail+2.486
+  const a=-rail+ledge
   b.quad(0x675647,p(-(rail+a)*Math.tan(Math.PI/8),0,a),p(-r-.099,0,.231),
     p(r+.099,0,.231),p((rail+a)*Math.tan(Math.PI/8),0,a),r*2,-a)
   guard(w,p,-r,r,22,true)
   const high=w.filigree
   for(let v=-1;v<=1;v++){
     const u=v*r*.662
-    const cap=v===0?1.69:1.381
+    const cap=v===0?1.474:1.292
     turnings(high,gold,g,u,0,[
-      [gallery+1.092,.046],[gallery+1.194,.091],[gallery+1.256,.055],
-      [gallery+cap-.084,.063],[gallery+cap,.01]
-    ],7)
+      [gallery+1.092,.034],[gallery+1.159,.062],[gallery+1.197,.042],
+      [gallery+cap-.07,.043],[gallery+cap,.01]
+    ],10)
     for(const s of sides){
       const shape=[[.011,cap-.092],[.133,cap-.19],[.179,cap-.171],[.211,cap-.117],[.154,cap-.099],[.098,cap-.214],[.268,1.154],[.467,1.201],[.492,1.134],[.431,1.11]]
       tongue(high,ochre,g,u,gallery,0,shape.map(([x,h])=>[s*x,h]),.017)

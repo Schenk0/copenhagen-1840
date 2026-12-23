@@ -1,4 +1,6 @@
 import academySamples from '../assets/interiors/academy.bin'
+import frelsersSamples from '../assets/interiors/frelsers.bin'
+import {gallery as westGallery} from './frelsers/site'
 import domhusSamples from '../assets/interiors/domhus.bin'
 import northSamples from '../assets/interiors/north.bin'
 import {watch,loft} from './nikolaj/site'
@@ -67,10 +69,11 @@ const tower=grid(expand(towerSamples),volumes.nikolaj)
 const lodging=grid(expand(lodgingSamples),volumes.lodging)
 const hospital=grid(expand(hospitalSamples),volumes.hospital)
 const spirit=grid(expand(spiritSamples),volumes.spirit)
+const frelsers=grid(expand(frelsersSamples),volumes.frelsers)
 const academy=grid(expand(academySamples),volumes.academy)
 const north=grid(expand(northSamples),volumes.north)
 const domhus=grid(expand(domhusSamples),volumes.domhus)
-const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,north,academy]
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,north,frelsers,academy]
 export const roomUniforms={
   roomLight:{value:market.texture},roomFrame:{value:market.transform},
   probeOffset:{value:market.offset},roomType:{value:0}
@@ -132,6 +135,7 @@ export const interiorLight=`
     // calculated reflections. Preserve the warmth of the lower nave.
     if(roomType==${rooms.indexOf(north)})return vec3(.025,.024,.021)+fill*vec3(1.834,1.926,1.969);
     if(roomType==${rooms.indexOf(academy)})return vec3(.014,.013,.012)+fill*vec3(1.534,1.683,1.745);
+    if(roomType==${rooms.indexOf(frelsers)})return vec3(.015,.014,.013)+fill*vec3(1.562,1.683,1.728);
     if(roomType==${rooms.indexOf(tower)})return vec3(.009,.009,.01)+fill*vec3(1.34,1.412,1.484);
     if(roomType==${rooms.indexOf(petri)}||roomType==${rooms.indexOf(chapel)}||roomType==${rooms.indexOf(spirit)}||roomType==${rooms.indexOf(domhus)}||roomType==${rooms.indexOf(hospital)}||roomType==${rooms.indexOf(lodging)})return vec3(.013,.012,.011)+fill*vec3(1.476,1.581,1.641);
     if(roomType==${rooms.indexOf(church)})return vec3(.033,.029,.024)+fill*vec3(2.06,2.2,2.28);
@@ -205,6 +209,10 @@ export function metering(camera:T.PerspectiveCamera){
       const opening=door*facing*(1-T.MathUtils.smoothstep(-n,.827,4.36))
       const cover=clamp(y>5?(-n-.207)*.519:(u-1.773)*.539,0,1)*(1-.873*opening)
       return 1+cover*clamp(.918*(.026+ambient/weight)**-.709-1,0,10.741)
+    }
+    if(area===frelsers){
+      const cover=clamp(Math.min((westGallery+1.35-y)*.724,(u+25.923)*.512),0,1)
+      return 1+cover*clamp(.827*(.023+ambient/weight)**-.761-1,0,13.346)
     }
     if(area===tower){
       // Broad arches open directly onto the city at watch level.

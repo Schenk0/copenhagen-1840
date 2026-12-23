@@ -1,5 +1,7 @@
 import {along,dist,type Frame,type P} from '../geometry'
-import {arm,axis,church,engineHouse,face,half,pt,rect,square,west,westernGate,yard} from './site'
+import {core,gate,arm,axis,church,engineHouse,face,half,pt,rect,square,west,westernGate,yard} from './site'
+
+import {halfRoom,passage,shaft,stairDoor,vestibule} from './landings'
 
 type Front={g:Frame;radius:number;piers:number[];type:'arm'|'shoulder'|'side';index:number}
 export const fronts:Front[]=[]
@@ -40,7 +42,15 @@ export const enclosure=[
   rect(axis,engineHouse.l,engineHouse.r,engineHouse.b,engineHouse.t),
 ]
 export const shell=[
-  rect(axis,-square,square,-square,square),rect(axis,-half,half,-arm,arm),rect(axis,-west,arm,-half,half),
+  rect(axis,-square,square,-square,square),rect(axis,-half,half,-arm,arm),rect(axis,-square,arm,-half,half),
+  rect(shaft,halfRoom,core,-half,half),
+  rect(shaft,-core,core,vestibule,half),
+  rect(shaft,-2.433,-.481,vestibule-.58,vestibule),
+  ...[-1,1].map(s=>rect(shaft,-core,-halfRoom,1.052*s,gate*s)),
+  rect(shaft,-core,core,-half,-passage),
+  rect(shaft,-core,stairDoor.x-stairDoor.r,-passage,-vestibule),
+  rect(shaft,stairDoor.x+stairDoor.r,core,-passage,-vestibule),
+  ...[-1,1].map(s=>rect(shaft,-core,-halfRoom,gate*s,vestibule*s)),
   ...[-1,1].map(s=>rect(axis,-west-1.047,-west,1.108*s,2.139*s)),
 ]
 export const gatePillars=[-1,1].map(s=>pt(-35.55,s*(westernGate+.6)))

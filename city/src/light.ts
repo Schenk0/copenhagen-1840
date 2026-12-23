@@ -378,6 +378,7 @@ export function streetView(
     },
     render(){
       const jitter=samples[frame%samples.length]
+      uniforms.planes.value.y=camera.far
       const proj=camera.projectionMatrix
       proj.elements[8]=jitter[0]*2/size.x
       proj.elements[9]=jitter[1]*2/size.y

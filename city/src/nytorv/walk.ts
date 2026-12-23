@@ -31,6 +31,13 @@ const hens=route(
   [-111.082,28.93],[-115.184,26.898],[-120.561,25.961],[-124.623,24.781],[-124.126,22.291],
 )
 
+const shoppers=route(
+  [-132.137,26.714],[-136.009,24.247],[-136.863,18.733],[-135.662,11.427],[-134.449,3.181],
+  [-133.656,-4.222],[-132.593,-11.276],[-131.684,-19.057],[-131.512,-26.883],[-130.964,-34.439],
+  [-130.656,-38.677],[-129.026,-40.541],[-126.893,-37.452],[-126.826,-32.361],[-126.293,-22.466],
+  [-125.761,-13.682],[-127.046,-5.384],[-128.119,2.638],[-128.641,11.128],[-128.577,19.812],
+  [-129.431,24.481],
+)
 export function morning(){
   const direction=([x,z]:P,[u,v]:P)=>Math.atan2(u-x,v-z)
   // Witnesses cluster just beyond the arch in Rørbye's view.
@@ -54,6 +61,24 @@ export function morning(){
   const carter=pt(-106.851,-3.762),witness=pt(-105.983,-4.372)
   resident(carter,direction(carter,witness),3,'talk')
   resident(witness,direction(witness,carter)+.387,18,'wait')
+  const clerk2=pt(-135.214,-12.631),apprentice=pt(-134.831,-13.711)
+  resident(clerk2,direction(clerk2,apprentice)+.202,2,'watch')
+  resident(apprentice,direction(apprentice,clerk2)-.086,5,'talk')
+  const matron=pt(-136.862,.401),son=pt(-136.303,1.064)
+  resident(matron,direction(matron,son)-.244,10,'talk')
+  resident(son,direction(son,matron)-.162,19,'greet')
+  const smith=pt(-137.471,11.337)
+  resident(smith,direction(smith,pt(-139.438,12.037)),3,'watch')
+  promenade(shoppers,132,[
+    {at:3.573,clothes:[11]},
+    {at:20.222,clothes:[8,7],pause:[37.011,3.39]},
+    {at:37.541,clothes:[9]},
+    {at:51.283,clothes:[24]},
+    {at:77.545,clothes:[2,5]},
+    {at:97.856,clothes:[3]},
+    {at:118.333,clothes:[10]},
+    {at:133.489,clothes:[7]},
+  ])
   promenade(well,54,[
     {at:1.817,clothes:[9]},
     {at:10.331,clothes:[3]},

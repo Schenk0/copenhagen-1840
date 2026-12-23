@@ -11,6 +11,7 @@ import {portico} from './temple'
 import {wings} from './wings'
 import {buildFountain} from './fountain'
 import {poultry} from './poultry'
+import {north} from './north'
 import {pt} from './site'
 
 export function buildNytorv(parent:Group){
@@ -29,6 +30,7 @@ export function buildNytorv(parent:Group){
   vestibule(court)
   buildFountain(parent)
   poultry(parent)
+  north(parent)
   w.body.finish(court,'Domhuset · Nytorv',centre,413)
   w.trim.finish(court,'Domhuset · gesimser',centre,148)
   w.fine.finish(court,'Domhuset · kapitæler',centre,97)

@@ -10,7 +10,7 @@ import leaves from '../../assets/rosenborg/shrub_02.webp'
 import box from '../../assets/rosenborg/hedgerow0.webp'
 import broad from '../../assets/rosenborg/hedgerow1.webp'
 
-type Bed={u:number;n:number;y:number;w:number;h:number;angle:number;gain:number;tone:number}
+export type Bed={u:number;n:number;y:number;w:number;h:number;angle:number;gain:number;tone:number}
 function beds({grass}:Paths,bank:Paths['grass']){
   const r=random(18380610)
   const patches:Bed[]=[]
@@ -51,8 +51,8 @@ function beds({grass}:Paths,bank:Paths['grass']){
   return patches
 }
 
-export function thicket(parent:T.Group,paths:Paths,bank:Paths['grass']){
-  const patches=beds(paths,bank)
+export function thicket(parent:T.Group,paths:Paths,bank:Paths['grass'],plots:Bed[]){
+  const patches=beds(paths,bank).concat(plots)
   const stalks=foliage(leaves,.371)
   const coarse=foliage(box,.161,true),wide=foliage(broad,.172,true)
   const stems=['osier','willow','withe','switch'].map(name=>new Row(parent,name,plant(name),stalks,25))

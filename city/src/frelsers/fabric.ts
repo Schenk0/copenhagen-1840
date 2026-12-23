@@ -1,4 +1,5 @@
-import {DoubleSide,MeshStandardMaterial} from 'three'
+import {leaf,stepCopper} from './gilding'
+import {pt,tower} from './site'
 import {Batch,type Frame,type P} from '../geometry'
 import {Work} from '../mason'
 import {course} from '../moulding'
@@ -14,13 +15,27 @@ export class Frelsers extends Tower{
   high=new Work()
   bright=new Batch()
   filigree=new Batch()
+  globe=new Batch()
+  steps=new Batch()
   gilding(){
-    const metal=new MeshStandardMaterial({
-      vertexColors:true,side:DoubleSide,roughness:.36,metalness:.61
-    })
+    const metal=leaf()
     for(const [b,g] of [[this.bright,this.steeple],[this.filigree,this.high]] as const){
       const mesh=b.mesh(g.group,metal)
       if(mesh)mesh.name='Tårnet · bladguld'
+    }
+    const copper=this.steps.mesh(this.steeple.group,stepCopper())
+    if(copper)copper.name='Vor Frelsers Kirkes Spir · kobber'
+    const orb=this.globe.mesh(this.steeple.group,metal)
+    if(orb){
+      orb.name='Tårnet · himmelkuglen'
+      const [x,z]=pt(tower,0)
+      const {normal,position}=orb.geometry.attributes
+      for(let i=0;i<position.count;i++){
+        const a=position.getX(i)-x,b=position.getY(i)-84.698,c=position.getZ(i)-z
+        const sign=normal.getX(i)*a+normal.getY(i)*b+normal.getZ(i)*c<0?-1:1
+        const d=sign/Math.hypot(a,b,c)
+        normal.setXYZ(i,a*d,b*d,c*d)
+      }
     }
   }
 }

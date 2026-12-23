@@ -75,7 +75,7 @@ export function roofForm(front:Front, outline:P[]) {
     }
   }
 
-  function cover(tiles:Batch) {
+  function cover(tiles:Batch,capSeams=true) {
     const {tile}=front
     for(const [index,plane] of planes.entries()){
       let plan=outline
@@ -92,6 +92,7 @@ export function roofForm(front:Front, outline:P[]) {
         direction*((x-f.x)*f.dx+(z-f.z)*f.dz)/2.18,
         direction*((z-f.z)*f.dx-(x-f.x)*f.dz-origin)*scale/2.07
       ])
+      if(!capSeams)continue
       for(let j=1;j<=plan.length;j++) {
         const a=plan[j-1], b=plan[j%plan.length]
         if(dist(a,b)<.26)continue

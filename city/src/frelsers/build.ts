@@ -5,17 +5,29 @@ import {parish} from './parish'
 import {Frelsers} from './fabric'
 import {brickwork} from './clay'
 import {church} from './church'
+import {sleepingPlaces} from './watch'
+import {lantern} from './lantern'
+import {joinery} from './joinery'
+import {porch} from './porch'
 import {roofs} from './roof'
+import {clockwork} from './clockwork'
+import {peal} from './bells'
 import {belfry} from './belfry'
 import {drum} from './drum'
 import {spiral} from './spiral'
 import {sculpture} from './sculpture'
 
-export function buildFrelsers(parent:Group){
+export function buildFrelsersChurch(parent:Group){
   const w=new Frelsers()
   church(w)
   roofs(w)
+  porch(w)
+  joinery(w)
+  lantern(w)
+  sleepingPlaces(w)
   belfry(w)
+  peal(w)
+  clockwork(w)
   drum(w)
   spiral(w)
   sculpture(w)
@@ -31,7 +43,13 @@ export function buildFrelsers(parent:Group){
   w.close.finish(parent,'Vor Frelsers · portaler',centre,113)
   w.steeple.finish(parent,'Vor Frelsers · taarn',centre,1736)
   w.high.finish(parent,'Vor Frelsers · gesimser og guld',centre,221)
+  w.room.finish(parent,'Vor Frelsers · trappe',centre,98)
+  w.fittings.finish(parent,'Vor Frelsers · indretning',centre,68)
   brickwork(w.body.group)
+}
+
+export function buildFrelsers(parent:Group){
+  buildFrelsersChurch(parent)
   yard(parent)
   parish()
 }
