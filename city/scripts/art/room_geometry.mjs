@@ -13,6 +13,7 @@ import {marbleStables} from './src/ridebane/stalls'
 import {ranks} from './src/ridebane/ranks'
 import {Work} from './src/mason'
 import {loadCasts} from './src/nyhavn/academy/casts'
+import {buildHolmStore} from './src/christians/holmStore'
 import {buildStudy} from './src/kongens/study/build'
 import {hallExterior} from './src/nyhavn/academy/palace'
 import {front280} from './src/nyhavn/lodging/site'
@@ -101,6 +102,11 @@ if(name==='north'||name==='amager'){
   const c=[.193,.165,.135]
   triangles.push(-21,-33,-.02,82,-33,-.02,-21,68,-.02,...c,
     -21,68,-.02,82,-33,-.02,82,68,-.02,...c)
+}else if(name==='holm'){
+  buildHolmStore(elements)
+  const c=[.193,.165,.135]
+  triangles.push(-17,20,-.02,52,20,-.02,-17,93,-.02,...c,
+    -17,93,-.02,52,20,-.02,52,93,-.02,...c)
 }else if(name==='study'){
   buildStudy(elements)
   const c=[.193,.165,.135]
@@ -167,12 +173,13 @@ if(name==='north'||name==='amager'){
 }else throw new Error('Unknown interior '+name)
 
 elements.traverse(obj=>{
-  if(!obj.isMesh||(obj.material===crownGlass||obj.material===glazing)&&obj.name!=='Study window')return
+  if(!obj.isMesh||(obj.material===crownGlass||obj.material===glazing)&&obj.name!=='Study window'&&obj.name!=='Holm window')return
   const light=obj.name==='Vor Frue skylight'?1.42:obj.name==='Vor Frue window'?.78:
     (obj.name==='Sankt Petri window'||obj.name==='Sankt Petri kapel window')?.85:
     (obj.name==='Helliggeistes window'||obj.name==='Helliggeistes hospital window')?.82:
     obj.name==='Domhuset window'?.764:obj.name==='Domhuset door'?.38:
     obj.name==='Christians window'?.825:obj.name==='Christians door'?.47:
+    obj.name==='Holm window'?.78:obj.name==='Holm door'?.47:
     obj.name==='Study window'?.76:
     obj.name==='Vor Frelsers window'?.873:obj.name==='St. Nicolai window'?.79:
     obj.name==='Auktionssalen skylight'||obj.name==='Vestibule transoms'?1:0

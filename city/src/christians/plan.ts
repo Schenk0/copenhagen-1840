@@ -1,3 +1,4 @@
+import {holm,store,carriage,home} from './holmPlan'
 import {salt} from './saltPlan'
 import {limes,schoolPlot,yardWalls,yardWays} from './yardPlan'
 import type {District,Flight} from '../district'
@@ -60,8 +61,13 @@ function level(p:P){
   if(n>back&&n<front&&Math.abs(x)<frontDoor)return landing
 }
 function blocked(p:P,y:number){
-  if(y<3)return
+  if(y<2.6)return
   const [x,n]=local(p),d=Math.abs(x)
+  if(n>store.start&&n<store.end&&x>=store.street-.076&&x<=store.yard+.076){
+    if(y>3.013||((x<store.street+.735||x>store.yard-.735)&&y>2.664))return true
+  }
+  if(Math.abs(n-carriage)<1.513&&x>=home.street&&x<=home.yard&&y>2.936)return true
+  if(y<3)return
   if(d>2.112||n<balcony-.776||n>porch+.194)return
   if(n<balcony+.492)return y>floor+2.473||d>1.161
   if(n<back-.147)return y>floor+2.48
@@ -73,7 +79,7 @@ export const christiansTrees=limes.map(p=>pt(...p))
 export const christians:District={
   sites:[{name:churchName,x:axis.x,z:axis.z,omit:['Christianshavns Kvarter:57'],footprints:walls},
     {name:'Frederiks Kirkegaard',x:pt(37.331,4.172)[0],z:pt(37.331,4.172)[1],omit:[],footprints:yardWalls},
-    {name:'Borgerdydskolen',x:pt(63.53,34.171)[0],z:pt(63.53,34.171)[1],omit:[],footprints:[schoolPlot]},...salt.sites],
+    {name:'Borgerdydskolen',x:pt(63.53,34.171)[0],z:pt(63.53,34.171)[1],omit:[],footprints:[schoolPlot]},...salt.sites,...holm.sites],
   visits:[
     visit(churchName,[1.17,126.13],[0,9],-.263,
       'The church of the German congregation stands squarely across the end of Strandgade. Its sandstone tower rose in two campaigns, with the spire finished in 1770. The central steps lead to the church.'),
@@ -81,9 +87,10 @@ export const christians:District={
       'Three tiers of private boxes surround a broad hall. The king’s box above the entrance faces the altar, pulpit and organ, stacked one above the other on the opposite wall.'),
     visit('Frederiks Kirkegaard',[49.57,-1.709],[19.783,4.413],-.231,
       'The larger burial ground still serves the congregation. Through the trees stand the south gable and the broad windows of the galleries. A second gate leads out to Lille Kongensgade.'),
+    ...holm.visits,
   ],
   passages:[
-    ...yardWays,...salt.passages,
+    ...yardWays,...salt.passages,...holm.passages,
     route([1.173,60.123],[.74,36.57],[0,25.172],[0,21.03],[0,13.47],[0,6.57],[0,1.344],[0,-4.807]),
     route([-12.029,-4.738],[-12.073,4.917],[-6.392,4.89],[0,4.399],[6.457,4.918],[12.028,4.96],[12.084,-5.026]),
     route([-12,-2.085],[-3.508,-2.17],[.022,-2.168],[3.529,-2.201],[12.048,-2.124]),

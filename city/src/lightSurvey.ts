@@ -1,3 +1,4 @@
+import {holmVolume} from './christians/holmProbes'
 import {studyVolume} from './kongens/study/probes'
 import {christiansVolume} from './christians/probes'
 import {schoolVolume} from './rasphus/school/site'
@@ -35,7 +36,7 @@ const gallery=portico(1)
 export const volumes={
   school:schoolVolume,north:gateVolume,amager:amagerVolume,frelsers:frelsersTowerVolume,christians:christiansVolume,
   vorFrue,stables,petri:petriVolume,kapel:kapelVolume,nikolaj:nikolajVolume,
-  spirit:spiritVolume,hospital:hospitalVolume,domhus:domhusVolume,lodging:lodgingVolume,academy:academyVolume,study:studyVolume,
+  spirit:spiritVolume,hospital:hospitalVolume,domhus:domhusVolume,lodging:lodgingVolume,academy:academyVolume,study:studyVolume,holm:holmVolume,
   exchange:{
     frame:exchangeAxis,origin:[-63,-9.5],size:[253,39,20],
     contains:(u,n,h)=>abs(n)<9.42&&(h>4.77||u>50&&abs(n)<2.57||h>3.74&&(u+25.024)**2+(n+2.85)**2<72)

@@ -1,3 +1,4 @@
+import {holmsYard} from './holmYard'
 import {planting} from './planting'
 import {longWarehouse} from './salt'
 import {schoolhouse} from './school'
@@ -58,6 +59,7 @@ export function buildChristians(parent:Group){
   buildChristiansChurch(church)
   churchgoers()
   longWarehouse(parent)
+  holmsYard(parent)
   const garden=new Chapel()
   planting(garden)
   keepers(garden)
