@@ -1,3 +1,4 @@
+import {exerciseTrees} from './exercise/site'
 import {gateLawns,portTrees} from './porte/approaches'
 import {orlogTrees} from './orlog/site'
 import {fredTrees} from './frederiksstad/site'
@@ -122,7 +123,7 @@ export function terrain() {
   for(const {point:[x,z]} of bourseTrees){
     barrier([[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]])
   }
-  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove.filter(({at})=>(southLevel(at)??0)<3.05),...rasphusTrees,...schoolTrees,...poplars,...companyTrees,...nyboderTrees,...citadelLimes,...fredTrees,...orlogTrees,...portTrees,...royalLimes]
+  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove.filter(({at})=>(southLevel(at)??0)<3.05),...rasphusTrees,...schoolTrees,...poplars,...companyTrees,...nyboderTrees,...citadelLimes,...fredTrees,...orlogTrees,...portTrees,...royalLimes,...exerciseTrees]
   for(const {at:[x,z],scale} of planted){
     const r=scale*.162
     barrier([[x-r,z],[x,z-r],[x+r,z],[x,z+r]])

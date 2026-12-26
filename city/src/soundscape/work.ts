@@ -1,3 +1,4 @@
+import {mill as citadel} from '../kastellet/plan'
 import type clips from '../../assets/sound/clips.json'
 import {type P,clamp,dist} from '../geometry'
 import {centre as tower} from '../nikolaj/site'
@@ -16,9 +17,11 @@ const workshops:P[]=[
   [-209.39,-192.64],[590,38],[770,-245],[-419,-68],[-155,-378],
   [-15,89],[724,30],[898,95],[972,66],[745,-304],[844,-309],[1138,4],
   [1170,212],[667,254],[504,-1215],[366,-1330],[466,-1109],
+  [648,-803],[539,-27],[565,-147],[687,-95],[1046,-657],[1057,-1100],
+  [1271,28],[1406,-165],[1447,-484],[1667,-1034],[1690,-1135],[156,279],
 ]
-const bellTowers:P[]=[tower,[-405,-147],[-205,-416],[989,481],[546,548],[-525,-221],[261,101]]
-const stables:P[]=[[0,318],[-83,198],[-487,-51],[604,492],[960,528],[429,-266],[867,-674],gear]
+const bellTowers:P[]=[tower,[-405,-147],[-205,-416],[989,481],[546,548],[-525,-221],[261,101],[832,-1602]]
+const stables:P[]=[[0,318],[-83,198],[-487,-51],[604,492],[960,528],[429,-266],[867,-674],[1229,354],[-754,60],[28,343],[972,-783],gear]
 const mallet=new Set(workshops.slice(5))
 
 function nearest(p:P,sites:P[]){
@@ -30,7 +33,7 @@ function nearest(p:P,sites:P[]){
 // Machinery and harbour traffic use the same phase as the visible models.
 // Skip missed blows after a map jump instead of playing them all at once.
 export function work(hit:Hit,rng:()=>number,near:(p:P,r:number)=>number,bearing:(p:P)=>number){
-  const blades=[mills,southern].flatMap(group=>group.map(({at,period,start},id)=>
+  const blades=[mills,southern,[citadel]].flatMap(group=>group.map(({at,period,start},id)=>
     ({p:pt(...at),period,start,id}))).filter(m=>m.period)
   const boats=[[.15,2.777],[326.337,2.691],[7.636,2.88]]
   let last=-1,tools=-1,cluck=0,stable=0,bell=0,wagon=0,shutter=0

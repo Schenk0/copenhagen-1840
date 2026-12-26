@@ -28,7 +28,7 @@ On a touchscreen, use the lower left stick and drag the scene with another finge
 
 The walk is a proposed route, including a 16 m approach to the first viewing point. The newspaper advertised the sale for this morning. It does not establish that the sale took place. The hour, weather, crowd, clothing, goods, shop signs and mooring positions are staged. The lighting stays fixed.
 
-The plan covers the town within the ramparts, Christianshavn and the harbour islands. In v0.18.0 the ordinary street generator draws 3,483 building masses across 3,065 property IDs. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 25 bridge crossings. The 194 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
+The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,450 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 25 bridge crossings. The 216 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
 
 The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand and Børsen. Use **M** to visit the flower sellers, the pump, the live fish tubs or the landing steps. Many rear wings and smaller structures are absent. Roofs, facade colours, quay heights, outer earthworks and the edges of the city are approximate. You can explore the interior of Børsen, including the bookshop and auction hall. Most other doors are closed. Christian VIII has a walkable gangway and deck. The other ships remain scenery. Small props and passers-by may overlap you. The simplified camera may move very close to the character on narrow streets.
 
@@ -39,7 +39,11 @@ Take one of these detours using **M**.
 - Step into **Kanonhallen** beside the [arsenal dock](src/toejhus/REFERENCE.md). There are doors both to the street and to the enclosed port. Walk down the timber steps beside the crane for a view from the water.
 - At [Nyholm](src/orlog/REFERENCE.md), walk up through the timbers of **Store Mastekran** or board **Christian VIII**. Freedom to roam in the naval yards is a concession to exploration.
 
-Side street life follows 201 closed walking circuits. Residents take errands, carry goods, stop at shops or walk together. Their activities and the locations of the extra shop signs and trades are staged. They are not a census of 1840 households.
+- From **Vejerboden**, walk past the scales and beneath the arches at [Toldboden](src/toldbod/REFERENCE.md). Follow the bustling quay back south past the warehouses to a ship on the stocks at **Larsens Plads**.
+- Climb **Tømmerbroen** or go underneath the raised timber walkway in [Gammelholm](src/gammelholm/REFERENCE.md). Follow the rope walk through to the coopers or find the painted stage scenery.
+- At **Ridebanen**, watch a pair of riders circle the practice ground behind the new barracks on [Christianshavn](src/exercise/REFERENCE.md). Walk down past the tents and turn towards the pens on Hambros Plads.
+
+Side street life follows 203 closed walking circuits. Residents take errands, carry goods, stop at shops or walk together. Their activities and the locations of the extra shop signs and trades are staged. They are not a census of 1840 households.
 
 To visit the palace chapel, open **M** and choose **Christiansborg Slotskirke**. Walk up the steps between the four Ionic columns, or face left along the square and head through the single arched passage beneath **Nordre Løngang**. See [the reconstruction notes](src/palace/REFERENCE.md) for the drawings and assumptions.
 

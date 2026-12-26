@@ -1,3 +1,6 @@
+import {jettyHeight} from './toejhus/jetty'
+import {gammelholm} from './gammelholm/plan'
+import {orlog} from './orlog/plan'
 import {fountain,waterSound} from './waterwork'
 import {hallLevel,roomCoords,stair} from './boursePlan'
 import street from '../assets/sound/city.mp3'
@@ -254,7 +257,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
     voices((room?.church?.014:.129)*mood,.828*leftRight/Math.max(.246,weight))
     weight=leftRight=0
     const sea=distance<51?outside*(1-distance/51)*(behind(edge)?.19:1):0
-    const haven=p[0]>505&&p[1]>-780&&p[1]<550
+    const haven=p[0]>505&&p[1]>-1300&&p[1]<550||p[0]>104&&p[0]<330&&p[1]>219&&p[1]<470
     lap(.393*sea**2,bearing(edge)*.78)
     swell(.164*sea**1.62,-.54*bearing(edge))
     docks(haven?.172*sea**1.483:0,.571*bearing(edge))
@@ -341,7 +344,8 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
     if(upper&&roomCoords(q)[0]<stair.start){
       hit(1+side,gain*[2.19,2.38][side],pan,pitch*.874)
       hit(heels[(heel+3*side)%6],gain*.4,pan,pitch*1.063)
-    }else if(room?.wood||dokken.level?.(q)!==undefined||landing(q)||bridge(q)&&stoneLevel(q)===undefined){
+    }else if(room?.wood||dokken.level?.(q)!==undefined||jettyHeight(q)!==undefined||
+      height>.24&&(gammelholm.level?.(q,height)!==undefined||orlog.level?.(q,height)!==undefined)||landing(q)||bridge(q)&&stoneLevel(q)===undefined){
       hit(1+side,gain*[2.4,2.7][side],pan,pitch)
     }
     else if(ridingSurface(q)!==undefined||sandUnderfoot(q)){

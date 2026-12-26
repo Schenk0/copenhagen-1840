@@ -1,0 +1,9 @@
+# From Sankt Annæ Plads to the customs house
+
+[Sterm’s 1840 plate](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70695/da/) supplies the principal masses, separate yards and routes. The model follows the game’s existing waterline, including a longer pier than the one on the plate. It gives the player free access to the bonded yard and the working slip.
+
+* [Carl Dahl, Larsens Plads, 1840](https://kataloget.thorvaldsensmuseum.dk/B207) and the [Museum of Copenhagen excavation report, p. 10](https://cphmuseum.kk.dk/sites/default/files/2021-10/KBM3987%20Toldbodgade%20Syd.pdf#page=10) inform the stacked timber, low workshops, boats and long views. [Peymann’s two grain warehouses](https://www.indenforvoldene.dk/toldbodgade-24-26-28a-b) still have a gap between them here. The connecting building dates to 1885.
+* [The Blue Warehouse](https://www.indenforvoldene.dk/toldbodgade-36a-b) and [Vestindisk Pakhus](https://byoghavn.dk/udstilling/historiske_steder/vestindisk-pakhus/) inform the shutter colours, tall brick stores and projecting tower. The [National Museum’s history of the Danish West Indies](https://en.natmus.dk/historical-knowledge/historical-themes/danish-colonies/the-danish-west-indies/) explains the labour behind the Caribbean sugar cargo.
+* [Copenhagen’s architectural study, p. 2](https://www.kk.dk/sites/default/files/agenda/07718f51-1280-4a2f-8c20-e6253ba09f22/8e0724e6-3284-4b82-a2a7-cce6c611f277-bilag-3_0.pdf#page=2) reproduces the old customs house in elevation and from the water. Krieger’s arcade, paired wings and rounded frontispiece guide the design. Simplified emblems stand in for the sculptural group.
+
+Bay spacing, working sheds, berth assignments, slings, goods, flags, scales and the people present on 10 June are interpretations. The ship under construction illustrates a stage of timber shipbuilding without identifying a specific launch.

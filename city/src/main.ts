@@ -1,3 +1,6 @@
+import {buildToldbod} from './toldbod/build'
+import {buildExercise} from './exercise/build'
+import {buildGammelholm,updateGammelholm} from './gammelholm/build'
 import {buildToejhus} from './toejhus/build'
 import {neighboursAtWork} from './thresholds'
 import {buildPorte} from './porte/build'
@@ -155,6 +158,9 @@ async function start(texture:T.Texture) {
   buildNyboder(areas)
   buildAmalienborg(areas)
   buildToejhus(areas)
+  buildToldbod(areas)
+  buildExercise(areas)
+  buildGammelholm(areas)
   buildPorte(areas)
   buildFrederiksstad(areas)
   buildOrlog(areas)
@@ -585,6 +591,7 @@ async function start(texture:T.Texture) {
     animateNyhavn(clock,pos)
     turnMills(clock)
     turnCitadel(clock)
+    updateGammelholm(clock)
     animateKongens(clock,pos)
     turnSouth(clock)
     animateBreeze(clock,dt,pos,camera,dog(clock,dt,pos))

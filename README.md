@@ -12,6 +12,8 @@ Walk through Harsdorff’s colonnade into **Amalienborg**. The four palaces have
 
 Open **M** and choose **Kanonhallen**. Cross the double row of vaulted arches, turn out through one of the side doors and look for the timber steps down to the boats. At **Nyholm**, climb the mast crane for a view over the naval yards. From **Landgangen**, cross the gangway onto **Christian VIII**.
 
+At **Tømmerbroen**, climb the timber staging over the working yard. Back at street level, look for the coopers, the rope makers and the theatre scenery. For two very different waterfronts, compare **Larsens Plads** and **Toldboden**.
+
 ## Build locally
 
 With Node.js 24 and pnpm installed, run the following from the repository root.

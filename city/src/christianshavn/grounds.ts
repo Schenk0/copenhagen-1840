@@ -1,3 +1,4 @@
+import {exerciseWear,exerciseBeds} from '../exercise/field'
 import {pt as fieldPoint} from '../rosenborg/site'
 import {local as toField} from '../rosenborg/walks'
 import type {Bed} from '../rosenborg/thicket'
@@ -81,6 +82,7 @@ function cultivation(){
   trail(2.427,[34,-48],[38,-109],[68,-131],[64,-190])
   trail(1.914,[-35,-112],[9,-112])
   trail(1.369,[-14,-96],[-14,-139])
+  exerciseWear(g)
   g.globalCompositeOperation='lighter'
   for(const {at,scale} of havnGrove){
     const x=local(at),r=scale*3.946
@@ -115,7 +117,7 @@ export function beds(parent:T.Group){
     if(pixels[i]>79||pixels[i+2]>141)return
     if(polygons.some(poly=>inside(p,poly)))return .034
   }
-  const plants:Bed[]=[]
+  const plants:Bed[]=[...exerciseBeds]
   const rnd=random(718634)
   function bush(x:number,n:number,h:number,w:number){
     const [u,v]=toField(pt(x,n))
