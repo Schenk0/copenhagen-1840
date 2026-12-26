@@ -604,15 +604,30 @@ function start(texture:T.Texture) {
     }
   }
   let previous = performance.now()
+  const gl = canvas.getContext('webgl2')!
+  const pending: WebGLSync[] = []
   function frame(now: number) {
+    requestAnimationFrame(frame)
+    if (!el('atlas').hidden || document.hidden) {
+      previous = now
+      return
+    }
+    // Let the GPU draw one frame while we prepare the next. Submitting
+    // more while both are queued lets uploads block input for long bursts.
+    // Poll without waiting and preserve elapsed time across skipped ticks.
+    if (pending.length === 2) {
+      const oldest = pending[0]
+      if (gl.clientWaitSync(oldest, 0, 0) === gl.TIMEOUT_EXPIRED) return
+      gl.deleteSync(oldest)
+      pending.shift()
+    }
     const dt = clamp((now - previous) / 1000, 0.001, 0.1)
     previous = now
-    if (el('atlas').hidden && !document.hidden) {
-      clock += dt
-      update(dt)
-      view.render()
-    }
-    requestAnimationFrame(frame)
+    clock += dt
+    update(dt)
+    view.render()
+    const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+    if (fence) pending.push(fence)
   }
   update(0.001)
   view.render()
