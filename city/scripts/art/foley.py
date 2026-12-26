@@ -143,6 +143,13 @@ t = np.arange(round(rate*1.42))/rate
 sail = sosfilt(butter(3, [83, 880], btype='bandpass', fs=rate, output='sos'), rng.normal(size=len(t)))
 sound('sail', sail * np.exp(-((t-.623)/.24)**2))
 
+# Separated calls so that one animal can answer another across a field.
+sound('ewe', cut(362283, 4.24, 1.99, 121, 7200), fade=.056, end=.154)
+sound('flock', cut(362283, 11.46, 1.47, 166, 7350), fade=.097, end=.188)
+sound('lamb', cut(414541, 1.231, 1.989, 214, 8350), fade=.156, end=.211)
+sound('cow', cut(233129, .01, 2.071, 53, 5150), fade=.096, end=.23)
+sound('bellow', cut(233134, .393, 2.421, 57, 5170), fade=.138, end=.235)
+
 subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-f', 'f32le',
     '-ar', str(rate), '-ac', '1', '-i', '-', '-codec:a', 'libmp3lame', '-b:a', '112k',
     '-map_metadata', '-1', str(output / 'city.mp3')],

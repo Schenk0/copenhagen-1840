@@ -28,7 +28,7 @@ On a touchscreen, use the lower left stick and drag the scene with another finge
 
 The walk is a proposed route, including a 16 m approach to the first viewing point. The newspaper advertised the sale for this morning. It does not establish that the sale took place. The hour, weather, crowd, clothing, goods, shop signs and mooring positions are staged. The lighting stays fixed.
 
-The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,450 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 25 bridge crossings. The 216 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
+The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,438 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 25 bridge crossings. The 249 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
 
 The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand and Børsen. Use **M** to visit the flower sellers, the pump, the live fish tubs or the landing steps. Many rear wings and smaller structures are absent. Roofs, facade colours, quay heights, outer earthworks and the edges of the city are approximate. You can explore the interior of Børsen, including the bookshop and auction hall. Most other doors are closed. Christian VIII has a walkable gangway and deck. The other ships remain scenery. Small props and passers-by may overlap you. The simplified camera may move very close to the character on narrow streets.
 
@@ -42,6 +42,8 @@ Take one of these detours using **M**.
 - From **Vejerboden**, walk past the scales and beneath the arches at [Toldboden](src/toldbod/REFERENCE.md). Follow the bustling quay back south past the warehouses to a ship on the stocks at **Larsens Plads**.
 - Climb **Tømmerbroen** or go underneath the raised timber walkway in [Gammelholm](src/gammelholm/REFERENCE.md). Follow the rope walk through to the coopers or find the painted stage scenery.
 - At **Ridebanen**, watch a pair of riders circle the practice ground behind the new barracks on [Christianshavn](src/exercise/REFERENCE.md). Walk down past the tents and turn towards the pens on Hambros Plads.
+
+The [country roads](src/glacis/REFERENCE.md) trace the approaches from the lakes, Vesterbro and Amager. Near **Dosseringen**, the landing and rowing boat take their cue from Købke’s painting of the lake. Beyond **Frihedsstøtten**, you can enter [Pettoletti’s theatre](src/vestre/REFERENCE.md). The [Sølvgade yards](src/soelvgade/REFERENCE.md) and [eastern naval perimeter](src/quintus/REFERENCE.md) include staged military and civilian work.
 
 Side street life follows 203 closed walking circuits. Residents take errands, carry goods, stop at shops or walk together. Their activities and the locations of the extra shop signs and trades are staged. They are not a census of 1840 households.
 
@@ -187,6 +189,7 @@ The X and Z coordinates are metres east and south of (725000, 6176000) in ETRS89
 ```sh
 bun -e "import {landmarkPlans} from './src/landmarks.ts'; await Bun.write('data/landmarks.json',JSON.stringify(landmarkPlans()))"
 python scripts/waters.py
+python scripts/fields.py
 python scripts/parcels.py
 python scripts/widths.py
 bun scripts/check.ts

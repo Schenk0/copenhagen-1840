@@ -1,3 +1,4 @@
+import {point} from '../glacis/lots'
 import {CatmullRomCurve3,MathUtils,Vector3} from 'three'
 import {type P} from '../geometry'
 import {quay} from './fronts'
@@ -21,9 +22,9 @@ const outer:P[]=[
 
 // Sample the curve in metres and the timetable in seconds. A boatman
 // checks one oar on a tight turn. Both the turn and the run-in slow down.
-function course(chart:P[]){
+function course(chart:P[],locate:(u:number,n:number)=>P=quay){
   const points=chart.map(([u,n])=>{
-    const [x,z]=quay(u,n)
+    const [x,z]=locate(u,n)
     return new Vector3(x,0,z)
   })
   const curve=new CatmullRomCurve3(points,true)
@@ -59,4 +60,12 @@ function course(chart:P[]){
   return {at,period}
 }
 
-export const passages=[course(canal),course(outer)]
+const lake:P[]=[[201,-25],[173,-27],[142,-39],[122,-57],[121,-74],[145,-99],
+  [194,-112],[241,-98],[255,-83],[264,-51],[249,-25],[217,-21]]
+export const passages=[course(canal),course(outer),course(lake,point)]
+export const boatRoutes=[
+  {id:0,path:passages[0],offset:.15,period:2.777,colour:0x3e5a56},
+  {id:1,path:passages[0],offset:326.337,period:2.691,colour:0x884434},
+  {id:2,path:passages[1],offset:7.636,period:2.88,colour:0x725336},
+  {id:3,path:passages[2],offset:2.18,period:3.213,colour:0x654631}
+]

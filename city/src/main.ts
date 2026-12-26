@@ -1,3 +1,12 @@
+import {growCrops} from './glacis/crops'
+import {countryWalks} from './glacis/traffic'
+import {pier} from './glacis/landing'
+import {flaxFields} from './glacis/bleaching'
+import {farms} from './glacis/cottages'
+import {buildQuintus} from './quintus/build'
+import {buildSoelvgade} from './soelvgade/build'
+import {buildVestre} from './vestre/build'
+import {grazing,loadGrazers} from './grazing/build'
 import {buildToldbod} from './toldbod/build'
 import {buildExercise} from './exercise/build'
 import {buildGammelholm,updateGammelholm} from './gammelholm/build'
@@ -157,6 +166,9 @@ async function start(texture:T.Texture) {
   buildGates(areas)
   buildNyboder(areas)
   buildAmalienborg(areas)
+  buildQuintus(areas)
+  buildSoelvgade(areas)
+  buildVestre(areas)
   buildToejhus(areas)
   buildToldbod(areas)
   buildExercise(areas)
@@ -174,6 +186,12 @@ async function start(texture:T.Texture) {
   buildNikolaj(areas)
   buildSpirit(areas)
   buildLatin(areas)
+  farms(areas)
+  flaxFields(areas)
+  countryWalks()
+  growCrops(areas)
+  const flag=pier(areas)
+  const graze=grazing(areas)
   scene.add(areas)
   fittings()
   neighboursAtWork(designs)
@@ -592,6 +610,8 @@ async function start(texture:T.Texture) {
     turnMills(clock)
     turnCitadel(clock)
     updateGammelholm(clock)
+    graze(clock,dt,pos,audio.call)
+    flag(clock,pos)
     animateKongens(clock,pos)
     turnSouth(clock)
     animateBreeze(clock,dt,pos,camera,dog(clock,dt,pos))
@@ -663,7 +683,7 @@ async function start(texture:T.Texture) {
 
 const movableType=Promise.all([new FontFace('Maguntia',fraktur),new FontFace('Muellerhoff',script)]
   .map(font=>font.load().then(face=>document.fonts.add(face)).catch(()=>undefined)))
-Promise.all([morningSky,movableType.then(loadStock),makeCostumes(),makeHorses(),makeHound(),buildBoats(),buildGarden(),collectPlants(),collectBorder(),collectLions(),loadCasts(),loadMonument(),loadSaly()]).then(([sky])=>start(sky)).catch((e) => {
+Promise.all([morningSky,movableType.then(loadStock),makeCostumes(),makeHorses(),makeHound(),buildBoats(),buildGarden(),collectPlants(),collectBorder(),collectLions(),loadCasts(),loadMonument(),loadSaly(),loadGrazers()]).then(([sky])=>start(sky)).catch((e) => {
   loading.textContent =
     'The 3D view could not start. Open this file in a browser with WebGL 2 and hardware acceleration enabled.'
   throw e

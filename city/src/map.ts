@@ -1,3 +1,4 @@
+import {paths,drives} from './glacis/site'
 import {visits} from './survey'
 import {exchangeAxis,stage} from './boursePlan'
 import {fishOutline} from './landing'
@@ -36,6 +37,12 @@ function paintMap() {
     }
   }
   for (const p of green) poly(p, '#c7c594')
+  for(const path of [...paths,...drives]){
+    line(bg,path)
+    bg.lineWidth=drives.includes(path)?9:2.99
+    bg.strokeStyle=paper
+    bg.stroke()
+  }
   for (const p of water) poly(p, '#92b4b1')
   poly(fishOutline,paper)
   for (const [, p] of houses) poly(p, '#b6a384', '#8e7c61')

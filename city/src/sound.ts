@@ -1,3 +1,5 @@
+import type {Species} from './grazing/rig'
+import {pierHeight} from './glacis/plan'
 import {jettyHeight} from './toejhus/jetty'
 import {gammelholm} from './gammelholm/plan'
 import {orlog} from './orlog/plan'
@@ -344,7 +346,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
     if(upper&&roomCoords(q)[0]<stair.start){
       hit(1+side,gain*[2.19,2.38][side],pan,pitch*.874)
       hit(heels[(heel+3*side)%6],gain*.4,pan,pitch*1.063)
-    }else if(room?.wood||dokken.level?.(q)!==undefined||jettyHeight(q)!==undefined||
+    }else if(room?.wood||dokken.level?.(q)!==undefined||jettyHeight(q)!==undefined||pierHeight(q)!==undefined||
       height>.24&&(gammelholm.level?.(q,height)!==undefined||orlog.level?.(q,height)!==undefined)||landing(q)||bridge(q)&&stoneLevel(q)===undefined){
       hit(1+side,gain*[2.4,2.7][side],pan,pitch)
     }
@@ -359,10 +361,25 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
     }
     if(player)hit('cloth',speed>2.3?.116:.064,pan,.834+rng()*.25,.052)
   }
+  // The grazing rig offers only animals with raised heads. Allow a reply
+  // from a different part of the flock before a longer, uneven silence.
+  let previous:P|undefined,answer=false,nextCall=0
+  function call(q:P,species:Species){
+    if(tick<nextCall||previous===q&&tick<nextCall+1.728)return
+    const cow=species==='cow',lamb=species==='lamb'
+    const power=near(q,cow?46:37)
+    if(power<.031)return
+    const name=cow?rng()<.54?'cow':'bellow':lamb?'lamb':rng()<.61?'ewe':'flock'
+    const level=(cow?.364:lamb?.238:.297)*power
+    hit(name,level,bearing(q),(lamb?1.267:.924)+.132*rng(),dist(pos,q)/343,q)
+    previous=q
+    answer=!answer&&!cow&&rng()<.354
+    nextCall=tick+(answer?1.41+rng()*1.42:cow?9.27+rng()*19:5.76+rng()*10.62)
+  }
   function splash(q:P){
     hit('swirl',.142*near(q,7),bearing(q),1.346+rng()*.23)
   }
-  return {step,wheel,update,splash,hear}
+  return {step,wheel,update,splash,hear,call}
 }
 
 // Decode only after a gesture. Suspend the whole graph while hidden or
@@ -411,6 +428,9 @@ export function footsteps(button:HTMLElement){
     },
     wheel(p:P,d:number,pace:number,step:boolean,i:number){
       if(enabled)sound?.wheel(p,d,pace,step,i)
+    },
+    call(p:P,species:Species){
+      if(enabled)sound?.call(p,species)
     },
     splash(p:P){
       if(enabled)sound?.splash(p)

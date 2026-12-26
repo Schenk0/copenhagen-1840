@@ -1,3 +1,4 @@
+import {quintusBerths} from './quintus/berths'
 import {toldbodBerths} from './toldbod/berths'
 import {arsenalBerths} from './toejhus/berths'
 import {orlogBerths} from './orlog/berths'
@@ -181,6 +182,7 @@ function berths(scene:T.Scene){
   orlogBerths(tie)
   arsenalBerths(tie)
   toldbodBerths(tie)
+  quintusBerths(tie)
   wharf.finish(bollards)
   scene.add(bollards)
   return ships

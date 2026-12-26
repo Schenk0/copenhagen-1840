@@ -2,7 +2,7 @@ import {Vector4} from 'three'
 
 // Position and heading, followed by boat speed and the age of the last
 // blade release. The mirror ray and the sun both follow the disturbed water.
-const centres=Array.from({length:3},()=>new Vector4(-4096,-4096,0,0))
+const centres=Array.from({length:4},()=>new Vector4(-4096,-4096,0,0))
 const marks=centres.map(()=>new Vector4())
 export const wakeUniforms={skiffs:{value:centres},strokes:{value:marks}}
 
@@ -12,10 +12,10 @@ export function wake(i:number,x:number,z:number,dx:number,dz:number,speed:number
 }
 
 export const wakeShader=`
-  uniform vec4 skiffs[3], strokes[3];
+  uniform vec4 skiffs[${centres.length}], strokes[${centres.length}];
   vec2 trailingRipples(vec2 river){
     vec2 tilt=vec2(0.);
-    for(int i=0;i<3;i++){
+    for(int i=0;i<${centres.length};i++){
       vec2 delta=river-skiffs[i].xy;
       if(dot(delta,delta)>729.)continue;
       vec2 f=skiffs[i].zw, right=vec2(-f.y,f.x);

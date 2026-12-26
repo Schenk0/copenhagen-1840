@@ -12,6 +12,10 @@ Walk through Harsdorff’s colonnade into **Amalienborg**. The four palaces have
 
 Open **M** and choose **Kanonhallen**. Cross the double row of vaulted arches, turn out through one of the side doors and look for the timber steps down to the boats. At **Nyholm**, climb the mast crane for a view over the naval yards. From **Landgangen**, cross the gangway onto **Christian VIII**.
 
+For a quieter walk choose **Dosseringen**. Step out on the timber landing, turn back through the linen fields and follow **Blegdamsvei**. On the other side of town, **Udenfor Amagerport** leads to the market gardens. At **Kalvebod Strand**, walk up to the flock and listen for the lambs.
+
+**Frihedsstøtten** stands on the road to Vesterbro. Look for the wooden doors of the summer theatre and walk down the aisle to the stage. For the other end of the city, try **Broen til Quintus** and follow the dike to the guardhouse.
+
 At **Tømmerbroen**, climb the timber staging over the working yard. Back at street level, look for the coopers, the rope makers and the theatre scenery. For two very different waterfronts, compare **Larsens Plads** and **Toldboden**.
 
 ## Build locally

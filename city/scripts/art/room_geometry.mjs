@@ -6,6 +6,7 @@ import {writeFile,readFile} from 'node:fs/promises'
 const name=process.argv[3]??'exchange'
 const contents=`
 import {Group} from 'three'
+import {buildTheatre} from './src/vestre/theatre'
 import {buildArsenal} from './src/toejhus/hall'
 import {buildPorte} from './src/porte/build'
 import {chapel as garrisonChurch} from './src/kastellet/chapel'
@@ -65,7 +66,10 @@ function paving(left,right,back,front){
   triangles.push(left,back,-.016,right,back,-.016,left,front,-.016,...c,
     left,front,-.016,right,back,-.016,right,front,-.016,...c)
 }
-if(name==='arsenal'){
+if(name==='theatre'){
+  buildTheatre(elements)
+  paving(-21,21,-41,16)
+}else if(name==='arsenal'){
   buildArsenal(elements)
   paving(-25,190,-39,39)
 }else if(name==='west'||name==='east'){

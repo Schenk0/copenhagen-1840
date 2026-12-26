@@ -7,7 +7,7 @@ import {mills as southern} from '../christiansvold/works'
 import {pt} from '../rosenborg/site'
 import {at} from '../dokken/site'
 import {pump,radius} from '../dokken/pumpPlan'
-import {passages} from '../nyhavn/crossing'
+import {boatRoutes} from '../nyhavn/crossing'
 
 export type Clip=keyof typeof clips
 export type Hit=(name:Clip|number,gain:number,pan:number,pitch?:number,delay?:number,point?:P)=>void
@@ -35,7 +35,6 @@ function nearest(p:P,sites:P[]){
 export function work(hit:Hit,rng:()=>number,near:(p:P,r:number)=>number,bearing:(p:P)=>number){
   const blades=[mills,southern,[citadel]].flatMap(group=>group.map(({at,period,start},id)=>
     ({p:pt(...at),period,start,id}))).filter(m=>m.period)
-  const boats=[[.15,2.777],[326.337,2.691],[7.636,2.88]]
   let last=-1,tools=-1,cluck=0,stable=0,bell=0,wagon=0,shutter=0
   let blows=0,worker=workshops[0]
   const poultry:P=[-395,-45]
@@ -69,11 +68,11 @@ export function work(hit:Hit,rng:()=>number,near:(p:P,r:number)=>number,bearing:
         hit('swirl',gain*.149,bearing(gear),.857+rng()*.157,.238)
       }
     }
-    if(p[0]>507&&p[0]<1220&&p[1]>-435&&p[1]<-28){
-      for(const [id,[offset,period]] of boats.entries()){
+    if(p[0]>507&&p[0]<1220&&p[1]>-435&&p[1]<-28||p[0]<-346&&p[1]<-981){
+      for(const {id,path,offset,period} of boatRoutes){
         const beat=t/period+id*.349
         if(beat%1>delta/period)continue
-        const {p:boat}=passages[id===2?1:0].at(t+offset)
+        const {p:boat}=path.at(t+offset)
         const q:P=[boat.x,boat.z]
         hit('swirl',.285*near(q,34),bearing(q),.863+.243*rng(),0,q)
       }

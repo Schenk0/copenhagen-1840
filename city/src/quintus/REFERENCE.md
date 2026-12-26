@@ -1,0 +1,9 @@
+# The approach to Quinti, June 1840
+
+[The Museum of Copenhagen report on Refshalevej, pp. 9–11](https://cphmuseum.kk.dk/sites/default/files/2021-10/KBM4046%20Refshalevej.pdf#page=10) reproduces Schlegel’s 1814 map and describes the relationship between the bastion, the dike, its protective timber palisade and the separate outwork at the entrance to the outer bank. Its description of the stone enclosure of 1786–89, crenellated wall across the road, timber gate, combined guard and powder house and stable is the basis for the walk. The 1872 road, steam yard and late nineteenth-century mine installations are outside this reconstruction.
+
+[S. Sterm’s 1841 plate of Nyholm](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70200/da/) supplies the edges of the naval ranges and the large areas of open ground. See the [archived scan](../../../research/sterm/1841-Ny-Holm.jpg) and [notes on the main yards](../orlog/REFERENCE.md). The island edges have been kept open between the warehouses, service lanes and quays. [Eckersberg’s view of Nyholm](https://artsandculture.google.com/asset/view-of-the-wharf-at-nyholm-with-the-crane-and-some-warships-0095/JQGpC0rDIZxL1A) informed the working scale of the waterfront.
+
+## Interpretation
+
+The outwork fits the existing shoreline and the walkable eastern boundary. The original island outlines, building dimensions, window arrangements, paint and gate ornament remain approximate. The board crossings, sheers, carts, windbreaks, plantings, guards and workshops interpret how people could move around this ground. There is no inventory here to fix the type, number or position of the guns on this particular morning. The seven gun stations illustrate the scale of a prepared position. The player can enter working and military spaces freely.

@@ -3,7 +3,7 @@ import type {P} from '../geometry'
 import {rowingHull} from '../harbour'
 import {waterline} from '../landing'
 import {shipwright} from '../vessel'
-import {passages} from './crossing'
+import {boatRoutes} from './crossing'
 import {ferryman,passenger} from './ferryman'
 import {wake} from './wake'
 
@@ -12,7 +12,7 @@ const {sin,cos,PI}=Math
 export function ferries(parent:T.Group){
   const clock={value:0},wood=shipwright(clock)
   wood.userData.actor=true
-  function boat(id:number,offset:number,period:number,paint:number){
+  function boat({id,path,offset,period,colour:paint}:typeof boatRoutes[number]){
     const group=new T.Group()
     parent.add(group)
     group.userData.moving=true
@@ -23,9 +23,8 @@ export function ferries(parent:T.Group){
     hull.layers.enable(1)
     group.add(hull)
     const row=ferryman(group,id*2+1)
-    const visitors=[passenger(group,[5,2,4][id],false,1+id)]
+    const visitors=[passenger(group,[5,2,4,10][id],false,1+id)]
     if(!id)visitors.push(passenger(group,19,true,3))
-    const path=passages[id===2?1:0]
     return (time:number,eye?:P)=>{
       const t=time/period+id*.349,beat=t%1
       const {p,head,speed,turn}=path.at(time+offset-.083*cos(t*PI*2-.683))
@@ -41,7 +40,7 @@ export function ferries(parent:T.Group){
       for(const visit of visitors)visit(time,range)
     }
   }
-  const crew=[boat(0,.15,2.777,0x3e5a56),boat(1,326.337,2.691,0x884434),boat(2,7.636,2.88,0x725336)]
+  const crew=boatRoutes.map(boat)
   return (t:number,eye?:P)=>{
     clock.value=t
     for(const move of crew)move(t,eye)

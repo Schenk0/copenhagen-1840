@@ -180,5 +180,33 @@
     "source": "https://freesound.org/people/Johnmode/sounds/824569/",
     "media": "https://cdn.freesound.org/previews/824/824569_17591071-hq.mp3",
     "sha256": "3203b948750090917b482e582ea7b4064f92be1352f55d0e0dc2b9f18df65759"
+  },
+  "233129": {
+    "title": "Cow - Moo 2 - 96kHz.wav",
+    "author": "JarredGibb",
+    "source": "https://freesound.org/people/JarredGibb/sounds/233129/",
+    "media": "https://cdn.freesound.org/previews/233/233129_4056007-hq.mp3",
+    "sha256": "e07d41f040d1895db68594aa4182aebdaf933f2ec47365af79fa153f30d3d6ea"
+  },
+  "233134": {
+    "title": "Cow - Moo 5 - 96kHz.wav",
+    "author": "JarredGibb",
+    "source": "https://freesound.org/people/JarredGibb/sounds/233134/",
+    "media": "https://cdn.freesound.org/previews/233/233134_4056007-hq.mp3",
+    "sha256": "542833342319b3091dd74b809cb08f555023a04ce6d2375d3607878931d4a6b5"
+  },
+  "362283": {
+    "title": "Sheep bleating",
+    "author": "zachrau",
+    "source": "https://freesound.org/people/zachrau/sounds/362283/",
+    "media": "https://cdn.freesound.org/previews/362/362283_676927-hq.mp3",
+    "sha256": "9626871ef75383267af9c3b9e9ba57d56f35e6a7c7e31cba7fad7f3349f1e529"
+  },
+  "414541": {
+    "title": "Sheep Baa",
+    "author": "emilyws",
+    "source": "https://freesound.org/people/emilyws/sounds/414541/",
+    "media": "https://cdn.freesound.org/previews/414/414541_6694545-hq.mp3",
+    "sha256": "f4ac79f2295a872b228f4c9c176b73fb971a1f2db90c824f27beaefe90e434f3"
   }
 }

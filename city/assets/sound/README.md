@@ -6,4 +6,6 @@ The four footfalls are from [Different steps on wood, stone, leaves, gravel and 
 
 [foley.py](../../scripts/art/foley.py) cuts the loops and renders the individual clock toll, rammer, mallet, buckle and sail effects. Run `python scripts/art/foley.py /path/to/cache` from the city directory with NumPy, SciPy and FFmpeg. Use an external cache for the source recordings.
 
+The ewes use zachrau’s sheep recordings. A shorter call from emilyws is pitched up for the lambs. Two different cattle calls come from JarredGibb. These play from the locations of individual animals while their heads are up.
+
 The game places sounds at the listener’s height, screens them behind masonry, and varies the reflections with the street width and room shape. The gestures of the smith and paver, rowing strokes and mill rotations supply timing. Distant wagons, the bell, household work and yard activity suggest sounds from out of view. The placement and timing are artistic interpretations.
