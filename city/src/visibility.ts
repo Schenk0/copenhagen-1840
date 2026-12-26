@@ -1,3 +1,4 @@
+import {frontage} from './backyards/layout'
 import * as T from 'three'
 import { houses } from './world'
 import { designs } from './designs'
@@ -15,10 +16,10 @@ const key = (x: number, z: number) => Math.floor(x / size) + Math.floor(z / size
 type Wall = { a: P; b: P; top: number }
 function streetGrid() {
   const grid = new Map<number, Wall[]>()
-  for (const [id, [, plan]] of houses.entries()) {
+  for (const [id, [, p, seed]] of houses.entries()) {
     const { h, madeByHand } = designs[id]
     if (madeByHand) continue
-    for (let i = 0; i < plan.length; i++) {
+    for (const plan of frontage(seed,p)) for (let i = 0; i < plan.length; i++) {
       const a = plan[i],
         b = plan[(i + 1) % plan.length]
       const k = key((a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5)

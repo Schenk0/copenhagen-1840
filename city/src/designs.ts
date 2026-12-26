@@ -1,3 +1,4 @@
+import {throughHouse} from './backyards/layout'
 import {threshold} from './thresholds'
 import {laneHouse} from './loevstraede'
 import { entrance } from './entrances'
@@ -91,7 +92,7 @@ export const designs=houses.map(([key,p,seed])=>{
     const commerce = face.x > -145 && face.x < 96 && face.z > -294 && face.z < 32
     const hasBay = lane?!!lane.bay:!survey&&(commerce && seed % 3 === 0 && w > 6 && bw > 2.14) || key === 'Frimands:118'
     const shutter=lane?!!lane.shutter:address?[108,109,118].includes(address.lot):!survey&&seed%5===1
-    const entry=entrance(bw,bays,bayDoor,seed,base+y,base,address?.lot,lane?.gate)
+    const entry=throughHouse(seed,entrance(bw,bays,bayDoor,seed,base+y,base,address?.lot,lane?.gate))
     const door=entry?.x??-1
     const narrow = key==='Nyboder'||key==='Kastellet'||key==='Holmen'
     const display=threshold(seed)
@@ -112,7 +113,7 @@ export const designs=houses.map(([key,p,seed])=>{
 export function fittings(){
   for(const {face,seed,y,base,bw,w,door,entry,fitting,madeByHand} of designs){
     if(madeByHand)continue
-    if(!entry)continue
+    if(!entry||entry.passage)continue
     const {depth,half,width,bottom,gate,single}=entry
     const set=dress(face)
     set('latch',door+(single?half-.164:.082),bottom+1,.072-depth)

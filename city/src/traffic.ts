@@ -1,3 +1,4 @@
+import {yardMarks} from './backyards/traces'
 import {strandgadeTracks} from './strandgade/site'
 import {batteriTracks} from './batteri/site'
 import {kalvebodTracks} from './kalvebod/site'
@@ -45,6 +46,7 @@ export function runoff(path:P[]){
 }
 
 export function roadUse(){
+  const yards=yardMarks()
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=1024
   const ctx=canvas.getContext('2d')!
@@ -87,6 +89,7 @@ export function roadUse(){
     ctx.fillRect(cx-span/2,cz-span/2,span,span)
     ctx.globalCompositeOperation='lighten'
     ctx.lineCap='round'
+    yards(ctx,cx,cz)
     for(const pair of paths){
       for(const path of pair){
         const sizes=[1.6,.79,.43,.27,.15,.07]

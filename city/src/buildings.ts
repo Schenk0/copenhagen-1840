@@ -1,3 +1,5 @@
+import {passage} from './backyards/passage'
+import {yardPassage} from './backyards/layout'
 import {hasEntry, surround} from './entrances'
 import { roofForm } from './roofs'
 import {roofFurniture,roofline} from './attics'
@@ -11,7 +13,7 @@ import {blind,canvas} from './shop'
 import { stone } from './siding'
 import { designs, streetSide, projecting, type Front } from './designs'
 import { nearbyWork } from './frontage'
-import { houses, prop } from './world'
+import { houses, prop, overheadGate } from './world'
 
 // The more labour-intensive joinery, steps, downpipes and roof furniture are
 // generated a city block at a time, as their street comes into view.
@@ -20,7 +22,12 @@ type Block = { center: P; houses: House[]; shell?: T.Group; details?: T.Group; d
 const blocks = new Map<number, Block>()
 const registeredFronts = new Set<number>()
 for (const [seed, [key, p]] of houses.entries()) {
-  if(designs[seed].madeByHand)continue
+  const facade=designs[seed]
+  if(facade.madeByHand)continue
+  if(facade.entry?.passage){
+    const through=yardPassage(facade.seed,p)
+    if(through)overheadGate(through.ring,facade.entry.top-facade.entry.rise-.124)
+  }
   const x = Math.floor(p[0][0] / 82),
     z = Math.floor(p[0][1] / 82)
   const id = x + z * 100
@@ -270,8 +277,9 @@ function build(block: Block, details: boolean) {
       const at = (u: number, v: number) => side.pos(u, v, offset)
       if (details) {
         const deepSide = exposed || key === 'Strand:16' || (key.startsWith('Frimands:') && dist(a, [-198, -238]) < 54)
-        const opening = i === 0 ? door : deepSide ? -1 : undefined
-        elevation(walls, panes, side, length, color, sash, base, h, n, floors, id, offset, opening,i===0?room:-1,i===0||exposed?kind:(kind===4||seed%9<3?4:2),row?.entry)
+        const yard=i===2&&front.entry?.passage?passage(joinery,trim,front,p,side):undefined
+        const opening = i === 0 ? door : yard?.x??(deepSide ? -1 : undefined)
+        elevation(walls, panes, side, length, color, sash, base, h, n, floors, id, offset, opening,i===0?room:-1,i===0||exposed?kind:(kind===4||seed%9<3?4:2),yard??row?.entry)
       } else {
         distantWall(walls,color,at,length,n,floors,base,h,i===0&&door>=0?door:undefined)
       }

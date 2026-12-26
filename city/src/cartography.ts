@@ -1,6 +1,6 @@
 import {paths,drives} from './glacis/site'
 import {fishOutline} from './landing'
-import {houses, bridges, green, landmarks, water} from './world'
+import {streetSolids, bridges, green, landmarks, water} from './world'
 import type {P} from './geometry'
 
 export const paper='#f3e7c9'
@@ -24,7 +24,7 @@ const alleys=paths.map(p=>engrave(p,false))
 const roads=drives.map(p=>engrave(p,false))
 const canals=water.map(p=>engrave(p))
 const quays=[engrave(fishOutline)]
-const blocks=houses.map(([,points])=>engrave(points))
+const blocks=streetSolids.map(points=>engrave(points))
 const masonry=landmarks.flatMap(l=>l.footprints.map(p=>engrave(p)))
 const trees=new Path2D()
 const city=document.createElement('canvas')

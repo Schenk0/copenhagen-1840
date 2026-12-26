@@ -10,6 +10,8 @@ From **M** try **By the swan fountain** for a walk through the gardens, or find 
 
 Search for **Trækprammen** to cross a shipyard canal. Walk onto the middle of the deck, release the movement keys and let the ferryman pull the boat across. At the far quay, walk off the end. You can also call it from **Fra Arsenaløen** by approaching the rope.
 
+Look for the carriage passages in ordinary houses. Behind the street fronts you can find an instrument maker, a family at the wash tub or hens in a kitchen garden. Search **Places** for **Fuglehandleren**, **Uhrmageren** or **Rosenlysthuset** to start exploring the yards.
+
 In **Places**, try **Garnisons Kirke**. Take the stairs inside to stand above the pews. Visit **Det Kongelige Konstmuseum** for the royal collection, or **Jernstøberiet** for the fires of an iron foundry across the harbour.
 
 Walk through Harsdorff’s colonnade into **Amalienborg**. The four palaces have open carriage gates leading to the gardens and stables. For a different household, choose **Enhjørninggade** and step through two low naval cottages and the shared yard between them. Press **F** and listen as you cross the threshold.

@@ -1,3 +1,4 @@
+import {buildBackyards,updateBackyards} from './backyards/build'
 import {buildBroend} from './broend/build'
 import {buildNordervold} from './nordervold/build'
 import {buildLangelinie} from './langelinie/build'
@@ -173,6 +174,7 @@ async function start(texture:T.Texture) {
   buildLangelinie(areas)
   buildStrandgade(areas)
   buildGarnison(areas)
+  buildBackyards(areas)
   const crossCanal=buildKrudtloeb(areas)
   buildBatteri(areas)
   const turnMills=buildDefence(areas)
@@ -666,6 +668,7 @@ async function start(texture:T.Texture) {
     updateGammelholm(clock)
     updateBatteri(clock)
     updateStrandgade(clock)
+    updateBackyards(pos,clock,dt)
     gardenGame(clock,pos)
     graze(clock,dt,pos,audio.call)
     flag(clock,pos)

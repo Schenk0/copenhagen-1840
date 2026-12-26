@@ -1,4 +1,5 @@
 import {punt,rope,span,deck as puntDeck} from '../src/krudtloeb/passage'
+import {gateways,yardPassage} from '../src/backyards/layout'
 import {walks, morning} from '../src/walks'
 import {traverse as aboveAmagerport} from '../src/christiansvold/plan'
 import {amager,cross as atAmager,crown as aboveAmager} from '../src/christiansvold/site'
@@ -17,7 +18,7 @@ import { passages } from '../src/courts'
 import {deck, ring} from '../src/trinity/site'
 import { clamp, dist, type P } from '../src/geometry'
 import { landmarkPlans } from '../src/landmarks'
-import { bridges, footing, civic, landmarks, length, move, onWalk, open, stops } from '../src/world'
+import { bridges, footing, houses, civic, landmarks, length, move, onWalk, open, stops } from '../src/world'
 
 if (JSON.stringify(landmarkPlans()) !== JSON.stringify(civic)) {
   throw new Error('Rebuild landmark outlines before testing the route.')
@@ -54,6 +55,17 @@ for (const path of [...passages,...districts.flatMap(d=>d.passages),fishPath,wei
     traverse(path[i],path[i-1])
   }
 }
+let gates=0
+for(const [,p,seed] of houses){
+  const passage=yardPassage(seed,p)
+  if(!passage)continue
+  const [outside,inside]=passage.path
+  traverse(outside,inside)
+  traverse(inside,outside)
+  gates++
+}
+if(gates!==gateways.size)throw new Error('A yard entrance has lost its street house')
+
 // The footpath crosses above the carriageway inside the gatehouse.
 function crossGate(name:string,path:P[]){
   let p=path[0],y=footing(p)

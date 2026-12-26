@@ -20,7 +20,7 @@ export function entrance(bay:number,bays:number,door:number,seed:number,head:num
   const steps=gate?0:Math.ceil(bottom/.196)
   return {x,half,width,bottom,top,depth,rise,single,steps,gate}
 }
-export type Entry=NonNullable<ReturnType<typeof entrance>>
+export type Entry=NonNullable<ReturnType<typeof entrance>> & {passage?:boolean}
 
 export function hasEntry(entry:Entry|undefined,u:number){
   return !!entry && Math.abs(entry.x-u)<entry.width
@@ -66,6 +66,10 @@ export function surround(wood:Batch,stone:Batch,{face,entry,join,edge,seed}:Open
     stone.box(colour,face,x,top+.026,.136,width*2+.042,.171,.106)
   }
   const rail=spring-(rise?.047:.473)
+  if(entry.passage){
+    wood.box(join,face,x,spring,.041-depth,2*half,.092,.121)
+    return
+  }
   const leaf=rail-bottom
   wood.box(dark,face,x,(rail+bottom)/2,-depth-.039,half*2,leaf,.1)
   const panels=single?1:2
@@ -115,7 +119,7 @@ export function joinery(wood:Batch,stone:Batch,iron:Batch,{face,entry,join,edge,
     course(stone,colour,face,u-jamb*.67,u+jamb*.67,rise?spring:rail,[
       [-.075,.111],[-.038,.142],[-.014,.156],[.021,.18],[.038,.18],[.055,.129]
     ])
-    if(gate){
+    if(gate&&!entry.passage){
       for(const h of [.31,leaf-.34]){
         wood.box(join,face,x+s*half*.512,h,.077-depth,half*.89,.158,.057)
         iron.box(0x30291f,face,x+s*half*.729,h,.117-depth,half*.431,.052,.022)

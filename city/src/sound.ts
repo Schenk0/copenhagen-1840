@@ -1,4 +1,5 @@
 import {punt} from './krudtloeb/passage'
+import {tradeCalls} from './backyards/tradesCalls'
 import {players,catchAt} from './garden/play'
 import {svane,rim} from './garden/site'
 import type {Species} from './grazing/rig'
@@ -284,6 +285,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
     }
     caught=receiver
     sounds(tick,p,outside,park,street)
+    tradeCalls(tick,hit,near,bearing)
     if(!pigeon)pigeon=tick+3.46+rng()*9
     if(tick>pigeon){
       hit('pigeon',outside*(.043+.078*street),rng()*1.8-.9,.884+rng()*.197)

@@ -138,7 +138,8 @@ surface.onBeforeCompile=(shader)=>{
       // accumulations of spoil can fully bury a stone.
       float loose=.461*(stain-.515)+.595*(grain-.537)+.312*(buildup-.44)
           +.301*rut+.151*use.b+.38*use.g+1.43*(dirt-.548);
-      float mud=smoothstep(-.192,.147,loose+.289-relief);
+      float enclosure=smoothstep(.058,.274,min(use.r,use.g))*(1.-smoothstep(.07,.39,use.b));
+      float mud=smoothstep(-.192,.147,loose+.289-relief+.286*enclosure);
       float moisture=-section.y+.195*use.b+.118*use.g+.092*rut+.21*smoothstep(-1.85,0.,bank);
       float damp=smoothstep(.028,.185,moisture+.124*(grain-.56));
       float waterline=moisture-.226*(relief-.41)+.034*(grain-.568);
@@ -151,6 +152,9 @@ surface.onBeforeCompile=(shader)=>{
       vec3 soil=pow(max(vec3(.001),soilData.b+vec3(.047,0.,-.048)),vec3(2.2));
       vec3 grit=vec3(.082,.068,.052)*(.441+grain)+.465*min(vec3(.31),soil);
       // Earth raised between the stones coats their sides below the crowns.
+      float moss=enclosure*smoothstep(.204,.614,use.g)*smoothstep(.414,.633,
+          .46*buildup+.418*grain+.332*broad-.239*crown);
+      grit=mix(grit,grit*vec3(.497,.741,.297),moss);
       vec3 dust=mix(cobble,grit,.318-.2*crown);
       vec3 body=mix(dust*(.729+.283*crown)*ao,grit,mud);
       body*=mix(vec3(1.09,1.076,1.04),vec3(.51,.481,.452),damp);

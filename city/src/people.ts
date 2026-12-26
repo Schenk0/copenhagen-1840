@@ -31,12 +31,15 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const rand=random((seed+9)*712121)
   const root=new T.Group()
   root.renderOrder=-4
-  const carry=id===7||id===11
   const dress=(id>=6&&id<=11)||(id>=14&&id<=18)
   const watch=activity==='sentry'
   const seated=activity==='drive'
   const sketch=activity==='draw'
   const sitting=sketch||activity==='net'||activity==='sell'||activity==='flowers'
+  // Only the three seated trader patterns have the fabric gathered
+  // over the knees and the stool. Walking skirts hang from the waist.
+  if(dress&&sitting&&(id<14||id>16))id=14+id%3
+  const carry=id===7||id===11
   const trade=activity==='browse'||activity==='stoop'
   const easel=activity==='paint'
   const matched=playingBall||activity==='forge'||activity==='ram'||activity==='demonstrate'||easel||boy||trade||player||sitting||watch||activity==='brew'||seated||activity==='write'||activity==='pump'

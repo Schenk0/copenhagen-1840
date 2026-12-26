@@ -1,3 +1,4 @@
+import {frontage,ranges} from './backyards/layout'
 import {pond,plankSpans} from './garden/site'
 import {outerSpans} from './langelinie/site'
 import {greenSpan,moat} from './rosenborg/water'
@@ -21,6 +22,11 @@ export const cornerStreets = new Map(returns.map(([id,...sides]) => [propertyLin
 export const houses = propertyLines.filter(([id]) => !omit.has(id))
   .map(([key,p],seed)=>[key,p,seed] as const)
   .filter(([id])=>!custom.has(id)&&!replaced.has(id))
+
+// Carriage gates divide the ground floor in two. Upper storeys still
+// use the original footprint and the same numbering as the street.
+export const streetSolids=houses.flatMap(([,p,id])=>frontage(id,p))
+for(const [p] of ranges)streetSolids.push(p)
 
 export const civic = sites as Site[]
 export const landmarks=[...civic.filter(s=>!replaced.has(s.omit[0])),...precincts,...districtSites]
@@ -151,7 +157,7 @@ export function prop(p: P[]) {
   barrier(p)
   obstacles.push(p)
 }
-for (const [, p] of houses) barrier(p,'building')
+for (const p of streetSolids) barrier(p,'building')
 for (const l of landmarks) for (const p of l.footprints) barrier(p,'building')
 for (const p of water) barrier(p, 'shore')
 for(const side of walkSides) barrier(side,'rail')
@@ -202,7 +208,7 @@ export function open(p: P) {
     p[1] > bounds.north &&
     p[1] < bounds.south &&
     (bridge(p) || !!landing(p) || !water.some((poly) => inside(p, poly))) &&
-    !houses.some(([, poly]) => inside(p, poly)) &&
+    !streetSolids.some((poly) => inside(p, poly)) &&
     !landmarks.some((l) => l.footprints.some((poly) => inside(p, poly))) &&
     !obstacles.some((poly) => inside(p, poly)) &&
     nearby(p).every((e) => dist(p, nearest(p, e.a, e.b)) > 0.45 || (e.kind === 'shore' && (bridge(p)||!!landing(p))))
