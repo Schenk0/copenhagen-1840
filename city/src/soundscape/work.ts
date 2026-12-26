@@ -1,3 +1,4 @@
+import {randenSounds} from '../randen/signals'
 import {hearOars} from '../hyre/signals'
 import {soundsOnWater} from '../krudtloeb/signals'
 import {lucie} from '../vestervold/site'
@@ -43,6 +44,7 @@ export function work(hit:Hit,rng:()=>number,near:(p:P,r:number)=>number,bearing:
   let blows=0,worker=workshops[0]
   const rowing=hearOars(hit,bearing)
   const crossing=soundsOnWater(hit,near,bearing)
+  const listen=randenSounds(hit,near,bearing)
   const poultry:P=[-395,-45]
   function update(t:number,p:P,outside:number,park:boolean,street:number){
     const delta=clamp(t-last,0,.252)
@@ -54,6 +56,7 @@ export function work(hit:Hit,rng:()=>number,near:(p:P,r:number)=>number,bearing:
     }
     last=t
     crossing(t,delta,p)
+    listen(t,delta,p)
     rowing(t,p)
     for(const {p:q,period,id,start} of blades){
       if(dist(p,q)>45)continue

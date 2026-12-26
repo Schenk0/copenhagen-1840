@@ -4,7 +4,7 @@ It is Wednesday morning. Walk from the bookshop and butchers’ booths on Ulfeld
 
 **[Download the latest playable build](https://github.com/Schenk0/copenhagen-1840/releases/latest)**. Save `Copenhagen-1840.html` and open it in a browser with WebGL 2 and hardware acceleration. All models, textures, sounds and field notes are included. The file works offline.
 
-Drag to look around, walk with **WASD** or press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 51 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+Drag to look around, walk with **WASD** or press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 57 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
 
 Press **Q** to cycle between Auto, Full and Performance graphics. For a trip beyond the gates, try **Enighedsværn** and follow the trees down to Kalvebod Strand. Visit **Blegdamsfælled** for the horses, **Over Blegdammen** for the kite, or **Store Mølle** on Amager.
 
@@ -13,6 +13,8 @@ Follow **Summer by the strand** from the theatre to a picnic by the water. **The
 From **M** try **By the swan fountain** for a walk through the gardens, or find **Langelinies Bom** in **Places** for a walk along the sea. Choose **Christiansborg Slot** to walk through the palace vestibule and the court. **Rundetaarn** takes you to the foot of the tower, where you can walk the spiral to the roof. **Holmens Kirke** opens the view of the naval church and its chapel along the canal.
 
 Try **The ward by the green** to see patients in the long rooms at Frederiks Hospital. **How to build a carriage** leads through the courts of Borgergade, and **From palace to brewery** starts behind the gates of Prindsens Palais and ends near the water. In **Places** you can also find **Museets Gaard**, **Mecanicus Kretz’ Gaard** and **Brødremenighedens Sal**.
+
+To explore on horseback, search **Places** for **ridehest** or select a horseshoe on the map. Press **E** to mount or dismount. Try **V** and **G** at **Vesterport · Ridehest** to ride through the gate, or take the reins with **WASD** and hold **Shift** to trot. **X** takes you back to the rail.
 
 Try a rowing boat at **Gammelholm · Færgebaad**. On the map, tap an anchor or search **Places** for **faergebaad**. Press **E** to board, **G** for the next crossing or **W S** to row and **A D** to steer. Switch to **V** to look over the bow. At a striped pennant press **E** to step ashore. **X** returns you to the landing where you boarded.
 

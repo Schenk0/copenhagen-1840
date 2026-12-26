@@ -1,3 +1,4 @@
+import {randenPaths,randenTrees} from '../randen/site'
 import type {Group} from 'three'
 import {dist,inside,random,type P} from '../geometry'
 import {axis,local,pt} from '../frelsers/site'
@@ -78,6 +79,9 @@ for(const [x,n,scale] of [
   [-691.566,157.339,1.511],[-684.448,180.559,1.22],[-684.49,160.31,1.125],
   [-668.94,177.475,1.34],[-630.93,165.284,1.36],[-277,-193,1.161]
 ])if(!mown([x,n]))poplars.push({at:pt(x,n),scale,height:scale*(.857+.233*r())})
+
+poplars.push(...randenTrees)
+for(const trail of randenPaths)paths.push({points:trail.map(local),width:2.41})
 
 export function banks(g:Group){
   const cover=landscape(g,{columns:4096,lines:1536,offsetU:867,offsetN:526,scale:1.456,

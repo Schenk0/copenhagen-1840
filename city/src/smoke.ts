@@ -1,3 +1,4 @@
+import {lakebankFires} from './lakebank/site'
 import {pitchFires} from './krudtloeb/site'
 import {strandgadeFires} from './strandgade/site'
 import {kalvebodFires} from './kalvebod/site'
@@ -82,7 +83,7 @@ function flues(){
       heading:-.309+.037*i,distance:0
     })
   }
-  for(const fire of [...wildersFires,...nyboderFires,...orlogFires,...kalvebodFires,...strandgadeFires,...pitchFires])hearths.push({...fire,distance:0})
+  for(const fire of [...wildersFires,...nyboderFires,...orlogFires,...kalvebodFires,...lakebankFires,...strandgadeFires,...pitchFires])hearths.push({...fire,distance:0})
   return hearths
 }
 

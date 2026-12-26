@@ -91,12 +91,13 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
   let frame=0
 
   function update(clock:number,dt:number,eye:P,footstep:(p:P,v:number)=>void,splash:(p:P)=>void,
-    hear:(p:P,ground:number,action:Activity,localTime:number)=>void){
+    hear:(p:P,ground:number,action:Activity,localTime:number)=>void,mount?:P[]){
     frame++
     nearby.length=standing.length=meeting.length=0
     if(hound&&dist(hound,eye)<4.2)meeting.push({p:hound,id:-1,eye:.754,ground:footing(hound)})
     nearby.push(eye)
     pairs.clear()
+    if(mount)for(const at of mount){nearby.push(at);pairs.add(at)}
     function show(i:number,p:P,a:number,costume:number,action:Activity,speed=0,exchange=0,elevation?:number){
       if(Math.abs(p[0]-eye[0])>64||Math.abs(p[1]-eye[1])>64)return
       const distance=dist(p,eye)

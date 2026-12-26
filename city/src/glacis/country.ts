@@ -1,3 +1,5 @@
+import {strandvejGround} from '../strandvej/ground'
+import {lakebankGround} from '../lakebank/ground'
 import {pasturePaths} from '../enghave/ground'
 import {stadsgravTrees,stadsgravTracks} from '../stadsgrav/site'
 import {tendFaelled} from '../faelled/site'
@@ -159,6 +161,8 @@ export function country(parent:T.Group){
   udenforGround(g,countryTrees,plants)
   stadsgravTracks(g,plants)
   pasturePaths(g,countryTrees,plants)
+  strandvejGround(g,countryTrees,plants)
+  lakebankGround(g,countryTrees,plants)
   read()
   function pasture([x,z]:P){
     return extraPastures.some(([u,v,r])=>(x-u)**2+(z-v)**2<(r+2)**2)

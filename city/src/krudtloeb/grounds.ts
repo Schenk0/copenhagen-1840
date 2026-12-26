@@ -1,3 +1,4 @@
+import {arsenalPaths} from '../randen/site'
 import * as T from 'three'
 import {along,Batch,type P,random} from '../geometry'
 import {orlog} from '../orlog/plan'
@@ -88,7 +89,7 @@ export function markFields(parent:T.Group){
       patch(p,'#ca0084',2.782)
     }
   }
-  for(const [i,p] of roads.entries()){
+  for(const [i,p] of [...roads,...arsenalPaths].entries()){
     const w=i<8?6.729:i<14?4.7:3.757
     outline(p,false)
     stroke('#78004b',w+2.641)

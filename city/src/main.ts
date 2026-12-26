@@ -1,3 +1,7 @@
+import {ridingSchool} from './mounted/build'
+import {buildLakebank} from './lakebank/build'
+import {buildStrandvej} from './strandvej/build'
+import {buildRanden} from './randen/build'
 import {graphics} from './graphics'
 import {buildEnghave} from './enghave/build'
 import {buildFaelled} from './faelled/build'
@@ -199,6 +203,9 @@ async function start(texture:T.Texture) {
   buildPatrouille(areas)
   buildExercits(areas)
   const updateEnghave=buildEnghave(areas)
+  const updateLakebank=buildLakebank(areas)
+  const updateStrandvej=buildStrandvej(areas)
+  const updateRanden=buildRanden(areas)
   const updateCommon=buildFaelled(areas)
   const updateAmager=buildUdenfor(areas)
   const updateDitch=buildStadsgrav(areas)
@@ -270,6 +277,7 @@ async function start(texture:T.Texture) {
   addPerson(player.root)
   const audio = footsteps(el('sound'))
   const horses=teams(scene)
+  const stable=ridingSchool(scene,areas,horses)
   const crowd = neighbours(addPerson,horses,camera.position)
   const dog=marketHound(scene,crowd,horses,camera)
   const animateBreeze=breeze(scene,relight.uniforms,crowd.people)
@@ -394,6 +402,11 @@ async function start(texture:T.Texture) {
       title=boat.guide.to?'Til '+boat.guide.to.place:pier?.place??'Havnen'
       text='Press G to follow or leave a crossing. Use W to go ahead and S to back water. Steer with A and D. Hold Shift for a stronger stroke. Approach a landing marked by the striped pennant and press E to go ashore. The closest landing is '+closest.place+', '+Math.round(dist(closest.berth,pos))+' m away.'
     }
+    if(stable.horse){
+      const h=stable.horse
+      if(h.lap)title=h.home.place+' · '+Math.ceil(h.home.distance-h.progress)+' m'
+      text='W to ride, A and D to turn, S to back up. Hold Shift to trot. Press G to follow the circuit from the rail, E to dismount or X to return. Your horse waits where you leave it until you choose another place on the map.'
+    }
     if (el('place').textContent !== title) el('place').textContent = title
     if (el('copy').textContent !== text) {
       el('copy').textContent = text
@@ -405,7 +418,7 @@ async function start(texture:T.Texture) {
     }
   }
   function guideLabel() {
-    const text = boat.aboard ? boat.prompt(pos) : guide ? 'Leave walk' : join(trail,pos,progress) === null ? 'Restart walk' : 'Follow walk'
+    const text = boat.aboard ? boat.prompt(pos) : stable.horse ? (stable.horse.lap?'Take reins':stable.horse.progress?'Ride circuit':'Follow ride') : guide ? 'Leave walk' : join(trail,pos,progress) === null ? 'Restart walk' : 'Follow walk'
     if (el('walk').dataset.label !== text) {
       el('walk').innerHTML = '<b>G</b> ' + text
       el('walk').dataset.label = text
@@ -423,7 +436,7 @@ async function start(texture:T.Texture) {
     el('bird').innerHTML = active ? '<b>B</b> Street' : '<b>B</b> Above'
     fog.near = active ? 142 : 32
   }
-  const levelPitch=()=>firstPerson?.012:boat.aboard?.173:defaultPitch
+  const levelPitch=()=>stable.horse?(firstPerson?.181:.08):firstPerson?.012:boat.aboard?.173:defaultPitch
   function toggleView() {
     bird(false)
     const atRest = pitch === levelPitch()
@@ -433,6 +446,7 @@ async function start(texture:T.Texture) {
   }
   function go(p: P, a: number, tilt?:number, height=0) {
     boat.leave()
+    stable.reset()
     player.root.visible=true
     bird(false)
     pos = [...p]
@@ -468,6 +482,12 @@ async function start(texture:T.Texture) {
     go(p,a,t,h)
   },()=>trail,selectWalk)
   function walk() {
+    if(stable.horse){
+      stable.horse.toggle()
+      pan=0
+      guideLabel()
+      return
+    }
     if(boat.aboard){
       boat.crossing(pos)
       pan=0
@@ -497,13 +517,44 @@ async function start(texture:T.Texture) {
   el('view').onclick = toggleView
   el('bird').onclick = () => bird(!overhead)
   function embark(){
+    if(stable.horse){
+      const h=stable.horse
+      const step=stable.dismount(clock)
+      if(!step)return
+      pos=step
+      bird(false)
+      player.root.visible=true
+      player.root.rotation.y=Math.PI-h.angle
+      pitch=levelPitch()
+      range=arm=defaultRange
+      miniAt=-1
+      vx=vz=0
+      keys.clear()
+      return
+    }
     if(boat.aboard){
       const end=comeAlongside(pos)
       if(end)go(end.pos,end.angle+Math.PI)
       return
     }
+    const horse=stable.board(pos)
+    if(horse){
+      guiding(false)
+      bird(false)
+      el('note').hidden=true
+      pos=horse.pos
+      yaw=horse.angle
+      player.root.visible=false
+      pitch=levelPitch()
+      range=arm=6.126
+      vx=vz=pan=0
+      miniAt=-1
+      keys.clear()
+      return
+    }
     const start=pierAt(pos)
     if(!start)return
+    stable.reset()
     guiding(false)
     bird(false)
     el('note').hidden=true
@@ -517,29 +568,41 @@ async function start(texture:T.Texture) {
     miniAt=-1
     keys.clear()
   }
-  function returnToShore(){
+  function returnToStart(){
+    const home=stable.horse?.home.visit
+    if(home)go(home.pos,home.angle,home.pitch)
     if(boat.from)go(boat.from.pos,boat.from.angle)
   }
-  function boatPrompt(held:boolean){
+  function travelPrompt(held:boolean){
+    const mounted=!!stable.horse
+    const waiting=!boat.aboard&&!mounted&&stable.nearby(pos)
     const landing=boat.guide.to?undefined:boat.aboard?comeAlongside(pos):pierAt(pos)
     const b=el('boat')
-    const action=boat.aboard ? 'Land at '+landing?.place:'Hire a boat'
-    b.hidden=!landing
-    if(landing&&b.dataset.label!==action){
+    const action=waiting?'Ride horse':boat.aboard ? 'Land at '+landing?.place:'Hire a boat'
+    b.hidden=mounted||(!waiting&&!landing)
+    if(!b.hidden&&b.dataset.label!==action){
       b.dataset.label=action
       b.innerHTML='<b>E</b> '+action
     }
     el('walk').hidden=boat.aboard&&!boat.prompt(pos)
-    if(boat.aboard)el('walk').title='Cross the harbour'
-    el('return').hidden=!boat.aboard
-    if(el('hud').classList.contains('rowing')!==boat.aboard){
-      el('hud').classList.toggle('rowing',boat.aboard)
-      el('movement').innerHTML=boat.aboard?'<b>W S</b> Row <b>A D</b> Steer':'<b>W A S D</b> Move'
-      el('pace').innerHTML=boat.aboard?'<b>Shift</b> Pull hard':'<b>Shift</b> Run'
+    const mode=mounted?'saddle':boat.aboard?'rowing':'walking'
+    const hud=el('hud')
+    if(hud.dataset.mode!==mode){
+      hud.dataset.mode=mode
+      hud.classList.toggle('rowing',mounted||boat.aboard)
+      el('walk').title=mounted?'Follow the circuit from the hitching rail':boat.aboard?'Cross the harbour':trail.name
+      el('return').hidden=!mounted&&!boat.aboard
+      el('return').innerHTML=mounted?'<b>X</b> Return':'<b>X</b> Return to shore'
+      el('dismount').hidden=!mounted
+      el('movement').innerHTML=mounted?'<b>W S</b> Ride <b>A D</b> Steer':boat.aboard?'<b>W S</b> Row <b>A D</b> Steer':'<b>W A S D</b> Move'
+      el('pace').innerHTML=mounted?'<b>Shift</b> Trot':boat.aboard?'<b>Shift</b> Pull hard':'<b>Shift</b> Run'
     }
-    el('shallow').hidden=!held||!!landing||!boat.aboard
+    const warning=el('shallow')
+    warning.hidden=mounted?clock>=stable.dismountWarningUntil:!held||!!landing||!boat.aboard
+    if(!warning.hidden)warning.textContent=mounted?'Move to open ground to dismount':'Turn towards open water'
   }
-  el('return').onclick=returnToShore
+  el('dismount').onclick=embark
+  el('return').onclick=returnToStart
   el('boat').onclick=embark
   el('walk').onclick = walk
   el('info').onclick = note
@@ -556,7 +619,7 @@ async function start(texture:T.Texture) {
     keys.add(e.code)
     if (e.code === 'KeyQ') detail.choose()
     if (e.code === 'KeyE') embark()
-    if (e.code === 'KeyX') returnToShore()
+    if (e.code === 'KeyX') returnToStart()
     if (e.code === 'KeyF') void audio.toggle()
     if (e.code === 'KeyV') toggleView()
     if (e.code === 'KeyB') bird(!overhead)
@@ -640,7 +703,7 @@ async function start(texture:T.Texture) {
     const x = key('KeyD') - key('KeyA') + stick[0],
       z = key('KeyW') - key('KeyS') + key('ArrowUp') - key('ArrowDown') + stick[1]
     const crossing=crossCanal(clock,dt,pos)
-    if(!boat.aboard)pos=crossing
+    if(!boat.aboard&&!stable.horse)pos=crossing
     const before = pos
     const previousHeight = player.root.position.y
     audio.update(clock,pos,yaw,overhead,previousHeight)
@@ -649,7 +712,11 @@ async function start(texture:T.Texture) {
     if (guide && (x || z)) guiding(false)
     const sprint = key('ShiftLeft') || key('ShiftRight')
     const ride=boat.update(clock,dt,pos,clamp(z,-1,1),clamp(x,-1,1),!!sprint,firstPerson&&!overhead)
-    if(ride){
+    const saddle=stable.update(clock,dt,pos,clamp(z,-1,1),clamp(x,-1,1),!!sprint,firstPerson&&!overhead,audio.hoof)
+    if(saddle){
+      pos=saddle.pos
+      if(pan<=0&&(x||z||stable.horse?.lap))yaw+=turn(yaw,saddle.heading)*(1-Math.exp(-dt*5.7))
+    }else if(ride){
       pos=ride.pos
       if(pan<=0&&(x||z||boat.guide.to))yaw+=turn(yaw,ride.heading)*(1-Math.exp(-dt*5.2))
     }else if (guide) {
@@ -695,19 +762,19 @@ async function start(texture:T.Texture) {
       vz += ((x * Math.sin(yaw) - z * Math.cos(yaw)) * k - vz) * mix
       if (Math.abs(vx) + Math.abs(vz) > 0.002) pos = move(pos, vx * dt, vz * dt, previousHeight)
     }
-    if(!ride){
+    if(!ride&&!saddle){
       pos=crowd.pass(pos,before,previousHeight)
       if(Math.abs(footing(pos)-previousHeight)<1) pos=horses.separate(pos)
     }
-    const speed=ride?0:dist(before,pos)/dt
+    const speed=ride||saddle?0:dist(before,pos)/dt
     if (speed > 0.05) {
       const a = Math.atan2(pos[0] - before[0], pos[1] - before[1])
       player.root.rotation.y += turn(player.root.rotation.y, a) * (1 - Math.exp(-dt * 14))
     }
-    player.root.position.set(pos[0],ride?waterline:footing(pos,previousHeight),pos[1])
+    player.root.position.set(pos[0],ride?waterline:saddle?.ground??footing(pos,previousHeight),pos[1])
     player.acknowledge(crowd.meeting)
     const gait = player.update(clock, speed, dt)
-    if (gait.step && !overhead) audio.play(pos,true,speed)
+    if (gait.step && !overhead&&!ride&&!saddle) audio.play(pos,true,speed)
     updateCraft(pos)
     land.update(pos)
     bors.enter(!overhead&&hallLevel(pos)!==undefined)
@@ -743,7 +810,11 @@ async function start(texture:T.Texture) {
       camera.lookAt(camera.position.x-dx*aim-dz*side*.77,y-Math.tan(pitch)*aim,camera.position.z-dz*aim+dx*side*.77)
     } else if (firstPerson) {
       player.actor.layers.disable(0)
-      camera.position.set(pos[0], ground + 1.62 + gait.bob, pos[1])
+      camera.position.set(pos[0], ground + (saddle?2.277+saddle.bob:1.62+gait.bob), pos[1])
+      if(saddle){
+        camera.position.x-=.081*Math.sin(saddle.heading)
+        camera.position.z+=.081*Math.cos(saddle.heading)
+      }
       camera.lookAt(pos[0] - dx, camera.position.y - Math.tan(pitch), pos[1] - dz)
     } else {
       // Keep pitching up after the boom reaches street level. A tall
@@ -756,9 +827,13 @@ async function start(texture:T.Texture) {
       const ax = (dx * back + dz * shoulder) / length
       const az = (dz * back - dx * shoulder) / length
       const slope=Math.max(-.62,reach*Math.sin(tilt))/length
-      arm = Math.min(horses.arm(pos,ax,az,boom(pos, ax, az, length,slope,ground),slope), arm + dt * 9)
-      if (arm <= 1.18) player.actor.layers.disable(0)
-      const eye = ground + 1.298
+      const base=saddle?1.937:1.298
+      arm = Math.min(horses.arm(pos,ax,az,boom(pos,ax,az,length,slope,ground,base),slope),arm+dt*9)
+      if (arm <= 1.18){
+        player.actor.layers.disable(0)
+        stable.hideRider()
+      }
+      const eye = ground + base
       camera.position.set(
         pos[0] + ax * arm,
         eye + slope*arm,
@@ -770,7 +845,7 @@ async function start(texture:T.Texture) {
     }
     crowd.update(clock,dt,pos,(p,v)=>{
       if(!overhead)audio.play(p,false,v)
-    },audio.splash,audio.hear)
+    },audio.splash,audio.hear,stable.body)
     animateNyhavn(clock,pos)
     turnMills(clock)
     turnCitadel(clock)
@@ -786,6 +861,9 @@ async function start(texture:T.Texture) {
     updateAmager(clock,pos)
     updateDitch(clock,pos)
     updateEnghave(clock,dt,pos)
+    updateLakebank(clock,dt,pos)
+    updateStrandvej(clock,dt,pos)
+    updateRanden(clock,dt,pos)
     gardenGame(clock,pos)
     graze(clock,dt,pos,audio.call)
     flag(clock,pos)
@@ -823,8 +901,8 @@ async function start(texture:T.Texture) {
     if (clock - miniAt > 0.1) {
       label()
       guideLabel()
-      boatPrompt(ride?.held??false)
-      updateMini(pos,yaw,trail,ride?boat.guide.course:undefined)
+      travelPrompt(ride?.held??false)
+      updateMini(pos,yaw,trail,ride?boat.guide.course:stable.horse?.home.course)
       miniAt = clock
     }
   }

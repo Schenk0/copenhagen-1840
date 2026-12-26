@@ -1,3 +1,4 @@
+import {strandvejBerths} from './strandvej/berths'
 import {traffic} from './hyre/channel'
 import {batteriBerths} from './batteri/berths'
 import {langelinieBerths} from './langelinie/berths'
@@ -201,6 +202,7 @@ function berths(scene:T.Scene){
   langelinieBerths(tie)
   strandgadeBerths(tie)
   krudtBerths(tie)
+  strandvejBerths(tie)
   for(const [id,wharf] of posts){
     const group=new T.Group()
     group.name='Fortøjningspæle '+id

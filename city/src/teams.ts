@@ -90,7 +90,7 @@ function body(x:number,z:number,yaw:number,offset:number,l:number,w:number):Obst
   const dx=cos(yaw),dz=-sin(yaw)
   return {x:x+dx*offset,z:z+dz*offset,dx,dz,l,w}
 }
-function clearance(p:P,b:Obstacle){
+export function clearance(p:P,b:Obstacle){
   const x=p[0]-b.x,z=p[1]-b.z
   const u=Math.abs(x*b.dx+z*b.dz)-b.l,v=Math.abs(z*b.dx-x*b.dz)-b.w
   return Math.max(u,v)<0?Math.max(u,v):hypot(Math.max(0,u),Math.max(0,v))
@@ -200,5 +200,9 @@ export function teams(scene:T.Scene){
     }
     return limit
   }
-  return {update,arm,pass,separate,fleet,obstacles}
+  function stand(box:Obstacle){
+    obstacles.push(box)
+    close.push(box)
+  }
+  return {update,arm,pass,separate,fleet,obstacles,stand}
 }

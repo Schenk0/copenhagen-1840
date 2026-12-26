@@ -1,0 +1,18 @@
+# The road out through Østerbro
+
+[Sterm’s Østerbro plate, 1841](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70670/da/) puts Rosendal opposite the end of Sortedams Sø. It shows the two military cemeteries on different sides of the avenue, the school on a bend in the road to the Sound, and the grounds of Classens Have. A [scan of the plate](../../../research/sterm/1841-Forstad-Østerbroe.jpg) is in this repository. It postdates the walk by a year.
+
+The scene fits that sequence to the existing lakes, Østerbro road, limits of the walk and Kastellet earthworks. Distances are compressed. In particular, the approach to Classens Have is much shorter than the avenue to the original estate. The garden extends beyond the playable area. The houses and footpaths along the lake, field edges, heights, trees and ground-level views are interpretations.
+
+## Rosendal in morning light
+
+[Christen Købke, *Parti af Østerbro i morgenbelysning*, 1836, Statens Museum for Kunst, KMS844](https://open.smk.dk/artwork/image/KMS844) is the source for the composition. Look for the pale pump, cattle on their way out to pasture, the pink projecting centre of the ochre house, tall trees and the passage beside it. One can walk through the latter. [Kend København](https://www.hovedstadshistorie.dk/oesterbro/rosendalsgade/) gives a history of the country house. The picture controls the street elevation. The rear, gate opening, details and grouping of its neighbours are reconstructed.
+
+The easel uses [KMS844.jpg](KMS844.jpg), a reduced copy of the public domain reproduction [on Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Parti_af_%C3%98sterbro_i_morgenbelysning.jpg). The imagined artist copying that composition here in 1840 is a way of seeing the source from inside the scene. The figure is anonymous.
+
+## Beyond the gate
+
+- [Garnisons Kirkegård](https://www.hovedstadshistorie.dk/oestervold-2/garnisons-kirkegaard/) was the army burial ground. The navy cemetery already belongs to [the adjoining district](../stadsgrav/REFERENCE.md). The urns, monuments, low railings and cross walks here suggest a particular period. No grave or burial plot is identified.
+- [Classens Have](https://lex.dk/Classens_Have) was devastated during the fighting of 1807. A [local account](https://dengang.dk/classens-have-paa-oesterbro/) records a garden pavilion called Segesta. The broken colonnade is an imagined fragment evoking its ancient namesake. The actual fabric, location and survival of these columns in 1840 are unknown.
+- The [school on Kastelsvej](https://www.hovedstadshistorie.dk/oestervold-2/kastelsvej/doevstummeinstituttet/) was permitted solid masonry on military ground. Its angled plan and deep wings reflect that condition. [The municipality](https://www.kk.dk/sites/default/files/agenda/a29de2e4823b69b25ff72d34953acc35904536f8/8-bilag-2.PDF#page=3) identifies the original yellow limewashed brick school of 1839. The rendered walls, date, doors and window arrangement draw on a later courtyard photograph. The outdoor lesson and ball game are invented.
+- [The municipal district atlas](https://kk.sites.itera.dk/apps/kk_pub2/pdf/1330_o9r9vobrvj.pdf#page=43) describes the shore promenade with barriers for wheeled traffic. [København før og nu, volume V](https://slaegtsbibliotek.dk/935160.pdf#page=51) describes the open glacis and the outing from town. The surveyors, families sketching the fort, refreshments, net racks and three boats are staged experiences. The [later villa Christiansgave and the bathing establishment](https://dengang.dk/oesterbro-den-fortsatte-historie/) are omitted. The walk ends south of the old lime kilns.

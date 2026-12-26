@@ -1,3 +1,4 @@
+import {posts} from './mounted/plan'
 import {stages} from './hyre/stages'
 import {drawPlan,paper} from './cartography'
 import {indexOfCity, type Go, type Pin, type SelectWalk} from './atlas'
@@ -36,7 +37,7 @@ function draw(g: CanvasRenderingContext2D, w: number, h: number, c: P, scale: nu
   drawPlan(g,c,scale,w,h,small)
   g.lineJoin = 'round'
   g.lineCap = 'round'
-  const course=requested?.length?[player,...requested]:undefined
+  const course=requested?.length?(requested[0]===requested[requested.length-1]?requested:[player,...requested]):undefined
   const path=small&&requested?course:walk?.path
   if(path){
     line(g,path)
@@ -161,6 +162,30 @@ function draw(g: CanvasRenderingContext2D, w: number, h: number, c: P, scale: nu
     g.lineTo(2.87,-1.27)
     g.moveTo(-5.4,1.5)
     g.bezierCurveTo(-3.78,6.42,3.78,6.42,5.4,1.5)
+    g.stroke()
+    g.restore()
+  }
+  if(small||requested||scale>.35)for(const {origin} of posts){
+    if(Math.abs(origin[0]-c[0])*scale>w/2+20||Math.abs(origin[1]-c[1])*scale>h/2+20)continue
+    g.save()
+    g.translate(...origin)
+    const k=(small?1.77:scale<.62?.79:1)/scale
+    g.scale(k,k)
+    g.lineWidth=1.53
+    g.strokeStyle=paper
+    g.fillStyle='#704329'
+    g.beginPath()
+    g.arc(0,0,9.7,0,7)
+    g.fill()
+    g.stroke()
+    g.lineWidth=2.04
+    g.beginPath()
+    g.moveTo(-3.55,-4.76)
+    g.bezierCurveTo(-7.3,7.99,7.3,7.99,3.55,-4.76)
+    g.moveTo(-4.89,-4.76)
+    g.lineTo(-2.87,-4.76)
+    g.moveTo(4.89,-4.76)
+    g.lineTo(2.87,-4.76)
     g.stroke()
     g.restore()
   }
@@ -332,6 +357,10 @@ export function bindMap(go:Go, current:()=>Walk, select:SelectWalk) {
     go(s.pos,s.angle,.122)
     close()
   }}))
+  for(const {visit,origin} of posts)ports.push({name:visit.name,pos:origin,pick:()=>{
+    go(visit.pos,visit.angle,visit.pitch)
+    close()
+  }})
   let down:P|undefined,origin:P
   function hit(q:P){
     let chosen:Pin|undefined

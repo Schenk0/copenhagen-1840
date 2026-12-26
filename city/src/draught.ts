@@ -144,7 +144,7 @@ export function draught(variant:number,tack:boolean|'saddle'|'sidesaddle'=true,g
   const phaseOffset=variant*.3817
   let phase=0
   let prev='_far'
-  function update(time:number,metres:number,speed:number,distance:number,steer=0,look=0){
+  function update(time:number,metres:number,speed:number,distance:number,steer=0,look=0,trotting=trot?1:0){
     const lod=distance<9.5?'':distance<29?'_mid':'_far'
     if(lod!==prev){
       skin.geometry=pieces.get('roan'+lod)!
@@ -158,7 +158,7 @@ export function draught(variant:number,tack:boolean|'saddle'|'sidesaddle'=true,g
     const a=phase*tau
     const sway=sin(a)*walk
     const swish=Math.pow(Math.max(0,sin(.873*t)),6)*sin(6.217*t)*(tack?1:.49)
-    const beat=trot?.033*cos(2*a+.426)-.018:.015*cos(2*a+.21)-.013
+    const beat=(.015+.018*trotting)*cos(2*a+.21+.216*trotting)-.013-.005*trotting
     const bob=beat*walk+.004*sin(t*1.58)
     const idle=Math.sin(.386*t)
     const lean=clamp(steer,-.3,.3)
@@ -186,7 +186,7 @@ export function draught(variant:number,tack:boolean|'saddle'|'sidesaddle'=true,g
       ear.bone.rotation.set(.179*s*idle,.157*sin(t*2.701+s),.084+.488*Math.max(0,sin(t*1.76+s))**6)
       lid.bone.position.y=lid.rest.y-head.rest.y-.0191*(1-blink)
       for(const {joints,step} of [front,back]){
-        const {contact,pose}=step(phase,walk,.813*bob,.68*(1-walk))
+        const {contact,pose}=step(phase,walk,.813*bob,.68*(1-walk),trotting)
         if(contact)footfall=true
         for(let i=0;i<joints.length;i++){
           const {bone,rest}=joints[i]

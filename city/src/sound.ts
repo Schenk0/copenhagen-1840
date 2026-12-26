@@ -354,6 +354,22 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
     }
   }
 
+  let shoe=0
+  function hoof(left:boolean,trot:number,soft:boolean){
+    const pan=(left?-1:1)*(.109+.064*rng())
+    const sand=soft||lawn(pos)||sandUnderfoot(pos)
+    const deck=bridge(pos)
+    const gain=(.383+.085*rng()+.052*trot)*(sand?.44:deck?.66:1)
+    const pitch=(.842+.19*rng())*(sand?.86:1)
+    shoe=(shoe+3)%hooves.length
+    hit(hooves[shoe],gain,pan,pitch)
+    if(trot>.38)hit(hooves[(shoe+2)%hooves.length],gain*trot*.58,-pan,pitch*1.061,.026)
+    if(sand)hit(3,1.317,pan,.83+rng()*.235)
+    if(deck)hit(left?1:2,.91,pan,.714+rng()*.133)
+    if(shoe%2===0)hit('buckle',.059+trot*.073,pan*.5,.84+rng()*.246,.047)
+    if(shoe%3===0)hit('cloth',.093,-pan*.87,.74+rng()*.273,.063)
+  }
+
   function step(q:P,player:boolean,speed:number){
     const d=dist(q,pos)
     if(d>13||!player&&height>10&&!room)return
@@ -398,7 +414,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
   function splash(q:P){
     hit('swirl',.142*near(q,7),bearing(q),1.346+rng()*.23)
   }
-  return {step,wheel,update,splash,hear,call}
+  return {step,wheel,update,splash,hear,call,hoof}
 }
 
 // Decode only after a gesture. Suspend the whole graph while hidden or
@@ -444,6 +460,9 @@ export function footsteps(button:HTMLElement){
     },
     hear(p:P,ground:number,action:Activity,localTime?:number){
       if(enabled)sound?.hear(p,ground,action,localTime)
+    },
+    hoof(left:boolean,trot:number,soft:boolean){
+      if(enabled)sound?.hoof(left,trot,soft)
     },
     wheel(p:P,d:number,pace:number,step:boolean,i:number){
       if(enabled)sound?.wheel(p,d,pace,step,i)

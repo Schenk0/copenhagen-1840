@@ -1,3 +1,4 @@
+import {timberPath} from '../enghave/site'
 import {type P,along,dist} from '../geometry'
 import {errands} from '../errands'
 import {drives,paths} from './site'
@@ -35,7 +36,7 @@ function journey(path:P[],width:number){
 
 const roads:P[][]=[
   [[-569,-718],...drives[1].slice(1,5),[-1182,-1019]],
-  [[452,-1671],...drives[2].slice(1,3),[200,-1904]],
+  [[452,-1671],...drives[2].slice(1,4),[129,-1959]],
   [[1129,795],...drives[3].slice(1,3),[1305,985]],
   [[1182,829],...drives[4].slice(1,4),[2072,530]]
 ]
@@ -48,8 +49,10 @@ export function countryWalks(){
     errands(journey(points,width),costumes,1.083+(i%7)*.035,i%3===0?[0,5,9]:[])
   }
   roads.forEach((road,i)=>walk(road,i===3?2.978:3.458,i,[26,16,13,16][i]))
+  // The original field trail predates the board stacks along the bank.
+  const pastSheds=[paths[29][0],...timberPath.slice(2),...paths[29].slice(3)]
   for(const [i,points] of ([paths[3].slice(1),paths[4],paths[12],paths[17],paths[18],paths[19],
-    paths[21],paths[24],paths[25],paths[29],paths[30],paths[31].slice(0,3),
+    paths[21],paths[24],paths[25],pastSheds,paths[30],paths[31].slice(0,3),
     paths[32].slice(2),paths[33].slice(0,4),paths[34].slice(0,4),drives[5].slice(2,5),
     drives[5].slice(7),[[-877,130],[-932,159],[-1090,215]]] as P[][]).entries()){
     const n=points.slice(1).reduce((s,p,j)=>s+dist(p,points[j]),0)

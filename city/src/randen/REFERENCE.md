@@ -1,0 +1,9 @@
+# Christianshavns Vold and Arsenaløen, 10 June 1840
+
+The walk follows the banks, magazine courts and mill yards on [Sterm’s 1841 Christianshavns sheet](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object88624/da/). It keeps the [existing earthworks and mills](../christiansvold/REFERENCE.md). [Rawert’s 1837 view](https://www.hovedstadshistorie.dk/christianshavn/christianshavns-vold/) inspired the painter’s stop between the mills. The unfinished picture on his easel is an original study of the scene in the model.
+
+- [Kalvebod’s guardhouse](https://karberghus.dk/ejendomme/smedjen-paa-kalvebod-bastion/) later became a smithy. Its conversion date is uncertain. A mobile hearth outside the [military store](https://karberghus.dk/ejendomme/kalvebod-bastion/) imagines how a field repair could have looked.
+- The [Danish building authority’s account](https://www.sbst.dk/bolig/christiania/christianias-historie/bastionerne) connects Ulriks Bastion with the barracks at Bådsmandsstræde and places an oil mill on Sofie Hedevigs Bastion between the powder mill and the later laboratory. The account leaves open whether the oil mill still operated in 1840. The screw press, wickerwork and morning inspection are interpretations.
+- Compare [Sterm’s 1841 Ny Holm sheet](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70200/da/) with [R. W. Bauer’s *Beskrivelse af Orlogsværftet*, pp. 272–273](https://slaegtsbibliotek.dk/924822.pdf#page=145). The navy ordered an extension of Arsenaløen in 1824. Timbers went in along the eastern edge in 1836 and 1838, with more in 1843 and 1845. The model retains the continuous shoreline. The dredging scene, hand-powered pile driver and observation staging evoke this work without assigning a recorded crew or construction phase to the day of the walk.
+
+The paths, planting, people and wider public access to military ground are interpretive.

@@ -1,3 +1,5 @@
+import {posts} from '../src/mounted/plan'
+import {ridingHorse} from '../src/mounted/bridle'
 import {boatMotion,traffic} from '../src/hyre/channel'
 import {comeAlongside,pierAt,stages} from '../src/hyre/stages'
 import {firstCourse,pilot,voyages} from '../src/hyre/voyage'
@@ -210,6 +212,19 @@ for(const leg of voyages){
 }
 if(called.size!==stages.length)throw new Error('Missing boat crossing')
 
+let ridden=0
+for(const post of posts){
+  const horse=ridingHorse(post)
+  const clear=()=>false
+  if(!open(post.visit.pos)||dist(post.visit.pos,horse.pos)>3.54)throw new Error('Cannot reach a horse at '+post.place)
+  horse.toggle()
+  for(let i=0;horse.lap&&i<post.distance*5;i++){
+    if(horse.advance(.087,0,0,true,clear))throw new Error('Blocked ride at '+horse.pos)
+  }
+  if(horse.lap||dist(post.origin,horse.pos)>.01||!horse.getDown(clear))throw new Error('Could not dismount at '+post.place)
+  ridden+=post.distance
+}
+
 console.log(
   'Verified',
   landmarks.length,
@@ -222,5 +237,5 @@ console.log(
   Math.round(walks.reduce((sum,w)=>sum+w.length,0)),
   'metres and',
   bridges.length,
-  'bridge crossings,',voyages.length,'boat crossings.'
+  'bridge crossings,',voyages.length,'boat crossings,',posts.length,'rides covering',Math.round(ridden),'metres.'
 )

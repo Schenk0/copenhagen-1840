@@ -38,9 +38,9 @@ function contact({root,feet}:ReturnType<typeof draught>){
 
 // Move the pelvis with the seat. The back absorbs the two beats of a
 // sitting trot while the hands follow the nod of the horse's head.
-export function mount(id:Rider){
+export function mount(id:Rider,coat?:number){
   const aside=id===21,trot=id===20
-  const horse=draught(aside?5:trot?6:0,aside?'sidesaddle':'saddle',trot?'trot':'walk')
+  const horse=draught(coat??(aside?5:trot?6:0),aside?'sidesaddle':'saddle',trot?'trot':'walk')
   const {root,body,neck,head}=horse
   const {actor,detail,pose,face}=dressed(id)
   const {pelvis,spine,chest,sides}=pose
@@ -56,9 +56,11 @@ export function mount(id:Rider){
   actor.updateMatrix()
   body.add(actor)
   const plant=contact(horse)
-  function update(time:number,metres:number,speed:number,distance:number,steer:number,look:number){
-    const step=horse.update(time,metres,speed,distance,steer,look)
+  function update(time:number,metres:number,speed:number,distance:number,steer:number,look:number,seated=true,trotting=trot?1:0){
+    const step=horse.update(time,metres,speed,distance,steer,look,trotting)
     plant(distance)
+    actor.visible=seated
+    if(!seated){leather.visible=false;return step}
     detail(distance)
     const phase=horse.phase*tau
     const t=time+id*2.761
@@ -137,7 +139,7 @@ export function mount(id:Rider){
     }
     return step
   }
-  return {root,feet:horse.feet,update}
+  return {root,feet:horse.feet,actor,update}
 }
 
 // Independent tracks keep the horses clear of one another, even when a
@@ -177,7 +179,7 @@ type Stall={
 }
 const stalls:Stall[]=[]
 
-function horseBox(x:number,z:number,yaw:number):Obstacle{
+export function horseBox(x:number,z:number,yaw:number):Obstacle{
   const dx=cos(yaw),dz=-sin(yaw)
   return {x:x+.132*dx,z:z+.132*dz,dx,dz,l:1.379,w:.524}
 }
@@ -194,7 +196,7 @@ export function stableHorse(parent:T.Object3D,p:P,y:number,yaw:number,variant:nu
 
 // Each shoe throws a little dry sand as its heel comes up at the trot.
 // The dust stays at the push-off, in world space, as the horse moves on.
-function sand(scene:T.Scene,{root,feet}:ReturnType<typeof mount>){
+export function sand(scene:T.Scene,{root,feet}:ReturnType<typeof mount>){
   const map=paint(64,64,c=>{
     const tint=c.createRadialGradient(32,32,1,32,32,31)
     tint.addColorStop(0,'#cba77aec')
@@ -224,7 +226,7 @@ function sand(scene:T.Scene,{root,feet}:ReturnType<typeof mount>){
       cloud.visible=age>=0&&age<1
       if(!cloud.visible)continue
       const w=.132+.617*age
-      cloud.position.set(mark.x+.122*age,.081+.113*age,mark.z-.061*age)
+      cloud.position.set(mark.x+.122*age,root.position.y+.081+.113*age,mark.z-.061*age)
       cloud.scale.set(w,.54*w,1)
       cloud.material.opacity=.413*(1-age)**2
     }

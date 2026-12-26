@@ -30,14 +30,17 @@ export function legPose(front:boolean,right:boolean,gait:Gait='road'){
   const b=hypot(fetlock[0]-knee[0],fetlock[1]-knee[1])
   // The collected trot pairs opposite corners, with a brief suspension
   // between the two diagonal supports. A walk has four separate beats.
-  const shift=(right?.5:0)+(front?(trot?.5:.223):0)
-  const stance=trot?(front?.431:.414):(front?.644:.632)
-  const half=stance*strideLength[gait]*.5
+  const phaseOrigin=right?.5:0
+  const slow=front?.644:.632,fast=front?.431:.414
   const pose:JointMove[]=rest.map(([x,y])=>({x,y,tilt:0}))
   const angles=rest.slice(0,4).map(([x,y],i)=>Math.atan2(rest[i+1][1]-y,rest[i+1][0]-x))
   const [top,arm,shin,pastern,foot]=pose
   const last={phase:0,contact:false,pose}
-  return function solve(phase:number,walk:number,bob:number,still:number){
+  return function solve(phase:number,walk:number,bob:number,still:number,trotting=trot?1:0){
+    const shift=phaseOrigin+(front?.223+.277*trotting:0)
+    const stance=slow+(fast-slow)*trotting
+    const length=gait==='road'?stride:strideLength.walk+(strideLength.trot-strideLength.walk)*trotting
+    const half=stance*length*.5
     const t=(phase-shift+2)%1
     const u=t/stance
     const v=Math.max(0,(t-stance)/(1-stance))
@@ -46,7 +49,7 @@ export function legPose(front:boolean,right:boolean,gait:Gait='road'){
       roll-(front?.88:.51)*sin(PI*v)**2+(.119-roll)*ease(v,.33,.855))
     const h=.077*cos(angle)+(angle<0?-.099:.078)*sin(angle)
     const dx=u<=1?half*(1-2*u):half*(2*v*v*(3-2*v)-1)-.087*sin(tau*v)
-    const lift=(trot?(front?.207:.152):(front?.139:.108))*sin(PI*v)**1.39
+    const lift=(front?.139+.068*trotting:.108+.044*trotting)*sin(PI*v)**1.39
     const offset=.064*side*(front?1:-1)*still
     foot.x=hoof[0]+walk*dx+offset
     foot.y=Math.max(.077,h)+lift*walk

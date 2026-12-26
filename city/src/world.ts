@@ -249,10 +249,18 @@ const lintels:{area:P[];height:number}[]=[]
 export function overheadGate(area:P[],height:number){
   lintels.push({area,height})
 }
-export function boom(p: P, dx: number, dz: number, len: number, slope=0, ground=footing(p)) {
+// A mounted rider needs headroom even if the point at ground level is
+// clear. Riding under the high carriage arches is still possible.
+export function headroom(p:P,height:number){
+  // About 2.56 m to the top of the hat, plus the same 18 cm margin as the camera.
+  const y=height+2.74
+  return !lintels.some(({height,area})=>height<y&&inside(p,area))&&!ceilings.some(hit=>hit(p,y))
+}
+
+export function boom(p: P, dx: number, dz: number, len: number, slope=0, ground=footing(p),eye=1.28) {
   ray: for (let i = 0.18; i < len; i += 0.17) {
     const q: P = [p[0] + dx * i, p[1] + dz * i]
-    const y=ground+1.28+slope*i
+    const y=ground+eye+slope*i
     for(const blocked of ceilings){
       const hit=blocked(q,y)
       if(hit)return Math.max(.18,i-.21)

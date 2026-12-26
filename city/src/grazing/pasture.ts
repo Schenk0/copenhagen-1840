@@ -12,8 +12,8 @@ const family=[
   [0,0,.12],[2.43,-1.69,1.08],[-2.81,-2.14,-.94],[4.12,-4.47,.38],
   [-5.62,1.68,-2.36],[5.38,1.88,-1.32],[-4.7,-6.27,2.1],[-1.42,-6.19,-1.49],
 ]
-const cowFields=[1,4,7,9,11,12]
-const counts=[8,4,6,7,5,6,8,4,7,5,7,5,4]
+const cowFields=[1,4,7,9,11,12,13]
+const counts=[8,4,6,7,5,6,8,4,7,5,7,5,4,4]
 export function makeHerd(index:number,[x,z,r]:number[]){
   const centre:P=[x,z]
   const cattle=cowFields.includes(index)
