@@ -1,3 +1,4 @@
+import {soundsOnWater} from '../krudtloeb/signals'
 import {lucie} from '../vestervold/site'
 import {mill as citadel} from '../kastellet/plan'
 import type clips from '../../assets/sound/clips.json'
@@ -39,6 +40,7 @@ export function work(hit:Hit,rng:()=>number,near:(p:P,r:number)=>number,bearing:
   blades.push({p:pt(...lucie.at),period:lucie.period,start:lucie.start,id:12})
   let last=-1,tools=-1,cluck=0,stable=0,bell=0,wagon=0,shutter=0
   let blows=0,worker=workshops[0]
+  const crossing=soundsOnWater(hit,near,bearing)
   const poultry:P=[-395,-45]
   function update(t:number,p:P,outside:number,park:boolean,street:number){
     const delta=clamp(t-last,0,.252)
@@ -49,6 +51,7 @@ export function work(hit:Hit,rng:()=>number,near:(p:P,r:number)=>number,bearing:
       shutter=t+1.86+rng()*2.2
     }
     last=t
+    crossing(t,delta,p)
     for(const {p:q,period,id,start} of blades){
       if(dist(p,q)>45)continue
       const phase=(time:number)=>(time+.368*Math.sin(.42*time+id)+.103*Math.sin(.891*time-1.719*id))/period-start/(2*Math.PI)

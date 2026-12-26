@@ -1,3 +1,4 @@
+import {punt} from './krudtloeb/passage'
 import {players,catchAt} from './garden/play'
 import {svane,rim} from './garden/site'
 import type {Species} from './grazing/rig'
@@ -359,7 +360,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
     if(upper&&roomCoords(q)[0]<stair.start){
       hit(1+side,gain*[2.19,2.38][side],pan,pitch*.874)
       hit(heels[(heel+3*side)%6],gain*.4,pan,pitch*1.063)
-    }else if(room?.wood||dokken.level?.(q)!==undefined||jettyHeight(q)!==undefined||pierHeight(q)!==undefined||
+    }else if(room?.wood||punt.level(q)!==undefined||dokken.level?.(q)!==undefined||jettyHeight(q)!==undefined||pierHeight(q)!==undefined||
       height>.24&&(gammelholm.level?.(q,height)!==undefined||orlog.level?.(q,height)!==undefined)||landing(q)||bridge(q)&&stoneLevel(q)===undefined){
       hit(1+side,gain*[2.4,2.7][side],pan,pitch)
     }

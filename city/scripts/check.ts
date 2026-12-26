@@ -1,3 +1,4 @@
+import {punt,rope,span,deck as puntDeck} from '../src/krudtloeb/passage'
 import {walks, morning} from '../src/walks'
 import {traverse as aboveAmagerport} from '../src/christiansvold/plan'
 import {amager,cross as atAmager,crown as aboveAmager} from '../src/christiansvold/site'
@@ -145,6 +146,29 @@ function watchtower(){
   }
 }
 watchtower()
+
+// Take the ferry from shore to shore. Check that the actual moving
+// limits admit boarding, carry idle passengers and release them again.
+function crossWater(start:number,direction:number){
+  let p=rope.point(start,.067)
+  let h=footing(p)
+  const step=(walk:boolean)=>{
+    p=punt.advance(.04,p)
+    const stride=walk?.07*direction:0
+    p=move(p,rope.dx*stride,rope.dz*stride,h)
+    h=footing(p,h)
+  }
+  for(let i=0;i<200&&!punt.way;i++)step(true)
+  if(punt.way!==direction)throw new Error('Cannot board the ferry')
+  for(let i=0;i<400&&punt.way;i++){
+    step(false)
+    if(h!==puntDeck)throw new Error('Passenger left deck during crossing')
+  }
+  for(let i=0;i<168;i++)step(true)
+  if(h>.025||punt.way||dist(p,rope.point(span-start,.067))>1.3)throw new Error('Cannot leave ferry')
+}
+crossWater(-6,1)
+crossWater(span+6,-1)
 
 console.log(
   'Verified',

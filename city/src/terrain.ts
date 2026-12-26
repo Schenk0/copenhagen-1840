@@ -3,6 +3,8 @@ import {nordTrees} from './nordervold/site'
 import {shoreTrees} from './langelinie/site'
 import {strandgadeTrees} from './strandgade/site'
 import {garnisonTrees} from './garnison/site'
+import {krudtTrees} from './krudtloeb/site'
+import {yardField} from './krudtloeb/grounds'
 import {shoreField} from './langelinie/grounds'
 import {batteriTrees} from './batteri/site'
 import {kalvebodTrees} from './kalvebod/site'
@@ -72,6 +74,7 @@ export function terrain() {
   const haven=(u:number,n:number)=>south.grass(u,n)??kitchen.grass(u,n)
   const updateGrass=sward(g,walks,onBank,([x,z])=>{
     if(x>789&&x<1346&&z< -1140&&z> -1820)return shoreField
+    if(z> -773&&x>1295&&x<1832&&(z<0||x<1668&&z<226))return yardField
     const meadow=outside.field([x,z])
     if(meadow)return meadow
     if(x>510&&x<818&&z< -1126&&z> -1566)return esplanadeField
@@ -151,7 +154,7 @@ export function terrain() {
   for(const {point:[x,z]} of bourseTrees){
     barrier([[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]])
   }
-  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove.filter(({at})=>(southLevel(at)??0)<3.05),...rasphusTrees,...schoolTrees,...poplars,...companyTrees,...nyboderTrees,...citadelLimes,...fredTrees,...orlogTrees,...portTrees,...royalLimes,...exerciseTrees,...countryTrees,...vestreTrees,...kalvebodTrees,...voldTrees,...quintusTrees,...nordTrees,...batteriTrees,...gardenTrees,...shoreTrees,...strandgadeTrees,...garnisonTrees]
+  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove.filter(({at})=>(southLevel(at)??0)<3.05),...rasphusTrees,...schoolTrees,...poplars,...companyTrees,...nyboderTrees,...citadelLimes,...fredTrees,...orlogTrees,...portTrees,...royalLimes,...exerciseTrees,...countryTrees,...vestreTrees,...kalvebodTrees,...voldTrees,...quintusTrees,...nordTrees,...batteriTrees,...gardenTrees,...shoreTrees,...strandgadeTrees,...garnisonTrees,...krudtTrees]
   for(const {at:[x,z],scale} of planted){
     const r=scale*.162
     barrier([[x-r,z],[x,z-r],[x+r,z],[x,z+r]])

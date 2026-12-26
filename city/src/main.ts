@@ -3,6 +3,7 @@ import {buildNordervold} from './nordervold/build'
 import {buildLangelinie} from './langelinie/build'
 import {buildStrandgade,updateStrandgade} from './strandgade/build'
 import {buildGarnison} from './garnison/build'
+import {buildKrudtloeb} from './krudtloeb/build'
 import {buildBatteri,updateBatteri} from './batteri/build'
 import {buildKingsGarden} from './garden/build'
 import {buildKalvebod} from './kalvebod/build'
@@ -172,6 +173,7 @@ async function start(texture:T.Texture) {
   buildLangelinie(areas)
   buildStrandgade(areas)
   buildGarnison(areas)
+  const crossCanal=buildKrudtloeb(areas)
   buildBatteri(areas)
   const turnMills=buildDefence(areas)
   const turnCitadel=buildKastellet(areas)
@@ -546,6 +548,7 @@ async function start(texture:T.Texture) {
     pan -= dt
     const x = key('KeyD') - key('KeyA') + stick[0],
       z = key('KeyW') - key('KeyS') + key('ArrowUp') - key('ArrowDown') + stick[1]
+    pos=crossCanal(clock,dt,pos)
     const before = pos
     const previousHeight = player.root.position.y
     audio.update(clock,pos,yaw,overhead,previousHeight)

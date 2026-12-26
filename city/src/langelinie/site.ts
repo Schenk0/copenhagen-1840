@@ -40,7 +40,12 @@ export function bank(x:number,z:number){
   const fade=west
     ?rise((x-814)/41)*rise((1004-x)/26)
     :rise((-1262-z)/28)*rise((1233-x)/51)
-  return rise((gap-.6)/11.331)*rise((38-gap)/20.117)*fade*(1.94+.224*Math.cos(x*.104))
+  // The toe must meet the path before the clipped edge of the turf.
+  // Otherwise the last strip hangs above walkers entering from town.
+  const toe=x<865.034 ? -1193.22-(x-865.034)*.43271
+    : -1228.719-(x-986.295)*.29275
+  const apron=west?rise((toe-z)/7.47):1
+  return rise((gap-.6)/11.331)*rise((38-gap)/20.117)*fade*apron*(1.94+.224*Math.cos(x*.104))
 }
 export function ground([x,z]:P){
   if(x>789&&x<1342&&z< -1157&&z> -1399&&inside([x,z],esplanade))return .036+bank(x,z)
