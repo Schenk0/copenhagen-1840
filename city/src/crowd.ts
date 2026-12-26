@@ -1,3 +1,4 @@
+import {streetRounds} from './rounds'
 import type {Meeting} from './posture'
 import {company} from './company'
 import {harbourTraffic,passersBy,circuits} from './errands'
@@ -60,6 +61,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
   }
   resident(boyAt,1.255,19,'greet')
   harbourTraffic()
+  streetRounds()
   const people=new Map<number,Neighbour>()
   const moving=64
   const firstGroup=cast.length+moving+circuits.reduce((n,c)=>n+c.walkers.length,0)
@@ -96,6 +98,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
     nearby.push(eye)
     pairs.clear()
     function show(i:number,p:P,a:number,costume:number,action:Activity,speed=0,exchange=0,elevation?:number){
+      if(Math.abs(p[0]-eye[0])>64||Math.abs(p[1]-eye[1])>64)return
       const distance=dist(p,eye)
       if(distance>64)return
       // Adding a resident in a far district must not change the market
@@ -205,8 +208,16 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       show(cast.length+i,p,heading,i===0?5:walkers[i%walkers.length],'walk',speed)
     }
     passersBy(clock,eye,cast.length+moving,show)
-    for(const neighbour of people.values()){
-      if(neighbour.stamp!==frame)neighbour.person.root.visible=false
+    // Retain a short overlap at the visibility boundary. Each person owns
+    // one bone texture shared by their body, face and shadow. Clothes and
+    // portraits are reused by the entire city and stay resident.
+    for(const [id,{person,stamp}] of people){
+      if(stamp===frame)continue
+      person.root.visible=false
+      if(frame-stamp<90)continue
+      person.root.removeFromParent()
+      person.actor.skeleton.dispose()
+      people.delete(id)
     }
   }
   return {update,people,cast,circuits,pass,greetHound,meeting}
