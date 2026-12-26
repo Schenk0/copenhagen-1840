@@ -18,8 +18,8 @@ export const banks=[...edges.values()]
 // collision polygons. Interpolation gives sub-texel precision along quays.
 // One byte per square metre keeps the field compact across the entire city.
 const size=4096,west=-1536,north=-2496
+const data=new Uint8Array(size*size)
 function coastField(){
-  const data=new Uint8Array(size*size)
   const rows:number[][]=Array.from({length:size},()=>[])
   const index=(x:number)=>Math.max(0,Math.min(size,Math.ceil(x-.5)))
   for(const {a:[x,z],b:[u,v]} of banks){
@@ -56,6 +56,15 @@ function coastField(){
   return map
 }
 export const tides={value:coastField()}
+// Sample the same signed distances used by the water shader. This avoids
+// invisible walls at the artificial cuts joining two parts of the harbour.
+export function bankDistance(x:number,z:number){
+  const u=x-west-.5,v=z-north-.5,i=Math.floor(u),j=Math.floor(v)
+  const k=i+size*j,dx=u-i,dz=v-j
+  const a=data[k]*(1-dx)+data[k+1]*dx
+  const b=data[k+size]*(1-dx)+data[k+size+1]*dx
+  return (a*(1-dz)+b*dz-127.5)/32
+}
 export const bankShader=`
   uniform sampler2D tides;
   float canalDepth(vec2 p) {

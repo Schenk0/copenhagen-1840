@@ -1,3 +1,4 @@
+import {hearDrill,ropeDrum} from './soundscape/parade'
 import {punt} from './krudtloeb/passage'
 import {tradeCalls} from './backyards/tradesCalls'
 import {players,catchAt} from './garden/play'
@@ -169,6 +170,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
     const d=Math.hypot(dist(q,pos),height)
     return d<r?(1-d/r)**1.39*(behind(q)?.188:1):0
   }
+  const drill=hearDrill(hit,steps.push(ropeDrum(ctx))-1,near,bearing)
   const sounds=work(hit,rng,near,bearing)
 
   // This is fed by the cast already in earshot. No extra walk through
@@ -284,6 +286,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
       hit('cloth',volume*.197,bearing(q),1.251,.039,q)
     }
     caught=receiver
+    drill(tick)
     sounds(tick,p,outside,park,street)
     tradeCalls(tick,hit,near,bearing)
     if(!pigeon)pigeon=tick+3.46+rng()*9

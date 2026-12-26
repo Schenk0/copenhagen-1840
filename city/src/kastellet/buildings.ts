@@ -4,7 +4,7 @@ import {Work,legend,plankDoor,shifted,sides,wall} from '../mason'
 import {rod} from '../moulding'
 import {glass} from '../windows'
 import {buildWing,front,type Exterior,type YardWork} from '../wing'
-import {command,depots,jail,powder,ranks,sheds,wings} from './plan'
+import {command,depots,jail,ranks,sheds,wings} from './plan'
 
 export function project(parent:Group,name:string,at:P,build:(work:YardWork)=>void,far=570){
   const body=new Work(),trim=new Work()
@@ -85,7 +85,7 @@ export function triangle({body}:YardWork,f:Frame,w:number,y:number,rise:number,n
 
 export function courts(parent:Group){
   for(const row of ranks)project(parent,row.name,row.p[0],work=>barracks(work,row))
-  for(const [i,b] of [...depots,...sheds,...powder,jail].entries()){
+  for(const [i,b] of [...depots,...sheds,jail].entries()){
     const store=i<4,stall=i>=4&&i<8,gaol=b===jail
     const bays=Math.round(b.w/3)|1,centre=(bays-1)/2
     const face:Exterior={family:'render',colour:gaol?ochre:stall?0xad6c42:brick,bays,
@@ -93,7 +93,7 @@ export function courts(parent:Group){
       door:[centre],wood:stall?0x63442c:0x57594a,shutter:gaol?[]:[0,bays-1]}
     const high=store||gaol?6.81:3.47
     project(parent,gaol?'Arresthuset':store?i<2?'Søndre Magasin':'Nordre Magasin':
-      stall?'Materialgård og stald':'Krudthus',[b.f.x,b.f.z],work=>{
+      'Materialgård og stald',[b.f.x,b.f.z],work=>{
       buildWing(work,b,{front:face,back:{...face,door:[]},end:{...face,bays:3,door:[]},
         roof:{high,rise:stall?2.36:3.98,tile:tiles[i%6],hip:.4,
         stacks:store?[.25,.78]:[.34],dormers:store&&i%2===0?[9,21,34]:[]}},137+i*56)

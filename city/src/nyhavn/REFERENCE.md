@@ -50,7 +50,7 @@ Two sources describe a double warehouse built in 1805 for the merchant Suhr and 
 
 [Degenkolv, pp. 24–25](https://www.kb.dk/e-mat/dod/130020578743.pdf#page=29) describes the passage from Gammelholm to Christiansholm. [Krak’s guide for 1916](https://user-9y8ca5x.cld.bz/Kraks-Vejviser-1916-del-1/105/) lists rowing boats at the end of Nyhavn. This later reference cannot establish the exact service in 1840.
 
-One boat turns by the naval steps and crosses towards Christiansholm. Two others travel the length of Nyhavn and cross the basin. These are imagined journeys. Rowers shorten a stroke to turn and the blades leave a pair of swirls in the water. Passengers stay aboard. The boats have no timetable or boarding mechanic.
+One boat turns by the naval steps and crosses towards Christiansholm. Two others travel the length of Nyhavn and cross the basin. These are imagined journeys. Rowers shorten a stroke to turn and the blades leave a pair of swirls in the water. Passengers stay aboard. These three boats provide passing traffic. There is also a separate [boat for hire](../hyre/REFERENCE.md) on the quay.
 
 ## The houses on Charlottenborgsiden
 

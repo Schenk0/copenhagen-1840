@@ -1,3 +1,6 @@
+import {boatMotion,traffic} from '../src/hyre/channel'
+import {comeAlongside,pierAt,stages} from '../src/hyre/stages'
+import {firstCourse,pilot,voyages} from '../src/hyre/voyage'
 import {punt,rope,span,deck as puntDeck} from '../src/krudtloeb/passage'
 import {gateways,yardPassage} from '../src/backyards/layout'
 import {walks, morning} from '../src/walks'
@@ -182,6 +185,31 @@ function crossWater(start:number,direction:number){
 crossWater(-6,1)
 crossWater(span+6,-1)
 
+// Run the pilot through every approach using the actual rowing controls.
+// Berths for moored ships are registered at scene construction time and
+// covered separately by the full harbour run in the rendered scene.
+const called=new Set<typeof stages[number]>()
+for(const leg of voyages){
+  const {from,to}=leg
+  if(pierAt(from.pos)!==from||called.has(from)||!traffic.clear(...from.berth))
+    throw new Error('Unusable hire boat at '+from.place)
+  called.add(from)
+  const boat=boatMotion(),rower=pilot()
+  let pos=from.berth,angle=firstCourse(from)
+  boat.start(pos,angle)
+  rower.begin(from)
+  for(let i=0;i<6000&&rower.to;i++){
+    const order=rower.control(pos,angle)
+    if(!order)break
+    const state=boat.steer(.08,order.ahead,order.turn,true)
+    if(state.blocked)throw new Error('Obstruction on the crossing to '+to.place)
+    pos=state.pos
+    angle=state.heading
+  }
+  if(rower.to||comeAlongside(pos)!==to)throw new Error('Missed landing at '+to.place)
+}
+if(called.size!==stages.length)throw new Error('Missing boat crossing')
+
 console.log(
   'Verified',
   landmarks.length,
@@ -194,5 +222,5 @@ console.log(
   Math.round(walks.reduce((sum,w)=>sum+w.length,0)),
   'metres and',
   bridges.length,
-  'bridge crossings.'
+  'bridge crossings,',voyages.length,'boat crossings.'
 )

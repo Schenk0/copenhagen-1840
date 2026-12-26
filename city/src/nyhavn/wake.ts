@@ -2,7 +2,7 @@ import {Vector4} from 'three'
 
 // Position and heading, followed by boat speed and the age of the last
 // blade release. The mirror ray and the sun both follow the disturbed water.
-const centres=Array.from({length:4},()=>new Vector4(-4096,-4096,0,0))
+const centres=Array.from({length:5},()=>new Vector4(-4096,-4096,0,0))
 const marks=centres.map(()=>new Vector4())
 export const wakeUniforms={skiffs:{value:centres},strokes:{value:marks}}
 

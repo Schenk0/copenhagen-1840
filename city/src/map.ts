@@ -1,3 +1,4 @@
+import {stages} from './hyre/stages'
 import {drawPlan,paper} from './cartography'
 import {indexOfCity, type Go, type Pin, type SelectWalk} from './atlas'
 import {morning, type Walk} from './walks'
@@ -19,6 +20,7 @@ let player: P = route[0],
   center: P = [-75, -154],
   zoom = 1
 let preview:Walk|undefined=morning
+let requested:P[]|undefined
 let pins:Pin[]=[]
 let targets:Pin[]=[]
 let highlight:Pin|undefined
@@ -34,8 +36,10 @@ function draw(g: CanvasRenderingContext2D, w: number, h: number, c: P, scale: nu
   drawPlan(g,c,scale,w,h,small)
   g.lineJoin = 'round'
   g.lineCap = 'round'
-  if(walk){
-    line(g, walk.path)
+  const course=requested?.length?[player,...requested]:undefined
+  const path=small&&requested?course:walk?.path
+  if(path){
+    line(g,path)
     g.lineWidth = (small ? 11 : 6) / scale
     g.strokeStyle = '#ffeed0'
     g.stroke()
@@ -134,6 +138,32 @@ function draw(g: CanvasRenderingContext2D, w: number, h: number, c: P, scale: nu
       g.fill()
     }
   }
+  // A wider harbour chart makes it possible to spot the next pier
+  // from out on the channel. The ring and stock stay in screen units.
+  if(small||requested||scale>.35)for(const {berth} of stages){
+    if(Math.abs(berth[0]-c[0])*scale>w/2+20||Math.abs(berth[1]-c[1])*scale>h/2+20)continue
+    g.save()
+    g.translate(...berth)
+    const k=(small?1.77:scale<.62?.79:1)/scale
+    g.scale(k,k)
+    g.lineWidth=1.56
+    g.strokeStyle=paper
+    g.fillStyle=blue
+    g.beginPath()
+    g.arc(0,0,9.7,0,7)
+    g.fill()
+    g.stroke()
+    g.beginPath()
+    g.arc(0,-4.58,1.52,0,7)
+    g.moveTo(0,-3.1)
+    g.lineTo(0,5.25)
+    g.moveTo(-2.87,-1.27)
+    g.lineTo(2.87,-1.27)
+    g.moveTo(-5.4,1.5)
+    g.bezierCurveTo(-3.78,6.42,3.78,6.42,5.4,1.5)
+    g.stroke()
+    g.restore()
+  }
   if(!small && highlight){
     g.beginPath()
     g.arc(...highlight.pos,15/scale,0,Math.PI*2)
@@ -160,7 +190,8 @@ function draw(g: CanvasRenderingContext2D, w: number, h: number, c: P, scale: nu
   g.restore()
 }
 
-export function updateMini(p: P, angle: number, trail:Walk) {
+export function updateMini(p: P, angle: number, trail:Walk,course?:P[]) {
+  requested=course
   player = p
   heading = angle
   const g = mini.getContext('2d')!
@@ -168,7 +199,7 @@ export function updateMini(p: P, angle: number, trail:Walk) {
   g.beginPath()
   g.arc(180, 180, 180, 0, 7)
   g.clip()
-  draw(g, 360, 360, p, 2.15, true, trail)
+  draw(g,360,360,p,course?.476:2.15,true,course?undefined:trail)
   for (const [radius, color, w] of [
     [178, '#f9eac7', 9],
     [171, '#695539', 3],
@@ -297,6 +328,10 @@ export function bindMap(go:Go, current:()=>Walk, select:SelectWalk) {
     e.preventDefault()
     scale(Math.exp(-e.deltaY * 0.0015), [e.offsetX, e.offsetY])
   }
+  const ports:Pin[]=stages.map(s=>({name:s.place+' · Færgebaad',pos:s.berth,pick:()=>{
+    go(s.pos,s.angle,.122)
+    close()
+  }}))
   let down:P|undefined,origin:P
   function hit(q:P){
     let chosen:Pin|undefined
@@ -304,6 +339,10 @@ export function bindMap(go:Go, current:()=>Walk, select:SelectWalk) {
     for(const p of targets){
       const d=dist(q,p.pos)*zoom
       if(d<gap){gap=d;chosen=p}
+    }
+    if(requested||zoom>.35)for(const port of ports){
+      const d=dist(q,port.pos)*zoom
+      if(d<gap){gap=d;chosen=port}
     }
     return chosen
   }

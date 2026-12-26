@@ -6,9 +6,11 @@ import {strandgadeTrees} from './strandgade/site'
 import {garnisonTrees} from './garnison/site'
 import {kalleTrees} from './kalleboder/site'
 import {borgerTrees} from './borgergade/site'
+import {watchTrees} from './patrouille/site'
 import {hospitalTrees} from './hospital/site'
 import {krudtTrees} from './krudtloeb/site'
 import {yardField} from './krudtloeb/grounds'
+import {bankPatches,watchGrass} from './patrouille/hills'
 import {shoreField} from './langelinie/grounds'
 import {batteriTrees} from './batteri/site'
 import {kalvebodTrees} from './kalvebod/site'
@@ -77,6 +79,7 @@ export function terrain() {
   const south=banks(g)
   const haven=(u:number,n:number)=>south.grass(u,n)??kitchen.grass(u,n)
   const updateGrass=sward(g,walks,onBank,([x,z])=>{
+    if(x>650&&x<1190&&z> -1880&&z< -1335)return watchGrass
     if(x>789&&x<1346&&z< -1140&&z> -1820)return shoreField
     if(z> -773&&x>1295&&x<1832&&(z<0||x<1668&&z<226))return yardField
     const meadow=outside.field([x,z])
@@ -86,7 +89,7 @@ export function terrain() {
     if(x>783&&x<1540&&z>75&&z<689)return haven
     if(x>134&&x<2110&&z> -1290&&z<965&&(x>1368||z>411))return south.grass
   })
-  const updateShrubs=thicket(g,walks,onBank,[...kitchen.plants,...south.plants,...outside.plants,...west.plants])
+  const updateShrubs=thicket(g,walks,onBank,[...kitchen.plants,...south.plants,...outside.plants,...west.plants,...bankPatches()])
   // The wide areas outside the four city gates have their own material,
   // rolling ground and plantings. Keep the banks on their survey datum.
   const outskirts=new Set(green.slice(23,32))
@@ -158,7 +161,7 @@ export function terrain() {
   for(const {point:[x,z]} of bourseTrees){
     barrier([[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]])
   }
-  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove.filter(({at})=>(southLevel(at)??0)<3.05),...rasphusTrees,...schoolTrees,...poplars,...companyTrees,...nyboderTrees,...citadelLimes,...fredTrees,...orlogTrees,...portTrees,...royalLimes,...exerciseTrees,...countryTrees,...vestreTrees,...kalvebodTrees,...voldTrees,...quintusTrees,...nordTrees,...batteriTrees,...gardenTrees,...shoreTrees,...strandgadeTrees,...garnisonTrees,...krudtTrees,...kalleTrees,...borgerTrees,...hospitalTrees,
+  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove.filter(({at})=>(southLevel(at)??0)<3.05),...rasphusTrees,...schoolTrees,...poplars,...companyTrees,...nyboderTrees,...citadelLimes,...fredTrees,...orlogTrees,...portTrees,...royalLimes,...exerciseTrees,...countryTrees,...vestreTrees,...kalvebodTrees,...voldTrees,...quintusTrees,...nordTrees,...batteriTrees,...gardenTrees,...shoreTrees,...strandgadeTrees,...garnisonTrees,...krudtTrees,...kalleTrees,...borgerTrees,...hospitalTrees,...watchTrees,
     ...fruitTrees.map(([at,scale],i)=>({at,scale,height:scale*(.818+.116*Math.cos(i*19))}))]
   for(const {at:[x,z],scale} of planted){
     const r=scale*.162

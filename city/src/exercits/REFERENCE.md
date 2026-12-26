@@ -1,0 +1,9 @@
+# Exercises and repairs on Slotsholmen, 10 June 1840
+
+[Sterm’s Strand Kvarter sheet of 1841](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70523/da/) supplies the open courts around the [arsenal and its basin](../toejhus/REFERENCE.md). The sheet marks *Søe Batterie* on the harbour side of Tøjhuset. [Trap Danmark](https://trap5.lex.dk/kapitel/forsvaret-iii-statsforvaltning-arkitektur-og-historie/) traces the name to earlier gun trials under Christian IV and describes workshops and stores on this side of the complex. The display imagines the maintenance of naval pieces, a wheelwright’s bench and a small boat under repair. The lifting frame, number of pieces and exact trades in each yard are conjectural.
+
+The drill uses the project’s [line infantry figure](../../scripts/art/watch.py), based on [C. V. Bruun’s 1837 uniform plates](https://weilbach.lex.dk/C.V._Bruun). The small party, drum, steps and inspection are staged for the width of the yard. There is no evidence here of a parade or of unrestricted public access on this date.
+
+On the [riding ground](../ridebane/REFERENCE.md), a groom works a horse in a circle. The [Royal Mews history](https://www.kongehuset.dk/nyheder/den-kongelige-stald-etats-historie) provides context for training and carriage work. The coach borrows the leather suspension, curved springs and gilded trim described for [Queen Dowager Juliane Marie’s carriage of 1778, p. 7](https://www.kongehuset.dk/media/wchj3c2y/den_kongelige_stald_etat_.pdf#page=7). Its proportions, colours and waiting team are imagined.
+
+[The court theatre](https://hofteatret.dk/sites/default/files/2025-06/Det%20skjulte%20Slotsholmen-Ridebanen.pdf#page=7) occupied the upper level of the stable range. The painted coast is an original stage landscape. Its setting out for repairs in the arcades is an imagined scene.

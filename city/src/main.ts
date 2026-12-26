@@ -1,3 +1,9 @@
+import {comeAlongside,pierAt,stages} from './hyre/stages'
+import {landings} from './hyre/landing'
+import {hireBoat} from './hyre/rowing'
+import {buildFladen,updateFladen} from './fladen/build'
+import {buildPatrouille,updatePatrouille} from './patrouille/build'
+import {buildExercits,updateExercits} from './exercits/build'
 import {buildKalleboder} from './kalleboder/build'
 import {buildBorgergade,updateBorgergade} from './borgergade/build'
 import {buildHospital} from './hospital/build'
@@ -66,7 +72,7 @@ import * as T from 'three'
 import { type P, clamp, dist } from './geometry'
 import {paceLimit} from './steps'
 import {paint} from './materials'
-import {landing} from './landing'
+import {landing,waterline} from './landing'
 import {canals} from './sea'
 import { fishmarket } from './fishmarket'
 import { quayside } from './quayside'
@@ -160,6 +166,7 @@ async function start(texture:T.Texture) {
   const bors=exchange()
   scene.add(land.group, square(), quayside(), fishmarket(), streetWork(), backGates(),postOffice(),breweryYard(),weighYard(),canalHouses(),bors.group,nationalBank(),watchhouse(),portTrade(),createLandmarks())
   const ships=harbour(scene)
+  const boat=hireBoat(scene)
   const areas = new T.Group()
   buildChapel(areas)
   buildGallery(areas)
@@ -181,6 +188,10 @@ async function start(texture:T.Texture) {
   buildKalleboder(areas)
   buildBorgergade(areas)
   buildHospital(areas)
+  landings(areas)
+  buildFladen(areas)
+  buildPatrouille(areas)
+  buildExercits(areas)
   const crossCanal=buildKrudtloeb(areas)
   buildBatteri(areas)
   const turnMills=buildDefence(areas)
@@ -367,6 +378,12 @@ async function start(texture:T.Texture) {
       else if (pos[0] > 735 && pos[1] > 75) title = 'Christianshavn'
       else if (pos[0] > 39 && pos[0] < 411 && pos[1] > 49 && pos[1] < 405) title = 'Slotsholmen'
     }
+    if(boat.aboard){
+      const closest=stages.reduce((a,b)=>dist(pos,a.berth)<dist(pos,b.berth)?a:b)
+      const pier=comeAlongside(pos)
+      title=boat.guide.to?'Til '+boat.guide.to.place:pier?.place??'Havnen'
+      text='Press G to follow or leave a crossing. Use W to go ahead and S to back water. Steer with A and D. Hold Shift for a stronger stroke. Approach a landing marked by the striped pennant and press E to go ashore. The closest landing is '+closest.place+', '+Math.round(dist(closest.berth,pos))+' m away.'
+    }
     if (el('place').textContent !== title) el('place').textContent = title
     if (el('copy').textContent !== text) {
       el('copy').textContent = text
@@ -378,7 +395,7 @@ async function start(texture:T.Texture) {
     }
   }
   function guideLabel() {
-    const text = guide ? 'Leave walk' : join(trail,pos,progress) === null ? 'Restart walk' : 'Follow walk'
+    const text = boat.aboard ? boat.prompt(pos) : guide ? 'Leave walk' : join(trail,pos,progress) === null ? 'Restart walk' : 'Follow walk'
     if (el('walk').dataset.label !== text) {
       el('walk').innerHTML = '<b>G</b> ' + text
       el('walk').dataset.label = text
@@ -396,7 +413,7 @@ async function start(texture:T.Texture) {
     el('bird').innerHTML = active ? '<b>B</b> Street' : '<b>B</b> Above'
     fog.near = active ? 142 : 32
   }
-  const levelPitch=()=>firstPerson?.012:defaultPitch
+  const levelPitch=()=>firstPerson?.012:boat.aboard?.173:defaultPitch
   function toggleView() {
     bird(false)
     const atRest = pitch === levelPitch()
@@ -405,6 +422,8 @@ async function start(texture:T.Texture) {
     el('view').innerHTML = firstPerson ? '<b>V</b> Third person' : '<b>V</b> Eye level'
   }
   function go(p: P, a: number, tilt?:number, height=0) {
+    boat.leave()
+    player.root.visible=true
     bird(false)
     pos = [...p]
     yaw = a
@@ -439,6 +458,12 @@ async function start(texture:T.Texture) {
     go(p,a,t,h)
   },()=>trail,selectWalk)
   function walk() {
+    if(boat.aboard){
+      boat.crossing(pos)
+      pan=0
+      guideLabel()
+      return
+    }
     if (guide) {
       guiding(false)
       return
@@ -461,6 +486,51 @@ async function start(texture:T.Texture) {
   }
   el('view').onclick = toggleView
   el('bird').onclick = () => bird(!overhead)
+  function embark(){
+    if(boat.aboard){
+      const end=comeAlongside(pos)
+      if(end)go(end.pos,end.angle+Math.PI)
+      return
+    }
+    const start=pierAt(pos)
+    if(!start)return
+    guiding(false)
+    bird(false)
+    el('note').hidden=true
+    yaw=boat.board(start)
+    player.root.visible=false
+    pos=start.berth
+    pitch=levelPitch()
+    pan=0
+    vx=vz=0
+    range=arm=defaultRange
+    miniAt=-1
+    keys.clear()
+  }
+  function returnToShore(){
+    if(boat.from)go(boat.from.pos,boat.from.angle)
+  }
+  function boatPrompt(held:boolean){
+    const landing=boat.guide.to?undefined:boat.aboard?comeAlongside(pos):pierAt(pos)
+    const b=el('boat')
+    const action=boat.aboard ? 'Land at '+landing?.place:'Hire a boat'
+    b.hidden=!landing
+    if(landing&&b.dataset.label!==action){
+      b.dataset.label=action
+      b.innerHTML='<b>E</b> '+action
+    }
+    el('walk').hidden=boat.aboard&&!boat.prompt(pos)
+    if(boat.aboard)el('walk').title='Cross the harbour'
+    el('return').hidden=!boat.aboard
+    if(el('hud').classList.contains('rowing')!==boat.aboard){
+      el('hud').classList.toggle('rowing',boat.aboard)
+      el('movement').innerHTML=boat.aboard?'<b>W S</b> Row <b>A D</b> Steer':'<b>W A S D</b> Move'
+      el('pace').innerHTML=boat.aboard?'<b>Shift</b> Pull hard':'<b>Shift</b> Run'
+    }
+    el('shallow').hidden=!held||!!landing||!boat.aboard
+  }
+  el('return').onclick=returnToShore
+  el('boat').onclick=embark
   el('walk').onclick = walk
   el('info').onclick = note
   el('hide').onclick = hide
@@ -474,6 +544,8 @@ async function start(texture:T.Texture) {
     }
     if (!el('atlas').hidden) return
     keys.add(e.code)
+    if (e.code === 'KeyE') embark()
+    if (e.code === 'KeyX') returnToShore()
     if (e.code === 'KeyF') void audio.toggle()
     if (e.code === 'KeyV') toggleView()
     if (e.code === 'KeyB') bird(!overhead)
@@ -556,7 +628,8 @@ async function start(texture:T.Texture) {
     pan -= dt
     const x = key('KeyD') - key('KeyA') + stick[0],
       z = key('KeyW') - key('KeyS') + key('ArrowUp') - key('ArrowDown') + stick[1]
-    pos=crossCanal(clock,dt,pos)
+    const crossing=crossCanal(clock,dt,pos)
+    if(!boat.aboard)pos=crossing
     const before = pos
     const previousHeight = player.root.position.y
     audio.update(clock,pos,yaw,overhead,previousHeight)
@@ -564,7 +637,11 @@ async function start(texture:T.Texture) {
     horses.update(clock,dt,pos,audio.wheel)
     if (guide && (x || z)) guiding(false)
     const sprint = key('ShiftLeft') || key('ShiftRight')
-    if (guide) {
+    const ride=boat.update(clock,dt,pos,clamp(z,-1,1),clamp(x,-1,1),!!sprint,firstPerson&&!overhead)
+    if(ride){
+      pos=ride.pos
+      if(pan<=0&&(x||z||boat.guide.to))yaw+=turn(yaw,ride.heading)*(1-Math.exp(-dt*5.2))
+    }else if (guide) {
       const mark=trail.stops[nextMark]
       const end=trail.stops[trail.stops.length-1]
       const speed=sprint ? 4.4 : 1.4
@@ -607,14 +684,16 @@ async function start(texture:T.Texture) {
       vz += ((x * Math.sin(yaw) - z * Math.cos(yaw)) * k - vz) * mix
       if (Math.abs(vx) + Math.abs(vz) > 0.002) pos = move(pos, vx * dt, vz * dt, previousHeight)
     }
-    pos=crowd.pass(pos,before,previousHeight)
-    if(Math.abs(footing(pos)-previousHeight)<1) pos=horses.separate(pos)
-    const speed = dist(before, pos) / dt
+    if(!ride){
+      pos=crowd.pass(pos,before,previousHeight)
+      if(Math.abs(footing(pos)-previousHeight)<1) pos=horses.separate(pos)
+    }
+    const speed=ride?0:dist(before,pos)/dt
     if (speed > 0.05) {
       const a = Math.atan2(pos[0] - before[0], pos[1] - before[1])
       player.root.rotation.y += turn(player.root.rotation.y, a) * (1 - Math.exp(-dt * 14))
     }
-    player.root.position.set(pos[0], footing(pos, previousHeight), pos[1])
+    player.root.position.set(pos[0],ride?waterline:footing(pos,previousHeight),pos[1])
     player.acknowledge(crowd.meeting)
     const gait = player.update(clock, speed, dt)
     if (gait.step && !overhead) audio.play(pos,true,speed)
@@ -638,6 +717,19 @@ async function start(texture:T.Texture) {
       const offset = altitude / Math.tan(tilt)
       camera.position.set(pos[0] + dx * offset, altitude, pos[1] + dz * offset)
       camera.lookAt(pos[0], ground + 1.3, pos[1])
+    } else if(ride){
+      // Look over the prow at eye level. In third person an off-centre
+      // view gives the passenger and the rowing man distinct silhouettes.
+      const seat=firstPerson?1.384:-.77
+      const sx=pos[0]+seat*Math.sin(ride.heading),sz=pos[1]-seat*Math.cos(ride.heading)
+      const shoulder=firstPerson?0:range*1.556
+      const length=shoulder*Math.cos(pitch)
+      const lift=Math.max(-.84,shoulder*Math.sin(pitch))
+      const y=ground+(firstPerson?1.166+.024*Math.sin(1.311*clock):1.703)+lift
+      const side=firstPerson?0:Math.min(2.675,length*.437)
+      camera.position.set(sx+dx*length+dz*side,y,sz+dz*length-dx*side)
+      const aim=firstPerson?1:length
+      camera.lookAt(camera.position.x-dx*aim-dz*side*.77,y-Math.tan(pitch)*aim,camera.position.z-dz*aim+dx*side*.77)
     } else if (firstPerson) {
       player.actor.layers.disable(0)
       camera.position.set(pos[0], ground + 1.62 + gait.bob, pos[1])
@@ -676,6 +768,9 @@ async function start(texture:T.Texture) {
     updateStrandgade(clock)
     updateBackyards(pos,clock,dt)
     updateBorgergade(pos,clock,dt)
+    updateFladen(pos,clock,dt)
+    updatePatrouille(pos,clock,dt)
+    updateExercits(pos,clock,dt)
     gardenGame(clock,pos)
     graze(clock,dt,pos,audio.call)
     flag(clock,pos)
@@ -713,7 +808,8 @@ async function start(texture:T.Texture) {
     if (clock - miniAt > 0.1) {
       label()
       guideLabel()
-      updateMini(pos, yaw, trail)
+      boatPrompt(ride?.held??false)
+      updateMini(pos,yaw,trail,ride?boat.guide.course:undefined)
       miniAt = clock
     }
   }

@@ -2,6 +2,7 @@ import {CanvasTexture,type Group} from 'three'
 import {Batch,type P,type V} from '../geometry'
 import {soilMaterial} from '../rosenborg/meadow'
 import {court,faces,gates,patrol,yard} from './banks'
+import {citadelTracks} from '../patrouille/site'
 import {citadelLimes,depots,sheds,houses,powder,ranks,church,command,wings,jail} from './plan'
 
 // A single field keeps the worn paths legible across steep slopes. Let
@@ -57,6 +58,7 @@ export function ground(parent:Group){
     path([f.point(0,-29),f.point(0,-45),f.point(0,-52)],7.4)
     path([f.point(-11,-39),f.point(12,-39)],7)
   }
+  citadelTracks(g)
   for(const {at,scale} of citadelLimes){
     g.fillStyle='#650077'
     g.beginPath()

@@ -1,5 +1,5 @@
 import {resident} from '../crowd'
-import type {Frame,P,V} from '../geometry'
+import type {Batch,Frame,P,V} from '../geometry'
 import {sides} from '../mason'
 import {dress} from '../models'
 import {rod} from '../moulding'
@@ -12,8 +12,27 @@ import {at,brad} from './site'
 const brown=0x5d4832,tar=0x342b23,black=0x292724,rope=0x9b7d55,red=0x894637,oak=0x755337
 const fir=0xb08a58,gold=0xd5a557,ivory=0xe6d6ad
 
+function endCaps({body,trim}:YardWork,g:Frame,h:number){
+  const {sin,cos,PI}=Math,iron=0x3e3830,dark=0x43352a
+  const p=(u:number,y:number,n:number)=>g.pos(u,y+h,n)
+  function disk(b:Batch,c:number,o:V,at:(a:number)=>V,steps:number){
+    for(let i=0;i<steps;i++)b.tri(c,o,at(2*PI*i/steps),at(2*PI*(i+1)/steps))
+  }
+  for(const s of sides)for(const x of [-.584,.667]){
+    for(const n of [.522,.743]){
+      disk(body.wood,0x765034,p(x,.261,s*n),a=>p(x+.258*(n>.6?-s:s)*cos(a),.261+.258*sin(a),s*n),10)
+    }
+    disk(trim.iron,iron,p(x,.261,s*.8),a=>p(x-.101*s*cos(a),.261+.101*sin(a),s*.8),8)
+    rod(body.wood,dark,p(x,.261,0),p(x,.261,s*.6),.089,7)
+  }
+  disk(body.iron,iron,p(-1.203,.955,0),a=>p(-1.203,.955+.291*sin(a),-.291*cos(a)),12)
+  disk(body.iron,iron,p(1.663,1.097,0),a=>p(1.663,1.097+.237*sin(a),.237*cos(a)),12)
+  disk(trim.iron,0x141313,p(1.681,1.097,0),a=>p(1.681,1.097+.147*sin(a),.147*cos(a)),10)
+}
+
 // The barrel is turned along the carriage's fore-and-aft axis.
 export function carriage({body,trim}:YardWork,f:Frame,h=0){
+  endCaps({body,trim},f,h)
   const p=(u:number,y:number,n:number)=>f.pos(u,y+h,n)
   const b=body.iron
   for(const s of sides){

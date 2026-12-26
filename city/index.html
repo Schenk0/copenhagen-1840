@@ -150,7 +150,32 @@
         font-weight: 600;
         line-height: 1.35;
       }
-      #walk {
+      #boat, #shallow {
+        position: absolute;
+        bottom: max(86px, 12vh);
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 11px 18px;
+        max-width: 90vw;
+        width: max-content;
+        color: #fff3d4;
+        background: #171d19db;
+        border-block: 1px solid #c9ad76ad;
+        font: 18px/1.26 Georgia,serif;
+      }
+      #boat b {font: bold 13px system-ui; margin-right: 6px; color: var(--gold)}
+      #boat:hover {background: #25302b}
+      #hud.rowing #bar {gap: 12px}
+      #hud.rowing #return {margin-left: auto}
+      #hud.rowing #walk {margin-left: 0}
+      @media (max-width: 1330px) {
+        #hud.rowing #bar .minor, #hud.rowing #bar #pace {display: none}
+      }
+      @media (max-width: 1050px) {
+        #hud.rowing #bar .input {display: none}
+        #hud.rowing #bar button {font-size: 13px}
+      }
+      #walk, #return {
         margin-left: auto;
       }
       #bar .accent {
@@ -569,14 +594,17 @@
         <canvas id="mini" width="360" height="360"></canvas>
       </button>
       <div id="pad"><div id="knob"></div></div>
+      <button id="boat" hidden></button>
+      <span id="shallow" hidden>Turn towards open water</span>
       <div id="bar">
-        <span class="input"><b>W A S D</b> Move</span><span class="input"><b>Shift</b> Run</span
+        <span class="input" id="movement"><b>W A S D</b> Move</span><span class="input" id="pace"><b>Shift</b> Run</span
         ><span class="input"><b>Drag</b> Look</span> <button id="map"><b>M</b> Map</button
         ><button id="info"><b>I</b> Field notes</button>
         <button id="view"><b>V</b> Eye level</button>
         <button id="bird"><b>B</b> Above</button>
         <button id="sound" aria-pressed="false"><b>F</b> Sound</button>
         <button id="hide" class="minor"><b>H</b> Hide</button>
+        <button id="return" hidden><b>X</b> Return to shore</button>
         <button id="walk"><b>G</b> Follow walk</button>
       </div>
     </div>

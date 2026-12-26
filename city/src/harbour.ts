@@ -1,3 +1,4 @@
+import {traffic} from './hyre/channel'
 import {batteriBerths} from './batteri/berths'
 import {langelinieBerths} from './langelinie/berths'
 import {strandgadeBerths} from './strandgade/berths'
@@ -122,6 +123,7 @@ function berths(scene:T.Scene){
       ship.lines.push({eye,end,aboard:rafts?.motion,
         thickness:large?.023:small?.015:.012,slack:large?.22:small?.135:.061})
     }
+    traffic.add(ship.origin,yaw,length,breadth)
     ships.push(ship)
     return ship
   }

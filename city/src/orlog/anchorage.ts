@@ -1,3 +1,4 @@
+import {fleet} from './fleet'
 import {frame,type V} from '../geometry'
 import {MarketCloth} from '../marketCloth'
 import {sides} from '../mason'
@@ -6,10 +7,6 @@ import type {YardWork} from '../wing'
 import {sheer} from './gangway'
 
 const black=0x342d25,oak=0x886141,buff=0xd5c29b,linen=0xd8ccac
-const fleet=[
-  [1564,-1078,.927,-.344],[1523,-987,.752,-.368],[1456,-903,.887,-.418],
-  [1444,-1157,.797,-.385],[1380,-1077,.942,-.317]
-]
 
 // At anchor in the naval basin. A handful of stations serve both
 // sides of a distant hull. The rig varies with the stage of fitting.

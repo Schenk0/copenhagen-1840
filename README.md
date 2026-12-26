@@ -10,6 +10,8 @@ From **M** try **By the swan fountain** for a walk through the gardens, or find 
 
 Try **The ward by the green** to see patients in the long rooms at Frederiks Hospital. **How to build a carriage** leads through the courts of Borgergade, and **From palace to brewery** starts behind the gates of Prindsens Palais and ends near the water. In **Places** you can also find **Museets Gaard**, **Mecanicus Kretz’ Gaard** and **Brødremenighedens Sal**.
 
+Try a rowing boat at **Gammelholm · Færgebaad**. On the map, tap an anchor or search **Places** for **faergebaad**. Press **E** to board, **G** for the next crossing or **W S** to row and **A D** to steer. Switch to **V** to look over the bow. At a striped pennant press **E** to step ashore. **X** returns you to the landing where you boarded.
+
 Search for **Trækprammen** to cross a shipyard canal. Walk onto the middle of the deck, release the movement keys and let the ferryman pull the boat across. At the far quay, walk off the end. You can also call it from **Fra Arsenaløen** by approaching the rope.
 
 Look for the carriage passages in ordinary houses. Behind the street fronts you can find an instrument maker, a family at the wash tub or hens in a kitchen garden. Search **Places** for **Fuglehandleren**, **Uhrmageren** or **Rosenlysthuset** to start exploring the yards.
