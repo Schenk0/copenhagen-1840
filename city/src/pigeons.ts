@@ -1,6 +1,9 @@
 import * as T from 'three'
 import {clamp,dist,random,type P} from './geometry'
 import {marketAxis} from './ulfeldt'
+import {feeding} from './perches'
+import {clearance as wheelGap, type Obstacle} from './teams'
+import {footing} from './world'
 import type {neighbours} from './crowd'
 import {dove} from './dove'
 import {flock} from './plumage'
@@ -10,13 +13,12 @@ const smooth=T.MathUtils.smoothstep
 const heading=(p:P,q:P)=>atan2(q[0]-p[0],p[1]-q[1])
 const angle=(a:number)=>atan2(sin(a),cos(a))
 
-// Clear patches between the carts. Each bird keeps a little space while
-// feeding, takes a few steps and looks up between bouts of pecking.
-const grain:P[]=[[-.637,-24.313],[-.572,-7.476],[7.322,-16.53]]
+
 const places:P[]=[[-.964,-.732],[.547,-.381],[-.172,.351],[1.107,.712],[-1.222,.822]]
-function perch(patch:number,i:number){
-  const [u,n]=grain[patch],[x,z]=places[i]
-  return marketAxis.point(u+x,n+z)
+function perch(site:number,patch:number,i:number):P{
+  const [u,n]=feeding[site][patch],[x,z]=places[i]
+  const {dx,dz}=marketAxis
+  return [u+dx*x+dz*z,n+dz*x-dx*z]
 }
 
 function start(i:number){
@@ -24,7 +26,7 @@ function start(i:number){
   const size=[1.038,.929,.991,.946,1.076][i]
   root.scale.setScalar(size)
   return {
-    root,pose,size,i,at:perch(0,i),home:perch(0,i),yaw:4.017*i-.315,
+    root,pose,size,i,at:perch(0,0,i),home:perch(0,0,i),yaw:4.017*i-.315,
     mode:i%3===0?'watch':'feed',remaining:.526+.171*i,duration:1.323,beats:i%3+1,
     stride:0,turn:0,notice:0,alarm:0,delay:0,flight:0,aloft:false,
     bend:0,peak:0,look:0,
@@ -57,17 +59,41 @@ function airborne(bird:Bird,add:ReturnType<typeof flock>['add'],time:number,prog
   if(p>.97)bird.yaw=yaw
 }
 
-export function pigeons(scene:T.Scene,people?:ReturnType<typeof neighbours>['people']){
+export type Flush=(from:P,to:P,delay:number)=>void
+
+export function pigeons(scene:T.Scene,people:ReturnType<typeof neighbours>['people']|undefined,traffic:Obstacle[],flush:Flush){
   const group=new T.Group()
-  group.name='Market pigeons'
+  group.name='Street pigeons'
   group.userData.moving=true
   scene.add(group)
-  const birds=places.map((_,i)=>start(i))
-  for(const bird of birds)group.add(bird.root)
-  const air=flock(group,'pigeon',birds.length)
+  const pool=places.map((_,i)=>start(i))
+  for(const bird of pool)group.add(bird.root)
+  const air=flock(group,'pigeon',pool.length)
+  let birds=pool,site=0
   const rand=random(14921)
   let patch=0,settled=0
   const near:P[]=[]
+  const teams:Obstacle[]=[]
+
+  // Keep the five rigged birds as we move through the town. Feeding
+  // places are sufficiently separated that we can change over out of sight.
+  function relocate(to:number){
+    site=to
+    patch=settled=0
+    const n=site===0?5:3+site%3
+    birds=pool.slice(0,n)
+    group.position.y=footing(feeding[site][0])
+    for(const bird of pool){
+      bird.root.visible=false
+      bird.aloft=false
+      bird.at=perch(site,0,bird.i)
+      bird.home=[...bird.at]
+      bird.mode=rand()<.66?'feed':'watch'
+      bird.duration=bird.remaining=.42+rand()
+      bird.turn=bird.alarm=bird.notice=0
+      bird.yaw=rand()*2*PI
+    }
+  }
 
   function next(bird:Bird){
     const {at,home,yaw}=bird
@@ -133,7 +159,8 @@ export function pigeons(scene:T.Scene,people?:ReturnType<typeof neighbours>['peo
     for(const bird of birds){
       bird.aloft=true
       bird.delay=.084+.052*dist(bird.at,lead.at)+.09*rand()
-      bird.home=perch(patch,bird.i)
+      bird.home=perch(site,patch,bird.i)
+      if(bird.i<3)flush(bird.at,bird.home,bird.delay)
       const [x,z]=places[bird.i],{dx,dz}=marketAxis
       const u=bird.home[0]-bird.at[0],v=bird.home[1]-bird.at[1]
       // Fan out to the same side of the flock in either direction.
@@ -144,8 +171,15 @@ export function pigeons(scene:T.Scene,people?:ReturnType<typeof neighbours>['peo
   }
 
   return (time:number,dt:number,eye:P,hound?:P)=>{
-    group.visible=dist(eye,birds[0].at)<63
-    if(!group.visible)return
+    if(dist(eye,feeding[site][0])>56){
+      const closest=feeding.findIndex(([p])=>dist(p,eye)<51)
+      group.visible=closest>=0
+      if(closest<0)return
+      relocate(closest)
+    }
+    group.visible=true
+    teams.length=0
+    for(const t of traffic)if(wheelGap(feeding[site][0],t)<24)teams.push(t)
     near.length=0
     if(people)for(const {person,p} of people.values()){
       if(person.root.visible&&dist(p,birds[0].at)<26)near.push(p)
@@ -153,6 +187,7 @@ export function pigeons(scene:T.Scene,people?:ReturnType<typeof neighbours>['peo
     function clearance(p:P){
       let d=dist(eye,p)-1.81
       if(hound)d=Math.min(d,dist(hound,p)-2.34)
+      for(const cart of teams)d=Math.min(d,wheelGap(p,cart)-1.51)
       for(const q of near)d=Math.min(d,dist(q,p)-1.21)
       return d
     }
@@ -167,7 +202,7 @@ export function pigeons(scene:T.Scene,people?:ReturnType<typeof neighbours>['peo
       if(settled>.42&&(fear<0||patch!==0&&settled>31)){
         // Allow a passer-by to occupy one of the usual landing places.
         const first=patch===0?1:0
-        const safe=birds.every(b=>clearance(perch(first,b.i))>.23)
+        const safe=birds.every(b=>clearance(perch(site,first,b.i))>.23)
         if(safe||fear<0)scatter(lead,safe?first:3-patch-first)
       }
     }

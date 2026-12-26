@@ -1,3 +1,4 @@
+import {flutter} from './soundscape/feathers'
 import {hearDrill,ropeDrum} from './soundscape/parade'
 import {punt} from './krudtloeb/passage'
 import {tradeCalls} from './backyards/tradesCalls'
@@ -172,6 +173,19 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
   }
   const drill=hearDrill(hit,steps.push(ropeDrum(ctx))-1,near,bearing)
   const sounds=work(hit,rng,near,bearing)
+  const feather=steps.push(flutter(ctx))-1
+  function flush(q:P,to:P,delay:number){
+    const power=near(q,20)
+    if(power<.018)return
+    const pitch=.921+rng()*.179
+    const v=voice(steps[feather])
+    const t=ctx.currentTime+delay
+    v.level.value=.276*power
+    v.pan.setValueAtTime(bearing(q),t)
+      .linearRampToValueAtTime(bearing([(q[0]+to[0])*.5,(q[1]+to[1])*.5]),t+.69/pitch)
+    v.src.playbackRate.value=pitch
+    v.src.start(t)
+  }
 
   // This is fed by the cast already in earshot. No extra walk through
   // the city population. Use the same gesture time as the figure's rig.
@@ -414,7 +428,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
   function splash(q:P){
     hit('swirl',.142*near(q,7),bearing(q),1.346+rng()*.23)
   }
-  return {step,wheel,update,splash,hear,call,hoof}
+  return {step,wheel,update,splash,hear,call,hoof,flush}
 }
 
 // Decode only after a gesture. Suspend the whole graph while hidden or
@@ -463,6 +477,9 @@ export function footsteps(button:HTMLElement){
     },
     hoof(left:boolean,trot:number,soft:boolean){
       if(enabled)sound?.hoof(left,trot,soft)
+    },
+    flush(p:P,to:P,delay:number){
+      if(enabled)sound?.flush(p,to,delay)
     },
     wheel(p:P,d:number,pace:number,step:boolean,i:number){
       if(enabled)sound?.wheel(p,d,pace,step,i)

@@ -280,7 +280,7 @@ async function start(texture:T.Texture) {
   const stable=ridingSchool(scene,areas,horses)
   const crowd = neighbours(addPerson,horses,camera.position)
   const dog=marketHound(scene,crowd,horses,camera)
-  const animateBreeze=breeze(scene,relight.uniforms,crowd.people)
+  const animateBreeze=breeze(scene,relight.uniforms,crowd.people,horses.obstacles,audio.flush)
   const defaultRange = 4.815
   const defaultPitch = -.037
   let firstPerson = false

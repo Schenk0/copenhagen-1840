@@ -2,7 +2,8 @@ import type {reflectedLight} from './bounce'
 import {fires} from './smoke'
 import {lines} from './washing'
 import {flights} from './flight'
-import {pigeons} from './pigeons'
+import {pigeons,type Flush} from './pigeons'
+import type {Obstacle} from './teams'
 import type * as T from 'three'
 import type {P} from './geometry'
 import type {neighbours} from './crowd'
@@ -25,11 +26,11 @@ export const breezeShader = `
 
 type UpdateBreeze = (time:number, dt:number, pos:P, camera:T.PerspectiveCamera, hound?:P)=>void
 
-export function breeze(scene:T.Scene, light:ReturnType<typeof reflectedLight>['uniforms'], people?:ReturnType<typeof neighbours>['people']):UpdateBreeze {
+export function breeze(scene:T.Scene, light:ReturnType<typeof reflectedLight>['uniforms'], people:ReturnType<typeof neighbours>['people'],traffic:Obstacle[],flush:Flush):UpdateBreeze {
   const smoke=fires(scene,light,windTime)
   const wash=lines(scene)
   const fly=flights(scene)
-  const doves=pigeons(scene,people)
+  const doves=pigeons(scene,people,traffic,flush)
   return (time,dt,pos,camera,hound) => {
     windTime.value = time
     smoke(camera)
