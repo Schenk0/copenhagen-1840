@@ -35,16 +35,35 @@ export function along(a: P, b: P) {
   return frame(a, (b[0] - a[0]) / d, (b[1] - a[1]) / d)
 }
 
-const ink = new T.Color()
+// All generated faces use unshared vertices. Avoid re-reading the same
+// normal three times and repeating the sRGB conversion for every corner.
+const linear = Float32Array.from({ length: 256 }, (_, value) => new T.Color(value).b)
+function faceNormals(p: Float32Array) {
+  const values = new Float32Array(p.length)
+  for (let i = 0; i < p.length; i += 9) {
+    const x = p[i + 6] - p[i + 3], y = p[i + 7] - p[i + 4], z = p[i + 8] - p[i + 5]
+    const u = p[i] - p[i + 3], v = p[i + 1] - p[i + 4], w = p[i + 2] - p[i + 5]
+    const a = Math.fround(y * w - z * v)
+    const b = Math.fround(z * u - x * w)
+    const c = Math.fround(x * v - y * u)
+    const scale = 1 / (Math.sqrt(a * a + b * b + c * c) || 1)
+    for (let j = i; j < i + 9; j += 3) {
+      values[j] = a * scale
+      values[j + 1] = b * scale
+      values[j + 2] = c * scale
+    }
+  }
+  return new T.BufferAttribute(values, 3)
+}
 export class Batch {
   xyz: number[] = []
   rgb: number[] = []
   uv: number[] = []
   tri(c: number, a: V, b: V, d: V, uv1: P = [0, 0], uv2: P = [0, 1], uv3: P = [1, 1]) {
-    this.xyz.push(...a, ...b, ...d)
-    ink.setHex(c)
-    for (let i = 0; i < 3; i++) this.rgb.push(ink.r, ink.g, ink.b)
-    this.uv.push(...uv1, ...uv2, ...uv3)
+    this.xyz.push(a[0], a[1], a[2], b[0], b[1], b[2], d[0], d[1], d[2])
+    const r = linear[(c >> 16) & 255], g = linear[(c >> 8) & 255], blue = linear[c & 255]
+    this.rgb.push(r, g, blue, r, g, blue, r, g, blue)
+    this.uv.push(uv1[0], uv1[1], uv2[0], uv2[1], uv3[0], uv3[1])
   }
   quad(c: number, a: V, b: V, d: V, e: V, u = 1, v = 1) {
     this.tri(c, a, b, d, [0, 0], [0, v], [u, v])
@@ -98,10 +117,11 @@ export class Batch {
   mesh(parent: T.Object3D, material: T.Material, cast = true) {
     if (!this.xyz.length) return
     const g = new T.BufferGeometry()
-    g.setAttribute('position', new T.Float32BufferAttribute(this.xyz, 3))
+    const positions = new Float32Array(this.xyz)
+    g.setAttribute('position', new T.BufferAttribute(positions, 3))
     g.setAttribute('color', new T.Float32BufferAttribute(this.rgb, 3))
     g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2))
-    g.computeVertexNormals()
+    g.setAttribute('normal', faceNormals(positions))
     const m = new T.Mesh(g, material)
     m.castShadow = cast
     m.receiveShadow = true

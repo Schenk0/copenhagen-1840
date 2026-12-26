@@ -151,7 +151,10 @@ export function streetVisibility() {
     const { min: a, max: b } = box
     const w = b.x - a.x,
       d = b.z - a.z
-    if (!frustum.intersectsBox(box) || occluded(0.5 * (a.x + b.x), b.y, 0.5 * (a.z + b.z), 0.5 * Math.sqrt(w * w + d * d) + 0.211, a.y)) {
+    // From street level the far side of the district subtends less
+    // than a pixel of height. Keep its silhouette at elevated viewpoints.
+    const distantGround = object.userData.groundDetail && last.y < 4.1 && box.distanceToPoint(last) > 226
+    if (distantGround || !frustum.intersectsBox(box) || occluded(0.5 * (a.x + b.x), b.y, 0.5 * (a.z + b.z), 0.5 * Math.sqrt(w * w + d * d) + 0.211, a.y)) {
       object.visible = false
       hidden.push(object)
     }

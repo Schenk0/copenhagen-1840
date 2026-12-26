@@ -73,7 +73,8 @@ function paddle(parent:T.Group){
 }
 
 export function brewWork(root:T.Group,pose:Rig){
-  const handle=paddle(root)
+  const handle=paddleModel.clone()
+  root.add(handle)
   const hands=reaching(pose)
   const axis=new T.Vector3(),hold=new T.Vector3()
   return function work(t:number){
@@ -114,9 +115,7 @@ export function driveTeam(pose:Rig){
   return {hands,sit}
 }
 
-/** One shoulder carries the board. Follow its motion through the full
- * torso chain so that the timber cannot slide off during a stride. */
-export function carryTimber(root:T.Group,pose:Rig){
+function plank(root:T.Group){
   const b=new Batch()
   const f=frame([0,0],0,1)
   b.box(0xbc9261,f,-.196,.00,0,2.792,.074,.148)
@@ -131,6 +130,20 @@ export function carryTimber(root:T.Group,pose:Rig){
   }
   const board=b.mesh(root,sawn)!
   board.layers.enable(1)
+  return board
+}
+
+// Share geometry and shader variants as workers come into view. The
+// templates also let the renderer prepare the tools before the first walk.
+export const handTools=new T.Group()
+const paddleModel=paddle(handTools)
+const plankModel=plank(handTools)
+
+/** One shoulder carries the board. Follow its motion through the full
+ * torso chain so that the timber cannot slide off during a stride. */
+export function carryTimber(root:T.Group,pose:Rig){
+  const board=plankModel.clone()
+  root.add(board)
   const hand=reaching(pose)
   const temp=new T.Vector3(),rotation=new T.Quaternion(),wrist=new T.Quaternion()
   const grip=new T.Quaternion().setFromEuler(new T.Euler(Math.PI,.051,.157))

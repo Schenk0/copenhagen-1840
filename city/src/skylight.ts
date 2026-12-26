@@ -146,6 +146,7 @@ const filter=`
 export const sampleSkylight=`
   uniform vec2 neighbourhood;
   uniform sampler2D probeAtlas;
+  uniform vec2 skyOrigin;
   vec4 lightProbe(vec2 q,float layer,float field){
     vec2 origin=vec2(mod(layer,4.),floor(layer*.25)+2.*field);
     return texture2D(probeAtlas,(origin+q)/vec2(4.,6.));
@@ -156,7 +157,7 @@ export const sampleSkylight=`
   }
   vec3 skyAt(vec3 p,vec3 n){
     vec3 at=p+n*.43;
-    vec2 delta=(at.xz-neighbourhood)*vec2(1.,-1.)/${span}.;
+    vec2 delta=(at.xz-skyOrigin)*vec2(1.,-1.)/${span}.;
     float coverage=(1.-smoothstep(.325,.467,max(abs(delta.x),abs(delta.y))))*(1.-smoothstep(15.,23.,at.y));
     vec3 zenith=vec3(1.021,1.396,1.947);
     vec3 farLight=mix(vec3(.62,.463,.342),zenith,.5+.5*n.y);
@@ -192,13 +193,34 @@ export function skylight(roof:T.DepthTexture,sunColour:T.Texture,lighting:Lighti
   const integrate=pass(gather,{...lighting,roof:{value:roof},sunColour:{value:sunColour}})
   const [sky,energy,moment]=sample.textures
   const pack=pass(filter,{sky:{value:sky},energy:{value:energy},moment:{value:moment}})
-  return {
-    texture:atlas.texture,
-    render(renderer:T.WebGLRenderer){
-      renderer.setRenderTarget(sample)
-      integrate.render(renderer)
+  // The gather traces 16 rays for each of 819,200 probes. Keep sampling
+  // the last complete atlas while we fill strips of the next one. Only
+  // publish the new origin when the filtered atlas is ready with it.
+  const origin=new T.Vector2(Infinity,Infinity)
+  const stripHeight=h/16
+  let row=h
+  function step(renderer:T.WebGLRenderer,all=false){
+    if(row===h)return
+    const before=renderer.getRenderTarget()
+    const lines=all?h:stripHeight
+    sample.scissorTest=true
+    sample.scissor.set(0,row,w,lines)
+    renderer.setRenderTarget(sample)
+    integrate.render(renderer)
+    row+=lines
+    if(row===h){
       renderer.setRenderTarget(atlas)
       pack.render(renderer)
+      origin.copy(lighting.neighbourhood.value)
+    }
+    renderer.setRenderTarget(before)
+  }
+  return {
+    texture:atlas.texture,origin,step,
+    refresh(renderer:T.WebGLRenderer,p:T.Vector2){
+      row=0
+      // An arrival from the map, or the first frame, has no usable sky.
+      if(origin.distanceToSquared(p)>42*42)step(renderer,true)
     }
   }
 }

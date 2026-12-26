@@ -182,6 +182,8 @@ export function earth(parent:T.Group){
   geo.setIndex(index)
   geo.computeVertexNormals()
   const mesh=new T.Mesh(geo,dirt())
+  mesh.userData.fixedWorld=true
+  mesh.userData.groundDetail=true
   mesh.receiveShadow=true
   mesh.name='Nicolai · kirkegaard'
   parent.add(mesh)

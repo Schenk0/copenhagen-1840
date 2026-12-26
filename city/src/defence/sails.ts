@@ -11,6 +11,7 @@ import twill from '../../assets/details/rough_linen-n.webp'
 
 const flax=new T.MeshStandardMaterial({map:texture(linen,true),normalMap:texture(twill),
   vertexColors:true,side:T.DoubleSide,roughness:.962,normalScale:new T.Vector2(.383,.383)})
+flax.userData.preload=true
 const oak=0x5c402c,rail=0x846347,tar=0x3e3025,iron=0x362f27
 const {cos,sin,PI}=Math
 

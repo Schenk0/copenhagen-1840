@@ -9,6 +9,8 @@ import type { P } from './geometry'
 // Cache the fixed sun and an approximate sky / reflected light field in a
 // neighbourhood around the walker. Moving people still use the near shadow.
 const cell = 24
+// Do not rebuild both shadow maps every time a foot crosses a cell seam.
+const anchor=(v:number,last:number)=>Math.abs(v-last)<.619*cell?last:cell*Math.round(v/cell)
 const depth = (size:number) => new T.DepthTexture(size,size,T.UnsignedIntType)
 const capture = new T.ShaderMaterial({
   vertexColors:true,
@@ -131,7 +133,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
   const field=skylight(roofs.depthTexture!,streets.texture,common)
   const reflections=probes(renderer,scene)
   const phase={value:0}
-  const uniforms={roofPlan:{value:roofs.depthTexture},diskPhase:phase,...roomUniforms,...common,...reflections.uniforms,laneSpace:{value:laneSpace},laneSun:{value:laneSun},lightAnchor:{value:sun.target.position},probeAtlas:{value:field.texture}}
+  const uniforms={roofPlan:{value:roofs.depthTexture},diskPhase:phase,...roomUniforms,...common,...reflections.uniforms,laneSpace:{value:laneSpace},laneSun:{value:laneSun},lightAnchor:{value:sun.target.position},probeAtlas:{value:field.texture},skyOrigin:{value:field.origin}}
   const lit=new WeakSet<T.Material>()
   function attach(material:T.Material){
     if(lit.has(material))return
@@ -218,7 +220,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
   function update([x,z]:P,time:number,height:number){
     common.weatherTime.value=time
     phase.value=(phase.value+.618034)%1
-    const ix=cell*Math.round(x/cell),iz=cell*Math.round(z/cell)
+    const ix=anchor(x,neighbourhood.x),iz=anchor(z,neighbourhood.y)
     const outside=height>15
     const refresh=ix!==neighbourhood.x||iz!==neighbourhood.y||outside!==high
     if(high!==outside){
@@ -239,6 +241,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
       }
       if((refresh||moved) && (obj.userData.moving || (obj instanceof T.Mesh&&!obj.castShadow)))hidden.push(obj)
     })
+    if(!refresh)field.step(renderer)
     if(!refresh&&!moved)return
     if(refresh){
     neighbourhood.set(ix,iz)
@@ -277,7 +280,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
     renderer.setRenderTarget(streets)
     renderer.render(scene,wide)
     for(const [mesh,material] of cutouts)mesh.material=material
-    field.render(renderer)
+    field.refresh(renderer,neighbourhood)
     }
     renderer.setRenderTarget(before)
     for(const obj of hidden)obj.visible=true

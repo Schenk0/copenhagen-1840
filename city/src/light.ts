@@ -1,3 +1,4 @@
+import {handTools} from './handwork'
 import {atmosphere} from './airlight'
 import {streetVisibility} from './visibility'
 import {metering} from './indoorLight'
@@ -368,16 +369,18 @@ export function streetView(
       const seen=new Set<T.Material>()
       const maps=new Set<T.Texture>()
       const sphere=new T.Sphere()
-      scene.traverse(mesh=>{
+      function prepareMesh(mesh:T.Object3D){
         if(!(mesh instanceof T.Mesh)||!mesh.layers.test(camera.layers))return
         const material=mesh.material
         if(Array.isArray(material)||seen.has(material))return
-        if(!(mesh instanceof T.InstancedMesh)){
+        if(mesh instanceof T.InstancedMesh){
+          if(!mesh.visible)return
+        }else if(mesh.parent!==handTools&&!material.userData.preload){
           const geom=mesh.geometry
           if(!geom.boundingSphere)geom.computeBoundingSphere()
           sphere.copy(geom.boundingSphere!).applyMatrix4(mesh.matrixWorld)
           if(sphere.distanceToPoint(camera.position)>195)return
-        }else if(!mesh.visible)return
+        }
         seen.add(material)
         attach(material)
         // Keep the real skinning, vertex layout and instancing defines.
@@ -390,7 +393,9 @@ export function streetView(
             if(material.roughnessMap)maps.add(material.roughnessMap)
           }
         }
-      })
+      }
+      scene.traverse(prepareMesh)
+      handTools.traverse(prepareMesh)
       const before=renderer.getRenderTarget()
       renderer.setRenderTarget(target)
       const ready=renderer.compileAsync(nearby,camera,scene)

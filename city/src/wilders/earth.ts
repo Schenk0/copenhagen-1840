@@ -126,6 +126,8 @@ export function spread(parent:T.Group,name:string,frame:Frame,left:number,base:n
   geo.computeVertexNormals()
   const mesh=new T.Mesh(geo,ballast())
   mesh.name=name
+  mesh.userData.fixedWorld=true
+  mesh.userData.groundDetail=true
   mesh.receiveShadow=true
   parent.add(mesh)
 }

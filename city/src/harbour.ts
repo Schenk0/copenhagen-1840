@@ -57,7 +57,10 @@ type Setting={reverse?:boolean; gap?:number; angle?:number; low?:boolean; rafts?
 const paint=[0xc9a162,0x76513a,0xd7d1b3,0x586e66,0x924936,0x424e5b,0x926f48,0xb3924f]
 
 function berths(scene:T.Scene){
-  const wharf=new Docks(),bollards=new T.Group()
+  // The mooring posts span two kilometres. A single batch even drew
+  // every loop of rope while walking through the inland markets.
+  const posts=new Map<number,Docks>()
+  const bollards=new T.Group()
   const rand=random(72115)
   const ships:Berth[]=[]
   function tie(quay:Frame,u:number,rig:Rig,length:number,ink:number,settings:Setting={}){
@@ -96,6 +99,9 @@ function berths(scene:T.Scene){
       }else{
         const at=quay.pos(alongBank,.36,-.307)
         end=at
+        const cell=Math.floor(at[0]/91)+64*Math.floor(at[2]/91)
+        let wharf=posts.get(cell)
+        if(!wharf)posts.set(cell,wharf=new Docks())
         const base=quay.pos(alongBank,-1.653,-.316)
         beam(wharf.pine,0x5c4331,base,quay.pos(alongBank,.517,-.316),.197,.209,.017,quay)
         wharf.iron.box(0x443a30,quay,alongBank,.442,-.314,.215,.067,.228)
@@ -183,7 +189,14 @@ function berths(scene:T.Scene){
   arsenalBerths(tie)
   toldbodBerths(tie)
   quintusBerths(tie)
-  wharf.finish(bollards)
+  for(const [id,wharf] of posts){
+    const group=new T.Group()
+    group.name='Fortøjningspæle '+id
+    group.userData.fixedWorld=true
+    group.userData.groundDetail=true
+    wharf.finish(group)
+    bollards.add(group)
+  }
   scene.add(bollards)
   return ships
 }
