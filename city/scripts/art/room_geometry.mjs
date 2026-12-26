@@ -7,6 +7,7 @@ const name=process.argv[3]??'exchange'
 const contents=`
 import {Group} from 'three'
 import {buildTheatre} from './src/vestre/theatre'
+import {buildMagasin} from './src/oestervold/magasin'
 import {buildArsenal} from './src/toejhus/hall'
 import {buildPorte} from './src/porte/build'
 import {chapel as garrisonChurch} from './src/kastellet/chapel'
@@ -66,7 +67,10 @@ function paving(left,right,back,front){
   triangles.push(left,back,-.016,right,back,-.016,left,front,-.016,...c,
     left,front,-.016,right,back,-.016,right,front,-.016,...c)
 }
-if(name==='theatre'){
+if(name==='magasin'){
+  buildMagasin(elements)
+  paving(-20,430,-30,37)
+}else if(name==='theatre'){
   buildTheatre(elements)
   paving(-21,21,-41,16)
 }else if(name==='arsenal'){

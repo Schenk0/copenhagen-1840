@@ -68,7 +68,7 @@ function tent({body,trim}:YardWork,cloth:MarketCloth,f:Frame,i:number){
 
 // Field carriage. An axle, ringed wheel hubs and a long tapered trail keep
 // the silhouette quite different from the delivery wagons out on the street.
-function gun({body,trim}:YardWork,f:Frame,i:number){
+export function gun({body,trim}:YardWork,f:Frame,i:number){
   const put=dress(f),p=f.pos
   const ink=i===0||i===5?0x77633d:0x5e563e
   const h=(x:number)=>1.164+.127*x

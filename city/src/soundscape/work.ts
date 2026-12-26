@@ -1,3 +1,4 @@
+import {lucie} from '../vestervold/site'
 import {mill as citadel} from '../kastellet/plan'
 import type clips from '../../assets/sound/clips.json'
 import {type P,clamp,dist} from '../geometry'
@@ -35,6 +36,7 @@ function nearest(p:P,sites:P[]){
 export function work(hit:Hit,rng:()=>number,near:(p:P,r:number)=>number,bearing:(p:P)=>number){
   const blades=[mills,southern,[citadel]].flatMap(group=>group.map(({at,period,start},id)=>
     ({p:pt(...at),period,start,id}))).filter(m=>m.period)
+  blades.push({p:pt(...lucie.at),period:lucie.period,start:lucie.start,id:12})
   let last=-1,tools=-1,cluck=0,stable=0,bell=0,wagon=0,shutter=0
   let blows=0,worker=workshops[0]
   const poultry:P=[-395,-45]

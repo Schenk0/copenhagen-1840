@@ -1,3 +1,8 @@
+import {kalvebodTrees} from './kalvebod/site'
+import {esplanadeField} from './oestervold/bank'
+import {oestervoldTrees} from './oestervold/site'
+import {westBanks} from './vestervold/grounds'
+import {voldLevel,voldTrees} from './vestervold/site'
 import {quintusTrees} from './quintus/site'
 import {soelvgadeTrees} from './soelvgade/site'
 import {vestreTrees} from './vestre/site'
@@ -50,6 +55,7 @@ export function terrain() {
     turf = new Batch()
   g.add(paving)
   const outside=country(g)
+  const west=westBanks(g)
   const walks=design()
   copses(walks)
   lawn(g,walks)
@@ -60,10 +66,12 @@ export function terrain() {
   const updateGrass=sward(g,walks,onBank,([x,z])=>{
     const meadow=outside.field([x,z])
     if(meadow)return meadow
+    if(x>510&&x<818&&z< -1126&&z> -1566)return esplanadeField
+    if(x< -26&&x> -858&&z>86&&z<741)return west.grass
     if(x>783&&x<1540&&z>75&&z<689)return haven
     if(x>134&&x<2110&&z> -1290&&z<965&&(x>1368||z>411))return south.grass
   })
-  const updateShrubs=thicket(g,walks,onBank,[...kitchen.plants,...south.plants,...outside.plants])
+  const updateShrubs=thicket(g,walks,onBank,[...kitchen.plants,...south.plants,...outside.plants,...west.plants])
   // The wide areas outside the four city gates have their own material,
   // rolling ground and plantings. Keep the banks on their survey datum.
   const outskirts=new Set(green.slice(23,32))
@@ -73,11 +81,11 @@ export function terrain() {
     for(const lawn of p===margin?lawns:[p])turf.surface(0xa6afaa,gateLawns(lawn),()=>.012)
   }
   for (const line of ridges) {
-    if(line===ridges[7]||line===ridges[8])continue
+    if(line===ridges[1]||line===ridges[7]||line===ridges[8])continue
     if(line===southBank||line===rampart||curtain.includes(line))continue
     // Sloping grass faces of the earthen defences.
     for (let i = 1; i < line.length; i++) {
-      if((line===ridges[1]&&i===1)||(line===ridges[2]&&i>=14))continue
+      if(line===ridges[2]&&i>=7)continue
       const a = line[i - 1],
         b = line[i],
         f = along(a, b),
@@ -117,7 +125,7 @@ export function terrain() {
           Math.abs(z + 460) > 1600 ||
           !inside(q, p) ||
           rnd() < 0.48 ||
-          bankLevel(q)!==undefined || southLevel(q)!==undefined ||
+          bankLevel(q)!==undefined || voldLevel(q)!==undefined || southLevel(q)!==undefined ||
           parkPlot(q) || botanicalPlot(q) ||
           bridge(q) ||
           water.some((poly) => inside(q, poly))
@@ -136,12 +144,12 @@ export function terrain() {
   for(const {point:[x,z]} of bourseTrees){
     barrier([[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]])
   }
-  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove.filter(({at})=>(southLevel(at)??0)<3.05),...rasphusTrees,...schoolTrees,...poplars,...companyTrees,...nyboderTrees,...citadelLimes,...fredTrees,...orlogTrees,...portTrees,...royalLimes,...exerciseTrees,...countryTrees,...vestreTrees,...quintusTrees]
+  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove.filter(({at})=>(southLevel(at)??0)<3.05),...rasphusTrees,...schoolTrees,...poplars,...companyTrees,...nyboderTrees,...citadelLimes,...fredTrees,...orlogTrees,...portTrees,...royalLimes,...exerciseTrees,...countryTrees,...vestreTrees,...kalvebodTrees,...voldTrees,...quintusTrees]
   for(const {at:[x,z],scale} of planted){
     const r=scale*.162
     barrier([[x-r,z],[x,z-r],[x+r,z],[x,z+r]])
   }
-  const trees=createTrees([...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees,...nikolajTrees,...frelsersTrees,...christiansTrees,...soelvgadeTrees],planted)
+  const trees=createTrees([...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees,...nikolajTrees,...frelsersTrees,...christiansTrees,...soelvgadeTrees,...oestervoldTrees],planted)
   g.add(trees.group)
   return {group:g,update(p:P){trees.update(p);updateGrass(p);updateShrubs(p);outside.update(p)}}
 }

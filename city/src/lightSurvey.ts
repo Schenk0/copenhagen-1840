@@ -1,3 +1,4 @@
+import {magasinVolume} from './oestervold/probes'
 import {theatreVolume} from './vestre/probes'
 import {arsenalVolume} from './toejhus/probes'
 import {church as garrison} from './kastellet/plan'
@@ -50,6 +51,7 @@ function cottage(u:number,n:number,width:number){
 export const volumes={
   arsenal:arsenalVolume,
   theatre:theatreVolume,
+  magasin:magasinVolume,
   cottages:{
     frame:first,origin:[-2,-25.5] as P,size:[29,53,6] as V,
     contains:(u:number,n:number,y:number)=>y<2.58&&(cottage(u,n,home.l.width/home.l.count)||

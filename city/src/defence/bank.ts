@@ -16,7 +16,7 @@ const {trace,faces,surface}=topography(hillock,p=>
 export {faces,surface}
 trace([approach(1),...stations])
 trace([approach(-1),...western])
-for(const bank of outworks)trace(bank)
+trace(outworks[1])
 
 export function bankLevel(p:P){
   if(p[0]<-1024||p[0]>570||p[1]>229||p[1]<-1660)return

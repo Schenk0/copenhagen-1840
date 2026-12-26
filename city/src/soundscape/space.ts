@@ -14,7 +14,7 @@ const chambers=[
   [volumes.nikolaj,.93],[volumes.north,.96],[volumes.amager,.92],
   [volumes.school,.613],[volumes.stables,.792],[volumes.holm,.632],
   [volumes.exchange,.944],[volumes.pavilions,.753],[volumes.academy,.814],
-  [volumes.theatre,.871],[volumes.arsenal,1.22],[volumes.garrison,1.55],[volumes.west,.93],
+  [volumes.magasin,.95],[volumes.theatre,.871],[volumes.arsenal,1.22],[volumes.garrison,1.55],[volumes.west,.93],
   [volumes.east,.919],[volumes.cottages,.312],[volumes.study,.583],[volumes.lodging,.316]
 ] as const
 
@@ -29,7 +29,7 @@ export function chamber([x,z]:P,y:number){
     const wood=room===volumes.theatre||room===volumes.cottages||room===volumes.lodging||room===volumes.holm||room===volumes.study||
       room===volumes.academy||room===volumes.nikolaj&&y>5||room===volumes.frelsers&&y>7
     return {tail,wood,church:tail>1.24,passage:room===volumes.north||room===volumes.amager||
-      room===volumes.west||room===volumes.east||room===volumes.pavilions||room===volumes.school}
+      room===volumes.magasin||room===volumes.west||room===volumes.east||room===volumes.pavilions||room===volumes.school}
   }
   if(y<deck&&dist(centre,[x,z])<radius)return {tail:1.04,wood:false,church:false,passage:false}
 }

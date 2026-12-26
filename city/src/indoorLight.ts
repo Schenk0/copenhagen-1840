@@ -1,3 +1,4 @@
+import magasinSamples from '../assets/interiors/magasin.bin'
 import theatreSamples from '../assets/interiors/theatre.bin'
 import westSamples from '../assets/interiors/west.bin'
 import eastSamples from '../assets/interiors/east.bin'
@@ -96,8 +97,9 @@ const garrison=grid(expand(garrisonSamples),volumes.garrison)
 const west=grid(expand(westSamples),volumes.west)
 const east=grid(expand(eastSamples),volumes.east)
 const arsenal=grid(expand(arsenalSamples),volumes.arsenal)
+const magasin=grid(expand(magasinSamples),volumes.magasin)
 const theatre=grid(expand(theatreSamples),volumes.theatre)
-const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study,holm,cottages,garrison,west,east,arsenal,theatre]
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study,holm,cottages,garrison,west,east,arsenal,theatre,magasin]
 export const roomUniforms={
   roomLight:{value:market.texture},roomFrame:{value:market.transform},
   probeOffset:{value:market.offset},roomType:{value:0}
@@ -159,7 +161,7 @@ export const interiorLight=`
     // calculated reflections. Preserve the warmth of the lower nave.
     if(roomType==${rooms.indexOf(west)}||roomType==${rooms.indexOf(east)}||roomType==${rooms.indexOf(north)}||roomType==${rooms.indexOf(amager)})return vec3(.025,.024,.021)+fill*vec3(1.834,1.926,1.969);
     if(roomType==${rooms.indexOf(cottages)})return vec3(.022,.018,.014)+fill*vec3(2.108,2.035,1.843);
-    if(roomType==${rooms.indexOf(theatre)}||roomType==${rooms.indexOf(garrison)}||roomType==${rooms.indexOf(arsenal)})return vec3(.015,.014,.013)+fill*vec3(1.621,1.734,1.825);
+    if(roomType==${rooms.indexOf(magasin)}||roomType==${rooms.indexOf(theatre)}||roomType==${rooms.indexOf(garrison)}||roomType==${rooms.indexOf(arsenal)})return vec3(.015,.014,.013)+fill*vec3(1.621,1.734,1.825);
     if(roomType==${rooms.indexOf(school)}||roomType==${rooms.indexOf(academy)}||roomType==${rooms.indexOf(study)}||roomType==${rooms.indexOf(holm)})return vec3(.014,.013,.012)+fill*vec3(1.534,1.683,1.745);
     if(roomType==${rooms.indexOf(frelsers)}||roomType==${rooms.indexOf(christians)})return vec3(.015,.014,.013)+fill*vec3(1.562,1.683,1.728);
     if(roomType==${rooms.indexOf(tower)})return vec3(.009,.009,.01)+fill*vec3(1.34,1.412,1.484);
@@ -236,6 +238,10 @@ export function metering(camera:T.PerspectiveCamera){
     if(area===theatre){
       const cover=clamp(-n*.487,0,1)
       return 1+cover*clamp(1.066*(.017+ambient/weight)**-.761-1,0,12.681)
+    }
+    if(area===magasin){
+      const cover=clamp(Math.min(u,413-u,n,7.54-n)*.833,0,1)
+      return 1+cover*clamp(1.156*(.014+ambient/weight)**-.74-1,0,16.741)
     }
     if(area===arsenal){
       // Doorways punctuate both aisles of the gun hall.

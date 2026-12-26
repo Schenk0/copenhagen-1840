@@ -1,5 +1,8 @@
+import {buildKalvebod} from './kalvebod/build'
 import {growCrops} from './glacis/crops'
 import {countryWalks} from './glacis/traffic'
+import {buildOestervold} from './oestervold/build'
+import {buildVestervold} from './vestervold/build'
 import {pier} from './glacis/landing'
 import {flaxFields} from './glacis/bleaching'
 import {farms} from './glacis/cottages'
@@ -167,8 +170,11 @@ async function start(texture:T.Texture) {
   buildNyboder(areas)
   buildAmalienborg(areas)
   buildQuintus(areas)
+  buildKalvebod(areas)
   buildSoelvgade(areas)
   buildVestre(areas)
+  buildOestervold(areas)
+  const grind=buildVestervold(areas)
   buildToejhus(areas)
   buildToldbod(areas)
   buildExercise(areas)
@@ -612,6 +618,7 @@ async function start(texture:T.Texture) {
     updateGammelholm(clock)
     graze(clock,dt,pos,audio.call)
     flag(clock,pos)
+    grind(clock)
     animateKongens(clock,pos)
     turnSouth(clock)
     animateBreeze(clock,dt,pos,camera,dog(clock,dt,pos))

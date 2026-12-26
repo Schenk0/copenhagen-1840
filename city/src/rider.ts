@@ -1,3 +1,5 @@
+import {guardRide} from './vestervold/site'
+import {hussarRide} from './oestervold/site'
 import {exerciseCanter,exerciseWalk} from './exercise/site'
 import {promenade,escort} from './kongens/traffic'
 import * as T from 'three'
@@ -230,7 +232,7 @@ function sand(scene:T.Scene,{root,feet}:ReturnType<typeof mount>){
 }
 
 export function riders(scene:T.Scene){
-  const school=[track(20),track(21),track(22),track(21,promenade),track(22,escort),track(20,exerciseCanter),track(22,exerciseWalk)]
+  const school=[track(20),track(21),track(22),track(21,promenade),track(22,escort),track(20,exerciseCanter),track(22,exerciseWalk),track(20,hussarRide),track(20,guardRide)]
   for(const {rider} of school)scene.add(rider.root)
   const kick=sand(scene,school[0].rider)
   return function update(time:number,dt:number,p:P,obstacles:Obstacle[],close:Obstacle[],

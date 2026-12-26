@@ -12,6 +12,10 @@ Walk through Harsdorff’s colonnade into **Amalienborg**. The four palaces have
 
 Open **M** and choose **Kanonhallen**. Cross the double row of vaulted arches, turn out through one of the side doors and look for the timber steps down to the boats. At **Nyholm**, climb the mast crane for a view over the naval yards. From **Landgangen**, cross the gangway onto **Christian VIII**.
 
+Walk **Vestervold** in the morning sun, up past Lucie Mølle and down towards the bathing huts. Across Langebro try **Nummer 42**, one of the low dwellings cut into an old ropewalk. For a view from above the shipyard, climb the stairs at **Til Ophalerbedingen**.
+
+At the other end of town, **Affutagemagasinet** takes you inside a former ropewalk used to store gun carriages. From the doors look for the open courts of the hussars.
+
 For a quieter walk choose **Dosseringen**. Step out on the timber landing, turn back through the linen fields and follow **Blegdamsvei**. On the other side of town, **Udenfor Amagerport** leads to the market gardens. At **Kalvebod Strand**, walk up to the flock and listen for the lambs.
 
 **Frihedsstøtten** stands on the road to Vesterbro. Look for the wooden doors of the summer theatre and walk down the aisle to the stage. For the other end of the city, try **Broen til Quintus** and follow the dike to the guardhouse.

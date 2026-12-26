@@ -1,3 +1,4 @@
+import {voldLevel} from './vestervold/site'
 import {countryLevel} from './glacis/site'
 import {bankLevel as southLevel} from './christiansvold/site'
 import {bankLevel} from './defence/bank'
@@ -110,7 +111,7 @@ export function createTrees(points:P[],planted:{at:P;scale:number;height:number}
     {post:trunk,crown:spray}
   ]
   function grow(at:P,avenue=false,specimen?:{scale:number;height:number}):Tree{
-    const h=rampLevel(at)??bankLevel(at)??southLevel(at)??countryLevel(at)??0
+    const h=rampLevel(at)??bankLevel(at)??voldLevel(at)??southLevel(at)??countryLevel(at)??0
     const scale=specimen?.scale??(avenue?.894+.187*rnd():1.21+.811*rnd())
     const stretch=specimen?.height??(avenue?.869+.149*rnd():scale*(.78+rnd()*.29))
     const model=new T.Matrix4().makeRotationY(rnd()*Math.PI*2)
