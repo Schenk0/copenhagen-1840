@@ -4,9 +4,11 @@ It is Wednesday morning. Walk from the bookshop and butchers’ booths on Ulfeld
 
 **[Download the latest playable build](https://github.com/Schenk0/copenhagen-1840/releases/latest)**. Save `Copenhagen-1840.html` and open it in a browser with WebGL 2 and hardware acceleration. All models, textures, sounds and field notes are included. The file works offline.
 
-Drag to look around, walk with **WASD** or press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 37 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+Drag to look around, walk with **WASD** or press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 51 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
 
 Press **Q** to cycle between Auto, Full and Performance graphics. For a trip beyond the gates, try **Enighedsværn** and follow the trees down to Kalvebod Strand. Visit **Blegdamsfælled** for the horses, **Over Blegdammen** for the kite, or **Store Mølle** on Amager.
+
+Follow **Summer by the strand** from the theatre to a picnic by the water. **The beat of the drum** leads from the palace stables through the arsenal to the parade. **On the citadel walls** takes in the old powder towers, sentries and hay harvest.
 
 From **M** try **By the swan fountain** for a walk through the gardens, or find **Langelinies Bom** in **Places** for a walk along the sea. Choose **Christiansborg Slot** to walk through the palace vestibule and the court. **Rundetaarn** takes you to the foot of the tower, where you can walk the spiral to the roof. **Holmens Kirke** opens the view of the naval church and its chapel along the canal.
 

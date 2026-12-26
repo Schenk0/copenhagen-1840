@@ -72,6 +72,6 @@ trace(towardsTown)
 trace(towardsHolmen)
 export {surface,faces}
 export function bankLevel(p:P){
-  if(p[0]<121||p[0]>2093||p[1]<-1280||p[1]>922)return
+  if(p[0]<121||p[0]>2093||p[1]<-1280||p[1]>966)return
   return surface(...local(p))
 }

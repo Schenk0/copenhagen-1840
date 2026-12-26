@@ -1,3 +1,5 @@
+import {tracks as glacisTracks} from './stadsgrav/site'
+import {udenforTracks} from './udenfor/site'
 import {walks as meadowPaths} from './enghave/site'
 import {faelledTracks} from './faelled/site'
 import {paths,drives} from './glacis/site'
@@ -22,7 +24,7 @@ function engrave(points:P[],closed=true):Shape {
 }
 
 const gardens=green.map(p=>engrave(p))
-const alleys=[...paths,...faelledTracks,...meadowPaths].map(p=>engrave(p,false))
+const alleys=[...paths,...faelledTracks,...meadowPaths,...glacisTracks,...udenforTracks].map(p=>engrave(p,false))
 const roads=drives.map(p=>engrave(p,false))
 const canals=water.map(p=>engrave(p))
 const quays=[engrave(fishOutline)]
