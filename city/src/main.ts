@@ -1,3 +1,4 @@
+import {neighboursAtWork} from './thresholds'
 import {buildAmalienborg} from './amalienborg/build'
 import {loadSaly} from './amalienborg/bronze'
 import {buildNyboder} from './nyboder/build'
@@ -50,7 +51,7 @@ import {daylight} from './sun'
 import { morningSky, sky, streetView } from './light'
 import { streetWork } from './yard'
 import { square } from './square'
-import { fittings } from './designs'
+import { designs, fittings } from './designs'
 import { updateHouses } from './buildings'
 import { createLandmarks } from './landmarks'
 import { buildBoats,harbour,harbourView } from './harbour'
@@ -159,6 +160,7 @@ function start(texture:T.Texture) {
   buildLatin(areas)
   scene.add(areas)
   fittings()
+  neighboursAtWork(designs)
   const updateStock = arrangeStock(scene)
   const player = createPerson(10, 0)
   const shadowMat = new T.MeshBasicMaterial({

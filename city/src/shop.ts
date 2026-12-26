@@ -67,7 +67,7 @@ function strip(b:Batch,c:number,corners:V[],x:number,y:number,w:number,h:number)
   b.tri(c,a,f,g,[l,base],[r,top],[r,base])
 }
 
-export function paintFront(front:Front,letters:Batch){
+export function paintFront(front:Front,letters:Batch,wood:Batch){
   const {face,key,y,base,door,w,bw,trade,fitting,entry}=front
   if(!entry)return
   const {pos}=face
@@ -79,6 +79,25 @@ export function paintFront(front:Front,letters:Batch){
       strip(letters,0xf5d39a,[edge(-.383,-.085),edge(-.383,.085),edge(.383,.085),edge(.383,-.085)],
         trade%2*512,256+Math.floor(trade/2)*96,512,96)
     }
+  }
+  // The trade reads from the opposite pavement as well as end-on
+  // from a hanging board. The gilding follows each painted fascia.
+  if(trade>=0&&front.counter){
+    const finish=[0x30443d,0x542a22,0x253339,0x514031,0x363824][front.seed%5]
+    const gilt=[0xe9c87d,0xf5dfaa,0xecc481][front.seed%3]
+    const u=bw*(front.counter.bay+.5)
+    const span=Math.min(3.43,2*Math.min(u,w-u)-.348)
+    const lift=h+.137
+    const frontY=.255
+    wood.box(finish,face,u,lift,.124,span,.526,.206)
+    for(const side of [-1,1]){
+      wood.box(finish,face,u,lift+side*.258,.161,span+.08,.047,.18)
+      wood.box(gilt,face,u,lift+side*.216,.231,span-.065,.019,.016)
+      wood.box(gilt,face,u+side*(span*.5-.062),lift,.231,.019,.439,.016)
+    }
+    const l=u+span*.43,r=u-span*.43
+    strip(letters,gilt,[pos(l,lift-.192,frontY),pos(l,lift+.192,frontY),pos(r,lift+.192,frontY),pos(r,lift-.192,frontY)],
+      trade%2*512,256+Math.floor(trade/2)*96,512,96)
   }
   const old=key.split(':')[1]?.toLowerCase()
   if(!old||!/^\d{1,3}[a-d]?$/.test(old))return

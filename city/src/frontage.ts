@@ -38,7 +38,7 @@ function build(fronts:Front[]){
     const {face,w,door,seed}=front
     finishFront(wood,ashlar,iron,glazed,front)
     if(door>=0){
-      paintFront(front,letters)
+      paintFront(front,letters,wood)
       notice(group,front,wood,iron)
       shade(front,cloth,iron)
     }

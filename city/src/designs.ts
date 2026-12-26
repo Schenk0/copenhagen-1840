@@ -1,3 +1,4 @@
+import {threshold} from './thresholds'
 import {laneHouse} from './loevstraede'
 import { entrance } from './entrances'
 import { ulfeldtHouse } from './ulfeldt'
@@ -93,17 +94,19 @@ export const designs=houses.map(([key,p,seed])=>{
     const entry=entrance(bw,bays,bayDoor,seed,base+y,base,address?.lot,lane?.gate)
     const door=entry?.x??-1
     const narrow = key==='Nyboder'||key==='Kastellet'||key==='Holmen'
+    const display=threshold(seed)
+    const counter=display&&display.trade>=0?display:undefined
     const hasSign=!lane&&key!=='Frimands:118'&&w>4.5&&!narrow && ((commerce && seed%4===0) || seed%14===3 || key==='Frimands:109'||key==='Frimands:124')
-    const trade=hasSign?(key==='Frimands:109'?2:(Math.imul(seed,25513)>>>3)%trades.length):-1
-    const awning=lane?!!lane.canopy:survey?['Strand:2','Strand:6','Strand:8','Strand:11'].includes(key):(commerce||face.x>566&&face.x<827&&face.z<-306&&face.z>-429)&&w>6&&seed%5<2
+    const trade=counter?.trade??(hasSign?(key==='Frimands:109'?2:(Math.imul(seed,25513)>>>3)%trades.length):-1)
+    const awning=counter?counter.canvas:lane?!!lane.canopy:survey?['Strand:2','Strand:6','Strand:8','Strand:11'].includes(key):(commerce||face.x>566&&face.x<827&&face.z<-306&&face.z>-429)&&w>6&&seed%5<2
     const fitting: 'keySign'|'baker'|'oil'|'boardSign'|null =key==='Frimands:124'?'baker':lane?(lane.lamp?'oil':null):key==='Frimands:101'?'keySign':key==='Frimands:108'||seed%131===21?'baker':
       key==='Frimands:123'?'oil':trade>=0?'boardSign':seed%9<3&&w>4?'oil':null
-    const room=lane?.sign?(lane.lot===53?6:lane.lot===126?7:4):key==='Frimands:123'?8:key==='Frimands:118'?7:key==='Strand:16'?6:commerce&&seed%5===1?4:seed%7===2?5:-1
+    const room=counter?(counter.trade===3?6:seed%2?4:5):lane?.sign?(lane.lot===53?6:lane.lot===126?7:4):key==='Frimands:123'?8:key==='Frimands:118'?7:key==='Strand:16'?6:commerce&&seed%5===1?4:seed%7===2?5:-1
     const portico=lane?false:survey?key==='Strand:4':classical&&bays>=4&&seed%5<2
     const gable = address?address.roof==='gable':survey?false:
       w < 10 && w > 5 && r() < 0.28
     const ends=cornerStreets.get(p)??[]
-    return {key,seed,ends,address,lane,kind,madeByHand,survey,trade,awning,fitting,portico,shutter,commerce,entry,hasBay,room,w,face,floors,color,tile,y,base,h,edge,sash,join,high,rise,bays,bw,door,gable}
+    return {key,seed,ends,address,lane,kind,madeByHand,survey,counter,trade,awning,fitting,portico,shutter,commerce,entry,hasBay,room,w,face,floors,color,tile,y,base,h,edge,sash,join,high,rise,bays,bw,door,gable}
 })
 
 export function fittings(){
@@ -150,7 +153,7 @@ export function streetSide(front: Front, p: P[], i: number): Front {
     lot === 99 && i === 2 ? 3 : Math.max(1,Math.round(w/(lot ? 1.94 : 2.19))))
   return {
     ...front, w, face:along(a,b), bays, bw:w/bays, seed:front.seed+i*31, door:-1,
-    entry:undefined, shutter:false, portico:false, hasBay:false, room:-1, fitting:null, awning:false, trade:-1, gable:false,
+    entry:undefined, counter:undefined, shutter:false, portico:false, hasBay:false, room:-1, fitting:null, awning:false, trade:-1, gable:false,
   }
 }
 
