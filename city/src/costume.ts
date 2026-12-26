@@ -297,6 +297,10 @@ export function dressed(id:number,variant=0){
   face.bind(actor.skeleton,actor.bindMatrix)
   face.boundingSphere=actor.boundingSphere
   actor.add(face)
+  // Group bounds include invisible children. The face is only rigged
+  // on approach, so use the extent of the whole moving figure here.
+  const extent=actor.boundingSphere.getBoundingBox(new T.Box3())
+  actor.boundingBox=shade.boundingBox=face.boundingBox=extent
   let current='_far'
   function detail(distance:number){
     shade.visible=distance<37

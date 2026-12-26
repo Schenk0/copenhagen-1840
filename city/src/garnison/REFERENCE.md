@@ -1,0 +1,20 @@
+# Behind Bredgade, 10 June 1840
+
+[Sterm’s survey of St. Annæ Øster](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70695/da/) puts the church on 108, the garrison’s reading and work school on 110, Stadt Hamborg on 188 and the royal museum on 274. The street lines, house widths and diagonal garden follow the [1806 parcels](../../../research/1806.geojson) from [Copenhagen City Archives](https://static.kbharkiv.dk/matrikelkort/). Sterm leaves the insides of most blocks blank. The back wings, gates between separate properties and daily work in the yards are interpretations. The walk opens several private entrances for exploration.
+
+## Garnisons Kirke
+
+The [National Museum survey](https://nmdanmarkskirkerprod.blob.core.windows.net/files/KobenhavnBy3_153-338.pdf#page=34) gives the cross plan and elevations. The long arm measures 41.2 m and the cross arm 29.5 m. [H. G. F. Holm’s watercolours around 1840](https://nmdanmarkskirkerprod.blob.core.windows.net/files/KobenhavnBy3_153-338.pdf#page=47) informed the grey masonry, dark glazed tiles and low clock lantern before the rebuilding of 1885. The [old wall facing the square](https://cld.bz/2jbFx1p/95/) survived until 1853. Its gates and the few slabs behind it are estimates.
+
+The nave follows the 1835 change to a central aisle. The paired galleries, barrel vault, organ, black marble altar, brass lighting and pulpit draw on [the museum’s sections and inventory](https://nmdanmarkskirkerprod.blob.core.windows.net/files/KobenhavnBy3_153-338.pdf#page=52). The painted woodwork and fittings simplify several phases of rebuilding. The door clearances and staircase are adapted for the walker. Use the stairs near the west entrance to reach the first gallery. The second tier and organ loft remain closed.
+
+## Det Kongelige Konstmuseum
+
+[An 1832 visitor guide quoted in Historiske Meddelelser om København](https://user-9y8ca5x.cld.bz/HistoriskeMeddelelserOmKobenhavn-1984-h5/172/) describes arranging a showing at Dronningens Tværgade 274. The [town house and middle wing](https://www.indenforvoldene.dk/dronningens-tvaergade-7-7a-b) predate the museum. Its inspector C. J. Thomsen lived there in 1840. The [Royal Library history](https://www.kb.dk/e-mat/dod/130019428045.pdf#page=47) distinguishes this collection from the royal pictures at Christiansborg. The through gallery, disposition of cases, representative objects, plaster casts and artists at work are imagined.
+
+## Town houses, gardens and the inn
+
+- The long plot behind [Thott’s three-wing house](https://lex.dk/Thotts_Pal%C3%A6) became [Palægade](https://www.hovedstadshistorie.dk/frederiksstaden-2/palaegade/) much later. The façade follows [Trap’s description of Jardin’s remodelling](https://trap5.lex.dk/kapitel/slotte-og-palaeer-iii-statsforvaltning-arkitektur-og-historie/), including the Corinthian capitals, garlands, relief and roof balustrade. The figures, fountain and trellises are interpretations.
+- The [Brun residence](https://www.indenforvoldene.dk/dronningens-tvaergade-2-2a-bredgade-41b) has nine principal bays, elephant heads and garlands. The later gallery extension is omitted. The name recalls the family before the [Moltke period](https://lex.dk/Moltkes_Pal%C3%A6). Friederike Brun died in 1835. The summer room, piano and reading table evoke her literary circle without placing her in the scene.
+- The recessed forecourt of [Schimmelmann’s mansion](https://www.hovedstadshistorie.dk/frederiksstaden-2/bredgade/odd-fellow-palaeet/) closes the view down Dronningens Tværgade. The visit acknowledges [the family’s role in the transatlantic slave trade](https://blvicini.dk/resources/byfrederiksstaden.pdf#page=4). The court gates, side wings and waiting carriage are approximate.
+- [Bredgade 37](https://www.indenforvoldene.dk/bredgade-37-dronningens-tvaergade-1-3) combines earlier houses in a later rebuilding. Here Sterm’s inn occupies the older corner, with a staged coffee yard and a rail for changing horses. The schoolroom activities, workshops and planting schemes elsewhere in the block are plausible scenes of a summer morning.

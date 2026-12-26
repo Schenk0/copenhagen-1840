@@ -8,6 +8,8 @@ Drag to look around, walk with **WASD** or press **G** to follow the route. Try 
 
 From **M** try **By the swan fountain** for a walk through the gardens, or find **Langelinies Bom** in **Places** for a walk along the sea. Choose **Christiansborg Slot** to walk through the palace vestibule and the court. **Rundetaarn** takes you to the foot of the tower, where you can walk the spiral to the roof. **Holmens Kirke** opens the view of the naval church and its chapel along the canal.
 
+In **Places**, try **Garnisons Kirke**. Take the stairs inside to stand above the pews. Visit **Det Kongelige Konstmuseum** for the royal collection, or **Jernstøberiet** for the fires of an iron foundry across the harbour.
+
 Walk through Harsdorff’s colonnade into **Amalienborg**. The four palaces have open carriage gates leading to the gardens and stables. For a different household, choose **Enhjørninggade** and step through two low naval cottages and the shared yard between them. Press **F** and listen as you cross the threshold.
 
 Open **M** and choose **Kanonhallen**. Cross the double row of vaulted arches, turn out through one of the side doors and look for the timber steps down to the boats. At **Nyholm**, climb the mast crane for a view over the naval yards. From **Landgangen**, cross the gangway onto **Christian VIII**.

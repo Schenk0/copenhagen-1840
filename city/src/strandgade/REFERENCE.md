@@ -1,0 +1,16 @@
+# Strandgade to the mill, 10 June 1840
+
+The route follows [S. Sterm’s 1841 plate of Christianshavns Qvarteer](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object88624/da/) ([local scan](../../../research/sterm/1841-Christianshavns.jpg)). The built edges fit the surviving street grid and the [1806](../../../research/1806.geojson) and [1860](../../../research/1860.geojson) parcel outlines. The street now called Wildersgade was Store Kongensgade. The game retains the existing simplified shoreline and bridge positions. Gate positions, interior courts, minor wings, finishes, signs, equipment and permission to pass through military and industrial property are interpretive.
+
+## Two barracks and a merchant’s house
+
+- [Christianshavn’s archive on Irgens Gaard](https://www.chrarkiv.dk/wp-content/uploads/2014/06/strandgade_44.pdf) dates the military purchase to 1790. [Vilh. Lorenzen’s inventory, p. 83](https://slaegtsbibliotek.dk/2023/935479.pdf#page=89) gives the six bays on either face of the corner, nine in the adjoining range and the mansards. [The archive’s photographs of Bjørn’s house](https://www.chrarkiv.dk/wp-content/uploads/2014/06/strandgade_46.pdf) guide the red brick, street gable and stone shell over the gate. There have been later repairs.
+- [The conservation assessment](https://www.kulturarv.dk/fbb/downloaddokument.htm?dokument=124482378#page=2) describes Rawert’s twenty-bay infantry barracks of 1802. [The regimental account](https://krigsvidenskab.dk/emne/wildersgadens-kaserne-1802-1924) places the 2nd Jutland Infantry Regiment there in 1840 and records the washhouse. The private Borre and Fenger warehouses passed to the military only in 1847. The yard scenes imagine the contrasting routines of soldiers and merchants.
+
+## From anchors to steam
+
+[Dansk Biografisk Leksikon](https://biografiskleksikon.lex.dk/Hans_Caspersen) records Hans Caspersen’s iron foundry at the corner of Bådsmandsstræde and Overgaden neden Vandet from 1834, his construction of steam engines and his sons’ involvement from 1839. The [local history archive](https://www.chrarkiv.dk/christianshavns-sorte-fortid/haandvaerkere/ankersmede/) places the earlier smithy at Strandgade 46. The [Museum of Copenhagen report, pp. 14–15](https://cphmuseum.kk.dk/sites/default/files/2021-10/KBM4062%20Wildersbro-Strandgade.pdf#page=14) discusses an iron-stock anchor recovered by Wilders Bro. Its maker is unknown. The open forge, moving engine, flues and anchor stands illustrate the trades. The engine is an original working model without a surviving shop drawing.
+
+## Along both banks
+
+[The 1840 view of Hambro’s rice mill and the account of the business](https://www.hovedstadshistorie.dk/christianshavn/bodenhoffs-plads/) suggest low tile roofs, smoke above paired chimneys, stacks of boards and casks on their sides. The bakery supplied ships. Its precise location, operating dates and the preparation of biscuits on this particular morning are uncertain. The quay scenes continue [the timber yards](../wilders/REFERENCE.md), [Søkvæsthuset and the mill](../christianshavn/REFERENCE.md) and [the eastern workplaces](../exercise/REFERENCE.md). Low craft respect the restricted canal. Moorings, boat crews, awnings, lifting gear, cargo and walkers are reconstructions.

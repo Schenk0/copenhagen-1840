@@ -1,6 +1,8 @@
 import {buildBroend} from './broend/build'
 import {buildNordervold} from './nordervold/build'
 import {buildLangelinie} from './langelinie/build'
+import {buildStrandgade,updateStrandgade} from './strandgade/build'
+import {buildGarnison} from './garnison/build'
 import {buildBatteri,updateBatteri} from './batteri/build'
 import {buildKingsGarden} from './garden/build'
 import {buildKalvebod} from './kalvebod/build'
@@ -168,6 +170,8 @@ async function start(texture:T.Texture) {
   const gardenGame=buildKingsGarden(areas)
   const northBank=buildNordervold(areas)
   buildLangelinie(areas)
+  buildStrandgade(areas)
+  buildGarnison(areas)
   buildBatteri(areas)
   const turnMills=buildDefence(areas)
   const turnCitadel=buildKastellet(areas)
@@ -658,6 +662,7 @@ async function start(texture:T.Texture) {
     turnCitadel(clock)
     updateGammelholm(clock)
     updateBatteri(clock)
+    updateStrandgade(clock)
     gardenGame(clock,pos)
     graze(clock,dt,pos,audio.call)
     flag(clock,pos)

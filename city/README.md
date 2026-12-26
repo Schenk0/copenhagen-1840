@@ -30,12 +30,14 @@ On a touchscreen, use the lower left stick and drag the scene with another finge
 
 The original walk is a proposed route, including a 16 m approach to the first viewing point. The newspaper advertised the sale for this morning. It does not establish that the sale took place. The hour, weather, crowd, clothing, goods, shop signs and mooring positions are staged. The lighting stays fixed.
 
-The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,375 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 30 bridge crossings. The 328 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
+The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,340 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 30 bridge crossings. The 356 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
 
 The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand and Børsen. Use **M** to visit the flower sellers, the pump, the live fish tubs or the landing steps. Many rear wings and smaller structures are absent. Roofs, facade colours, quay heights, outer earthworks and the edges of the city are approximate. You can explore the interior of Børsen, including the bookshop and auction hall. Most other doors are closed. Christian VIII has a walkable gangway and deck. The other ships remain scenery. Small props and passers-by may overlap you. The simplified camera may move very close to the character on narrow streets.
 
 Take one of these detours using **M**.
 
+- Go up to the gallery at [Garnisons Kirke](src/garnison/REFERENCE.md). Cross the square and search for **Kunstkammeret** to see the cases of the royal museum on Dronningens Tværgade.
+- Start at [Andreas Bjørns Gaard](src/strandgade/REFERENCE.md) on the other side of the water. Explore the soldiers’ yards and watch the forge at **Jernstøberiet**. Follow the canal down to **I Møllens Gaard**.
 - In [Frederiksstaden](src/frederiksstad/REFERENCE.md), walk through the unfinished stonework of **Marmorkirkens Ruin**, then north to the courtyards of **Frederiks Hospital**. Look for carts and quarry debris at the foot of the walls.
 - Follow [Langelinie](src/langelinie/REFERENCE.md) from the painter beside the moat to the precinct of the quarantine station. Look along the wooden landing towards the ships offshore.
 - Enter [Kastellet](src/kastellet/REFERENCE.md) at **Kongeporten**. Climb the grassy ramparts or walk across the parade ground into the church. For longer walks atop the walls, try the [city gates](src/porte/REFERENCE.md) and their carriage passages.

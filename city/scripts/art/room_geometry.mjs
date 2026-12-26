@@ -9,6 +9,8 @@ import {Group} from 'three'
 import {terrace as holms,rooms} from './src/kalvebod/terrace'
 import {buildSalon} from './src/broend/salon'
 import {buildDrill} from './src/broend/drill'
+import {buildChurch} from './src/garnison/church'
+import {buildMuseum} from './src/garnison/museum'
 import {buildTheatre} from './src/vestre/theatre'
 import {buildMagasin} from './src/oestervold/magasin'
 import {buildArsenal} from './src/toejhus/hall'
@@ -70,7 +72,11 @@ function paving(left,right,back,front){
   triangles.push(left,back,-.016,right,back,-.016,left,front,-.016,...c,
     left,front,-.016,right,back,-.016,right,front,-.016,...c)
 }
-if(name==='drill'){
+if(name==='garnison'||name==='kunst'){
+  if(name==='garnison')buildChurch(elements)
+  else buildMuseum(elements)
+  paving(u0-10,u0+nx*.5+10,n0-10,n0+nn*.5+10)
+}else if(name==='drill'){
   buildDrill(elements)
   paving(26,202,-14,34)
 }else if(name==='spring'){
@@ -227,7 +233,7 @@ if(name==='drill'){
 }else throw new Error('Unknown interior '+name)
 
 elements.traverse(obj=>{
-  if(!obj.isMesh||(obj.material===crownGlass||obj.material===glazing)&&obj.name!=='Study window'&&obj.name!=='Holm window')return
+  if(!obj.isMesh||(obj.material===crownGlass||obj.material===glazing)&&obj.name!=='Study window'&&obj.name!=='Holm window'&&obj.name!=='Kunst window'&&obj.name!=='Garnisons window')return
   const light=obj.name==='Vor Frue skylight'?1.42:obj.name==='Vor Frue window'?.78:
     (obj.name==='Sankt Petri window'||obj.name==='Sankt Petri kapel window')?.85:
     (obj.name==='Helliggeistes window'||obj.name==='Helliggeistes hospital window')?.82:
@@ -235,6 +241,7 @@ elements.traverse(obj=>{
     obj.name==='Christians window'?.825:obj.name==='Christians door'?.47:
     obj.name==='Holm window'?.78:obj.name==='Holm door'?.47:
     obj.name==='Study window'?.76:
+    obj.name==='Garnisons window'?.84:obj.name==='Kunst window'?.79:
     obj.name==='Vor Frelsers window'?.873:obj.name==='St. Nicolai window'?.79:
     obj.name==='Auktionssalen skylight'||obj.name==='Vestibule transoms'?1:0
   if(!obj.castShadow&&!light)return

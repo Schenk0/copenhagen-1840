@@ -1,3 +1,4 @@
+import {strandgadeTracks} from './strandgade/site'
 import {batteriTracks} from './batteri/site'
 import {kalvebodTracks} from './kalvebod/site'
 import {quintusTracks} from './quintus/site'
@@ -29,7 +30,7 @@ const tracks:P[][]=[
   dockPath([22.334,-68.912],[23.41,-52],[21.553,-34.844],[23.053,-5.631],[21.472,12.201],[24.511,23.467],[33.243,24.361],[49.162,18.483]),
   dockPath([46.095,-27.86],[33.64,-36.531],[24.56,-46.11],[20.676,-46.512],[5.015,-41.412],[-13.441,-42.01],[-19.804,-32.432],[-17.42,-20.713],[-18.243,-10.65]),
   dockPath([21.078,-32.26],[33.359,-18.462],[42.05,-6.041],[44.462,3.519],[43.643,21.379]),
-  ...wildersTracks,...orlogTracks,...quintusTracks,...kalvebodTracks,...batteriTracks
+  ...wildersTracks,...orlogTracks,...quintusTracks,...kalvebodTracks,...batteriTracks,...strandgadeTracks
 ]
 const span=96
 const groundContacts:{x:number,z:number,angle:number,a:number,b:number,strength:number}[]=[]
