@@ -1,4 +1,5 @@
 import {pond,plankSpans} from './garden/site'
+import {outerSpans} from './langelinie/site'
 import {greenSpan,moat} from './rosenborg/water'
 import {sites as districtSites, replaced, levels, limits, ceilings, visits} from './survey'
 import type {Site, Visit} from './district'
@@ -34,7 +35,7 @@ const {water:canals,bridges:crossings,green,ridges}=land as {
 
 export {green,ridges}
 export const water=[...canals,moat,pond]
-export const bridges=[...crossings,greenSpan,...plankSpans]
+export const bridges=[...crossings,greenSpan,...plankSpans,...outerSpans]
 
 // Approximate centre line of the walk.geojson sketch in metres, with a
 // short approach from the south end of the square to the first stop.
@@ -105,21 +106,20 @@ export const stops: Visit[] = [
   },
 ]
 export const viewpoints = [...stops,...visits]
-export const distances = [0]
-for (let i = 1; i < route.length; i++) distances.push(distances[i - 1] + dist(route[i - 1], route[i]))
-export const length = distances.at(-1)!
-export function onWalk(d: number): P {
-  d = clamp(d, 0, length)
-  const i = Math.max(
-    1,
-    distances.findIndex((x) => x >= d)
-  )
-  const a = route[i - 1],
-    b = route[i],
-    l = distances[i] - distances[i - 1]
-  const u = (d - distances[i - 1]) / l
-  return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]
+export function measure(path:P[]) {
+  const distances=[0]
+  for(let i=1;i<path.length;i++) distances.push(distances[i-1]+dist(path[i-1],path[i]))
+  const length=distances.at(-1)!
+  function at(metres:number):P {
+    const d=clamp(metres,0,length)
+    const i=Math.max(1,distances.findIndex(x=>x>=d))
+    const [x,z]=path[i-1], [u,v]=path[i]
+    const t=(d-distances[i-1])/(distances[i]-distances[i-1])
+    return [x+(u-x)*t,z+(v-z)*t]
+  }
+  return {path,distances,length,at}
 }
+export const {distances,length,at:onWalk}=measure(route)
 
 // Sample a short tangent across each bend so the lateral offset turns gradually.
 // Use the same collision sweep as the player to steer round stoops and stalls.

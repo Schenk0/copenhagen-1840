@@ -1,3 +1,4 @@
+import {walks, morning} from '../src/walks'
 import {traverse as aboveAmagerport} from '../src/christiansvold/plan'
 import {amager,cross as atAmager,crown as aboveAmager} from '../src/christiansvold/site'
 import {ascent} from '../src/frelsers/climb'
@@ -34,6 +35,15 @@ for (const { name, pos, height } of [...stops, ...visits]) {
   if (!height && !open(pos)) throw new Error('Inaccessible stop at ' + name)
 }
 for (let d = 0; d < length; d += 0.25) traverse(onWalk(d), onWalk(d + 0.25))
+for (const walk of walks) {
+  if (walk === morning) continue
+  let previous = -1
+  for (const stop of walk.stops) {
+    if (!(stop.at > previous) || dist(stop.pos, walk.at(stop.at)) > .01) throw new Error('Misplaced stop at ' + stop.name)
+    previous = stop.at
+  }
+  for (let i=1; i<walk.path.length; i++) traverse(walk.path[i-1], walk.path[i])
+}
 for (const [x, z, u, v] of bridges) traverse([x, z], [u, v])
 if(footing(fishPath[1])!==fishWalk.deck)throw new Error('The fish landing is above its steps')
 if (Math.abs(footing(rampPath[3])-porticoHeight)>.001) throw new Error('Børsen ramp misses portico')
@@ -144,8 +154,9 @@ console.log(
   'stops,',
   visits.length,
   'district views,',
-  Math.round(length),
-  'metres of walking and',
+  walks.length, 'walks covering',
+  Math.round(walks.reduce((sum,w)=>sum+w.length,0)),
+  'metres and',
   bridges.length,
   'bridge crossings.'
 )

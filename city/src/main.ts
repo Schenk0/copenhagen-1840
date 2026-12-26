@@ -1,5 +1,6 @@
 import {buildBroend} from './broend/build'
 import {buildNordervold} from './nordervold/build'
+import {buildLangelinie} from './langelinie/build'
 import {buildBatteri,updateBatteri} from './batteri/build'
 import {buildKingsGarden} from './garden/build'
 import {buildKalvebod} from './kalvebod/build'
@@ -98,18 +99,15 @@ import {buildHolmen} from './holmen/build'
 import {makeHorses} from './draught'
 import {neighbours} from './crowd'
 import {makeCostumes} from './costume'
+import {directions, join, morning, walks, type Walk} from './walks'
+import {printPlan} from './cartography'
 import { bindMap, el, updateMini } from './map'
 import {
   boom,
   footing,
   bridge,
-  distances,
   namedSites,
-  length,
   move,
-  nearest,
-  onWalk,
-  projection,
   route,
   stops,
   viewpoints,
@@ -151,6 +149,7 @@ async function start(texture:T.Texture) {
   sun.shadow.radius = .873
   scene.add(sun, sun.target, new T.HemisphereLight(0xb6d5ff, 0xffe6c6, 1.42))
   const land=terrain()
+  printPlan(land.avenues)
   const bors=exchange()
   scene.add(land.group, square(), quayside(), fishmarket(), streetWork(), backGates(),postOffice(),breweryYard(),weighYard(),canalHouses(),bors.group,nationalBank(),watchhouse(),portTrade(),createLandmarks())
   const ships=harbour(scene)
@@ -168,6 +167,7 @@ async function start(texture:T.Texture) {
   buildBroend(areas)
   const gardenGame=buildKingsGarden(areas)
   const northBank=buildNordervold(areas)
+  buildLangelinie(areas)
   buildBatteri(areas)
   const turnMills=buildDefence(areas)
   const turnCitadel=buildKastellet(areas)
@@ -243,6 +243,7 @@ async function start(texture:T.Texture) {
   let firstPerson = false
   let focus = 1
   let onSteps = 0, downhill = 0
+  let trail = morning, nextMark = 1, looking = 0
   let pos: P = route[0],
     yaw = stops[0].angle,
     pitch = defaultPitch,
@@ -362,22 +363,8 @@ async function start(texture:T.Texture) {
       el('note').scrollTop = 0
     }
   }
-  function joinPoint() {
-    let best = Infinity,
-      at = 0
-    for (let i = 1; i < route.length; i++) {
-      const a = route[i - 1],
-        b = route[i],
-        d = dist(pos, nearest(pos, a, b))
-      if (d < best) {
-        best = d
-        at = distances[i - 1] + projection(pos, a, b) * (distances[i] - distances[i - 1])
-      }
-    }
-    return best > 3 || at > length - 1 ? null : at
-  }
   function guideLabel() {
-    const text = guide ? 'Leave walk' : joinPoint() === null ? 'Restart walk' : 'Follow walk'
+    const text = guide ? 'Leave walk' : join(trail,pos,progress) === null ? 'Restart walk' : 'Follow walk'
     if (el('walk').dataset.label !== text) {
       el('walk').innerHTML = '<b>G</b> ' + text
       el('walk').dataset.label = text
@@ -387,6 +374,7 @@ async function start(texture:T.Texture) {
     guide = state
     guideLabel()
     el('walk').classList.toggle('accent', state)
+    el('walk').title=trail.name
   }
   function bird(active: boolean) {
     focus = 1
@@ -418,16 +406,35 @@ async function start(texture:T.Texture) {
     label()
   }
   go(pos, yaw)
-  const toggleMap = bindMap(go)
+  function selectWalk(w:Walk, index?:number) {
+    trail=w
+    const selected=index===undefined ? undefined : w.stops[index]
+    progress=selected?.at ?? 0
+    if(selected){
+      go(selected.pos,selected.angle,selected.pitch,selected.height)
+    }else{
+      const start=w.stops[0]
+      go(w.path[0],directions(w,0),undefined,start.height)
+      el('note').hidden=true
+      walk()
+    }
+  }
+  const toggleMap = bindMap((p,a,t,h)=>{
+    trail=walks.find(w=>w.stops.some(s=>dist(s.pos,p)<.15)) ?? trail
+    progress=0
+    go(p,a,t,h)
+  },()=>trail,selectWalk)
   function walk() {
     if (guide) {
       guiding(false)
       return
     }
-    const join = joinPoint()
-    if (join === null) go(route[0], stops[0].angle)
-    progress = join ?? 0
-    pos = onWalk(progress)
+    const from = join(trail,pos,progress)
+    if (from === null) go(trail.path[0], directions(trail,0))
+    progress = from ?? 0
+    pos = trail.at(progress)
+    nextMark=trail.stops.findIndex(s=>s.at>progress+.5)
+    looking=0
     guiding(true)
     vx = vz = 0
     pan = 0
@@ -445,6 +452,7 @@ async function start(texture:T.Texture) {
   el('hide').onclick = hide
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+    if (e.target instanceof HTMLInputElement && e.code !== 'Escape') return
     if (e.code === 'KeyM' || (e.code === 'Escape' && !el('atlas').hidden)) {
       toggleMap()
       keys.clear()
@@ -456,7 +464,7 @@ async function start(texture:T.Texture) {
     if (e.code === 'KeyV') toggleView()
     if (e.code === 'KeyB') bird(!overhead)
     if (e.code === 'KeyG') walk()
-    if (e.code === 'KeyR') go(route[0], stops[0].angle)
+    if (e.code === 'KeyR') selectWalk(morning,0)
     if (e.code === 'KeyI') note()
     if (e.code === 'KeyH') hide()
     if (e.code === 'Escape') {
@@ -466,7 +474,11 @@ async function start(texture:T.Texture) {
     }
     if (e.code.startsWith('Digit')) {
       const s = stops[Number(e.key) - 1]
-      if (s) go(s.pos, s.angle)
+      if (s) {
+        trail=morning
+        progress=0
+        go(s.pos,s.angle)
+      }
     }
   })
   addEventListener('keyup', (e) => keys.delete(e.code))
@@ -538,19 +550,40 @@ async function start(texture:T.Texture) {
     if (guide && (x || z)) guiding(false)
     const sprint = key('ShiftLeft') || key('ShiftRight')
     if (guide) {
-      progress = Math.min(length, progress + dt * (sprint ? 4.4 : 1.4))
-      const centre=onWalk(progress)
+      const mark=trail.stops[nextMark]
+      const end=trail.stops[trail.stops.length-1]
+      const speed=sprint ? 4.4 : 1.4
+      // Wait for a cart or a tight doorway rather than cutting across the
+      // next corner while the walker is still behind it.
+      const close=dist(before,horses.pass(trail.at(progress),before))<1.46
+      if(looking>0)looking=sprint ? 0 : Math.max(0,looking-dt)
+      else if(close){
+        progress=Math.min(trail.length,progress+dt*speed)
+        if(mark && progress>=mark.at){
+          nextMark++
+          if(!sprint && mark!==end && trail!==morning){
+            progress=mark.at
+            looking=3.25
+          }
+        }
+      }
+      const centre=trail.at(progress)
       const desired=horses.pass(centre,before)
       const ratio=Math.min(1,dt*(sprint?5.86:2.06)/Math.max(.0001,dist(before,desired)))
-      pos=move(before,(desired[0]-before[0])*ratio,(desired[1]-before[1])*ratio)
-      const next = onWalk(progress + 3.1)
-      if (pan < 0 && progress < length - 0.5)
-        yaw += turn(yaw, Math.atan2(next[0] - centre[0], centre[1] - next[1])) * (1 - Math.exp(-dt * 5))
-      if (progress >= length) {
+      pos=move(before,(desired[0]-before[0])*ratio,(desired[1]-before[1])*ratio,previousHeight)
+      if (pan < 0 && progress < trail.length - .5) {
+        const view=looking>0 ? trail.stops[nextMark-1] : undefined
+        const heading=view?.angle ?? directions(trail,progress)
+        yaw+=turn(yaw,heading)*(1-Math.exp(-dt*(view?2.36:4.7)))
+        if(trail!==morning) pitch+=((view?.pitch ?? levelPitch())-pitch)*(1-Math.exp(-dt*2.35))
+      }
+      if (progress >= trail.length && dist(pos,centre)<.68) {
         guiding(false)
         el('note').hidden = false
-        yaw = stops[4].angle
+        yaw = end.angle
+        pitch = end.pitch ?? levelPitch()
         player.root.rotation.y = Math.PI - yaw
+        label()
       }
     } else {
       const k = paceLimit(pos,sprint ? 4.4 : stick[0] || stick[1] ? 2.8 : 1.4, previousHeight) / Math.max(1, Math.hypot(x, z))
@@ -662,7 +695,7 @@ async function start(texture:T.Texture) {
     if (clock - miniAt > 0.1) {
       label()
       guideLabel()
-      updateMini(pos, yaw)
+      updateMini(pos, yaw, trail)
       miniAt = clock
     }
   }

@@ -1,4 +1,5 @@
 import {batteriBerths} from './batteri/berths'
+import {langelinieBerths} from './langelinie/berths'
 import {kalvebodBerths} from './kalvebod/berths'
 import {quintusBerths} from './quintus/berths'
 import {toldbodBerths} from './toldbod/berths'
@@ -193,6 +194,7 @@ function berths(scene:T.Scene){
   quintusBerths(tie)
   kalvebodBerths(tie)
   batteriBerths(tie)
+  langelinieBerths(tie)
   for(const [id,wharf] of posts){
     const group=new T.Group()
     group.name='Fortøjningspæle '+id

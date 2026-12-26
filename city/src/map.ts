@@ -1,86 +1,48 @@
-import {paths,drives} from './glacis/site'
-import {visits} from './survey'
-import {exchangeAxis,stage} from './boursePlan'
-import {fishOutline} from './landing'
+import {drawPlan,paper} from './cartography'
+import {indexOfCity, type Go, type Pin, type SelectWalk} from './atlas'
+import {morning, type Walk} from './walks'
 import { type P, clamp, dist } from './geometry'
-import { houses, bridges, green, landmarks, namedSites, open, route, stops, water } from './world'
+import { namedSites, open, route } from './world'
 
 export const el = (id: string) => document.getElementById(id)!
 const plan = el('plan') as HTMLCanvasElement
 const mini = el('mini') as HTMLCanvasElement
 const atlas = el('atlas')
 const walkInk = '#ac4726',
-  blue = '#163e54',
-  paper = '#f2e6c6'
-const base = document.createElement('canvas')
-base.width = 4000
-base.height = 3448
-const bg = base.getContext('2d')!
+  blue = '#163e54'
 function line(g: CanvasRenderingContext2D, p: P[]) {
   g.beginPath()
   for (const [x, z] of p) g.lineTo(x, z)
 }
-function paintMap() {
-  bg.fillStyle = paper
-  bg.fillRect(0, 0, base.width, base.height)
-  bg.scale(0.8, 0.8)
-  bg.translate(2500, 2500)
-  function poly(p: P[], fill: string, ink?: string) {
-    line(bg, p)
-    bg.closePath()
-    bg.fillStyle = fill
-    bg.fill()
-    if (ink) {
-      bg.strokeStyle = ink
-      bg.lineWidth = 0.64
-      bg.stroke()
-    }
-  }
-  for (const p of green) poly(p, '#c7c594')
-  for(const path of [...paths,...drives]){
-    line(bg,path)
-    bg.lineWidth=drives.includes(path)?9:2.99
-    bg.strokeStyle=paper
-    bg.stroke()
-  }
-  for (const p of water) poly(p, '#92b4b1')
-  poly(fishOutline,paper)
-  for (const [, p] of houses) poly(p, '#b6a384', '#8e7c61')
-  for (const l of landmarks) for (const p of l.footprints) poly(p, '#786349', '#5d4834')
-  for (const [x, z, u, v, w] of bridges) {
-    line(bg, [
-      [x, z],
-      [u, v],
-    ])
-    bg.lineWidth = w
-    bg.strokeStyle = paper
-    bg.stroke()
-  }
-}
-paintMap()
 let player: P = route[0],
   heading = 0,
   center: P = [-75, -154],
   zoom = 1
+let preview:Walk|undefined=morning
+let pins:Pin[]=[]
+let targets:Pin[]=[]
+let highlight:Pin|undefined
 let W = 0,
   H = 0
-function draw(g: CanvasRenderingContext2D, w: number, h: number, c: P, scale: number, small: boolean) {
+function draw(g: CanvasRenderingContext2D, w: number, h: number, c: P, scale: number, small: boolean, walk?:Walk) {
   g.save()
   g.fillStyle = paper
   g.fillRect(0, 0, w, h)
   g.translate(w / 2, h / 2)
   g.scale(scale, scale)
   g.translate(-c[0], -c[1])
-  g.drawImage(base, -2500, -2500, 5000, 4310)
+  drawPlan(g,c,scale,w,h,small)
   g.lineJoin = 'round'
   g.lineCap = 'round'
-  line(g, route)
-  g.lineWidth = (small ? 11 : 5) / scale
-  g.strokeStyle = '#ffeed0'
-  g.stroke()
-  g.lineWidth = (small ? 6 : 2.7) / scale
-  g.strokeStyle = walkInk
-  g.stroke()
+  if(walk){
+    line(g, walk.path)
+    g.lineWidth = (small ? 11 : 6) / scale
+    g.strokeStyle = '#ffeed0'
+    g.stroke()
+    g.lineWidth = (small ? 6 : 3.2) / scale
+    g.strokeStyle = walkInk
+    g.stroke()
+  }
   function badge(p: P, num: number) {
     g.save()
     g.translate(...p)
@@ -101,6 +63,13 @@ function draw(g: CanvasRenderingContext2D, w: number, h: number, c: P, scale: nu
     g.restore()
   }
   if (!small) {
+    targets=[]
+    for(const pin of pins){
+      const p=pin.pos
+      if(Math.abs(p[0]-c[0])*scale>w/2 || Math.abs(p[1]-c[1])*scale>h/2)continue
+      if(!pin.step && targets.some(q=>dist(p,q.pos)*scale < (pin.start?30:19))) continue
+      targets.push(pin)
+    }
     const labels: [string, P][] = [
       ['NYBODER', [438, -1202]],
       ['HOLMEN', [1610, -407]],
@@ -113,31 +82,65 @@ function draw(g: CanvasRenderingContext2D, w: number, h: number, c: P, scale: nu
       ['SLOTSHOLMEN', [161, 252]],
       ['VESTERPORT', [-730, 20]],
     ]
-    const occupied: P[] = []
-    for (const [label, p] of [
-      ...labels,
-      ...(zoom > 0.46 ? namedSites.map((l): [string, P] => [l.name.split(' og ')[0], [l.x, l.z]]) : []),
-    ]) {
-      if (
-        occupied.some((q) => Math.abs(p[0] - q[0]) * zoom < 159 && Math.abs(p[1] - q[1]) * zoom < 22) ||
-        stops.some((s) => dist(s.pos, p) * zoom < 40)
-      )
-        continue
-      occupied.push(p)
-      g.save()
-      g.translate(...p)
-      g.scale(1 / scale, 1 / scale)
-      g.font = label === label.toUpperCase() ? 'bold 11px Georgia' : 'italic 14px Georgia'
-      g.textAlign = 'center'
-      g.lineWidth = 3.5
-      g.strokeStyle = '#f4e7c9ea'
-      g.strokeText(label, 0, 0)
-      g.fillStyle = '#59432e'
-      g.fillText(label, 0, 0)
-      g.restore()
+    // Lay out lettering in screen units. Give the names along this
+    // walk first choice of space, then fit in the surrounding districts.
+    const taken=targets.map(({pos})=>({x:pos[0],z:pos[1],half:13}))
+    const caption=(label:string,[x,z]:P,station=false)=>{
+      const screenX=(x-c[0])*scale+w/2,screenZ=(z-c[1])*scale+h/2
+      if(screenX<0||screenZ<0||screenX>w||screenZ>h)return
+      const font=station?'bold 15px Georgia':label===label.toUpperCase()?'bold 11px Georgia':'italic 14px Georgia'
+      g.font=font
+      const half=g.measureText(label).width*.5
+      const options=station?[[half+17,0],[-half-17,0],[0,-25],[0,26]]:[[0,0]]
+      for(const [dx,dz] of options){
+        const left=screenX+dx-half,right=left+half*2,top=screenZ+dz-10
+        if(left<6||right>w-6||top<7||top>h-23||top<57&&(left<62||right>w-130)||top>h-86&&right>w-258)continue
+        const u=x+dx/scale,v=z+dz/scale
+        if(taken.some(p=>Math.abs(p.x-u)*scale<half+p.half+3&&Math.abs(p.z-v)*scale<22))continue
+        taken.push({x:u,z:v,half})
+        g.save()
+        g.translate(u,v)
+        g.scale(1/scale,1/scale)
+        g.textAlign='center'
+        g.lineWidth=station?4.6:3.5
+        g.strokeStyle=station?paper:'#f4e7c9ea'
+        g.strokeText(label,0,5)
+        g.fillStyle=station?'#632912':'#59432e'
+        g.fillText(label,0,5)
+        g.restore()
+        return
+      }
+    }
+    if(scale>.39 && walk){
+      for(const stop of walk.stops)caption(stop.name,stop.pos,true)
+    }
+    for(const [name,p] of labels)caption(name,p)
+    if(scale>.57)for(const l of namedSites)caption(l.name.split(' og ')[0],[l.x,l.z])
+  }
+  if(small)walk?.stops.forEach((s,i)=>badge(s.pos,i+1))
+  else for(const {step,pos,start} of targets){
+    if(step){badge(pos,step);continue}
+    const [x,y]=pos
+    g.beginPath()
+    g.arc(x,y,(start?8:4.7)/scale,0,Math.PI*2)
+    g.fillStyle=blue
+    g.fill()
+    g.lineWidth=1.6/scale
+    g.strokeStyle=paper
+    g.stroke()
+    if(start){
+      line(g,[[x-1.6/scale,y-3.4/scale],[x+3.45/scale,y],[x-1.6/scale,y+3.4/scale]])
+      g.fillStyle=paper
+      g.fill()
     }
   }
-  stops.forEach((s, i) => badge(s.pos, i + 1))
+  if(!small && highlight){
+    g.beginPath()
+    g.arc(...highlight.pos,15/scale,0,Math.PI*2)
+    g.lineWidth=3/scale
+    g.strokeStyle=blue
+    g.stroke()
+  }
   g.translate(...player)
   g.rotate(heading)
   g.scale(1 / scale, 1 / scale)
@@ -157,7 +160,7 @@ function draw(g: CanvasRenderingContext2D, w: number, h: number, c: P, scale: nu
   g.restore()
 }
 
-export function updateMini(p: P, angle: number) {
+export function updateMini(p: P, angle: number, trail:Walk) {
   player = p
   heading = angle
   const g = mini.getContext('2d')!
@@ -165,7 +168,7 @@ export function updateMini(p: P, angle: number) {
   g.beginPath()
   g.arc(180, 180, 180, 0, 7)
   g.clip()
-  draw(g, 360, 360, p, 2.15, true)
+  draw(g, 360, 360, p, 2.15, true, trail)
   for (const [radius, color, w] of [
     [178, '#f9eac7', 9],
     [171, '#695539', 3],
@@ -192,21 +195,35 @@ function render() {
     d = Math.min(devicePixelRatio, 2)
   W = plan.clientWidth
   H = plan.clientHeight
-  plan.width = W * d
-  plan.height = H * d
-  g.scale(d, d)
-  draw(g, W, H, center, zoom, false)
+  if(plan.width!==Math.round(W*d)||plan.height!==Math.round(H*d)){
+    plan.width = Math.round(W*d)
+    plan.height = Math.round(H*d)
+  }
+  g.setTransform(d,0,0,d,0,0)
+  draw(g, W, H, center, zoom, false, preview)
   g.textAlign = 'center'
   g.fillStyle = '#45341f'
-  g.font = 'bold 16px Georgia'
-  g.fillText('N', 31, 31)
+  g.font = 'bold 15px Georgia'
+  g.lineWidth=3.5
+  g.strokeStyle=paper
+  g.strokeText('N',33,26)
+  g.fillText('N',33,26)
+  g.beginPath()
+  g.arc(33,47,12,0,Math.PI*2)
+  g.stroke()
+  g.strokeStyle='#5e472b'
+  g.lineWidth=1.1
+  g.stroke()
+  line(g,[[16,47],[50,47]])
+  g.stroke()
   line(g, [
-    [31, 38],
-    [26, 57],
-    [31, 54],
-    [36, 57],
+    [33, 29], [28, 48], [33, 63], [38, 48],
   ])
   g.fill()
+  line(g,[[33,35],[33,59],[36.5,48]])
+  g.fillStyle=paper
+  g.fill()
+  g.fillStyle='#45341f'
   const step = zoom > 1.5 ? 25 : zoom > 0.7 ? 50 : zoom > 0.32 ? 100 : 200
   g.lineWidth = 2
   g.strokeStyle = '#45341f'
@@ -217,77 +234,62 @@ function render() {
     [W - 26, 28],
     [W - 26, 23],
   ])
+  g.lineWidth=5
+  g.strokeStyle=paper
+  g.stroke()
+  g.lineWidth=1.7
+  g.strokeStyle='#45341f'
   g.stroke()
   g.font = '13px Georgia'
+  g.lineWidth=3
+  g.strokeStyle=paper
+  g.strokeText(step+' m',(x+W-26)/2,45)
   g.fillText(step + ' m', (x + W - 26) / 2, 45)
 }
 
-export function bindMap(go: (p: P, angle: number, pitch?: number, height?: number) => void) {
-  const summary = el('desc').textContent
-  function toggle() {
-    atlas.hidden = !atlas.hidden
-    if (!atlas.hidden) {
-      el('message').hidden = true
-      el('desc').textContent = summary
-      if (dist(player, [-79, -158]) < 223) {
-        center = [-79, -158]
-        zoom = Math.min(plan.clientWidth / 560, plan.clientHeight / 500)
-      } else {
-        center = player
-        zoom = 0.83
-      }
-      render()
-    }
-  }
-  function visit(i: number) {
-    go(stops[i].pos, stops[i].angle)
-    atlas.hidden = true
-  }
-  stops.forEach((s, i) => {
-    const button = document.createElement('button')
-    button.innerHTML = '<b>0' + (i + 1) + '</b>' + s.name
-    button.onclick = () => visit(i)
-    button.onmouseenter = () => {
-      el('desc').textContent = s.detail
-    }
-    button.onmouseleave = () => {
-      el('desc').textContent = summary
-    }
-    el('list').append(button)
-  })
-  const extras: [string, P, number, number?, number?][] = [
-    ['Nyhavn · Ved bolværket', [600, -367], 2.41],
-    ['Højbro Plads · Flower sellers', [71.946, -43.298], 2.269],
-    ['Højbro Plads · Water pump', [82.131, -42.313], 2.032],
-    ['Gammel Strand · Fish market', [36, -23], 4.11],
-    ['Gammel Strand · Live fish tubs', [5.67, -6.349], 1.771],
-    ['Fiskegangen · Landing steps', [3.405, 1.936], 1.114],
-    ['Børsen · Schubothes Boghandel',exchangeAxis.point(13.13,5.559),Math.atan2(-exchangeAxis.dz,-exchangeAxis.dx)],
-    ['Børsen · Auktionssalen',exchangeAxis.point(stage-.387,.025),Math.atan2(-exchangeAxis.dz,-exchangeAxis.dx)],
-    ['Christianshavn', [990, 515], 0.32],
-  ]
-  for(const {name,pos,angle,pitch,height} of visits)extras.push([name,pos,angle,pitch,height])
-  const select = el('excursion') as HTMLSelectElement
-  extras.forEach(([name], i) => select.add(new Option(name, String(i))))
-  select.onchange = () => {
-    if (!select.value) return
-    const [, q, a, pitch, height] = extras[Number(select.value)]
-    select.selectedIndex = 0
-    go(q, a, pitch, height)
-    atlas.hidden = true
-  }
-  for (const id of ['map', 'dial', 'close']) el(id).onclick = toggle
-  el('fit').onclick = () => {
-    center = [374, -450]
-    zoom = Math.min(W / 2780, H / 2970)
+export function bindMap(go:Go, current:()=>Walk, select:SelectWalk) {
+  const hint=el('hover')
+  const redraw=()=>{
+    el('message').hidden=true
+    hint.hidden=true
+    highlight=undefined
     render()
   }
+  function focus(points:P[]){
+    const xs=points.map(p=>p[0]),zs=points.map(p=>p[1])
+    const x=Math.min(...xs),z=Math.min(...zs)
+    const dx=Math.max(...xs)-x,dz=Math.max(...zs)-z
+    zoom=Math.min((plan.clientWidth-88)/Math.max(1,dx),(plan.clientHeight-148)/Math.max(1,dz),1.85)
+    zoom=Math.max(.075,zoom)
+    center=[x+dx/2,z+dz/2]
+    redraw()
+  }
+  const close=()=>{
+    atlas.hidden=true
+    if(document.activeElement instanceof HTMLElement)document.activeElement.blur()
+  }
+  const index=indexOfCity({
+    close,focus,
+    mark:(walk,places)=>{preview=walk;pins=places;redraw()},
+    highlight:pin=>{
+      if(atlas.hidden)return
+      if(highlight!==pin){ highlight=pin; render() }
+    }
+  },go,select)
+  function toggle(){
+    if(!atlas.hidden){close();return}
+    atlas.hidden=false
+    index.open(player,current())
+  }
+  for(const id of ['map','dial','close'])el(id).onclick=toggle
+  el('fit').onclick=()=>focus([[-1308,-1970],[2110,1010]])
+  el('locate').onclick=()=>focus([player])
   function scale(k: number, p: P) {
     const before = pixel(p)
     zoom = clamp(zoom * k, 0.085, 6)
     const after = pixel(p)
     center = [center[0] + before[0] - after[0], center[1] + before[1] - after[1]]
-    render()
+    redraw()
   }
   el('in').onclick = () => scale(1.6, [W / 2, H / 2])
   el('out').onclick = () => scale(1 / 1.6, [W / 2, H / 2])
@@ -295,37 +297,56 @@ export function bindMap(go: (p: P, angle: number, pitch?: number, height?: numbe
     e.preventDefault()
     scale(Math.exp(-e.deltaY * 0.0015), [e.offsetX, e.offsetY])
   }
-  let down: P | undefined, origin: P
-  plan.onpointerdown = (e) => {
-    down = [e.offsetX, e.offsetY]
-    origin = center
-    plan.setPointerCapture(e.pointerId)
+  let down:P|undefined,origin:P
+  function hit(q:P){
+    let chosen:Pin|undefined
+    let gap=16
+    for(const p of targets){
+      const d=dist(q,p.pos)*zoom
+      if(d<gap){gap=d;chosen=p}
+    }
+    return chosen
   }
-  plan.onpointermove = (e) => {
-    if (!down) return
-    center = [origin[0] + (down[0] - e.offsetX) / zoom, origin[1] + (down[1] - e.offsetY) / zoom]
+  function hover(pin?:Pin){
+    if(pin===highlight)return
+    highlight=pin
+    index.hover(pin)
+    plan.style.cursor=pin?'pointer':'crosshair'
+    hint.hidden=!pin
+    if(pin){
+      hint.textContent=pin.name
+      const x=(pin.pos[0]-center[0])*zoom+W/2
+      const y=(pin.pos[1]-center[1])*zoom+H/2
+      hint.style.left=clamp(x-hint.offsetWidth/2,6,W-hint.offsetWidth-6)+'px'
+      hint.style.top=(y<hint.offsetHeight+24?y+20:y-hint.offsetHeight-20)+'px'
+    }
     render()
   }
-  plan.onpointercancel = () => {
-    down = undefined
+  plan.onpointerdown=e=>{
+    down=[e.offsetX,e.offsetY]
+    origin=center
+    plan.setPointerCapture(e.pointerId)
   }
-  plan.onpointerup = (e) => {
-    const loc: P = [e.offsetX, e.offsetY],
-      q = pixel(loc)
-    const clicked = down && dist(loc, down) < 5
-    down = undefined
-    if (!clicked) return
-    const index = stops.findIndex((s) => dist(s.pos, q) * zoom < 13)
-    if (index >= 0) {
-      visit(index)
-      return
-    }
-    if (open(q)) {
-      go(q, heading)
-      atlas.hidden = true
-    } else {
-      el('message').textContent = 'Choose a clear street inside the mapped city.'
-      el('message').hidden = false
+  plan.onpointermove=e=>{
+    if(!down){hover(hit(pixel([e.offsetX,e.offsetY])));return}
+    center=[origin[0]+(down[0]-e.offsetX)/zoom,origin[1]+(down[1]-e.offsetY)/zoom]
+    redraw()
+  }
+  plan.onpointerleave=()=>hover()
+  plan.onpointercancel=()=>{down=undefined}
+  plan.onpointerup=e=>{
+    const loc:P=[e.offsetX,e.offsetY]
+    const clicked=down && dist(loc,down)<5
+    down=undefined
+    if(!clicked)return
+    const q=pixel(loc),pin=hit(q)
+    if(pin){pin.pick();return}
+    if(open(q)){
+      go(q,heading)
+      close()
+    }else{
+      el('message').textContent='Choose a clear street inside the mapped city.'
+      el('message').hidden=false
     }
   }
   addEventListener('resize', () => {

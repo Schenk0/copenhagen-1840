@@ -12,29 +12,32 @@ Start at the south end of Ulfeldts Plads. Press **2** to try a narrow street, **
 | V | Switch between third person and eye level |
 | F | Enable or mute spatial sound |
 | Arrow keys | Move forwards or back and turn |
-| G | Join the route within 3 m, otherwise restart at Ulfeldts Plads |
+| G | Join the selected route within 3 m, otherwise restart that walk |
 | I | Toggle local notes and available historical views |
 | M | Open or close the map, which pauses the walk |
-| 1 to 5 | Go to a stop on the walk |
+| 1 to 5 | Go to a stop on the original market walk |
 | 6 | Go to the ramp at Børsen |
 | B | Switch between the rooftop and street views |
 | R | Return to the start |
 | H | Hide or restore the display |
 | Escape | Close the map or leave the walk and restore the display |
 
-On a touchscreen, use the lower left stick and drag the scene with another finger. Tap the compass to open the map. Choose a stop, pick a place from the menu, or click a clear space. Drag to pan and use the zoom buttons for narrow streets. A walled yard can have no street exit. Use the map or R to leave one.
+Press **M** to browse the 22 walks. Choose the photograph of a route to see where it leads. Select **Start walk** or open the stop list to jump to a particular scene. The new walks pause briefly to look around. Shift skips those pauses. Select **Places** for the closest viewpoints or type a name, trade or object to search the field notes. The distance shown for a place is a straight line. Walk lengths follow the streets. These are suggested itineraries for exploring the reconstruction.
+
+On a touchscreen, use the lower left stick and drag the scene with another finger. Tap the compass to open the map. Choose a stop, search for a place, or click a clear space. Drag to pan and use the zoom buttons for narrow streets. A walled yard can have no street exit. Use the map or R to leave one.
 
 ## Reading the reconstruction
 
-The walk is a proposed route, including a 16 m approach to the first viewing point. The newspaper advertised the sale for this morning. It does not establish that the sale took place. The hour, weather, crowd, clothing, goods, shop signs and mooring positions are staged. The lighting stays fixed.
+The original walk is a proposed route, including a 16 m approach to the first viewing point. The newspaper advertised the sale for this morning. It does not establish that the sale took place. The hour, weather, crowd, clothing, goods, shop signs and mooring positions are staged. The lighting stays fixed.
 
-The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,375 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 27 bridge crossings. The 318 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
+The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,375 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 30 bridge crossings. The 328 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
 
 The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand and Børsen. Use **M** to visit the flower sellers, the pump, the live fish tubs or the landing steps. Many rear wings and smaller structures are absent. Roofs, facade colours, quay heights, outer earthworks and the edges of the city are approximate. You can explore the interior of Børsen, including the bookshop and auction hall. Most other doors are closed. Christian VIII has a walkable gangway and deck. The other ships remain scenery. Small props and passers-by may overlap you. The simplified camera may move very close to the character on narrow streets.
 
 Take one of these detours using **M**.
 
 - In [Frederiksstaden](src/frederiksstad/REFERENCE.md), walk through the unfinished stonework of **Marmorkirkens Ruin**, then north to the courtyards of **Frederiks Hospital**. Look for carts and quarry debris at the foot of the walls.
+- Follow [Langelinie](src/langelinie/REFERENCE.md) from the painter beside the moat to the precinct of the quarantine station. Look along the wooden landing towards the ships offshore.
 - Enter [Kastellet](src/kastellet/REFERENCE.md) at **Kongeporten**. Climb the grassy ramparts or walk across the parade ground into the church. For longer walks atop the walls, try the [city gates](src/porte/REFERENCE.md) and their carriage passages.
 - Step into **Kanonhallen** beside the [arsenal dock](src/toejhus/REFERENCE.md). There are doors both to the street and to the enclosed port. Walk down the timber steps beside the crane for a view from the water.
 - At [Nyholm](src/orlog/REFERENCE.md), walk up through the timbers of **Store Mastekran** or board **Christian VIII**. Freedom to roam in the naval yards is a concession to exploration.

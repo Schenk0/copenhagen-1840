@@ -171,52 +171,165 @@
       }
       #atlas {
         display: grid;
-        grid-template-columns: 320px 1fr;
+        grid-template-columns: clamp(334px, 28vw, 414px) 1fr;
         background: #e5d6b3;
+        --muted: #bbb8aa;
+        --edge: #e0cc9a31;
+        --side: 24px;
+        --charcoal: #192321;
       }
       aside {
-        background: #181c1c;
+        background: var(--charcoal);
         display: flex;
         flex-direction: column;
-        gap: 23px;
-        padding: 30px 25px;
         z-index: 1;
+        overflow: hidden;
+        box-shadow: 2px 0 12px #291b1140;
+      }
+      aside header, aside nav, #finder {
+        margin: 0 var(--side);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      aside header {
+        padding: 21px 0 12px;
+      }
+      aside h2 {
+        font: 36px/1.1 Georgia,serif;
+        letter-spacing: -1px;
+      }
+      #close {
+        color: var(--gold);
+        font: 30px/1 Georgia,serif;
+        padding: 4px 8px;
+        margin-right: -6px;
+      }
+      #atlas button:focus-visible {outline: 2px solid var(--gold); outline-offset: -2px}
+      aside nav {border-bottom: 1px solid var(--edge); justify-content: flex-start; gap: 29px}
+      aside nav button {
+        border-bottom: 2px solid transparent;
+        font-weight: 600;
+        padding: 9px 0 10px;
+        color: var(--muted);
+      }
+      aside nav span {
+        font-size: 12px;
+        margin-left: 3px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 400;
+      }
+      aside nav button[aria-pressed=true] {
+        color: var(--gold);
+        border-color: currentColor;
+      }
+      #finder {
+        margin-block: 14px 10px;
+        border: 1px solid var(--edge);
+        gap: 9px;
+        padding: 8px 11px;
+        color: var(--muted);
+        background: #08131260;
+      }
+      #finder:focus-within {border-color: var(--gold)}
+      #query {
+        font: inherit;
+        outline: none;
+        color: var(--paper);
+        border: 0;
+        background: none;
+        width: 100%;
+        min-width: 0;
+        user-select: text;
+      }
+      #query::placeholder {color: var(--muted)}
+      #list {
         overflow: auto;
         touch-action: pan-y;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: #9e937a transparent;
+        padding: 0 var(--side) 12px;
+        flex: 1;
       }
-      h2 {
-        font:
-          36px/1 Georgia,
-          serif;
-      }
-      aside p {
-        color: #d1cbbd;
-        font-size: 14px;
-        line-height: 1.5;
-      }
-      #list {
-        border-top: 1px solid #ffffff33;
-      }
-      #list button {
-        display: flex;
+      #list .entry {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: baseline;
+        gap: 5px 10px;
+        padding: 13px 0;
+        font: 20px/1.2 Georgia,serif;
         width: 100%;
+        border-bottom: 1px solid var(--edge);
+      }
+      .entry small, .entry span {font: 13px/1.37 system-ui; color: var(--muted)}
+      .entry small {grid-column: 1 / -1}
+      .entry span {font-variant-numeric: tabular-nums}
+      .plate {
+        display: block;
+        background-image: var(--plates);
+        background-size: 400% 600%;
+        background-repeat: no-repeat;
+      }
+      #list .overview {
+        grid-template-columns: 63px 1fr auto;
+        grid-template-rows: auto auto;
         align-items: center;
-        gap: 15px;
-        font:
-          20px/1.3 Georgia,
-          serif;
-        padding: 14px 0;
-        border-bottom: 1px solid #ffffff30;
+        font-size: 18px;
+        column-gap: 13px;
       }
-      #list b {
-        font: 500 11px system-ui;
-        color: var(--gold);
-        letter-spacing: 1.5px;
+      #list .overview .plate {
+        grid-row: span 2;
+        width: 63px;
+        height: 54px;
+        background-size: 850% 600%;
       }
+      #list .overview small {
+        grid-column: 2 / -1;
+        font: 12px/1.35 system-ui;
+      }
+      #list .selected {
+        border-bottom: 0;
+        padding: 4px 0 11px;
+        font-size: 24px;
+        letter-spacing: -.3px;
+      }
+      .selected .plate {
+        grid-column: 1 / -1;
+        width: 100%;
+        aspect-ratio: 644/260;
+        margin-bottom: 8px;
+      }
+      #list .stop {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+        width: 100%;
+        font: 17px/1.25 Georgia,serif;
+        padding: 6px 0;
+      }
+      .stop b {font: 12px system-ui; color: var(--gold); font-variant-numeric: tabular-nums}
+      .actions {display: flex; gap: 12px; align-items: center; padding-bottom: 12px}
+      .actions button {padding: 9px 5px; font-size: 14px; text-align: center}
+      .begin {
+        background: var(--gold);
+        color: #24231c;
+        font-weight: 640;
+        flex: 1;
+      }
+      .itinerary {padding-right: 0; min-width: 95px}
+      .itinerary::after {content: '⌄'; margin-left: 9px}
+      .itinerary[aria-expanded=true]::after {content:'⌃'}
+      #list .begin:hover {color: #24231c; background: var(--paper)}
+      .actions + .entry, .stop + .entry {border-top: 1px solid var(--edge);margin-top: 4px}
+      #list .focus {color: var(--gold)}
+      #hint, #list p {font-size: 13px; color: var(--muted); padding: 11px 0}
+      #hint {padding-inline: var(--side); border-top: 1px solid var(--edge)}
       #sheet {
         position: relative;
         min-width: 0;
         min-height: 0;
+        overflow: hidden;
       }
       #plan {
         display: block;
@@ -229,31 +342,62 @@
         display: flex;
         right: 20px;
         bottom: 20px;
-        background: #1a201f;
+        background: var(--charcoal);
         align-items: center;
+        box-shadow: 0 2px 4px #40281136;
       }
       #zoom button {
-        padding: 10px 15px;
-        font: 20px system-ui;
+        display: grid;
+        place-items: center;
+        padding: 0 15px;
+        height: 45px;
+        font: 21px system-ui;
       }
-      #zoom #fit {
-        font-size: 14px;
-      }
-      #close {
-        margin-top: auto;
-        color: var(--gold);
-        font-size: 15px;
-      }
-      #message {
+      #zoom #fit {font: 550 14px system-ui; padding: 0 9px}
+      #locate {border-right: 1px solid var(--edge)}
+      #message, #hover {
+        pointer-events: none;
         position: absolute;
-        color: #202322;
-        left: 14px;
-        bottom: 16px;
-        background: #f8efd9ed;
-        padding: 8px 12px;
+        color: var(--paper);
+        left: 18px;
+        bottom: 20px;
+        background: var(--charcoal);
+        padding: 10px 14px;
         max-width: 45%;
         font-size: 13px;
       }
+      #hover {
+        bottom: auto;
+        font: 18px/1.25 Georgia,serif;
+        box-shadow: 0 3px 6px #37281938;
+      }
+      @media (max-width: 940px) {
+        #atlas {grid-template-columns: 310px 1fr; --side: 18px}
+        #zoom {right: 12px; bottom: 12px}
+        #message {bottom: 70px; max-width: 80%; left: 12px}
+      }
+      @media (max-width: 690px) {
+        #atlas {grid-template-columns: 1fr; grid-template-rows: 44% 56%; --side: 16px}
+        #sheet {grid-row: 1}
+        aside header {padding: 8px 0 2px}
+        aside h2 {font-size: 26px}
+        aside nav button {padding: 4px 0 8px}
+        #finder {margin-block: 8px 4px; padding: 6px 10px}
+        #query {font-size: 16px}
+        #list .entry {font-size: 18px; padding: 10px 0}
+        #hint {display: none}
+        #zoom button {height: 40px}
+      }
+      @media (max-height: 520px) {
+        #atlas {grid-template-columns: min(295px,47vw) 1fr; grid-template-rows: 100%; --side: 14px}
+        #sheet {grid-column: 2}
+        aside header {padding: 4px 0}
+        aside h2 {font-size: 24px}
+        #finder {margin-block: 6px; padding: 4px 10px}
+        aside nav button {padding: 4px 0}
+        #hint {display:none}
+      }
+
       #load {
         position: absolute;
         inset: 0;
@@ -317,21 +461,6 @@
           top: 105px;
           max-width: 70%;
         }
-        #atlas {
-          grid-template-columns: 252px 1fr;
-        }
-        aside {
-          padding: 20px;
-          gap: 13px;
-        }
-        #list button {
-          padding: 8px 0;
-          font-size: 18px;
-        }
-        #zoom {
-          right: 10px;
-          bottom: 10px;
-        }
       }
       @media (max-width: 1030px) {
         #bar .input:nth-child(2) {display:none}
@@ -366,39 +495,6 @@
         .date {
           font-size: 9px;
         }
-        #atlas {
-          grid-template-columns: 1fr;
-          grid-template-rows: 35% 65%;
-        }
-        aside {
-          display: block;
-          padding: 15px;
-        }
-        #list {
-          margin-top: 12px;
-        }
-        aside h2 {
-          font-size: 25px;
-        }
-        aside .date {
-          display: none;
-        }
-        #list button {
-          width: 50%;
-          display: inline-flex;
-          gap: 7px;
-          font-size: 16px;
-        }
-        #close {
-          position: absolute;
-          top: 14px;
-          right: 15px;
-        }
-        #message {
-          left: 8px;
-          bottom: 8px;
-          font-size: 11px;
-        }
       }
       #note {
         max-height: calc(100% - 207px);
@@ -421,22 +517,7 @@
         color: var(--gold);
         margin-top: 8px;
       }
-      select {
-        font: 15px system-ui;
-        color: var(--paper);
-        background: #222929;
-        border: 1px solid #fff4;
-        padding: 8px 10px;
-        width: 100%;
-        cursor: pointer;
-      }
       @media (max-width: 640px) {
-        #desc {
-          display: none;
-        }
-        select {
-          margin: 9px 0;
-        }
         #note {
           font-size: 15px;
           max-height: calc(100% - 230px);
@@ -501,25 +582,36 @@
     </div>
     <section id="atlas" hidden>
       <aside>
-        <h2>København</h2>
-        <div class="date">Wednesday<i></i>10 June 1840</div>
-        <p>Choose a stop or click an open street to go there.</p>
+        <header>
+          <h2>København</h2>
+          <button id="close" aria-label="Return to the street" title="Return to the street (Esc)">×</button>
+        </header>
+        <nav aria-label="Explore the city">
+          <button id="trails" aria-pressed="true">Walks <span></span></button>
+          <button id="places" aria-pressed="false">Places <span></span></button>
+        </nav>
+        <label id="finder">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/>
+          </svg>
+          <input id="query" type="search" aria-label="Find a place or a walk" placeholder="Find a place or a walk" spellcheck="false" autocomplete="off" />
+        </label>
         <div id="list"></div>
-        <select aria-label="Visit another part of the city" id="excursion">
-          <option value="">Explore beyond the walk</option>
-        </select>
-        <p id="desc">
-          The red line follows the morning walk to Gammel Strand. Visit Børsen separately for the trade halls and the harbour.
-        </p>
-        <button id="close">← Return to street</button>
+        <div id="hint">Choose a stop or click an open street to visit.</div>
       </aside>
       <div id="sheet">
         <canvas id="plan" aria-label="City map"></canvas>
         <div id="zoom">
+          <button id="locate" aria-label="Find my position" title="Find my position">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <circle cx="12" cy="12" r="7"/><path d="M12 1v6m0 10v6M1 12h6m10 0h6"/><circle cx="12" cy="12" r="1" />
+            </svg>
+          </button>
           <button id="out" aria-label="Zoom out">−</button><button id="fit">Whole city</button
           ><button id="in" aria-label="Zoom in">+</button>
         </div>
-        <div id="message" hidden></div>
+        <div id="hover" hidden></div>
+        <div id="message" role="status" hidden></div>
       </div>
     </section>
     <div id="load">Preparing København, 1840…</div>

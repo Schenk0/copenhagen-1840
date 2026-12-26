@@ -1,5 +1,7 @@
 import {gardenTrees} from './garden/site'
 import {nordTrees} from './nordervold/site'
+import {shoreTrees} from './langelinie/site'
+import {shoreField} from './langelinie/grounds'
 import {batteriTrees} from './batteri/site'
 import {kalvebodTrees} from './kalvebod/site'
 import {esplanadeField} from './oestervold/bank'
@@ -67,6 +69,7 @@ export function terrain() {
   const south=banks(g)
   const haven=(u:number,n:number)=>south.grass(u,n)??kitchen.grass(u,n)
   const updateGrass=sward(g,walks,onBank,([x,z])=>{
+    if(x>789&&x<1346&&z< -1140&&z> -1820)return shoreField
     const meadow=outside.field([x,z])
     if(meadow)return meadow
     if(x>510&&x<818&&z< -1126&&z> -1566)return esplanadeField
@@ -84,11 +87,10 @@ export function terrain() {
     for(const lawn of p===margin?lawns:[p])turf.surface(0xa6afaa,gateLawns(lawn),()=>.012)
   }
   for (const line of ridges) {
-    if(line===ridges[1]||line===ridges[7]||line===ridges[8])continue
+    if(line===ridges[1]||line===ridges[2]||line===ridges[7]||line===ridges[8])continue
     if(line===southBank||line===rampart||curtain.includes(line))continue
     // Sloping grass faces of the earthen defences.
     for (let i = 1; i < line.length; i++) {
-      if(line===ridges[2]&&i>=7)continue
       const a = line[i - 1],
         b = line[i],
         f = along(a, b),
@@ -147,12 +149,13 @@ export function terrain() {
   for(const {point:[x,z]} of bourseTrees){
     barrier([[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]])
   }
-  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove.filter(({at})=>(southLevel(at)??0)<3.05),...rasphusTrees,...schoolTrees,...poplars,...companyTrees,...nyboderTrees,...citadelLimes,...fredTrees,...orlogTrees,...portTrees,...royalLimes,...exerciseTrees,...countryTrees,...vestreTrees,...kalvebodTrees,...voldTrees,...quintusTrees,...nordTrees,...batteriTrees,...gardenTrees]
+  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove.filter(({at})=>(southLevel(at)??0)<3.05),...rasphusTrees,...schoolTrees,...poplars,...companyTrees,...nyboderTrees,...citadelLimes,...fredTrees,...orlogTrees,...portTrees,...royalLimes,...exerciseTrees,...countryTrees,...vestreTrees,...kalvebodTrees,...voldTrees,...quintusTrees,...nordTrees,...batteriTrees,...gardenTrees,...shoreTrees]
   for(const {at:[x,z],scale} of planted){
     const r=scale*.162
     barrier([[x-r,z],[x,z-r],[x+r,z],[x,z+r]])
   }
-  const trees=createTrees([...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees,...nikolajTrees,...frelsersTrees,...christiansTrees,...soelvgadeTrees,...oestervoldTrees],planted)
+  const groves=[...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees,...nikolajTrees,...frelsersTrees,...christiansTrees,...soelvgadeTrees,...oestervoldTrees]
+  const trees=createTrees(groves,planted)
   g.add(trees.group)
-  return {group:g,update(p:P){trees.update(p);updateGrass(p);updateShrubs(p);outside.update(p)}}
+  return {group:g,avenues:[...groves,...planted.map(t=>t.at),...bourseTrees.map(t=>t.point)],update(p:P){trees.update(p);updateGrass(p);updateShrubs(p);outside.update(p)}}
 }
