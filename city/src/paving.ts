@@ -236,7 +236,7 @@ export function grid(samples=32,half=64,rings=4){
   return geo
 }
 export const flat=new T.PlaneGeometry(4520,4520).rotateX(-Math.PI/2)
-const relief=grid(48,80,5)
+const relief=grid(44,56,5)
 export const paving=new T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>(relief,surface)
 paving.receiveShadow=true
 paving.renderOrder=6

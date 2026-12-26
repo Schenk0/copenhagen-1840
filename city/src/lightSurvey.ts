@@ -1,3 +1,7 @@
+import {arsenalVolume} from './toejhus/probes'
+import {church as garrison} from './kastellet/plan'
+import {home,inside} from './nyboder/site'
+import {westVolume,eastVolume} from './porte/probes'
 import {holmVolume} from './christians/holmProbes'
 import {studyVolume} from './kongens/study/probes'
 import {christiansVolume} from './christians/probes'
@@ -33,8 +37,27 @@ export type Volume={
 const {abs,min,max}=Math
 const pavilionDepth=(portal.front+portal.rear)/2
 const gallery=portico(1)
+// The cottage fronts face away from one another. Keep the two rooms
+// in the same grid so both ends of the passage can be seen at once.
+const first=inside(home.l),second=inside(home.r)
+const dx=second.x-first.x,dz=second.z-first.z
+const offsetX=dx*first.dx+dz*first.dz
+const offsetN=dx*first.dz-dz*first.dx
+function cottage(u:number,n:number,width:number){
+  return n<=.126&&n>=-home.l.deep-.126&&u>=-.192*width&&u<=.808*width
+}
 export const volumes={
-  school:schoolVolume,north:gateVolume,amager:amagerVolume,frelsers:frelsersTowerVolume,christians:christiansVolume,
+  arsenal:arsenalVolume,
+  cottages:{
+    frame:first,origin:[-2,-25.5] as P,size:[29,53,6] as V,
+    contains:(u:number,n:number,y:number)=>y<2.58&&(cottage(u,n,home.l.width/home.l.count)||
+      cottage(offsetX-u,offsetN-n,home.r.width/home.r.count))
+  },
+  garrison:{
+    frame:garrison.f,origin:[-18.5,-8.5] as P,size:[75,35,19] as V,
+    contains:(u:number,n:number,y:number)=>abs(u)<18.12&&abs(n)<8.05&&y<8.76
+  },
+  school:schoolVolume,north:gateVolume,west:westVolume,east:eastVolume,amager:amagerVolume,frelsers:frelsersTowerVolume,christians:christiansVolume,
   vorFrue,stables,petri:petriVolume,kapel:kapelVolume,nikolaj:nikolajVolume,
   spirit:spiritVolume,hospital:hospitalVolume,domhus:domhusVolume,lodging:lodgingVolume,academy:academyVolume,study:studyVolume,holm:holmVolume,
   exchange:{

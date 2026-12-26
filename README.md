@@ -10,6 +10,8 @@ From **M**, choose **Christiansborg Slot** to walk through the palace vestibule 
 
 Walk through Harsdorff’s colonnade into **Amalienborg**. The four palaces have open carriage gates leading to the gardens and stables. For a different household, choose **Enhjørninggade** and step through two low naval cottages and the shared yard between them. Press **F** and listen as you cross the threshold.
 
+Open **M** and choose **Kanonhallen**. Cross the double row of vaulted arches, turn out through one of the side doors and look for the timber steps down to the boats. At **Nyholm**, climb the mast crane for a view over the naval yards. From **Landgangen**, cross the gangway onto **Christian VIII**.
+
 ## Build locally
 
 With Node.js 24 and pnpm installed, run the following from the repository root.

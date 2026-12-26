@@ -516,8 +516,8 @@ bridges = [
     (602, -181, 574, -165, 5),  # yard
     (692.44, 53.42, 704.14, 47.41, 3.8),  # South footbridge across Banegraven
     (1238, -89, 1255, -140, 6),  # Christiansholm
-    (924, -1433, 947, -1287, 7),  # Kastellet south gate
-    (970, -1761, 932, -1867, 5),  # Kastellet north gate
+    (968, -1498, 1020, -1252, 7),  # Kastellet south gate
+    (1001, -1683, 1004, -1915, 5),  # Kastellet north gate
     (-781, 75, -889, 138, 11),  # Vesterport
     (-483, -641, -570, -718, 10),  # Nørreport
     (487, -1550, 445, -1693, 10),  # Østerport
@@ -861,8 +861,11 @@ walks = union_all(
     ]
 )
 garden = union_all(parks).buffer(-4).difference(walks)
+# Keep the general landscape mesh independent of the detailed portals at
+# Kastellet. Its replacement earthwork uses the surveyed axes above.
+cuts = [(924, -1433, 947, -1287, 7), (970, -1761, 932, -1867, 5), *bridges[-4:]]
 gate_paths = union_all(
-    [strip([(x, z), (u, v)], w + 5) for x, z, u, v, w in bridges[-6:]]
+    [strip([(x, z), (u, v)], w + 5) for x, z, u, v, w in cuts]
 )
 ridges = []
 for bank, outline in [

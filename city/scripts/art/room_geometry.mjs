@@ -6,6 +6,13 @@ import {writeFile,readFile} from 'node:fs/promises'
 const name=process.argv[3]??'exchange'
 const contents=`
 import {Group} from 'three'
+import {buildArsenal} from './src/toejhus/hall'
+import {buildPorte} from './src/porte/build'
+import {chapel as garrisonChurch} from './src/kastellet/chapel'
+import {home} from './src/nyboder/site'
+import {terrace} from './src/nyboder/terrace'
+import {cottage} from './src/nyboder/home'
+import {Batch} from './src/geometry'
 import {volumes} from './src/lightSurvey'
 import {bends} from './src/ridebane/bends'
 import {ridingSchool} from './src/ridebane/exercise'
@@ -53,7 +60,30 @@ for(let j=0;j<ny;j++)for(let v=0;v<nn;v++)for(let i=0;i<nx;i++){
 window.lattice={dx,dz,origin,size,cells}
 window.roomGeometry=(async()=>{
 const elements=new Group()
-if(name==='north'||name==='amager'){
+function paving(left,right,back,front){
+  const c=[.193,.165,.135]
+  triangles.push(left,back,-.016,right,back,-.016,left,front,-.016,...c,
+    left,front,-.016,right,back,-.016,right,front,-.016,...c)
+}
+if(name==='arsenal'){
+  buildArsenal(elements)
+  paving(-25,190,-39,39)
+}else if(name==='west'||name==='east'){
+  buildPorte(elements)
+  paving(-26,26,-55,23)
+}else if(name==='garrison'){
+  garrisonChurch(elements)
+  paving(-40,40,-30,30)
+}else if(name==='cottages'){
+  const w={body:new Work(),trim:new Work()}
+  for(const row of [home.l,home.r]){
+    terrace(w,row,new Batch())
+    cottage(w,row)
+  }
+  w.body.finish(elements,name,[x,z])
+  w.trim.finish(elements,name+' fittings',[x,z])
+  paving(-18,37,-50,21)
+}else if(name==='north'||name==='amager'){
   const w={body:new Work(),trim:new Work()}
   if(name==='north'){
     gateTunnels(w)
@@ -197,6 +227,7 @@ elements.traverse(obj=>{
       p.push(q*dx+r*dz,q*dz-r*dx,positions[j+1])
     }
     if(Math.min(p[2],p[5],p[8])>ny*.5+27)continue
+    if((name==='west'||name==='east')&&(Math.min(p[0],p[3],p[6])>41||Math.max(p[0],p[3],p[6])< -41))continue
     if(name==="vestibule"&&(Math.max(p[1],p[4],p[7])< -43||Math.min(p[0],p[3],p[6])>41||Math.max(p[0],p[3],p[6])< -31))continue
     if(Math.max(p[2],p[5],p[8])<-.1)continue
     for(let c=0;c<3;c++)p.push(light?-light:g.color.array[i+c]*gain[c])

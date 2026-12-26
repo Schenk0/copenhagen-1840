@@ -1,3 +1,4 @@
+import {linkAvenues} from '../porte/approaches'
 import land from '../../data/waters.json'
 import {mix,profiles,promenade,type Profile} from './topography'
 import {type P} from '../geometry'
@@ -39,5 +40,6 @@ export function approach(side:number):Profile{
   return {lip:nr(x,-11.919),bank:nr(x,-.447),walk:nr(x,cross),rail:nr(x,cross-3.612),street:nr(x,-36.395)}
 }
 
+linkAvenues(stations,western)
 export const {avenue,walkLength,stroll}=promenade(stations,1)
 export const westWalk=promenade(western,-1)

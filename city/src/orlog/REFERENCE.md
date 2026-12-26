@@ -1,0 +1,15 @@
+# Naval islands, 10 June 1840
+
+## Layout
+
+- [S. Sterm’s 1841 plate, *Kaart over Ny Holm*](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70200/da/) shows the five islands, the bridge chain, both masting cranes, paired rigging stores, gunboat sheds, timber ranges, building slips and workshops. The [local plate](../../../research/sterm/1841-Ny-Holm.jpg) supplies the main axes and approximate dimensions. The reconstructed frontages meet the game’s existing shorelines and bridges. The plan was printed a year after the walk.
+- [By & Havn on Arsenaløen](https://byoghavn.dk/udstilling/historiske_steder/arsenaloeen/) and [Indenforvoldene on the Arsenal](https://www.indenforvoldene.dk/danneskiold-samsoees-alle-1) document the gateway and the two wings of nineteen bays. The dormers had recently been taken down.
+- [By & Havn on Frederiksholm](https://byoghavn.dk/udstilling/historiske_steder/frederiksholm/), [Takkelloftvej](https://www.hovedstadshistorie.dk/holmen/takkelloftvej/), [Kanonbådsskur 3](https://realdania.dk/projekter/kanonbaadskur) and [Holck on the dockyard](https://www.marinehist.dk/orlogsbib/HolckRids.pdf#page=7) inform the sheds and older rigging lofts. The new dry dock, later infill and later storeys are absent. The mast stores have dry walkways in place of some of the channels on the plate.
+
+## Crane and ship
+
+- The [Danish Defence description](https://www.forsvaret.dk/da/service/nyholm/mastekranen/) and [heritage survey, pp. 2–5](https://www.kulturarv.dk/fbb/downloaddokument.htm?dokument=124581382#page=2) give the 36 m silhouette, decreasing window heights, masonry shell, timber support, copper roof, roof deck and rope lashings. The survey’s photographs show later repairs. The stair, simplified framing and deck height are fitted to this model. The smaller tower on Christiansholm is an interpretation informed by [the city museum](https://cphmuseum.kk.dk/om-museet/historier-fra-koebenhavn/bygninger-forsvinder/det-boer-bevares-paa-papiroeen) and Holck.
+- [Christian VIII](https://navalhistory.dk/Danish/Skibene/C/ChristianVIII%281841%29.htm) had been launched at Nyholm on 22 May 1840. [Marinehistorisk Tidsskrift](https://www.marinehist.dk/MHT/1983-2-MHT.pdf#page=14) gives a length of 56.9 m and beam of 14.7 m. The hull lines, paint, gangway, guns, incomplete rig and berth are illustrative. No evidence places her specifically under the crane on this morning.
+- [Eckersberg’s view of the wharf](https://artsandculture.google.com/asset/view-of-the-wharf-at-nyholm-with-the-crane-and-some-warships-0095/JQGpC0rDIZxL1A) and [a view of the frigate Thetis on the stocks](https://samlinger.natmus.dk/thm/asset/3179) provide visual context for the working harbour.
+
+Access across the military grounds, on the ship and on the crane is a concession to exploration. The three hulls on the ways illustrate different stages of building. Anchored vessels, workers, traffic, open bays, field planting, cargo and the placement of guns and stores are staged.

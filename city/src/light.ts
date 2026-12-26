@@ -48,10 +48,10 @@ export function sky(scene: T.Scene, renderer:T.WebGLRenderer,texture:T.Texture) 
           vec3 cloud=(exp(textureGrad(clouds,uv,dx,dy).rgb*5.6664267)-1.)/12.;
           float y=dot(cloud,vec3(.21,.72,.07));
           vec3 col=max(vec3(.01),mix(vec3(y),cloud,1.18))*2.29;
-          vec3 dawn=mix(vec3(.878,.98,1.142),vec3(1.12,1.031,.936),smoothstep(.42,1.25,y));
+          vec3 dawn=mix(vec3(.843,1.01,1.121),vec3(1.199,1.066,.922),smoothstep(.42,1.25,y));
           col*=dawn;
-          vec3 horizon=mix(vec3(1.97,1.85,1.76),vec3(2.84,2.38,1.96),pow(mu,4.));
-          col=mix(horizon,col,smoothstep(-.046,.184,d.y));
+          vec3 horizon=mix(vec3(1.82,1.693,1.441),vec3(3.84,2.94,1.94),pow(mu,4.));
+          col=mix(horizon,col,smoothstep(-.071,.275,d.y));
           gl_FragColor=vec4(min(col,vec3(18.)),1.);
         }`,
     })
@@ -261,7 +261,7 @@ const adaptEye=`
       }
     }
     float ev=(mean/35.-1.)*6.;
-    float stops=clamp((-1.94-ev)*.452,-.113,1.31);
+    float stops=clamp((-2.08-ev)*.583,-.167,1.74);
     stops*=1.-smoothstep(1.,1.64,exposure);
     vec2 sampleEV=texture2D(priorMeter,vec2(.5)).rg;
     float old=dot(sampleEV,vec2(2.,2./255.))-.5;
@@ -277,8 +277,8 @@ const film=`
   varying vec2 coord;
   vec3 printCurve(vec3 c) {
     // Smooth toe and low-contrast roll-off for whites in direct sunlight.
-    vec3 p=c*1.162;
-    return (p*(2.044*p+.055))/(p*(2.019*p+.934)+.196);
+    vec3 p=c*1.257;
+    return (p*(2.044*p+.039))/(p*(2.019*p+.902)+.251);
   }
   void main(){
     vec4 centre=texture2D(resolved,coord);
@@ -295,7 +295,11 @@ const film=`
     vec2 sampleEV=texture2D(eyeMeter,vec2(.5)).rg;
     float adjustment=dot(sampleEV,vec2(2.,2./255.))-.5;
     float luminance=dot(rgb,vec3(.297,.579,.124));
-    rgb*=mix(vec3(.866,.971,1.129),vec3(1.046,1.022,.967),smoothstep(.02,.486,luminance));
+    // Keep sky-lit recesses in a cool green-grey register. Let
+    // the straw highlights approach paper white without clipping red.
+    vec3 shade=vec3(.872,1.007,1.065);
+    vec3 sun=vec3(1.095,1.027,.952);
+    rgb*=mix(shade,sun,smoothstep(.029,.593,luminance));
     vec2 offset=coord-.5;
     rgb*=exposure*exp2(adjustment)*(1.-.344*dot(offset,offset));
     float grey=dot(rgb,vec3(.2126,.7152,.0722));
@@ -304,7 +308,7 @@ const film=`
     float neutral=printCurve(vec3(grey)).r;
     c=mix(c,signal*(neutral/max(grey,.0001)),.47*(1.-smoothstep(.31,1.36,grey)));
     c=clamp(c,0.,1.);
-    c=c*.989+vec3(.0041,.0055,.0071);
+    c=c*.992+vec3(.0023,.0036,.0038);
     gl_FragColor=vec4(c,1.);
     #include <colorspace_fragment>
     gl_FragColor.rgb+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.005837))))-.5)/255.;
@@ -357,6 +361,43 @@ export function streetView(
   const eye=new T.Vector3(Infinity,0,0)
   let adapt=1, elapsed=-1
   return {
+    // The first bend reveals the back of the market, several shopfronts
+    // and new glass. Compile their materials while the load screen is up.
+    async prepare(attach:(material:T.Material)=>void){
+      const nearby=new T.Group()
+      const seen=new Set<T.Material>()
+      const maps=new Set<T.Texture>()
+      const sphere=new T.Sphere()
+      scene.traverse(mesh=>{
+        if(!(mesh instanceof T.Mesh)||!mesh.layers.test(camera.layers))return
+        const material=mesh.material
+        if(Array.isArray(material)||seen.has(material))return
+        if(!(mesh instanceof T.InstancedMesh)){
+          const geom=mesh.geometry
+          if(!geom.boundingSphere)geom.computeBoundingSphere()
+          sphere.copy(geom.boundingSphere!).applyMatrix4(mesh.matrixWorld)
+          if(sphere.distanceToPoint(camera.position)>195)return
+        }else if(!mesh.visible)return
+        seen.add(material)
+        attach(material)
+        // Keep the real skinning, vertex layout and instancing defines.
+        // This temporary list is only traversed by the shader compiler.
+        nearby.children.push(mesh)
+        if(material instanceof T.MeshStandardMaterial||material instanceof T.MeshBasicMaterial){
+          if(material.map)maps.add(material.map)
+          if(material instanceof T.MeshStandardMaterial){
+            if(material.normalMap)maps.add(material.normalMap)
+            if(material.roughnessMap)maps.add(material.roughnessMap)
+          }
+        }
+      })
+      const before=renderer.getRenderTarget()
+      renderer.setRenderTarget(target)
+      const ready=renderer.compileAsync(nearby,camera,scene)
+      renderer.setRenderTarget(before)
+      await ready
+      for(const map of maps)if(map.image&&!map.isRenderTargetTexture)renderer.initTexture(map)
+    },
     resize(){
       renderer.getDrawingBufferSize(size)
       for(const buffer of [target,last,next])buffer.setSize(size.x,size.y)

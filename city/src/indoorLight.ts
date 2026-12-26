@@ -1,3 +1,9 @@
+import westSamples from '../assets/interiors/west.bin'
+import eastSamples from '../assets/interiors/east.bin'
+import arsenalSamples from '../assets/interiors/arsenal.bin'
+import {eastGate,westGate} from './porte/approaches'
+import cottageSamples from '../assets/interiors/cottages.bin'
+import garrisonSamples from '../assets/interiors/garrison.bin'
 import holmSamples from '../assets/interiors/holm.bin'
 import studySamples from '../assets/interiors/study.bin'
 import christiansSamples from '../assets/interiors/christians.bin'
@@ -84,7 +90,12 @@ const amager=grid(expand(amagerSamples),volumes.amager)
 const school=grid(expand(schoolSamples),volumes.school)
 const north=grid(expand(northSamples),volumes.north)
 const domhus=grid(expand(domhusSamples),volumes.domhus)
-const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study,holm]
+const cottages=grid(expand(cottageSamples),volumes.cottages)
+const garrison=grid(expand(garrisonSamples),volumes.garrison)
+const west=grid(expand(westSamples),volumes.west)
+const east=grid(expand(eastSamples),volumes.east)
+const arsenal=grid(expand(arsenalSamples),volumes.arsenal)
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study,holm,cottages,garrison,west,east,arsenal]
 export const roomUniforms={
   roomLight:{value:market.texture},roomFrame:{value:market.transform},
   probeOffset:{value:market.offset},roomType:{value:0}
@@ -144,7 +155,9 @@ export const interiorLight=`
     vec3 fill=incident*incident*scattering*vec3(2.22,2.17,2.08);
     // The light church walls keep exchanging light beyond the six
     // calculated reflections. Preserve the warmth of the lower nave.
-    if(roomType==${rooms.indexOf(north)}||roomType==${rooms.indexOf(amager)})return vec3(.025,.024,.021)+fill*vec3(1.834,1.926,1.969);
+    if(roomType==${rooms.indexOf(west)}||roomType==${rooms.indexOf(east)}||roomType==${rooms.indexOf(north)}||roomType==${rooms.indexOf(amager)})return vec3(.025,.024,.021)+fill*vec3(1.834,1.926,1.969);
+    if(roomType==${rooms.indexOf(cottages)})return vec3(.022,.018,.014)+fill*vec3(2.108,2.035,1.843);
+    if(roomType==${rooms.indexOf(garrison)}||roomType==${rooms.indexOf(arsenal)})return vec3(.015,.014,.013)+fill*vec3(1.621,1.734,1.825);
     if(roomType==${rooms.indexOf(school)}||roomType==${rooms.indexOf(academy)}||roomType==${rooms.indexOf(study)}||roomType==${rooms.indexOf(holm)})return vec3(.014,.013,.012)+fill*vec3(1.534,1.683,1.745);
     if(roomType==${rooms.indexOf(frelsers)}||roomType==${rooms.indexOf(christians)})return vec3(.015,.014,.013)+fill*vec3(1.562,1.683,1.728);
     if(roomType==${rooms.indexOf(tower)})return vec3(.009,.009,.01)+fill*vec3(1.34,1.412,1.484);
@@ -204,12 +217,28 @@ export function metering(camera:T.PerspectiveCamera){
     if(weight<2)return 1
     if(area===riding&&Math.abs(u)>61.4&&Math.abs(n)<30.6)
       return 1+clamp(1.067*(.022+ambient/weight)**-.69-1,.018,10.382)
-    if(area===north||area===amager){
+    if(area===north||area===amager||area===west||area===east){
       // Stay sensitive to the sunlit end of the passage. The transverse
       // gallery above it is short enough to see daylight on both sides.
-      const depth=area===north?36.423:amagerDepth
+      const gate=area===west?westGate:eastGate
+      const depth=area===north?36.423:area===amager?amagerDepth:gate.front-gate.back
       const cover=y>5.9?4.72-Math.abs(u):Math.min(-n,depth+n)
       return 1+clamp(cover*.321,0,1)*clamp(.854*(.026+ambient/weight)**-.741-1,0,8.78)
+    }
+    if(area===cottages){
+      // Adapt independently at all four doors, including the yard.
+      const cross=n< -12?-24.836-n:n
+      const cover=clamp(Math.min(-cross,7.67+cross)*.839,0,1)
+      return 1+cover*clamp(1.021*(.021+ambient/weight)**-.724-1,0,10.38)
+    }
+    if(area===arsenal){
+      // Doorways punctuate both aisles of the gun hall.
+      const cover=clamp(Math.min(u,163-u,12.15-Math.abs(n))*.654,0,1)
+      return 1+cover*clamp(1.233*(.019+ambient/weight)**-.739-1,0,14.61)
+    }
+    if(area===garrison){
+      const cover=clamp((8.11-n)*.438,0,1)
+      return 1+cover*clamp(.892*(.021+ambient/weight)**-.741-1,0,10.28)
     }
     if(area===school){
       const cover=clamp((-n-.26)*.413,0,1)

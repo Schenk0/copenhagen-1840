@@ -8,7 +8,7 @@ export const overcast=`
                sin(dot(q,vec2(-.024,.071))-.38)*.33+
                cos(dot(q,vec2(.086,.042))+.881)*.18+
                cos(dot(q,vec2(.031,-.117))-.793)*.11;
-    return 1.-.429*smoothstep(-.075,.842,wave);
+    return 1.-.525*smoothstep(.046,.863,wave);
   }
 `
 
@@ -21,7 +21,7 @@ export const atmosphere=overcast+`
     vec3 dir=mat3(worldFromView)*p;
     float distance=length(dir);
     dir/=distance;
-    float length0=min(104.,distance);
+    float length0=min(116.,distance);
     vec3 eye=worldFromView[3].xyz;
     vec3 delta=dir*length0;
     vec3 start=(sunSpace*worldFromView[3]).xyz*.5+.5;
@@ -31,12 +31,16 @@ export const atmosphere=overcast+`
     float lit=0.,amount=0.;
     const int count=12;
     float f=1./float(count);
-    float variation=.764+.236*sin(dot(eye.xz+delta.xz*.52,vec2(.149,.238))-weatherTime*.151);
+    // A broken bank of morning air drifts through the square. Weight
+    // the lower strata more heavily along a backlit street.
+    vec2 street=eye.xz+delta.xz*.47;
+    float variation=.72+.18*sin(dot(street,vec2(.098,.135))-weatherTime*.095)
+      +.10*cos(dot(street,vec2(.219,-.311))-weatherTime*.145);
     for(int i=0;i<count;i++){
       float t=(float(i)+seed)*f;
       float y=eye.y+delta.y*t;
-      float height=exp2(-.148*max(0.,y-1.6));
-      float extinction=.281+height*(.73+.653*variation);
+      float height=exp2(-.207*max(0.,y-1.47));
+      float extinction=.164+height*(.55+1.25*variation+.32*forward);
       vec3 s=start+stepRay*t;
       float direct=texture(sunlight,s);
       lit+=direct*extinction;
@@ -44,11 +48,13 @@ export const atmosphere=overcast+`
     }
     lit*=cloudShadow(eye+delta*.62);
     float column=amount*f*length0*(1.-.874*smoothstep(1.,1.4,exposure));
-    float sigma=1.-exp2(-column*.00284);
+    // In-scattering builds behind the foreground, keeping a dark
+    // silhouette near the camera against a pool of sun farther away.
+    float sigma=1.-exp2(-column*(.0028+.00163*smoothstep(5.,46.,distance)));
     float sun=lit/amount;
-    vec3 ambient=vec3(.136,.194,.284);
-    float mie=.375+.182*mu+2.35*pow(forward,5.)+5.8*pow(forward,37.);
-    vec3 scatter=ambient+vec3(1.,.823,.543)*mie*sun;
+    vec3 ambient=vec3(.059,.102,.136);
+    float mie=.331+.186*mu+1.89*pow(forward,4.)+6.85*pow(forward,36.);
+    vec3 scatter=ambient+vec3(1.084,.834,.539)*mie*sun;
     return vec4(scatter*sigma,1.-sigma);
   }
 `

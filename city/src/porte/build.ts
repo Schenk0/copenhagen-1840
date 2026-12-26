@@ -1,0 +1,23 @@
+import {bridge,gardenGate} from './bridges'
+import {duty} from './life'
+import type {Group} from 'three'
+import {Work} from '../mason'
+import {gates,westGate} from './approaches'
+import {facades} from './facades'
+import {houses} from './houses'
+import {through} from './masonry'
+
+export function buildPorte(areas:Group){
+  for(const g of gates){
+    const w={body:new Work(),trim:new Work()}
+    through(w,g)
+    facades(w,g)
+    houses(w,g===westGate)
+    bridge(w,g)
+    if(g===westGate)gardenGate(w)
+    duty(w,g)
+    const at=g.f.point(0,g.cross)
+    w.body.finish(areas,g.name,at,540)
+    w.trim.finish(areas,g.name+' · beslag og træværk',at,194)
+  }
+}

@@ -66,14 +66,21 @@ export function landscape(parent:T.Group,plot:Landscape){
   const {columns,lines,offsetU,offsetN,scale,axis,faces}=plot
   const paths=tracks(plot)
   const soil=soilMaterial(paths.texture,offsetU,offsetN,columns/scale,lines/scale)
-  const turf=new Batch()
+  // Each bank runs for kilometres. Give a bend its own bounds so that
+  // a narrow sight line between two houses cannot submit the entire wall.
+  const sections=new Map<number,Batch>()
   const point=([x,h,n]:V)=>axis.pos(x,h,n)
   const uv=([x,,n]:V):P=>[x,n]
-  for(const {a,b,c} of faces)turf.tri(0xffffff,point(a),point(b),point(c),uv(a),uv(b),uv(c))
-  const bank=turf.mesh(parent,soil,false)
-  if(bank){
+  for(const {a,b,c} of faces){
+    const key=Math.floor(a[0]/144)*128+Math.floor(a[2]/144)
+    let turf=sections.get(key)
+    if(!turf){turf=new Batch();sections.set(key,turf)}
+    turf.tri(0xffffff,point(a),point(b),point(c),uv(a),uv(b),uv(c))
+  }
+  for(const turf of sections.values()){
+    const bank=turf.mesh(parent,soil)!
     bank.name=plot.name
-    bank.castShadow=true
+    bank.userData.fixedWorld=true
   }
   return paths.grass
 }

@@ -126,6 +126,8 @@ export function createTrees(points:P[],planted:{at:P;scale:number;height:number}
       const meshesAtLevel=Object.entries(list).map(([name,material])=>{
         const mesh=new T.InstancedMesh(meshes.get(name+id)!,material,plants.length)
         mesh.name='Lindetræ '+name+id
+        // The close canopies also cast off-screen shadows through layer 1.
+        mesh.userData.streetInstances=level===2
         if(material.userData.silhouette){
           const depth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,
             map:material.map,alphaTest:material.alphaTest,side:T.DoubleSide})

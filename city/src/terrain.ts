@@ -1,3 +1,7 @@
+import {gateLawns,portTrees} from './porte/approaches'
+import {orlogTrees} from './orlog/site'
+import {fredTrees} from './frederiksstad/site'
+import {citadelLimes} from './kastellet/plan'
 import {nyboderTrees} from './nyboder/site'
 import {royalLimes} from './amalienborg/site'
 import {companyTrees} from './asiatisk/site'
@@ -52,13 +56,15 @@ export function terrain() {
   })
   const updateShrubs=thicket(g,walks,onBank,[...kitchen.plants,...south.plants])
   for(const p of green){
-    if(p===green[60]||parkPlot(p[0])||botanicalPlot(p[0])||wildersBank(p))continue
-    for(const lawn of p===margin?lawns:[p])turf.surface(0xe4e1c4,lawn,()=>.012)
+    if(p===green[60]||p===green[51]||parkPlot(p[0])||botanicalPlot(p[0])||wildersBank(p))continue
+    for(const lawn of p===margin?lawns:[p])turf.surface(0xe4e1c4,gateLawns(lawn),()=>.012)
   }
   for (const line of ridges) {
+    if(line===ridges[7]||line===ridges[8])continue
     if(line===southBank||line===rampart||curtain.includes(line))continue
     // Sloping grass faces of the earthen defences.
     for (let i = 1; i < line.length; i++) {
+      if((line===ridges[1]&&i===1)||(line===ridges[2]&&i>=14))continue
       const a = line[i - 1],
         b = line[i],
         f = along(a, b),
@@ -85,7 +91,7 @@ export function terrain() {
   // Clumps of pollarded trees and park avenues
   const treePoints: P[] = []
   for (const p of green) {
-    if(wildersBank(p)||p===green[60])continue
+    if(wildersBank(p)||p===green[60]||p===green[51])continue
     const X = p.map((q) => q[0]),
       Z = p.map((q) => q[1])
     const spacing = Math.max(...X) - Math.min(...X) > 630 ? 65 : 20
@@ -116,7 +122,7 @@ export function terrain() {
   for(const {point:[x,z]} of bourseTrees){
     barrier([[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]])
   }
-  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove.filter(({at})=>(southLevel(at)??0)<3.05),...rasphusTrees,...schoolTrees,...poplars,...companyTrees,...nyboderTrees,...royalLimes]
+  const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove.filter(({at})=>(southLevel(at)??0)<3.05),...rasphusTrees,...schoolTrees,...poplars,...companyTrees,...nyboderTrees,...citadelLimes,...fredTrees,...orlogTrees,...portTrees,...royalLimes]
   for(const {at:[x,z],scale} of planted){
     const r=scale*.162
     barrier([[x-r,z],[x,z-r],[x+r,z],[x,z+r]])

@@ -2,7 +2,7 @@ import {clamp,dist,type P,type V} from '../geometry'
 
 export const deck=5.287
 export const mix=([x,z]:P,[u,v]:P,t:number):P=>[x+(u-x)*t,z+(v-z)*t]
-export type Profile={lip:P;street:P;walk:P;rail:P;bank:P}
+export type Profile={lip:P;street:P;walk:P;rail:P;bank:P;atGate?:boolean}
 
 // Keep the traced crests and both toes but carry the avenue between
 // the shoulders of each bastion, leaving its centre to the miller.
@@ -34,9 +34,9 @@ export function promenade(stations:Profile[],sign:number){
 }
 function station(path:Profile[],i:number,t:number,field:(p:P)=>number,lift:(p:P)=>number){
   const a=path[i-1],b=path[i]
-  const at=(k:keyof Profile)=>mix(a[k],b[k],t)
+  const at=(k:Exclude<keyof Profile,'atGate'>)=>mix(a[k],b[k],t)
   const lip=at('lip'),bank=at('bank'),rail=at('rail'),street=at('street')
-  const rise=i+1===path.length?Math.min(1,(1-t)*dist(a.walk,b.walk)/23.56):1
+  const rise=!b.atGate&&i+1===path.length?Math.min(1,(1-t)*dist(a.walk,b.walk)/23.56):1
   const crest=deck+lift(at('walk'))
   const point=([x,z]:P,y:number):V=>[x,.021+(y-.021)*rise,z]
   const face=(r:number,h:number)=>point(mix(lip,bank,r),h+(crest-deck)*Math.min(1,h/deck))

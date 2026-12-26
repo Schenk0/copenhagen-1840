@@ -286,5 +286,5 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
     scene.overrideMaterial=null
     renderer.shadowMap.autoUpdate=prior
   }
-  return {update,uniforms:common,reflect:reflections.update}
+  return {update,attach,uniforms:common,reflect:reflections.update}
 }

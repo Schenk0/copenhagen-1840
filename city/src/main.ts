@@ -1,4 +1,9 @@
+import {buildToejhus} from './toejhus/build'
 import {neighboursAtWork} from './thresholds'
+import {buildPorte} from './porte/build'
+import {buildOrlog} from './orlog/build'
+import {buildFrederiksstad} from './frederiksstad/build'
+import {buildKastellet} from './kastellet/build'
 import {buildAmalienborg} from './amalienborg/build'
 import {loadSaly} from './amalienborg/bronze'
 import {buildNyboder} from './nyboder/build'
@@ -93,16 +98,16 @@ import {
 
 const canvas = el('world') as HTMLCanvasElement
 const loading = el('load')
-function start(texture:T.Texture) {
+async function start(texture:T.Texture) {
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = T.PCFShadowMap
   const scene = new T.Scene()
-  const fog = new T.Fog(0xc0cddb, 19, 584)
+  const fog = new T.Fog(0xb8c5c6, 19, 584)
   scene.fog = fog
   const camera = new T.PerspectiveCamera(59, 1, 0.065, 681)
   const dome = sky(scene,renderer,texture)
-  const sun = new T.DirectionalLight(0xffe6c6, 9.17)
+  const sun = new T.DirectionalLight(0xffe0b1, 9.83)
   const relight = reflectedLight(renderer,scene,sun,daylight)
   const view = streetView(renderer, scene, camera, relight.uniforms)
   const tide=canals(renderer,scene,camera)
@@ -142,12 +147,17 @@ function start(texture:T.Texture) {
   buildNyhavn(areas)
   buildRosenborg(areas)
   const turnMills=buildDefence(areas)
+  const turnCitadel=buildKastellet(areas)
   const turnSouth=buildSouthWall(areas)
   buildNytorv(areas)
   buildFrelsers(areas)
   buildGates(areas)
   buildNyboder(areas)
   buildAmalienborg(areas)
+  buildToejhus(areas)
+  buildPorte(areas)
+  buildFrederiksstad(areas)
+  buildOrlog(areas)
   buildChristianshavn(areas)
   const pump=buildDock(areas)
   buildAsiatic(areas)
@@ -574,6 +584,7 @@ function start(texture:T.Texture) {
     },audio.splash,audio.hear)
     animateNyhavn(clock,pos)
     turnMills(clock)
+    turnCitadel(clock)
     animateKongens(clock,pos)
     turnSouth(clock)
     animateBreeze(clock,dt,pos,camera,dog(clock,dt,pos))
@@ -638,6 +649,7 @@ function start(texture:T.Texture) {
   }
   update(0.001)
   view.render()
+  await view.prepare(relight.attach)
   loading.hidden = true
   requestAnimationFrame(frame)
 }

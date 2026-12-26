@@ -79,6 +79,7 @@ export class Row{
     const m=this.mesh=new T.InstancedMesh(geo,material,capacity)
     m.name=name
     m.castShadow=shadow
+    m.userData.streetInstances=true
     m.receiveShadow=true
     m.instanceMatrix.setUsage(T.DynamicDrawUsage)
     m.count=0

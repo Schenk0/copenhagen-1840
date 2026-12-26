@@ -1,3 +1,5 @@
+import {arsenalBerths} from './toejhus/berths'
+import {orlogBerths} from './orlog/berths'
 import {companyBerths} from './asiatisk/quay'
 import {nearest} from './world'
 import {rasphusBerths} from './rasphus/berths'
@@ -175,6 +177,8 @@ function berths(scene:T.Scene){
   tie(tollHouse,51,'ketch',20,1)
   tie(tollHouse,125,'brig',25,2)
   navalBerths(tie)
+  orlogBerths(tie)
+  arsenalBerths(tie)
   wharf.finish(bollards)
   scene.add(bollards)
   return ships

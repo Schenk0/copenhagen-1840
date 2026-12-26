@@ -41,7 +41,9 @@ export function probes(renderer:T.WebGLRenderer,scene:T.Scene){
     minFilter:T.LinearMipMapLinearFilter,generateMipmaps:true,
   })
   let write=make(),read=make()
-  const camera=new T.CubeCamera(.11,470,write)
+  // Glass parallax saturates at 65 metres. Keep enough street for
+  // nearby rooflines, while excluding distant yards from the cube.
+  const camera=new T.CubeCamera(.11,139,write)
   camera.coordinateSystem=renderer.coordinateSystem
   camera.updateCoordinateSystem()
   const uniforms={

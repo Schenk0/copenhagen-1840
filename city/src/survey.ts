@@ -1,3 +1,8 @@
+import {toejhus} from './toejhus/plan'
+import {porte} from './porte/plan'
+import {orlog} from './orlog/plan'
+import {frederiksstad} from './frederiksstad/plan'
+import {kastellet} from './kastellet/plan'
 import {nyboder} from './nyboder/plan'
 import {amalienborg} from './amalienborg/plan'
 import {dokken} from './dokken/plan'
@@ -25,7 +30,7 @@ import {royalQuarter} from './palace/castlePlan'
 import {churchQuarter} from './palace/plan'
 import type {District} from './district'
 
-export const districts: District[] = [churchQuarter, royalQuarter, horseback, vogngaard, trinity, holmen, latin, nyhavn, rosenborg, nikolaj, spirit, defence, nytorv, frelsers, gate, asiatic, dokken, christian, wilders, rasphus, kongens, southWall, christians, nyboder, amalienborg]
+export const districts: District[] = [churchQuarter, royalQuarter, horseback, vogngaard, trinity, holmen, latin, nyhavn, rosenborg, nikolaj, spirit, defence, nytorv, frelsers, gate, asiatic, dokken, christian, wilders, rasphus, kongens, southWall, christians, nyboder, amalienborg, kastellet, frederiksstad, orlog, porte, toejhus]
 export const sites = districts.flatMap(d => d.sites)
 export const visits = districts.flatMap(d => d.visits)
 export const replaced = new Set(sites.flatMap(s => s.omit))

@@ -101,7 +101,7 @@ export function streetVisibility() {
   const clipped = new Map<T.InstancedMesh, number>()
   // A single batch can cover several streets. Partition its matrices and
   // tints in place, keeping the complete batch for reflections and shadows.
-  function stock(mesh: T.InstancedMesh) {
+  function instances(mesh: T.InstancedMesh) {
     const geometry = mesh.geometry
     if (!geometry.boundingSphere) geometry.computeBoundingSphere()
     const saved = mesh.count
@@ -118,12 +118,14 @@ export function streetVisibility() {
         mesh.getMatrixAt(visible, exchange)
         mesh.setMatrixAt(visible, transform)
         mesh.setMatrixAt(i, exchange)
-        mesh.getColorAt(visible, tint)
-        mesh.getColorAt(i, other)
-        mesh.setColorAt(visible, other)
-        mesh.setColorAt(i, tint)
+        if (mesh.instanceColor) {
+          mesh.getColorAt(visible, tint)
+          mesh.getColorAt(i, other)
+          mesh.setColorAt(visible, other)
+          mesh.setColorAt(i, tint)
+          mesh.instanceColor.needsUpdate = true
+        }
         mesh.instanceMatrix.needsUpdate = true
-        mesh.instanceColor!.needsUpdate = true
       }
       visible++
     }
@@ -136,7 +138,9 @@ export function streetVisibility() {
     }
   }
   function test(object: T.Object3D) {
-    if (object.userData.stock && object instanceof T.InstancedMesh) return stock(object)
+    if ((object.userData.stock || object.userData.streetInstances) && object instanceof T.InstancedMesh) {
+      return instances(object)
+    }
 
     if (!object.userData.fixedWorld) return
     let box = bounds.get(object)
@@ -147,7 +151,7 @@ export function streetVisibility() {
     const { min: a, max: b } = box
     const w = b.x - a.x,
       d = b.z - a.z
-    if (occluded(0.5 * (a.x + b.x), b.y, 0.5 * (a.z + b.z), 0.5 * Math.sqrt(w * w + d * d) + 0.211, a.y)) {
+    if (!frustum.intersectsBox(box) || occluded(0.5 * (a.x + b.x), b.y, 0.5 * (a.z + b.z), 0.5 * Math.sqrt(w * w + d * d) + 0.211, a.y)) {
       object.visible = false
       hidden.push(object)
     }
