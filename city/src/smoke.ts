@@ -1,3 +1,4 @@
+import {nyboderFires} from './nyboder/site'
 import {wildersFires} from './wilders/site'
 import {millChimney} from './christiansvold/mills'
 import {schoolFlues} from './rasphus/school/site'
@@ -76,7 +77,7 @@ function flues(){
       heading:-.309+.037*i,distance:0
     })
   }
-  for(const fire of wildersFires)hearths.push({...fire,distance:0})
+  for(const fire of [...wildersFires,...nyboderFires])hearths.push({...fire,distance:0})
   return hearths
 }
 

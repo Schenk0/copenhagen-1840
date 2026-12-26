@@ -8,6 +8,8 @@ Drag to look around, walk with **WASD** or press **G** to follow the route. Try 
 
 From **M**, choose **Christiansborg Slot** to walk through the palace vestibule and the court. **Rundetaarn** takes you to the foot of the tower, where you can walk the spiral to the roof. **Holmens Kirke** opens the view of the naval church and its chapel along the canal.
 
+Walk through Harsdorff’s colonnade into **Amalienborg**. The four palaces have open carriage gates leading to the gardens and stables. For a different household, choose **Enhjørninggade** and step through two low naval cottages and the shared yard between them. Press **F** and listen as you cross the threshold.
+
 ## Build locally
 
 With Node.js 24 and pnpm installed, run the following from the repository root.

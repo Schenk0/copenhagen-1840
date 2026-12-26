@@ -1,3 +1,6 @@
+import {buildAmalienborg} from './amalienborg/build'
+import {loadSaly} from './amalienborg/bronze'
+import {buildNyboder} from './nyboder/build'
 import {buildDock} from './dokken/build'
 import {buildAsiatic} from './asiatisk/build'
 import {buildWilders} from './wilders/build'
@@ -142,6 +145,8 @@ function start(texture:T.Texture) {
   buildNytorv(areas)
   buildFrelsers(areas)
   buildGates(areas)
+  buildNyboder(areas)
+  buildAmalienborg(areas)
   buildChristianshavn(areas)
   const pump=buildDock(areas)
   buildAsiatic(areas)
@@ -637,7 +642,7 @@ function start(texture:T.Texture) {
 
 const movableType=Promise.all([new FontFace('Maguntia',fraktur),new FontFace('Muellerhoff',script)]
   .map(font=>font.load().then(face=>document.fonts.add(face)).catch(()=>undefined)))
-Promise.all([morningSky,movableType.then(loadStock),makeCostumes(),makeHorses(),makeHound(),buildBoats(),buildGarden(),collectPlants(),collectBorder(),collectLions(),loadCasts(),loadMonument()]).then(([sky])=>start(sky)).catch((e) => {
+Promise.all([morningSky,movableType.then(loadStock),makeCostumes(),makeHorses(),makeHound(),buildBoats(),buildGarden(),collectPlants(),collectBorder(),collectLions(),loadCasts(),loadMonument(),loadSaly()]).then(([sky])=>start(sky)).catch((e) => {
   loading.textContent =
     'The 3D view could not start. Open this file in a browser with WebGL 2 and hardware acceleration enabled.'
   throw e
