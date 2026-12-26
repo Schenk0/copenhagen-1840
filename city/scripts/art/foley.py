@@ -98,6 +98,51 @@ for i, at in enumerate([2.325, 10.909, 14.031]):
     sound(f'pump{i}', cut(815125, at, 1.316, 122, 7301), fade=.086, end=.192)
 sound('water', cut(275370, 11.472, 8.91, 331), loop=.83)
 
+# Keep voices unintelligible. Cross two crowds at unrelated phases and
+# band-limit the distant market. Foreground bursts follow visible gestures.
+wall = scaled(cut(212779, 34.102, 24.5, 147, 1680))
+distant = .47*wall + .52*np.roll(wall, int(9.49*rate))
+sound('distant', distant, loop=2.103)
+for i, (start, width) in enumerate([(6.188, 1.418), (11.93, 1.852), (15.623, 2.118), (18.946, 1.112)]):
+    burst = scaled(cut(653920, start, width, 188, 3005))
+    answer = scaled(cut(244946, i*3.851, width, 183, 1669))
+    sound(f'talk{i}', .57*burst + .42*answer, fade=.173, end=.271)
+
+sound('wagon', cut(538438, 3.13, 23.41, 126, 1160), fade=2.86, end=3.781)
+sound('hull', cut(483355, 44.62, 7.864, 91, 3600), fade=.862, end=1.179)
+sound('mooring', cut(91912, 72.694, 21.83, 115, 6988), loop=2.352)
+sound('hens', cut(824569, 21.329, 4.823, 277, 5100), fade=.24, end=.425)
+sound('pigeon', cut(690575, 304.68, 5.86, 220, 5500), fade=.218, end=.47)
+sound('roofs', cut(690575, 23.379, 17.877, 407, 9800), loop=2.019)
+
+# Impact transients with independent, inharmonic decays. Render these
+# once into the bank rather than starting an oscillator for every partial.
+rng = np.random.default_rng(349)
+def strike(length, partials, snap, snap_time):
+    t = np.arange(round(length*rate))/rate
+    y = snap * rng.normal(size=len(t)) * np.exp(-t/snap_time)
+    for freq, weight, decay in partials:
+        y += weight * np.sin(2*np.pi*t*freq) * np.exp(-t/decay)
+    return y
+
+
+sound('maul', strike(.417, [(120, .73, .048), (328, .54, .034), (749, .44, .016),
+                           (1153, .24, .047), (2156, .13, .022)], .6, .009), fade=.0007)
+sound('ram', strike(.496, [(81, .76, .073), (141, .52, .059), (277, .61, .028),
+                          (651, .14, .037), (1786, .103, .197)], .384, .013), fade=.001)
+sound('buckle', strike(.465, [(914, .32, .031), (1634, .58, .048), (3711, .53, .072),
+                             (6177, .33, .031), (7193, .14, .047)], .275, .007), fade=.001)
+# A single clock bell. Slightly split modes make the bronze shimmer as it decays.
+bronze = [(158.1, .68, 1.438), (316.72, .89, 1.194), (379.91, .369, 1.249),
+          (471.13, .231, .633), (636.17, .737, .824), (848.42, .319, .651),
+          (1276.6, .212, .303), (1744.2, .085, .267), (2092.7, .069, .25)]
+sound('bell', strike(6.817, bronze + [(f*1.0037, a*.621, d*1.13) for f,a,d in bronze],
+                     .146, .017), fade=.004, end=.591)
+# Swish of a sail rounding the bottom of its travel.
+t = np.arange(round(rate*1.42))/rate
+sail = sosfilt(butter(3, [83, 880], btype='bandpass', fs=rate, output='sos'), rng.normal(size=len(t)))
+sound('sail', sail * np.exp(-((t-.623)/.24)**2))
+
 subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-f', 'f32le',
     '-ar', str(rate), '-ac', '1', '-i', '-', '-codec:a', 'libmp3lame', '-b:a', '112k',
     '-map_metadata', '-1', str(output / 'city.mp3')],

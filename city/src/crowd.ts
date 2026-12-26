@@ -88,7 +88,8 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
   }
   let frame=0
 
-  function update(clock:number,dt:number,eye:P,footstep:(p:P,v:number)=>void,splash:(p:P)=>void){
+  function update(clock:number,dt:number,eye:P,footstep:(p:P,v:number)=>void,splash:(p:P)=>void,
+    hear:(p:P,ground:number,action:Activity,localTime:number)=>void){
     frame++
     nearby.length=standing.length=meeting.length=0
     if(hound&&dist(hound,eye)<4.2)meeting.push({p:hound,id:-1,eye:.754,ground:footing(hound)})
@@ -182,6 +183,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       // than the player. Aim detail at the actual viewpoint.
       const sight=Math.hypot(camera.x-p[0],camera.y-person.root.position.y-1.11,camera.z-p[1])
       const motion=person.update(clock,speed,dt,sight,actor.gaze,exchange,hound)
+      if(distance<24)hear(p,ground,action,motion.localTime)
       if(motion.step)footstep(p,speed)
       if(motion.splash&&actor.stamp>1&&distance<7)splash(p)
     }

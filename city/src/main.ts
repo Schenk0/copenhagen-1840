@@ -477,7 +477,7 @@ function start(texture:T.Texture) {
       z = key('KeyW') - key('KeyS') + key('ArrowUp') - key('ArrowDown') + stick[1]
     const before = pos
     const previousHeight = player.root.position.y
-    audio.update(clock,pos,yaw,overhead)
+    audio.update(clock,pos,yaw,overhead,previousHeight)
     pump(clock,pos)
     horses.update(clock,dt,pos,audio.wheel)
     if (guide && (x || z)) guiding(false)
@@ -564,7 +564,7 @@ function start(texture:T.Texture) {
     }
     crowd.update(clock,dt,pos,(p,v)=>{
       if(!overhead)audio.play(p,false,v)
-    },audio.splash)
+    },audio.splash,audio.hear)
     animateNyhavn(clock,pos)
     turnMills(clock)
     animateKongens(clock,pos)
