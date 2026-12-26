@@ -4,10 +4,16 @@ import {dist,random,type P} from './geometry'
 
 // Each closed line follows opposite verges of the same street. Coordinates
 // are decimetres in world space. Only the wider tracks allow companions.
-export function streetRounds(){
-  for(const [index,[wide,...line]] of tracks.entries()){
+export function rounds(){
+  return tracks.map(([wide,...line])=>{
     const points:P[]=[]
     for(let i=0;i<line.length;i+=2)points.push([line[i]/10,line[i+1]/10])
+    return {points,wide}
+  })
+}
+
+export function streetRounds(){
+  for(const [index,{points,wide}] of rounds().entries()){
     let length=0
     for(const [i,p] of points.entries())length+=dist(p,points[(i+1)%points.length])
     const [x,z]=points[0]

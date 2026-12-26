@@ -40,5 +40,5 @@ export const compound={
 
 export const quayGate=along(post,latch)
 export const weighPass:P[]=[quayGate.point(1.727,-3.42),quayGate.point(1.727,5.49),weigh.point(16.74,2.073),
-  weigh.point(22.392,2.062),office.point(20.036,-33.818),office.point(10.03,-26.964),
-  office.point(9.98,-21.38),office.point(-3.1,-21.38)]
+  weigh.point(22.392,2.062),office.point(20.036,-33.818),office.point(13.14,-26.964),office.point(12,-22.67),
+  office.point(7.54,-22.53),office.point(7.42,-21.38),office.point(-3.1,-21.38)]

@@ -10,14 +10,18 @@ type Party={
 }
 type Visit=(i:number,p:P,heading:number,costume:number,action:Activity,speed:number,exchange:number)=>void
 
+export function walkingLine(points:P[]){
+  const path=new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,0,z)),true)
+  path.arcLengthDivisions=points.length*32
+  return path
+}
+
 /** A pair keeps a common pace but takes different steps on a bend. Their
  * turns, glances and replies are timed relative to each other. */
 function outing(points:P[],seconds:number,parties:Party[]){
-  const vertices=points.map(([x,z])=>new T.Vector3(x,0,z))
-  const path=new T.CatmullRomCurve3(vertices,true)
-  path.arcLengthDivisions=points.length*32
+  const path=walkingLine(points)
   const length=path.getLength()
-  const area=new T.Box3().setFromPoints(vertices).expandByScalar(66)
+  const area=new T.Box3().setFromPoints(path.points).expandByScalar(66)
   const here=new T.Vector3(),ahead=new T.Vector3()
   const count=parties.reduce((n,party)=>n+party.clothes.length,0)
   return function pass(clock:number,[x,z]:P,id:number,visit:Visit){
