@@ -1,5 +1,7 @@
 import * as T from 'three'
 import {dist,type P} from './geometry'
+import {streetVisibility} from './visibility'
+import {flat,paving} from './paving'
 
 // Keep the real opposing houses in the glass. Store radial distance in the
 // alpha channel of opaque surfaces for parallax correction away from the probe.
@@ -33,6 +35,7 @@ export const reflectionShader=`
 
 export function probes(renderer:T.WebGLRenderer,scene:T.Scene){
   const origin=new T.Vector3(),prior=new T.Vector3()
+  const visibility=streetVisibility()
   const make=()=>new T.WebGLCubeRenderTarget(384,{
     type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,
     minFilter:T.LinearMipMapLinearFilter,generateMipmaps:true,
@@ -46,13 +49,15 @@ export function probes(renderer:T.WebGLRenderer,scene:T.Scene){
     probeOrigin:{value:origin},lastOrigin:{value:prior},
     photographing:{value:false},fadeEnv:{value:-1}
   }
-  let at:P|undefined,face=0
+  let at:P|undefined,face=0,cooldown=0
   const exclude:T.Object3D[]=[]
   function update(p:P,time:number,ground:number){
     const eye=ground+1.834
     const first=!at || dist(at,p)>21 || Math.abs(origin.y-eye)>2.689
     if(!first){
       uniforms.fadeEnv.value=Math.min(1,uniforms.fadeEnv.value+time*2.7)
+      cooldown-=time
+      if(cooldown>0)return
       if(!face && (dist(at!,p)<(eye>3.1?2.871:8.6) || uniforms.fadeEnv.value<1))return
     }else face=0
     if(!face){
@@ -66,14 +71,23 @@ export function probes(renderer:T.WebGLRenderer,scene:T.Scene){
     const auto=renderer.shadowMap.autoUpdate
     renderer.shadowMap.autoUpdate=false
     uniforms.photographing.value=true
+    // At window-reflection resolution the material normal carries the
+    // cobble relief. Reserve the displaced geometry for the player's view.
+    const stones=paving.geometry
+    paving.geometry=flat
     // Amortise the six sides while walking, but refresh all at once for a map jump.
     const end=first?6:face+1
     while(face<end){
       write.texture.mipmapsAutoUpdate=face===5
       renderer.setRenderTarget(write,face)
-      renderer.render(scene,camera.children[face] as T.Camera)
+      const direction=camera.children[face] as T.PerspectiveCamera
+      visibility.mask(scene,direction,camera.position)
+      renderer.render(scene,direction)
+      visibility.restore()
       face++
     }
+    paving.geometry=stones
+    cooldown=.071
     renderer.setRenderTarget(target)
     uniforms.photographing.value=false
     renderer.shadowMap.autoUpdate=auto

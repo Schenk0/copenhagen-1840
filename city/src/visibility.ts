@@ -153,8 +153,7 @@ export function streetVisibility() {
     }
   }
   return {
-    mask(scene: T.Scene, camera: T.PerspectiveCamera) {
-      const eye = camera.position
+    mask(scene: T.Scene, camera: T.PerspectiveCamera, eye = camera.position) {
       if (eye.y > 9 || eye.y < 0.33) return
       if (!last.equals(eye)) {
         last.copy(eye)
