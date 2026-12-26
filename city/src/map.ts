@@ -1,7 +1,8 @@
 import {posts} from './mounted/plan'
 import {stages} from './hyre/stages'
 import {drawPlan,paper} from './cartography'
-import {indexOfCity, type Go, type Pin, type SelectWalk} from './atlas'
+import {record} from './journal'
+import {entries,indexOfCity, type Go, type Pin, type SelectWalk} from './atlas'
 import {morning, type Walk} from './walks'
 import { type P, clamp, dist } from './geometry'
 import { namedSites, open, route } from './world'
@@ -123,15 +124,15 @@ function draw(g: CanvasRenderingContext2D, w: number, h: number, c: P, scale: nu
     if(scale>.57)for(const l of namedSites)caption(l.name.split(' og ')[0],[l.x,l.z])
   }
   if(small)walk?.stops.forEach((s,i)=>badge(s.pos,i+1))
-  else for(const {step,pos,start} of targets){
+  else for(const {step,pos,start,visited} of targets){
     if(step){badge(pos,step);continue}
     const [x,y]=pos
     g.beginPath()
     g.arc(x,y,(start?8:4.7)/scale,0,Math.PI*2)
-    g.fillStyle=blue
+    g.fillStyle=visited?paper:blue
     g.fill()
     g.lineWidth=1.6/scale
-    g.strokeStyle=paper
+    g.strokeStyle=visited?blue:paper
     g.stroke()
     if(start){
       line(g,[[x-1.6/scale,y-3.4/scale],[x+3.45/scale,y],[x-1.6/scale,y+3.4/scale]])
@@ -215,7 +216,8 @@ function draw(g: CanvasRenderingContext2D, w: number, h: number, c: P, scale: nu
   g.restore()
 }
 
-export function updateMini(p: P, angle: number, trail:Walk,course?:P[]) {
+export function updateMini(p: P, angle: number, trail:Walk,course:P[]|undefined,y:number) {
+  if(!course)record(entries,p,y)
   requested=course
   player = p
   heading = angle
@@ -303,7 +305,7 @@ function render() {
   g.fillText(step + ' m', (x + W - 26) / 2, 45)
 }
 
-export function bindMap(go:Go, current:()=>Walk, select:SelectWalk) {
+export function bindMap(go:Go, current:()=>Walk, select:SelectWalk,location:()=>{p:P;y:number;foot:boolean}) {
   const hint=el('hover')
   const redraw=()=>{
     el('message').hidden=true
@@ -335,7 +337,10 @@ export function bindMap(go:Go, current:()=>Walk, select:SelectWalk) {
   function toggle(){
     if(!atlas.hidden){close();return}
     atlas.hidden=false
-    index.open(player,current())
+    const {p,y,foot}=location()
+    player=p
+    if(foot)record(entries,p,y)
+    index.open(p,current(),y,foot)
   }
   for(const id of ['map','dial','close'])el(id).onclick=toggle
   el('fit').onclick=()=>focus([[-1308,-1970],[2110,1010]])

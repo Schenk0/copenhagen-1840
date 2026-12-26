@@ -290,6 +290,36 @@
         user-select: text;
       }
       #query::placeholder {color: var(--muted)}
+      #log {
+        margin: 0 var(--side);
+        padding: 1px 0 7px;
+        border-bottom: 1px solid var(--edge);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font: 13px/1.3 system-ui;
+        color: var(--muted);
+      }
+      #unseen {padding: 6px 0; color: var(--paper); display: flex; align-items: center; gap: 7px}
+      #unseen::before {
+        content: "";
+        box-sizing: border-box;
+        border: 1px solid #cbbd997d;
+        width: 14px;
+        height: 14px;
+      }
+      #unseen[aria-pressed=true] {color: var(--gold)}
+      #unseen[aria-pressed=true]::before {content: "✓"; font: bold 12px/1.1 system-ui; border-color: currentColor}
+      .destination {display: flex; align-items: center; gap: 13px; border-bottom: 1px solid var(--edge)}
+      #list .destination .entry {border-bottom: 0; flex: 1; min-width: 0; overflow-wrap: anywhere}
+      #list .destination span {white-space: nowrap}
+      .route, .back, .jump {color: var(--gold)}
+      .route {font-size: 13px; padding: 13px 0 13px 4px; font-weight: 580}
+      .route:hover, .jump:hover, .back:hover {color: var(--paper); text-decoration: underline; text-underline-offset: 3px}
+      .back {font-size: 14px; padding: 7px 0 19px}
+      #list h3 {font: 28px/1.08 Georgia,serif; margin: 0}
+      #list .distance {font: 14px/1.47 system-ui; padding: 9px 0 18px}
+      #list .excerpt {font: 18px/1.46 Georgia,serif; color: var(--paper); border-top: 1px solid var(--edge)}
       #list {
         overflow: auto;
         touch-action: pan-y;
@@ -649,6 +679,10 @@
           </svg>
           <input id="query" type="search" aria-label="Find a place or a walk" placeholder="Find a place or a walk" spellcheck="false" autocomplete="off" />
         </label>
+        <div id="log" hidden>
+          <button type="button" id="unseen" aria-pressed="false">Unvisited only</button>
+          <span title="Places visited in this browser"></span>
+        </div>
         <div id="list"></div>
         <div id="hint">Choose a stop or click an open street to visit.</div>
       </aside>

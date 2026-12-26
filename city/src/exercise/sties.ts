@@ -16,7 +16,7 @@ const black=0x302a28,mottle=0x5c4941,blush=0xa46356
 
 // Both pens share one mesh. Weight the head and ears in local
 // coordinates so each animal can root at its own pace in the same pass.
-function pig(b:Batch,f:Frame,yaw:number,k:number,id:number){
+export function pig(b:Batch,f:Frame,yaw:number,k:number,id:number){
   const first=b.xyz.length
   const p=f.pos
   const hide=[0xba9274,0xb1836b,0x765d51,0xc4a390,0x4c4239][id%5]

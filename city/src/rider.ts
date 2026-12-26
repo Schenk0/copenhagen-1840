@@ -1,3 +1,5 @@
+import {standingHorse} from './footpaths'
+import {fladerneRide} from './fladerne/site'
 import {guardRide} from './vestervold/site'
 import {hussarRide} from './oestervold/site'
 import {exerciseCanter,exerciseWalk} from './exercise/site'
@@ -191,7 +193,9 @@ export function stableHorse(parent:T.Object3D,p:P,y:number,yaw:number,variant:nu
   root.position.set(p[0],y,p[1])
   root.rotation.y=yaw
   parent.add(root)
-  stalls.push({horse,p,box:horseBox(p[0],p[1],yaw),plant:contact(horse)})
+  const box=horseBox(p[0],p[1],yaw)
+  standingHorse(()=>box)
+  stalls.push({horse,p,box,plant:contact(horse)})
 }
 
 // Each shoe throws a little dry sand as its heel comes up at the trot.
@@ -234,7 +238,7 @@ export function sand(scene:T.Scene,{root,feet}:ReturnType<typeof mount>){
 }
 
 export function riders(scene:T.Scene){
-  const school=[track(20),track(21),track(22),track(21,promenade),track(22,escort),track(20,exerciseCanter),track(22,exerciseWalk),track(20,hussarRide),track(20,guardRide)]
+  const school=[track(20),track(21),track(22),track(21,promenade),track(22,escort),track(20,exerciseCanter),track(22,exerciseWalk),track(20,hussarRide),track(20,guardRide),track(20,fladerneRide)]
   for(const {rider} of school)scene.add(rider.root)
   const kick=sand(scene,school[0].rider)
   return function update(time:number,dt:number,p:P,obstacles:Obstacle[],close:Obstacle[],

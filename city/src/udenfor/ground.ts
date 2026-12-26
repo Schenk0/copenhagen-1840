@@ -6,7 +6,7 @@ import type {Grove} from '../rosenborg/walks'
 import {rows,udenforTracks,udenforTrees,yards} from './site'
 
 function yard([x,z]:P){
-  if(x<983||z<519)return false
+  if(x<983||z<332)return false
   return yards.some(([f,a,b])=>{
     const dx=x-f.x,dz=z-f.z
     return Math.abs(dx*f.dx+dz*f.dz)<a+1.732&&Math.abs(dx*f.dz-dz*f.dx)<b+1.732
@@ -37,7 +37,7 @@ export function udenforGround(g:CanvasRenderingContext2D,trees:Grove[],plants:Be
   for(let i=plants.length-1;i>=0;i--){
     const plant=plants[i],at=pt(plant.u,plant.n)
     if(yard(at))plants.splice(i,1)
-    else if(at[0]>940&&at[1]>485)plant.y=grade+elevation(...at)
+    else if(at[0]>940&&at[1]>332)plant.y=grade+elevation(...at)
   }
   function track(points:P[],width:number,tone:string){
     g.beginPath()

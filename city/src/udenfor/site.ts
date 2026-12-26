@@ -1,3 +1,4 @@
+import {fladerneYards,fladerneTracks,fladerneTrees} from '../fladerne/site'
 import {frame,random,type Frame,type P} from '../geometry'
 import {box} from '../gammelholm/layout'
 import {at} from '../orlog/site'
@@ -97,3 +98,7 @@ for(const [f,x,n,size] of [
 ] as const)tree(f,x,n,size)
 for(const f of [nursery,garden])for(const s of [-1,1])for(let i=-1;i<=1;i++)
   tree(f,s*(16.612+.792*r()),i*5.306+r(),.819)
+
+yards.push(...fladerneYards)
+udenforTracks.push(...fladerneTracks)
+udenforTrees.push(...fladerneTrees)

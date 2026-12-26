@@ -1,3 +1,4 @@
+import {theatre} from './soundscape/theatre'
 import {flutter} from './soundscape/feathers'
 import {hearDrill,ropeDrum} from './soundscape/parade'
 import {punt} from './krudtloeb/passage'
@@ -173,6 +174,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
   }
   const drill=hearDrill(hit,steps.push(ropeDrum(ctx))-1,near,bearing)
   const sounds=work(hit,rng,near,bearing)
+  const acts=theatre(hit,near,bearing)
   const feather=steps.push(flutter(ctx))-1
   function flush(q:P,to:P,delay:number){
     const power=near(q,20)
@@ -232,6 +234,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
     dx=Math.cos(yaw)
     dz=Math.sin(yaw)
     gathered=false
+    acts(clock,p)
     if(tick<due&&tick>due-.18)return
     due=tick+.127
     gathered=true

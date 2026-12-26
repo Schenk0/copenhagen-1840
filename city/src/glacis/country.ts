@@ -1,3 +1,4 @@
+import {farimagsGround} from '../farimags/ground'
 import {strandvejGround} from '../strandvej/ground'
 import {lakebankGround} from '../lakebank/ground'
 import {pasturePaths} from '../enghave/ground'
@@ -163,6 +164,7 @@ export function country(parent:T.Group){
   pasturePaths(g,countryTrees,plants)
   strandvejGround(g,countryTrees,plants)
   lakebankGround(g,countryTrees,plants)
+  farimagsGround(g,countryTrees,plants)
   read()
   function pasture([x,z]:P){
     return extraPastures.some(([u,v,r])=>(x-u)**2+(z-v)**2<(r+2)**2)

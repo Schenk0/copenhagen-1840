@@ -1,3 +1,6 @@
+import {buildGadeliv} from './gadeliv/build'
+import {buildFarimags} from './farimags/build'
+import {buildFladerne} from './fladerne/build'
 import {ridingSchool} from './mounted/build'
 import {buildLakebank} from './lakebank/build'
 import {buildStrandvej} from './strandvej/build'
@@ -104,7 +107,7 @@ import { createLandmarks } from './landmarks'
 import { buildBoats,harbour,harbourView } from './harbour'
 import { footsteps } from './sound'
 import { createPerson } from './people'
-import {teams} from './teams'
+import {teams,clearance} from './teams'
 import {makeHound,marketHound} from './hound'
 import {buildChapel} from './palace/chapel'
 import {buildGallery} from './palace/gallery'
@@ -121,7 +124,7 @@ import {buildHolmen} from './holmen/build'
 import {makeHorses} from './draught'
 import {neighbours} from './crowd'
 import {makeCostumes} from './costume'
-import {directions, join, morning, walks, type Walk} from './walks'
+import {detour,directions, join, morning, walks, type Walk} from './walks'
 import {printPlan} from './cartography'
 import { bindMap, el, updateMini } from './map'
 import {
@@ -204,10 +207,13 @@ async function start(texture:T.Texture) {
   buildExercits(areas)
   const updateEnghave=buildEnghave(areas)
   const updateLakebank=buildLakebank(areas)
+  const updateGadeliv=buildGadeliv(areas)
+  const updateFarimags=buildFarimags(areas)
   const updateStrandvej=buildStrandvej(areas)
   const updateRanden=buildRanden(areas)
   const updateCommon=buildFaelled(areas)
   const updateAmager=buildUdenfor(areas)
+  const updateFladerne=buildFladerne(areas)
   const updateDitch=buildStadsgrav(areas)
   const crossCanal=buildKrudtloeb(areas)
   buildBatteri(areas)
@@ -287,6 +293,7 @@ async function start(texture:T.Texture) {
   let focus = 1
   let onSteps = 0, downhill = 0
   let trail = morning, nextMark = 1, looking = 0
+  let snag=0,around:ReturnType<typeof detour>
   let pos: P = route[0],
     yaw = stops[0].angle,
     pitch = defaultPitch,
@@ -426,6 +433,8 @@ async function start(texture:T.Texture) {
   }
   function guiding(state: boolean) {
     guide = state
+    snag=0
+    around=undefined
     guideLabel()
     el('walk').classList.toggle('accent', state)
     el('walk').title=trail.name
@@ -465,6 +474,14 @@ async function start(texture:T.Texture) {
   go(pos, yaw)
   function selectWalk(w:Walk, index?:number) {
     trail=w
+    if(w.direct){
+      progress=0
+      guiding(false)
+      el('note').hidden=true
+      miniAt=-1
+      walk()
+      return
+    }
     const selected=index===undefined ? undefined : w.stops[index]
     progress=selected?.at ?? 0
     if(selected){
@@ -477,10 +494,10 @@ async function start(texture:T.Texture) {
     }
   }
   const toggleMap = bindMap((p,a,t,h)=>{
-    trail=walks.find(w=>w.stops.some(s=>dist(s.pos,p)<.15)) ?? trail
+    trail=walks.find(w=>w.stops.some(s=>dist(s.pos,p)<.15)) ?? (trail.direct?morning:trail)
     progress=0
     go(p,a,t,h)
-  },()=>trail,selectWalk)
+  },()=>trail,selectWalk,()=>({p:pos,y:player.root.position.y,foot:!stable.horse&&!boat.aboard}))
   function walk() {
     if(stable.horse){
       stable.horse.toggle()
@@ -726,8 +743,13 @@ async function start(texture:T.Texture) {
       // Wait for a cart or a tight doorway rather than cutting across the
       // next corner while the walker is still behind it.
       const close=dist(before,horses.pass(trail.at(progress),before))<1.46
+      if(around&&dist(before,around.via)<.21){
+        progress=around.at
+        around=undefined
+        snag=0
+      }
       if(looking>0)looking=sprint ? 0 : Math.max(0,looking-dt)
-      else if(close){
+      else if(close&&!around){
         progress=Math.min(trail.length,progress+dt*speed)
         if(mark && progress>=mark.at){
           nextMark++
@@ -738,7 +760,7 @@ async function start(texture:T.Texture) {
         }
       }
       const centre=trail.at(progress)
-      const desired=horses.pass(centre,before)
+      const desired=around?.via??horses.pass(centre,before)
       const ratio=Math.min(1,dt*(sprint?5.86:2.06)/Math.max(.0001,dist(before,desired)))
       pos=move(before,(desired[0]-before[0])*ratio,(desired[1]-before[1])*ratio,previousHeight)
       if (pan < 0 && progress < trail.length - .5) {
@@ -765,6 +787,14 @@ async function start(texture:T.Texture) {
     if(!ride&&!saddle){
       pos=crowd.pass(pos,before,previousHeight)
       if(Math.abs(footing(pos)-previousHeight)<1) pos=horses.separate(pos)
+    }
+    if(guide&&looking<=0){
+      snag=dist(before,pos)<.146*dt?snag+dt:0
+      if(snag>1.17){
+        const limit=trail.stops[nextMark]?.at??trail.length
+        around=detour(trail,progress,limit,pos,previousHeight,q=>horses.obstacles.some(b=>clearance(q,b)<.33))
+        snag=0
+      }
     }
     const speed=ride||saddle?0:dist(before,pos)/dt
     if (speed > 0.05) {
@@ -859,9 +889,12 @@ async function start(texture:T.Texture) {
     updateExercits(pos,clock,dt)
     updateCommon(clock,pos,audio.wheel)
     updateAmager(clock,pos)
+    updateFladerne(clock,pos)
     updateDitch(clock,pos)
     updateEnghave(clock,dt,pos)
     updateLakebank(clock,dt,pos)
+    updateGadeliv(clock,dt,pos)
+    updateFarimags(clock,dt,pos)
     updateStrandvej(clock,dt,pos)
     updateRanden(clock,dt,pos)
     gardenGame(clock,pos)
@@ -902,7 +935,7 @@ async function start(texture:T.Texture) {
       label()
       guideLabel()
       travelPrompt(ride?.held??false)
-      updateMini(pos,yaw,trail,ride?boat.guide.course:stable.horse?.home.course)
+      updateMini(pos,yaw,trail,ride?boat.guide.course:stable.horse?.home.course,ground)
       miniAt = clock
     }
   }

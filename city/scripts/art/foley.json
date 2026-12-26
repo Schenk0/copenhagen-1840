@@ -208,5 +208,40 @@
     "source": "https://freesound.org/people/emilyws/sounds/414541/",
     "media": "https://cdn.freesound.org/previews/414/414541_6694545-hq.mp3",
     "sha256": "f4ac79f2295a872b228f4c9c176b73fb971a1f2db90c824f27beaefe90e434f3"
+  },
+  "138112": {
+    "title": "Small Crowd Laughing",
+    "author": "snakebarney",
+    "source": "https://freesound.org/people/snakebarney/sounds/138112/",
+    "media": "https://cdn.freesound.org/previews/138/138112_1572282-hq.mp3",
+    "sha256": "e782571b5d06fba33343ff013cbc4218c9b8e5c8f5d8b633f8cb105c31fe51c0"
+  },
+  "324894": {
+    "title": "Crowd laugh.wav",
+    "author": "deleted_user_2104797",
+    "source": "https://freesound.org/people/deleted_user_2104797/sounds/324894/",
+    "media": "https://cdn.freesound.org/previews/324/324894_2104797-hq.mp3",
+    "sha256": "79bff10084dc6c4f8ba0dc1cfcfbacf7d756934284388d1b04058b792eb3ca8a"
+  },
+  "333396": {
+    "title": "Gasp 4.wav",
+    "author": "jayfrosting",
+    "source": "https://freesound.org/people/jayfrosting/sounds/333396/",
+    "media": "https://cdn.freesound.org/previews/333/333396_5884138-hq.mp3",
+    "sha256": "4302b1de1f0b69d61002a4170e86b2704a566a045fe7169bf8e77d485bc40a25"
+  },
+  "333412": {
+    "title": "Gasp 1 with surprise.wav",
+    "author": "jayfrosting",
+    "source": "https://freesound.org/people/jayfrosting/sounds/333412/",
+    "media": "https://cdn.freesound.org/previews/333/333412_5884138-hq.mp3",
+    "sha256": "032c49ca2f3cece3de5ab1e18b5ae5792ca0d58e31733dd059bbad233289a846"
+  },
+  "452709": {
+    "title": "Hand claps",
+    "author": "parkersenk",
+    "source": "https://freesound.org/people/parkersenk/sounds/452709/",
+    "media": "https://cdn.freesound.org/previews/452/452709_9039079-hq.mp3",
+    "sha256": "63994490a44e88f8c946d33e0f518217c292f3f4cb8391b5b5bbf3b8f4febe3f"
   }
 }

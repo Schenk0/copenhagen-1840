@@ -1,3 +1,4 @@
+import {fladerneJetty} from './fladerne/site'
 import {frontage,ranges} from './backyards/layout'
 import {pond,plankSpans} from './garden/site'
 import {outerSpans} from './langelinie/site'
@@ -41,7 +42,7 @@ const {water:canals,bridges:crossings,green,ridges}=land as {
 
 export {green,ridges}
 export const water=[...canals,moat,pond]
-export const bridges=[...crossings,greenSpan,...plankSpans,...outerSpans]
+export const bridges=[...crossings,greenSpan,...plankSpans,...outerSpans,fladerneJetty]
 
 // Approximate centre line of the walk.geojson sketch in metres, with a
 // short approach from the south end of the square to the first stop.
@@ -138,7 +139,11 @@ export function pedestrian(d: number, side: number): P {
 
 const cells = new Map<string, Edge[]>()
 type Edge = { a: P; b: P; kind: 'shore' | 'wall' | 'rail' | 'building' }
-const cell = (x: number) => Math.floor(x / 12)
+export const blockSize=12
+const cell = (x: number) => Math.floor(x / blockSize)
+export function blockEdges(x:number,z:number){
+  return cells.get(x+','+z)
+}
 function edge(a: P, b: P, kind: Edge['kind']) {
   const e = { a, b, kind }
   for (let i = cell(Math.min(a[0], b[0]) - 1); i <= cell(Math.max(a[0], b[0]) + 1); i++) {
@@ -200,7 +205,7 @@ export function footing(p:P, previousHeight=0){
 export function highDeck(s:number,l:number){
   return .048+1.624*clamp((Math.min(s,l-s)-.41)/(l*.5-1.6),0,1)
 }
-const bounds = { west: -1308, east: 2110, north: -1970, south: 1010 }
+export const bounds = { west: -1308, east: 2110, north: -1970, south: 1010 }
 export function open(p: P) {
   return (
     p[0] > bounds.west &&

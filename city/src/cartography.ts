@@ -1,3 +1,4 @@
+import {lanes as farimagsTracks} from './farimags/site'
 import {lanes as lakeside} from './lakebank/site'
 import {strandvejTracks} from './strandvej/site'
 import {arsenalPaths,randenPaths} from './randen/site'
@@ -27,7 +28,7 @@ function engrave(points:P[],closed=true):Shape {
 }
 
 const gardens=green.map(p=>engrave(p))
-const alleys=[...paths,...faelledTracks,...meadowPaths,...glacisTracks,...udenforTracks,...strandvejTracks,...lakeside,...randenPaths,...arsenalPaths].map(p=>engrave(p,false))
+const alleys=[...paths,...faelledTracks,...meadowPaths,...glacisTracks,...udenforTracks,...strandvejTracks,...lakeside,...farimagsTracks,...randenPaths,...arsenalPaths].map(p=>engrave(p,false))
 const roads=drives.map(p=>engrave(p,false))
 const canals=water.map(p=>engrave(p))
 const quays=[engrave(fishOutline)]

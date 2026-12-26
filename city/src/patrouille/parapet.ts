@@ -60,7 +60,7 @@ export function fascine({body,trim}:YardWork,f:Frame,x:number,y:number,n:number,
   }
 }
 
-function bed(w:YardWork,f:Frame,u:number,crew:boolean){
+export function bed(w:YardWork,f:Frame,u:number,crew:boolean){
   const origin=f.point(u,5.972),g=frame(origin,f.dz,-f.dx),p=g.pos
   const h=6.881
   const {body,trim}=w

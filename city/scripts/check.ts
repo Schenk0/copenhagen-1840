@@ -1,3 +1,4 @@
+import {footpath} from '../src/footpaths'
 import {posts} from '../src/mounted/plan'
 import {ridingHorse} from '../src/mounted/bridle'
 import {boatMotion,traffic} from '../src/hyre/channel'
@@ -50,6 +51,14 @@ for (const walk of walks) {
     previous = stop.at
   }
   for (let i=1; i<walk.path.length; i++) traverse(walk.path[i-1], walk.path[i])
+}
+// A custom walk starts at the player, crosses the canal and ends at the
+// selected view. Test both ways since the start can be up on the ramp.
+for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]]]){
+  const trail=await footpath(start.pos,footing(start.pos),finish,()=>false)
+  if(!trail||dist(trail.at(0),start.pos)>.01||dist(trail.at(trail.length),finish.pos)>.01)
+    throw new Error('No walking directions to '+finish.name)
+  for(let i=1;i<trail.path.length;i++)traverse(trail.path[i-1],trail.path[i])
 }
 for (const [x, z, u, v] of bridges) traverse([x, z], [u, v])
 if(footing(fishPath[1])!==fishWalk.deck)throw new Error('The fish landing is above its steps')

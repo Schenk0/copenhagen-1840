@@ -1,3 +1,5 @@
+import {footpath} from './footpaths'
+import {seen} from './journal'
 import type {Visit} from './district'
 import {exchangeAxis, stage} from './boursePlan'
 import {dist, type P} from './geometry'
@@ -5,7 +7,7 @@ import {viewpoints} from './world'
 import {metres, walks, type Walk} from './walks'
 import plates from '../assets/walks.webp'
 
-export type Pin = {name:string; pos:P; pick:()=>void; step?:number; start?:boolean}
+export type Pin = {name:string; pos:P; pick:()=>void; step?:number; start?:boolean; visited?:boolean}
 export type Go = (p:P, angle:number, pitch?:number, height?:number)=>void
 export type SelectWalk = (w:Walk, index?:number)=>void
 export type Chart = {
@@ -26,7 +28,7 @@ const stalls: [string, P, number][] = [
   ['Børsen · Auktionssalen',exchangeAxis.point(stage-.387,.025),Math.atan2(-exchangeAxis.dz,-exchangeAxis.dx)],
   ['Christianshavn',[990,515],.32],
 ]
-const entries:Visit[]=[...viewpoints, ...stalls.map(([name,pos,angle])=>({name,pos,angle,detail:''}))]
+export const entries:Visit[]=[...viewpoints, ...stalls.map(([name,pos,angle])=>({name,pos,angle,detail:''}))]
 
 // Accept the historical spelling, modern Danish and plain keyboard variants.
 const simplify=(s:string)=>s.toLowerCase().replaceAll('æ','ae').replaceAll('ø','o')
@@ -40,6 +42,10 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
   const query=document.getElementById('query') as HTMLInputElement
   const trails=document.getElementById('trails')!
   const nearby=document.getElementById('places')!
+  const log=document.getElementById('log')!
+  const unseen=document.getElementById('unseen') as HTMLButtonElement
+  const hint=document.getElementById('hint')!
+  let onlyNew=false,request=0,ground=0,onFoot=true
   let player:P=[0,0]
   let walking=true
   let shown:Walk|undefined
@@ -77,7 +83,7 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
     chart.focus(w.path)
   }
   function visit(place:typeof places[number]):Pin{
-    return {name:place.name,pos:place.pos,pick:()=>{
+    return {name:place.name,pos:place.pos,visited:seen(place),pick:()=>{
       go(place.pos,place.angle,place.pitch,place.height)
       chart.close()
     }}
@@ -129,7 +135,84 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
       results.push(marker)
     })
   }
+  type Place=typeof places[number]
+  const atlas=document.getElementById('atlas')!
+  function showPlace(place:Place){
+    const pin=visit(place)
+    results.push(pin)
+    const entry=button(pin.name,pin)
+    const row=document.createElement('div')
+    row.className='destination'
+    row.append(entry)
+    entry.append(extra('span',(pin.visited?'✓  ':'')+metres(range(pin.pos))))
+    if(onFoot&&range(pin.pos)>.82){
+      const route=document.createElement('button')
+      route.className='route'
+      route.textContent='Walk'
+      route.setAttribute('aria-label','Walk to '+pin.name)
+      route.onclick=()=>void plan(place,pin)
+      route.onmouseenter=route.onfocus=()=>chart.highlight(pin)
+      route.onmouseleave=route.onblur=()=>chart.highlight()
+      row.append(route)
+    }
+    list.append(row)
+  }
+  async function plan(place:Place,pin:Pin){
+    const id=++request
+    const cancelled=()=>request!==id||!!atlas.hidden
+    const scroll=list.scrollTop
+    const back=document.createElement('button')
+    back.className='back'
+    back.textContent='← Places'
+    back.onclick=()=>{
+      refresh()
+      list.scrollTop=scroll
+      chart.focus([player])
+    }
+    const label=document.createElement('h3')
+    label.textContent=place.name
+    const status=document.createElement('p')
+    status.className='distance'
+    status.setAttribute('role','status')
+    status.textContent='Finding a route on foot…'
+    const jump=document.createElement('button')
+    jump.className='jump'
+    jump.textContent='Jump there'
+    jump.onclick=pin.pick
+    const actions=document.createElement('div')
+    actions.className='actions'
+    actions.append(jump)
+    list.replaceChildren(back,label,status,actions)
+    list.scrollTop=0
+    results=[pin]
+    buttons.clear()
+    log.hidden=true
+    if(place.detail){
+      const note=document.createElement('p')
+      note.textContent=place.detail
+      note.className='excerpt'
+      list.append(note)
+    }
+    chart.mark(undefined,[pin])
+    chart.focus([player,place.pos])
+    hint.textContent='A walking route starts at your current position.'
+    const line=await footpath(player,ground,place,cancelled)
+    if(cancelled())return
+    if(!line){
+      status.textContent='No continuous footpath from here. Try a nearby street or jump directly to this view.'
+      return
+    }
+    status.textContent=metres(line.length)+' on foot from here'
+    const begin=document.createElement('button')
+    begin.className='begin'
+    begin.textContent='Start walk'
+    begin.onclick=()=>{select(line);chart.close()}
+    actions.prepend(begin)
+    chart.mark(line,[{...pin,step:1}])
+    chart.focus(line.path)
+  }
   function refresh(){
+    request++
     list.replaceChildren()
     list.scrollTop=0
     results=[]
@@ -137,7 +220,11 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
     const text=simplify(query.value)
     const terms=text.split(' ')
     const found=words.map((_,i)=>i).filter(i=>terms.every(t=>words[i].includes(t)))
-    const matches=places.filter(p=>terms.every(t=>possible(t,p.title)||possible(t,p.description)))
+    const matches=places.filter(p=>(!onlyNew||!seen(p))&&terms.every(t=>possible(t,p.title)||possible(t,p.description)))
+    log.hidden=walking
+    unseen.setAttribute('aria-pressed',String(onlyNew))
+    log.querySelector('span')!.textContent=places.filter(seen).length+' visited'
+    hint.textContent=walking?'Choose a stop or click an open street to visit.':onFoot?'Select a name to jump there, or Walk to see the route.':'Step ashore or dismount to plan a walk.'
     const rank=(p:typeof places[number])=>p.title===text?0:p.title.startsWith(text)?1:p.title.includes(text)?2:3
     matches.sort((a,b)=>rank(a)-rank(b)||range(a.pos)-range(b.pos))
     trails.querySelector('span')!.textContent=String(found.length)
@@ -148,16 +235,11 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
       const onTop=(w:Walk)=>w===shown ? -1 : range(w.path[0])
       found.map(i=>walks[i]).sort((a,b)=>onTop(a)-onTop(b)).forEach(itinerary)
     }else{
-      for(const match of matches){
-        const pin=visit(match)
-        results.push(pin)
-        const entry=button(pin.name,pin)
-        entry.append(extra('span',metres(range(pin.pos))))
-      }
+      for(const match of matches)showPlace(match)
     }
     if(!results.length){
       const empty=document.createElement('p')
-      empty.textContent=walking?'No matching walks. Try Places.':'No matching places. Try a shorter name.'
+      empty.textContent=walking?'No matching walks. Try Places.':onlyNew?'No unvisited places found. Clear the filter to see all places.':'No matching places. Try a shorter name.'
       list.append(empty)
     }
     chart.mark(walking&&!text ? shown : undefined,results)
@@ -176,6 +258,7 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
     chart.focus(targets.map(p=>p.pos))
   }
   query.oninput=()=>{
+    onlyNew=false
     if(!query.value){tab(walking);return}
     const term=simplify(query.value)
     walking=words.some(w=>w.includes(term))&&!places.some(p=>possible(term,p.title))
@@ -191,11 +274,23 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
   }
   trails.onclick=()=>tab(true)
   nearby.onclick=()=>tab(false)
+  unseen.onclick=()=>{onlyNew=!onlyNew;refresh();if(results.length)fitSearch()}
   return {
-    open(p:P,active:Walk){
+    open(p:P,active:Walk,y:number,foot:boolean){
       player=p
+      ground=y
+      onFoot=foot
+      onlyNew=false
       query.value=''
-      shown=active
+      shown=active.direct?undefined:active
+      if(active.direct&&foot){
+        walking=false
+        refresh()
+        const place=places.find(v=>v.name===active.name)
+        if(place&&range(place.pos)>.82)void plan(place,visit(place))
+        else chart.focus([p])
+        return
+      }
       tab(active.path.some(q=>dist(p,q)<170))
     },
     hover(pin?:Pin){

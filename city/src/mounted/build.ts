@@ -1,3 +1,4 @@
+import {standingHorse} from '../footpaths'
 import type {Scene,Group} from 'three'
 import {dist,type P} from '../geometry'
 import {strideLength} from '../hoof'
@@ -36,6 +37,7 @@ function rail(parent:Group,{f,origin}:Post,h:number){
 export function ridingSchool(scene:Scene,areas:Group,traffic:ReturnType<typeof teams>){
   const stock=posts.map(home=>{
     const horse=ridingHorse(home)
+    standingHorse(()=>horseBox(...horse.pos,PI/2-horse.angle))
     const rider=mount(20,home.colour)
     scene.add(rider.root)
     rail(areas,home,horse.ground)

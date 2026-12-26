@@ -25,7 +25,13 @@ Start at the south end of Ulfeldts Plads. Press **2** to try a narrow street, **
 
 **Auto** measures the first few seconds of play and chooses a scene resolution for the current window size. **Full** restores the original detail. **Performance** lowers the scene resolution immediately. These settings preserve the resolution of the text and map. You can also change the setting in **I**. The browser remembers it if local storage is available.
 
-Press **M** to browse the 57 walks. Choose the photograph of a route to see where it leads. Select **Start walk** or open the stop list to jump to a particular scene. The new walks pause briefly to look around. Shift skips those pauses. Select **Places** for the closest viewpoints or type a name, trade or object to search the field notes. The distance shown for a place is a straight line. Walk lengths follow the streets. These are suggested itineraries for exploring the reconstruction.
+Press **M** to browse the 62 walks. Choose the photograph of a route to see where it leads. Select **Start walk** or open the stop list to jump to a particular scene. The new walks pause briefly to look around. Shift skips those pauses. Select **Places** for the closest viewpoints or type a name, trade or object to search the field notes. The distance shown for a place is a straight line. Walk lengths follow the streets. These are suggested itineraries for exploring the reconstruction.
+
+Select **Walk** beside a place to plot a route from your current position. This works on foot. The planner uses the street walls, railings, trees, water and ground levels in the loaded model. **Start walk** follows the route. Some spiral stairs, raised interiors and tight doorways require manual exploration. Choose the destination name or **Jump there** for direct access.
+
+**Unvisited only** hides viewpoints already reached on foot. Within approximately five metres of a viewpoint the guide checks for an intervening wall and a difference in elevation. It remembers just the visited names in browser storage, or for the current session when storage is unavailable.
+
+Follow [**A morning of street acts**](src/gadeliv/REFERENCE.md) from the grindstone to a juggler, puppets and a balancing act. **F** brings in the audience, clacking stage and grinder. Take [**From Tre Hjorter to the mills**](src/farimags/REFERENCE.md) along the outer bank or try [**The catch and the canter**](src/fladerne/REFERENCE.md) for the lift net and riding lesson.
 
 For a [ride](src/mounted/REFERENCE.md), select a horseshoe on the map or search **Places** for **ridehest**. Press **E** to mount, **W** to ride forward, **S** to back up and **A** or **D** to turn. Hold **Shift** to trot. Press **G** to ride the circuit from the rail, and **V** to look between the horse’s ears. **E** steps down on clear ground. Your horse waits there until you choose another destination. **X** while mounted takes you back to the rail.
 

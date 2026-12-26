@@ -150,6 +150,28 @@ sound('lamb', cut(414541, 1.231, 1.989, 214, 8350), fade=.156, end=.211)
 sound('cow', cut(233129, .01, 2.071, 53, 5150), fade=.096, end=.23)
 sound('bellow', cut(233134, .393, 2.421, 57, 5170), fade=.138, end=.235)
 
+# Street acts and their onlookers. The clap samples are individual hands.
+sound('gasp', cut(333396, .051, .883, 152, 9460), fade=.015, end=.092)
+sound('surprise', cut(333412, .055, 2.162, 125, 8710), fade=.041, end=.295)
+sound('laugh', cut(138112, .246, 2.817, 173, 6800), fade=.062, end=.428)
+sound('chuckle', cut(324894, .505, 2.186, 152, 6134), fade=.059, end=.281)
+sound('hand0', cut(452709, 1.032, .382, 140, 10347), fade=.001)
+sound('hand1', cut(452709, 2.998, .385, 180, 11971), fade=.001)
+sound('tap', strike(.22, [(116.7, .8, .017), (362, .44, .012), (765, .34, .011)],
+                    .52, .0063), fade=.0007, end=.051)
+sound('board', strike(.266, [(341, .71, .028), (720, .55, .013), (1883, .36, .039),
+                             (3247, .32, .024)], .59, .0057), fade=.0006)
+
+# Short touches of steel against the uneven edge of a revolving stone.
+t = np.arange(round(rate*1.72))/rate
+grain = rng.normal(size=len(t))
+blade = sosfilt(butter(3, [1134, 7540], btype='bandpass', fs=rate, output='sos'), grain)
+chatter = sosfilt(butter(2, [2272, 2311], btype='bandpass', fs=rate, output='sos'), grain)
+slow = sosfilt(butter(2, 26, fs=rate, output='sos'), grain)
+rub = np.clip(.569+4.9*slow+.182*np.cos(t*2*np.pi/.3625), .082, 1)
+spark = (.44*blade + 2.21*chatter) * rub
+sound('grind', spark, fade=.103, end=.226)
+
 subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-f', 'f32le',
     '-ar', str(rate), '-ac', '1', '-i', '-', '-codec:a', 'libmp3lame', '-b:a', '112k',
     '-map_metadata', '-1', str(output / 'city.mp3')],
