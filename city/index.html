@@ -150,6 +150,28 @@
         font-weight: 600;
         line-height: 1.35;
       }
+      #graphics {
+        display: block;
+        margin-top: 14px;
+        border-top: 1px solid #e0cc9a55;
+        padding: 10px 0 0;
+        color: var(--gold);
+        font: 600 14px system-ui;
+        letter-spacing: .025em;
+        text-align: left;
+        width: 100%;
+      }
+      #setting {
+        position: absolute;
+        left: 50%;
+        top: 17%;
+        transform: translateX(-50%);
+        background: #101a19e6;
+        padding: 9px 14px;
+        color: #fff3da;
+        font: 600 15px system-ui;
+        white-space: nowrap;
+      }
       #boat, #shallow {
         position: absolute;
         bottom: max(86px, 12vh);
@@ -589,7 +611,9 @@
           <img alt="Fish trade and Højbro seen from Gammel Strand" src="1839-Petersen.jpg" />
           <figcaption>Højbro from Gammel Strand, Vilhelm Petersen, 1839.</figcaption>
         </figure>
+        <button id="graphics" type="button" aria-keyshortcuts="Q"></button>
       </div>
+      <span id="setting" role="status" hidden></span>
       <button id="dial" title="Open city map (M)" aria-label="Open city map">
         <canvas id="mini" width="360" height="360"></canvas>
       </button>

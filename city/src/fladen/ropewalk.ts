@@ -38,8 +38,8 @@ const drum=component(b=>{
   rod(b,brass,p(pin,0,-2.16),p(pin,0,-2.095),.051,9)
 },timber)
 
-function bobbin(w:YardWork){
-  const f=reel,p=f.pos,b=w.body.wood
+export function bobbin(w:YardWork,f=reel){
+  const p=f.pos,b=w.body.wood
   for(const s of sides){
     const n=1.194*s
     b.box(tar,f,0,.122,n,3.588,.263,.341)
@@ -77,7 +77,7 @@ function bobbin(w:YardWork){
   }
 }
 
-function coils(w:YardWork,f:Frame,count:number){
+export function coils(w:YardWork,f:Frame,count:number){
   const rng=random(Math.abs(Math.round(f.x*233+f.z*137)))
   const b=w.body.wood,p=f.pos,len=count*1.163+.481
   const shade=0x5b4633

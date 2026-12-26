@@ -1,0 +1,9 @@
+# Beyond Amagerport, 10 June 1840
+
+Sterm’s [1841 plate of Copenhagen’s land on Amager](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object88619/da/) supplies the relationship between the roads forking beyond the gate, the mill, glue works, cultivated strips, common and low-lying Fladerne. The [local plate](../../../research/sterm/1841-Grund-paa-Amager.jpg) dates from a year after the walk. The new yards fit around the game's [existing countryside](../glacis/REFERENCE.md), roads and shoreline. Distances are compressed and the positions are approximate.
+
+- [Store Mølle](https://www.hovedstadshistorie.dk/amagerbro/store-moellevej/store-moelle/) was a post mill before the 1844 fire. The reconstruction adapts the [post mills on the ramparts](../defence/REFERENCE.md#mills) to field level. A later Dutch mill replaced it.
+- Holmblad’s [glue works](https://www.hovedstadshistorie.dk/amagerbro/limgaarden/) moved from Christianshavn to northern Amager. A much later illustration shows an extensive factory with a drying area. The earlier slatted hall, vats, work stations and amber sheets here interpret the trade. The building plans and finishes are conjectural.
+- [Kend København](https://www.hovedstadshistorie.dk/indre-by/amagertorv/) describes Amager’s growers selling produce on Wednesdays and Saturdays. [Lex](https://lex.dk/Amagertorv) records their use of Amagertorv into the 1860s. The morning loading scene and the vegetables available on this particular Wednesday are imagined.
+
+The fishing sheds, skiffs, dairy, well sweep, willow screens, haymaking and sorting of winter reeds are representative scenes. The game places them along new paths to make the far shores and open common explorable. Their names describe the scenes. No record of these specific households or their routines is implied. The roofs and straw use the project’s existing [CC0 thatch texture](../defence/REFERENCE.md#surface-credit).

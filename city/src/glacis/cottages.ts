@@ -106,7 +106,7 @@ function house(work:YardWork,h:Farm){
     }
   }
 }
-function hamlet(parent:T.Group,name:string,houses:Farm[],at:P){
+export function hamlet(parent:T.Group,name:string,houses:Farm[],at:P){
   const body=new Work(),trim=new Work(),roof=new Batch()
   for(const h of houses){
     if(h.kind==='barn'||h.kind==='store')shed({body,trim},roof,h)

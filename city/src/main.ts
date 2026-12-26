@@ -1,3 +1,8 @@
+import {graphics} from './graphics'
+import {buildEnghave} from './enghave/build'
+import {buildFaelled} from './faelled/build'
+import {buildUdenfor} from './udenfor/build'
+import {buildStadsgrav} from './stadsgrav/build'
 import {comeAlongside,pierAt,stages} from './hyre/stages'
 import {landings} from './hyre/landing'
 import {hireBoat} from './hyre/rowing'
@@ -141,6 +146,7 @@ async function start(texture:T.Texture) {
   const relight = reflectedLight(renderer,scene,sun,daylight)
   const view = streetView(renderer, scene, camera, relight.uniforms)
   const tide=canals(renderer,scene,camera)
+  const detail=graphics(el('graphics'),el('setting'),view.resize)
   function resize() {
     renderer.setPixelRatio(Math.min(1.65, devicePixelRatio, 2144 / Math.max(1, innerWidth)))
     renderer.setSize(innerWidth, innerHeight, false)
@@ -148,7 +154,7 @@ async function start(texture:T.Texture) {
     // Hold the street view near 66 degrees horizontally on a desktop.
     camera.fov = clamp(T.MathUtils.radToDeg(2 * Math.atan(Math.tan(Math.PI * .1833333) / camera.aspect)), 38, 66)
     camera.updateProjectionMatrix()
-    view.resize()
+    detail.fit(canvas.width,canvas.height)
   }
   resize()
   addEventListener('resize', resize)
@@ -192,6 +198,10 @@ async function start(texture:T.Texture) {
   buildFladen(areas)
   buildPatrouille(areas)
   buildExercits(areas)
+  const updateEnghave=buildEnghave(areas)
+  const updateCommon=buildFaelled(areas)
+  const updateAmager=buildUdenfor(areas)
+  const updateDitch=buildStadsgrav(areas)
   const crossCanal=buildKrudtloeb(areas)
   buildBatteri(areas)
   const turnMills=buildDefence(areas)
@@ -544,6 +554,7 @@ async function start(texture:T.Texture) {
     }
     if (!el('atlas').hidden) return
     keys.add(e.code)
+    if (e.code === 'KeyQ') detail.choose()
     if (e.code === 'KeyE') embark()
     if (e.code === 'KeyX') returnToShore()
     if (e.code === 'KeyF') void audio.toggle()
@@ -771,6 +782,10 @@ async function start(texture:T.Texture) {
     updateFladen(pos,clock,dt)
     updatePatrouille(pos,clock,dt)
     updateExercits(pos,clock,dt)
+    updateCommon(clock,pos,audio.wheel)
+    updateAmager(clock,pos)
+    updateDitch(clock,pos)
+    updateEnghave(clock,dt,pos)
     gardenGame(clock,pos)
     graze(clock,dt,pos,audio.call)
     flag(clock,pos)
@@ -831,6 +846,7 @@ async function start(texture:T.Texture) {
       gl.deleteSync(oldest)
       pending.shift()
     }
+    detail.measure(now-previous)
     const dt = clamp((now - previous) / 1000, 0.001, 0.1)
     previous = now
     clock += dt

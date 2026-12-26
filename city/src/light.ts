@@ -273,7 +273,7 @@ const adaptEye=`
 
 const film=`
   uniform sampler2D resolved, glow, eyeMeter;
-  uniform float exposure;
+  uniform float exposure, reconstruction;
   uniform vec2 pixel;
   varying vec2 coord;
   vec3 printCurve(vec3 c) {
@@ -286,10 +286,10 @@ const film=`
     vec3 rgb=centre.rgb;
     float depth=exp2(centre.a*10.)-1.;
     float blur=smoothstep(8.,42.,depth)*min(.51,.00029/pixel.x);
-    vec2 a=pixel*1.21;
+    vec2 a=pixel*mix(1.21,1.036,reconstruction);
     vec3 avg=.25*(texture2D(resolved,coord+vec2(a.x,0.)).rgb+texture2D(resolved,coord-vec2(a.x,0.)).rgb+
        texture2D(resolved,coord+vec2(0.,a.y)).rgb+texture2D(resolved,coord-vec2(0.,a.y)).rgb);
-    float detail=mix(.172,-.562,blur);
+    float detail=mix(mix(.172,-.562,blur),mix(.438,-.169,blur),reconstruction);
     rgb+=clamp((rgb-avg)*detail,-rgb*.174,rgb*.243);
     vec3 bloom=.31*textureLod(glow,coord,.6).rgb+.39*textureLod(glow,coord,2.1).rgb+.30*textureLod(glow,coord,4.1).rgb;
     rgb+=bloom*.038;
@@ -349,6 +349,7 @@ export function streetView(
     feedback:{value:0},
     cycle:{value:0},
     exposure:{value:1},
+    reconstruction:{value:0},
     seconds:{value:0},
     priorMeter:{value:meterIn.texture},
     eyeMeter:{value:meterOut.texture},
@@ -362,17 +363,24 @@ export function streetView(
   const eye=new T.Vector3(Infinity,0,0)
   let adapt=1, elapsed=-1
   return {
-    // The first bend reveals the back of the market, several shopfronts
-    // and new glass. Compile their materials while the load screen is up.
+    // A turn in a new district can expose dozens of materials at once.
+    // Compile the town's shader variants together while the map is loading,
+    // but upload textures near the opening square first.
     async prepare(attach:(material:T.Material)=>void){
       const nearby=new T.Group()
-      const seen=new Set<T.Material>()
+      const seen=new Map<T.Material,number>()
       const maps=new Set<T.Texture>()
       const sphere=new T.Sphere()
       function prepareMesh(mesh:T.Object3D){
         if(!(mesh instanceof T.Mesh)||!mesh.layers.test(camera.layers))return
         const material=mesh.material
-        if(Array.isArray(material)||seen.has(material))return
+        if(Array.isArray(material))return
+        const variant=mesh instanceof T.InstancedMesh?mesh.instanceColor?2:4:mesh instanceof T.SkinnedMesh?8:1
+        const prior=seen.get(material)??0
+        if(variant&prior)return
+        seen.set(material,prior|variant)
+        attach(material)
+        nearby.children.push(mesh)
         if(mesh instanceof T.InstancedMesh){
           if(!mesh.visible)return
         }else if(mesh.parent!==handTools&&!material.userData.preload){
@@ -381,11 +389,6 @@ export function streetView(
           sphere.copy(geom.boundingSphere!).applyMatrix4(mesh.matrixWorld)
           if(sphere.distanceToPoint(camera.position)>195)return
         }
-        seen.add(material)
-        attach(material)
-        // Keep the real skinning, vertex layout and instancing defines.
-        // This temporary list is only traversed by the shader compiler.
-        nearby.children.push(mesh)
         if(material instanceof T.MeshStandardMaterial||material instanceof T.MeshBasicMaterial){
           if(material.map)maps.add(material.map)
           if(material instanceof T.MeshStandardMaterial){
@@ -403,8 +406,11 @@ export function streetView(
       await ready
       for(const map of maps)if(map.image&&!map.isRenderTargetTexture)renderer.initTexture(map)
     },
-    resize(){
-      renderer.getDrawingBufferSize(size)
+    resize(ratio=1){
+      // Resolve subpixel samples on the scene grid and draw the final
+      // detail pass at display resolution, leaving the HUD untouched.
+      renderer.getDrawingBufferSize(size).multiplyScalar(ratio).floor().max(new T.Vector2(1,1))
+      uniforms.reconstruction.value=Math.min(1,(1-ratio)*2.94)
       for(const buffer of [target,last,next])buffer.setSize(size.x,size.y)
       bloom.setSize(Math.max(1,Math.floor(size.x/4)),Math.max(1,Math.floor(size.y/4)))
       uniforms.pixel.value.set(1/size.x,1/size.y)

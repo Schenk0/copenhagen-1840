@@ -38,7 +38,7 @@ function contact({root,feet}:ReturnType<typeof draught>){
 
 // Move the pelvis with the seat. The back absorbs the two beats of a
 // sitting trot while the hands follow the nod of the horse's head.
-function mount(id:Rider){
+export function mount(id:Rider){
   const aside=id===21,trot=id===20
   const horse=draught(aside?5:trot?6:0,aside?'sidesaddle':'saddle',trot?'trot':'walk')
   const {root,body,neck,head}=horse

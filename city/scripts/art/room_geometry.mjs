@@ -11,6 +11,7 @@ import {buildSalon} from './src/broend/salon'
 import {buildDrill} from './src/broend/drill'
 import {buildChurch} from './src/garnison/church'
 import {buildSociety} from './src/kalleboder/society'
+import {assemblyRoom} from './src/enghave/hall'
 import {buildWard} from './src/hospital/ward'
 import {buildMuseum} from './src/garnison/museum'
 import {buildTheatre} from './src/vestre/theatre'
@@ -74,8 +75,9 @@ function paving(left,right,back,front){
   triangles.push(left,back,-.016,right,back,-.016,left,front,-.016,...c,
     left,front,-.016,right,back,-.016,right,front,-.016,...c)
 }
-if(name==='society'){
-  buildSociety(elements)
+if(name==='society'||name==='enghave'){
+  if(name==='society')buildSociety(elements)
+  else assemblyRoom(elements)
   paving(u0-10,u0+nx*.5+10,n0-10,n0+nn*.5+10)
 }else if(name==='ward'){
   buildWard(elements)

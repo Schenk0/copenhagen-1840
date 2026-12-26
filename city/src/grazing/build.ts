@@ -1,3 +1,4 @@
+import {extraPastures} from './fields'
 import * as T from 'three'
 import {resident} from '../crowd'
 import {dist,type P} from '../geometry'
@@ -46,7 +47,7 @@ function distant(rig:ReturnType<typeof makeRig>,species:Species,count:number){
 }
 
 export function grazing(parent:T.Group){
-  const fields=pastures.map((_,i)=>makeHerd(i))
+  const fields=[...pastures,...extraPastures].map((p,i)=>makeHerd(i,p))
   for(const [index,u,v,id] of [[0,12,-7,19],[3,-12,8,3],[4,12,11,8],[6,9,13,19],[8,11,-8,3]]){
     const [x,z]=fields[index].centre
     const here:P=[x+u,z+v]

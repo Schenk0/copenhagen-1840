@@ -13,6 +13,7 @@ Start at the south end of Ulfeldts Plads. Press **2** to try a narrow street, **
 | F | Enable or mute spatial sound |
 | Arrow keys | Move forwards or back and turn |
 | G | Join the selected route within 3 m, otherwise restart that walk |
+| Q | Cycle the graphics setting through Auto, Full and Performance |
 | I | Toggle local notes and available historical views |
 | M | Open or close the map, which pauses the walk |
 | 1 to 5 | Go to a stop on the original market walk |
@@ -21,6 +22,8 @@ Start at the south end of Ulfeldts Plads. Press **2** to try a narrow street, **
 | R | Return to the start |
 | H | Hide or restore the display |
 | Escape | Close the map or leave the walk and restore the display |
+
+**Auto** measures the first few seconds of play and chooses a scene resolution for the current window size. **Full** restores the original detail. **Performance** lowers the scene resolution immediately. These settings preserve the resolution of the text and map. You can also change the setting in **I**. The browser remembers it if local storage is available.
 
 Press **M** to browse the 37 walks. Choose the photograph of a route to see where it leads. Select **Start walk** or open the stop list to jump to a particular scene. The new walks pause briefly to look around. Shift skips those pauses. Select **Places** for the closest viewpoints or type a name, trade or object to search the field notes. The distance shown for a place is a straight line. Walk lengths follow the streets. These are suggested itineraries for exploring the reconstruction.
 
@@ -32,7 +35,7 @@ On a touchscreen, use the lower left stick and drag the scene with another finge
 
 The original walk is a proposed route, including a 16 m approach to the first viewing point. The newspaper advertised the sale for this morning. It does not establish that the sale took place. The hour, weather, crowd, clothing, goods, shop signs and mooring positions are staged. The lighting stays fixed.
 
-The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,294 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 30 bridge crossings. The 474 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
+The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,294 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 30 bridge crossings. The 518 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
 
 The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand and Børsen. Use **M** to visit the flower sellers, the pump, the live fish tubs or the landing steps. The [back lots](src/backyards/REFERENCE.md) include 288 open passages, 1,121 rear wings and 378 places to see trades and domestic life. The yard layouts and their occupants are conjectural. Roofs, facade colours, quay heights, outer earthworks and the edges of the city are approximate. You can explore the interior of Børsen, including the bookshop and auction hall. Most other doors are closed. Christian VIII has a walkable gangway and deck. Larger ships elsewhere remain scenery. Small props and passers-by may overlap you. The simplified camera may move very close to the character on narrow streets.
 

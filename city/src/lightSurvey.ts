@@ -1,3 +1,4 @@
+import {lodge,half as clubWidth,depth as clubDepth} from './enghave/site'
 import {societyVolume} from './kalleboder/probes'
 import {wardVolume} from './hospital/probes'
 import {garnisonVolume,kunstVolume} from './garnison/probes'
@@ -61,6 +62,11 @@ export const volumes={
   kunst:kunstVolume,
   ward:wardVolume,
   society:societyVolume,
+  enghave:{
+    frame:lodge,origin:[-15.5,-6],size:[63,25,12],
+    contains:(u,n,h)=>Math.abs(u)<clubWidth-.146&&h<5.14&&
+      (Math.abs(n)<clubDepth-.127||Math.abs(n)<clubDepth+.194&&Math.abs(u)<1.334&&h<3.51)
+  },
   spring:springVolume,
   drill:drillVolume,
   holms:{

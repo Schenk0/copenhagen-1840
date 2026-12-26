@@ -1,3 +1,8 @@
+import {pasturePaths} from '../enghave/ground'
+import {stadsgravTrees,stadsgravTracks} from '../stadsgrav/site'
+import {tendFaelled} from '../faelled/site'
+import {extraPastures} from '../grazing/fields'
+import {udenforGround} from '../udenfor/ground'
 import {furrows} from './crops'
 import {banks,bleachery,spinneys,tending} from './tending'
 import {grassland} from './grain'
@@ -147,6 +152,26 @@ export function country(parent:T.Group){
   }
   banks(tree,bush)
   spinneys(tree,bush)
+
+  // Add new clearings after planting so a gate or trail in one suburb
+  // cannot change the random sequence and plant trees in another.
+  tendFaelled(g,countryTrees,plants)
+  udenforGround(g,countryTrees,plants)
+  stadsgravTracks(g,plants)
+  pasturePaths(g,countryTrees,plants)
+  read()
+  function pasture([x,z]:P){
+    return extraPastures.some(([u,v,r])=>(x-u)**2+(z-v)**2<(r+2)**2)
+  }
+  for(let i=countryTrees.length-1;i>=0;i--){
+    const p=countryTrees[i].at
+    if(pasture(p))countryTrees.splice(i,1)
+  }
+  for(let i=plants.length-1;i>=0;i--){
+    const b=plants[i]
+    if(pasture(pt(b.u,b.n)))plants.splice(i,1)
+  }
+  countryTrees.push(...stadsgravTrees)
   g.globalCompositeOperation='lighter'
   for(const {at:[x,z],scale} of countryTrees){
     const shadow=g.createRadialGradient(x,z,.238,x,z,scale*2.824)
@@ -164,7 +189,7 @@ export function country(parent:T.Group){
     if(grassAt(x,z))return grade+elevation(x,z)
   }
   function field([x,z]:P){
-    if(x> -492&&z> -1130&&x<1017&&z<610)return
+    if(x> -492&&z> -1130&&x<1017&&z<610&&(x>0||z> -779))return
     for(const dx of [-13,0,13])for(const dz of [-13,0,13]){
       if(grassAt(x+dx,z+dz))return grass
     }

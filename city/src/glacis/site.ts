@@ -31,6 +31,6 @@ export function elevation(x:number,z:number){
 }
 
 export function countryLevel([x,z]:P){
-  if(x> -530&&z> -1250&&x<1040&&z<590)return
+  if(x> -530&&z> -1250&&x<1040&&z<590&&(x>0||z> -779))return
   return elevation(x,z)||undefined
 }
