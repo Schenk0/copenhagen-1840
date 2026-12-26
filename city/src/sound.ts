@@ -1,3 +1,5 @@
+import {players,catchAt} from './garden/play'
+import {svane,rim} from './garden/site'
 import type {Species} from './grazing/rig'
 import {pierHeight} from './glacis/plan'
 import {jettyHeight} from './toejhus/jetty'
@@ -23,6 +25,8 @@ import {type Clip,work} from './soundscape/work'
 import {centre as well} from './nytorv/well'
 import {dokken} from './dokken/plan'
 import {court,brewery} from './courts'
+
+const swan=svane.point(0,0)
 
 const chatter:Clip[]=['talk0','talk1','talk2','talk3']
 const smith=[.656,1.376,2.214,3.682,4.47,5.184,5.891]
@@ -154,6 +158,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
   const carts=new Map<number,{rumble:ReturnType<typeof loop>;last:number;creak:number;heel:number}>()
   let tick=0,due=-1,heel=0
   let tweet=1.53,cry=0,dog=24,rig=0,horse=0,swirl=-1
+  let caught=-1
   let lastDraw=-1,pigeon=0,reply=0,shift=0,lastSmith=-1,lastRam=-1
   let weight=0,leftRight=0,room:ReturnType<typeof chamber>
   let lastEar:P|undefined
@@ -265,10 +270,18 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
     docks(haven?.172*sea**1.483:0,.571*bearing(edge))
     // The fountain's collision ring surrounds the spouts. Project
     // towards the listener so its own kerb never silences the water.
-    const d=dist(p,well)
-    const splash=d<34?near([well[0]+(p[0]-well[0])*6.8/Math.max(6.8,d),
-      well[1]+(p[1]-well[1])*6.8/Math.max(6.8,d)],27):0
-    spouts(splash*.278,bearing(well))
+    const origin=park?swan:well
+    const radius=park?rim+.36:6.8,d=dist(p,origin)
+    const splash=d<35?near([origin[0]+(p[0]-origin[0])*radius/Math.max(radius,d),
+      origin[1]+(p[1]-origin[1])*radius/Math.max(radius,d)],27):0
+    spouts(splash*(park?.196:.278),bearing(origin))
+    const receiver=catchAt(tick)
+    if(receiver>=0&&receiver!==caught&&dist(p,players[receiver])<13){
+      const q=players[receiver],volume=near(q,13)
+      hit(3,volume*.446,bearing(q),1.422,0,q)
+      hit('cloth',volume*.197,bearing(q),1.251,.039,q)
+    }
+    caught=receiver
     sounds(tick,p,outside,park,street)
     if(!pigeon)pigeon=tick+3.46+rng()*9
     if(tick>pigeon){

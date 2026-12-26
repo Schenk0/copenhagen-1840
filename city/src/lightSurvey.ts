@@ -1,3 +1,5 @@
+import {cottage as flat,cottageSpan} from './kalvebod/site'
+import {springVolume,drillVolume} from './broend/probes'
 import {magasinVolume} from './oestervold/probes'
 import {theatreVolume} from './vestre/probes'
 import {arsenalVolume} from './toejhus/probes'
@@ -52,6 +54,12 @@ export const volumes={
   arsenal:arsenalVolume,
   theatre:theatreVolume,
   magasin:magasinVolume,
+  spring:springVolume,
+  drill:drillVolume,
+  holms:{
+    frame:flat,origin:[-5,-9.5],size:[21,21,6],
+    contains:(u,n,h)=>Math.abs(u)<cottageSpan*.5&&n<0&&n> -8.733&&h<2.486
+  },
   cottages:{
     frame:first,origin:[-2,-25.5] as P,size:[29,53,6] as V,
     contains:(u:number,n:number,y:number)=>y<2.58&&(cottage(u,n,home.l.width/home.l.count)||

@@ -6,6 +6,9 @@ import {writeFile,readFile} from 'node:fs/promises'
 const name=process.argv[3]??'exchange'
 const contents=`
 import {Group} from 'three'
+import {terrace as holms,rooms} from './src/kalvebod/terrace'
+import {buildSalon} from './src/broend/salon'
+import {buildDrill} from './src/broend/drill'
 import {buildTheatre} from './src/vestre/theatre'
 import {buildMagasin} from './src/oestervold/magasin'
 import {buildArsenal} from './src/toejhus/hall'
@@ -67,7 +70,13 @@ function paving(left,right,back,front){
   triangles.push(left,back,-.016,right,back,-.016,left,front,-.016,...c,
     left,front,-.016,right,back,-.016,right,front,-.016,...c)
 }
-if(name==='magasin'){
+if(name==='drill'){
+  buildDrill(elements)
+  paving(26,202,-14,34)
+}else if(name==='spring'){
+  buildSalon(elements)
+  paving(150,315,-21,56)
+}else if(name==='magasin'){
   buildMagasin(elements)
   paving(-20,430,-30,37)
 }else if(name==='theatre'){
@@ -82,6 +91,13 @@ if(name==='magasin'){
 }else if(name==='garrison'){
   garrisonChurch(elements)
   paving(-40,40,-30,30)
+}else if(name==='holms'){
+  const w={body:new Work(),trim:new Work()}
+  holms(w,0)
+  rooms(w)
+  w.body.finish(elements,name,[x,z])
+  w.trim.finish(elements,name+' fittings',[x,z])
+  paving(-17,17,-29,18)
 }else if(name==='cottages'){
   const w={body:new Work(),trim:new Work()}
   for(const row of [home.l,home.r]){

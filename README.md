@@ -12,6 +12,10 @@ Walk through Harsdorff’s colonnade into **Amalienborg**. The four palaces have
 
 Open **M** and choose **Kanonhallen**. Cross the double row of vaulted arches, turn out through one of the side doors and look for the timber steps down to the boats. At **Nyholm**, climb the mast crane for a view over the naval yards. From **Landgangen**, cross the gangway onto **Christian VIII**.
 
+For a morning in the King’s Garden start at **Brøndsalen**. Follow the visitors out of the glass hall, pass the game of catch at **Runddelen** and turn into the long avenue facing **Herkuleslogen**. The paths behind the pavilion lead to the old fish pond, the orchard and **Glashuset**.
+
+Near Børsen look for **Den røde Bygning**. Pass into the courtyards, stop in **Palæets Have** or make your way to **Sukkerhuset Phønix** and the ships.
+
 Walk **Vestervold** in the morning sun, up past Lucie Mølle and down towards the bathing huts. Across Langebro try **Nummer 42**, one of the low dwellings cut into an old ropewalk. For a view from above the shipyard, climb the stairs at **Til Ophalerbedingen**.
 
 At the other end of town, **Affutagemagasinet** takes you inside a former ropewalk used to store gun carriages. From the doors look for the open courts of the hussars.

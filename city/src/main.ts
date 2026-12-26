@@ -1,3 +1,7 @@
+import {buildBroend} from './broend/build'
+import {buildNordervold} from './nordervold/build'
+import {buildBatteri,updateBatteri} from './batteri/build'
+import {buildKingsGarden} from './garden/build'
 import {buildKalvebod} from './kalvebod/build'
 import {growCrops} from './glacis/crops'
 import {countryWalks} from './glacis/traffic'
@@ -161,6 +165,10 @@ async function start(texture:T.Texture) {
   buildHolmen(areas)
   buildNyhavn(areas)
   buildRosenborg(areas)
+  buildBroend(areas)
+  const gardenGame=buildKingsGarden(areas)
+  const northBank=buildNordervold(areas)
+  buildBatteri(areas)
   const turnMills=buildDefence(areas)
   const turnCitadel=buildKastellet(areas)
   const turnSouth=buildSouthWall(areas)
@@ -616,9 +624,12 @@ async function start(texture:T.Texture) {
     turnMills(clock)
     turnCitadel(clock)
     updateGammelholm(clock)
+    updateBatteri(clock)
+    gardenGame(clock,pos)
     graze(clock,dt,pos,audio.call)
     flag(clock,pos)
     grind(clock)
+    northBank(clock)
     animateKongens(clock,pos)
     turnSouth(clock)
     animateBreeze(clock,dt,pos,camera,dog(clock,dt,pos))

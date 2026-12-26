@@ -1,3 +1,4 @@
+import {clumps} from '../garden/site'
 import {surface} from '../defence/bank'
 import {briars} from '../defence/briars'
 import {nearYard} from '../defence/yard'
@@ -28,6 +29,7 @@ function beds({grass}:Paths,bank:Paths['grass']){
     }
   }
   for(const s of [
+    ...clumps,
     [48,37,8,3,3.54],[58,40.74,9,3.8,3.95],[63.6,35,3.9,6.4,4.51],
     [54,51.51,7.94,4.73,3.873],[66,51.89,6.75,2.696,3.61],[70.447,53.631,3.48,2.3,1.882],
     [66.31,12.952,4.811,3.634,2.939],[61.42,9.81,5.786,2.641,3.468],

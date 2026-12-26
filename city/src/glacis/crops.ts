@@ -30,7 +30,7 @@ export function furrows(g:CanvasRenderingContext2D){
   }
 }
 
-function leafCluster(){
+export function leafCluster(){
   const batch=new Batch(),r=random(9132)
   for(let i=0;i<11;i++){
     const a=2.39996*i+r()*.151,open=i/11
@@ -53,7 +53,7 @@ function leafCluster(){
 }
 
 // Tightly wound straw skeps with an entrance below the lowest coil.
-function beeStand(work:Work,f:Frame){
+export function beeStand(work:Work,f:Frame){
   const {wood}=work
   const n=6.52
   for(const x of [8.44,11.347]){

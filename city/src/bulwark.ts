@@ -1,3 +1,4 @@
+import {pond} from './garden/site'
 import {moat} from './rosenborg/water'
 import * as T from 'three'
 import {Batch,along,type Frame,type P,dist,random} from './geometry'
@@ -172,7 +173,7 @@ export function harbourWalls(g:T.Group){
     return d
   }
   for(const {a,b} of banks){
-    if(moat.includes(a))continue
+    if(moat.includes(a)||pond.includes(a))continue
     const len=dist(a,b),f=along(b,a)
     const point=f.point(len*.5,0)
     if(len<.01)continue

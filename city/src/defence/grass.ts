@@ -1,3 +1,4 @@
+import {nordPaths,nordFaces} from '../nordervold/site'
 import * as T from 'three'
 import {Batch,type Frame,type P,type V} from '../geometry'
 import {soilMaterial} from '../rosenborg/meadow'
@@ -59,7 +60,7 @@ function tracks({columns,lines,offsetU,offsetN,scale,paths,yards,rows,toLocal}:L
 
 export function embankment(parent:T.Group){
   return landscape(parent,{columns:832,lines:4096,offsetU:294,offsetN:1198,scale:1.927,
-    paths,yards:mills,rows,toLocal:local,axis,faces,name:'Østervold'})
+    paths:[...paths,...nordPaths],yards:mills,rows,toLocal:local,axis,faces:[...faces,...nordFaces],name:'Østervold'})
 }
 
 export function landscape(parent:T.Group,plot:Landscape){

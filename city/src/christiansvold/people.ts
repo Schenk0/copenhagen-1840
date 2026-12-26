@@ -53,7 +53,10 @@ export function assembly(w:Work){
     {at:379.302,clothes:[11]},{at:398.413,clothes:[24]},{at:427.77,clothes:[5]}
   ])
   const stroll=(a:number,b:number,path:typeof east)=>outing(a,b,path.stroll,pt)
-  promenade(stroll(4,279,east),462,[
+  // Pull the return file away from the backs of the houses where the
+  // glacis narrows. Keep a little space for the oncoming pair.
+  const amagerWalk=outing(4,279,(m,d=0)=>east.stroll(m,d+(d<0?1.138*Math.exp(-((m-107)**2)/164):0)),pt)
+  promenade(amagerWalk,462,[
     {at:12.81,clothes:[19,5]},{at:69.136,clothes:[10]},{at:124.75,clothes:[2,8]},
     {at:221.714,clothes:[7]},{at:355.931,clothes:[3,17]},{at:421.03,clothes:[11]}
   ])

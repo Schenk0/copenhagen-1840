@@ -1,3 +1,4 @@
+import {pond,plankSpans} from './garden/site'
 import {greenSpan,moat} from './rosenborg/water'
 import {sites as districtSites, replaced, levels, limits, ceilings, visits} from './survey'
 import type {Site, Visit} from './district'
@@ -32,8 +33,8 @@ const {water:canals,bridges:crossings,green,ridges}=land as {
 }
 
 export {green,ridges}
-export const water=[...canals,moat]
-export const bridges=[...crossings,greenSpan]
+export const water=[...canals,moat,pond]
+export const bridges=[...crossings,greenSpan,...plankSpans]
 
 // Approximate centre line of the walk.geojson sketch in metres, with a
 // short approach from the south end of the square to the first stop.

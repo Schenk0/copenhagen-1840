@@ -1,3 +1,6 @@
+import springSamples from '../assets/interiors/spring.bin'
+import holmsSamples from '../assets/interiors/holms.bin'
+import drillSamples from '../assets/interiors/drill.bin'
 import magasinSamples from '../assets/interiors/magasin.bin'
 import theatreSamples from '../assets/interiors/theatre.bin'
 import westSamples from '../assets/interiors/west.bin'
@@ -97,9 +100,12 @@ const garrison=grid(expand(garrisonSamples),volumes.garrison)
 const west=grid(expand(westSamples),volumes.west)
 const east=grid(expand(eastSamples),volumes.east)
 const arsenal=grid(expand(arsenalSamples),volumes.arsenal)
+const holms=grid(expand(holmsSamples),volumes.holms)
+const spring=grid(expand(springSamples),volumes.spring)
+const drill=grid(expand(drillSamples),volumes.drill)
 const magasin=grid(expand(magasinSamples),volumes.magasin)
 const theatre=grid(expand(theatreSamples),volumes.theatre)
-const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study,holm,cottages,garrison,west,east,arsenal,theatre,magasin]
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study,holm,cottages,garrison,west,east,arsenal,theatre,magasin,drill,spring,holms]
 export const roomUniforms={
   roomLight:{value:market.texture},roomFrame:{value:market.transform},
   probeOffset:{value:market.offset},roomType:{value:0}
@@ -160,8 +166,8 @@ export const interiorLight=`
     // The light church walls keep exchanging light beyond the six
     // calculated reflections. Preserve the warmth of the lower nave.
     if(roomType==${rooms.indexOf(west)}||roomType==${rooms.indexOf(east)}||roomType==${rooms.indexOf(north)}||roomType==${rooms.indexOf(amager)})return vec3(.025,.024,.021)+fill*vec3(1.834,1.926,1.969);
-    if(roomType==${rooms.indexOf(cottages)})return vec3(.022,.018,.014)+fill*vec3(2.108,2.035,1.843);
-    if(roomType==${rooms.indexOf(magasin)}||roomType==${rooms.indexOf(theatre)}||roomType==${rooms.indexOf(garrison)}||roomType==${rooms.indexOf(arsenal)})return vec3(.015,.014,.013)+fill*vec3(1.621,1.734,1.825);
+    if(roomType==${rooms.indexOf(holms)}||roomType==${rooms.indexOf(cottages)})return vec3(.022,.018,.014)+fill*vec3(2.108,2.035,1.843);
+    if(roomType==${rooms.indexOf(spring)}||roomType==${rooms.indexOf(drill)}||roomType==${rooms.indexOf(magasin)}||roomType==${rooms.indexOf(theatre)}||roomType==${rooms.indexOf(garrison)}||roomType==${rooms.indexOf(arsenal)})return vec3(.015,.014,.013)+fill*vec3(1.621,1.734,1.825);
     if(roomType==${rooms.indexOf(school)}||roomType==${rooms.indexOf(academy)}||roomType==${rooms.indexOf(study)}||roomType==${rooms.indexOf(holm)})return vec3(.014,.013,.012)+fill*vec3(1.534,1.683,1.745);
     if(roomType==${rooms.indexOf(frelsers)}||roomType==${rooms.indexOf(christians)})return vec3(.015,.014,.013)+fill*vec3(1.562,1.683,1.728);
     if(roomType==${rooms.indexOf(tower)})return vec3(.009,.009,.01)+fill*vec3(1.34,1.412,1.484);
@@ -238,6 +244,18 @@ export function metering(camera:T.PerspectiveCamera){
     if(area===theatre){
       const cover=clamp(-n*.487,0,1)
       return 1+cover*clamp(1.066*(.017+ambient/weight)**-.761-1,0,12.681)
+    }
+    if(area===spring){
+      const cover=clamp(Math.min(u-216.047,260.559-u,n,9.413-n)*.841,0,1)
+      return 1+cover*clamp(.992*(.022+ambient/weight)**-.687-1,0,8.94)
+    }
+    if(area===holms){
+      const cover=clamp(Math.min(-n,8.733+n)*.983,0,1)
+      return 1+cover*clamp(1.109*(.018+ambient/weight)**-.748-1,0,14.31)
+    }
+    if(area===drill){
+      const cover=clamp(Math.min(u-46.256,182.256-u,n-.194,14.213-n)*.727,0,1)
+      return 1+cover*clamp(1.134*(.018+ambient/weight)**-.724-1,0,13.85)
     }
     if(area===magasin){
       const cover=clamp(Math.min(u,413-u,n,7.54-n)*.833,0,1)

@@ -28,7 +28,7 @@ On a touchscreen, use the lower left stick and drag the scene with another finge
 
 The walk is a proposed route, including a 16 m approach to the first viewing point. The newspaper advertised the sale for this morning. It does not establish that the sale took place. The hour, weather, crowd, clothing, goods, shop signs and mooring positions are staged. The lighting stays fixed.
 
-The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,395 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 25 bridge crossings. The 249 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
+The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,375 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 27 bridge crossings. The 318 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
 
 The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand and Børsen. Use **M** to visit the flower sellers, the pump, the live fish tubs or the landing steps. Many rear wings and smaller structures are absent. Roofs, facade colours, quay heights, outer earthworks and the edges of the city are approximate. You can explore the interior of Børsen, including the bookshop and auction hall. Most other doors are closed. Christian VIII has a walkable gangway and deck. The other ships remain scenery. Small props and passers-by may overlap you. The simplified camera may move very close to the character on narrow streets.
 
@@ -49,7 +49,7 @@ Take one of these detours using **M**.
 
 The [country roads](src/glacis/REFERENCE.md) trace the approaches from the lakes, Vesterbro and Amager. Near **Dosseringen**, the landing and rowing boat take their cue from Købke’s painting of the lake. Beyond **Frihedsstøtten**, you can enter [Pettoletti’s theatre](src/vestre/REFERENCE.md). The [Sølvgade yards](src/soelvgade/REFERENCE.md) and [eastern naval perimeter](src/quintus/REFERENCE.md) include staged military and civilian work.
 
-Side street life follows 203 closed walking circuits. Residents take errands, carry goods, stop at shops or walk together. Their activities and the locations of the extra shop signs and trades are staged. They are not a census of 1840 households.
+Side street life follows 205 closed walking circuits. Residents take errands, carry goods, stop at shops or walk together. Their activities and the locations of the extra shop signs and trades are staged. They are not a census of 1840 households.
 
 To visit the palace chapel, open **M** and choose **Christiansborg Slotskirke**. Walk up the steps between the four Ionic columns, or face left along the square and head through the single arched passage beneath **Nordre Løngang**. See [the reconstruction notes](src/palace/REFERENCE.md) for the drawings and assumptions.
 
@@ -82,6 +82,12 @@ Continue to **Sankt Petri Kirke**. Walk under the organ loft, return through the
 Choose **Nørreport** to follow a grain cart through the [north gate](src/gates/REFERENCE.md). Turn back on the bridge at **Nørreport · Stadsgraven** to see Piety and Justice. **Nørreport · Voldgangen** starts on the upper path. Walk through the building and follow the avenue past four mills towards Vesterport.
 
 Choose **Østervold** to look down through the gates from the [rampart](src/defence/REFERENCE.md). Follow the limes past **Rosenborg Mølle**, or take the path down between the railings to the castle. Six mills stand on the five bastions between Nørreport and Østerport.
+
+At **Gitterporten** enter [Kongens Have](src/garden/REFERENCE.md) between the gabled shops. Try **Runddelen** to see a game of catch. Behind **Herkuleslogen**, take a timber footbridge across the long pond, then turn into the kitchen beds or the orchard.
+
+On Gothersgade the [water gallery](src/broend/REFERENCE.md) and drill hall both have doors onto the garden. From **Slotsgartnerboligen** cross the [growing ground](src/nordervold/REFERENCE.md) and step into **Glashuset**. On the wall above, look for the loaded hoist and the mill carts.
+
+Near the palace, step into [Kancelligaarden](src/batteri/REFERENCE.md), an administrative courtyard behind the red building. Look for the opening into Proviantgaden or continue out to the sugar works and the ships.
 
 Choose **Rosenborg Slot** for a walk through the gardens. Follow the bending rail, turn down to the copper lions at **Grønne Bro** and cross to **Trappetaarnet**. The royal collection took bookings in advance. The castle doors are closed. **Slotsporten** and **Portbygningen** let you reach the courtyard from Øster Voldgade through both gates. **Kavalergangen** and **Fodgardens Caserne** show the contrast between the avenues and the regiment’s open parade ground. See the [paintings and plans](src/rosenborg/REFERENCE.md).
 

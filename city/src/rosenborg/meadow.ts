@@ -1,3 +1,6 @@
+import {broendFloor,broendWalk} from '../broend/site'
+import {royalGarden} from '../nordervold/site'
+import {gardenGround} from '../garden/site'
 import {canal} from './water'
 import * as T from 'three'
 import {Batch,random,type P} from '../geometry'
@@ -63,6 +66,10 @@ export function design():Paths{
   g.lineWidth=5.44
   g.stroke()
   poly('#00ff00',canal)
+  poly('#00ff00',broendFloor)
+  broendWalk(g)
+  royalGarden(g)
+  gardenGround(g)
   g.globalCompositeOperation='lighter'
   for(const t of limes){
     const p=local(t.at)
@@ -162,11 +169,11 @@ export function copses(paths:Paths){
     const route=new T.CatmullRomCurve3(path.map(([x,z])=>new T.Vector3(x,0,z)),true)
     return route.getPoints(Math.ceil(route.getLength()))
   })
-  for(let i=0;i<426;i++){
+  for(let i=0;i<931;i++){
     const u=-8+365*r(),n=379*r()-176
     if(!paths.grass(u,n)||!inside([u,n],estate))continue
     if(u<44||u<105&&n>0&&n<85)continue
-    if(u>108&&n>165||u>273&&n>146)continue
+    if(u>40&&n>154||u>273&&n>146)continue
     if((n-rotunda[1])**2+(u-rotunda[0])**2<576)continue
     const at=pt(u,n)
     if(limes.some(({at:[x,z]})=>(at[0]-x)**2+(at[1]-z)**2<72))continue
