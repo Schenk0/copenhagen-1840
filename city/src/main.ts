@@ -1,3 +1,6 @@
+import {buildKalleboder} from './kalleboder/build'
+import {buildBorgergade,updateBorgergade} from './borgergade/build'
+import {buildHospital} from './hospital/build'
 import {buildBackyards,updateBackyards} from './backyards/build'
 import {buildBroend} from './broend/build'
 import {buildNordervold} from './nordervold/build'
@@ -175,6 +178,9 @@ async function start(texture:T.Texture) {
   buildStrandgade(areas)
   buildGarnison(areas)
   buildBackyards(areas)
+  buildKalleboder(areas)
+  buildBorgergade(areas)
+  buildHospital(areas)
   const crossCanal=buildKrudtloeb(areas)
   buildBatteri(areas)
   const turnMills=buildDefence(areas)
@@ -669,6 +675,7 @@ async function start(texture:T.Texture) {
     updateBatteri(clock)
     updateStrandgade(clock)
     updateBackyards(pos,clock,dt)
+    updateBorgergade(pos,clock,dt)
     gardenGame(clock,pos)
     graze(clock,dt,pos,audio.call)
     flag(clock,pos)

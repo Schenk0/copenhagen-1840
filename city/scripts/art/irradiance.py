@@ -126,7 +126,7 @@ def daylight_filter(values, valid):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--room', choices=('exchange','vestibule','pavilions','vorFrue','petri','kapel','nikolaj','spirit','hospital','domhus','lodging','school','north','amager','west','east','cottages','garrison','arsenal','theatre','magasin','spring','drill','holms','garnison','kunst','frelsers','christians','holm','study','academy','stables'),default='exchange')
+    parser.add_argument('--room', choices=('exchange','vestibule','pavilions','vorFrue','petri','kapel','nikolaj','spirit','hospital','domhus','lodging','school','north','amager','west','east','cottages','garrison','arsenal','theatre','magasin','spring','drill','holms','garnison','kunst','ward','society','frelsers','christians','holm','study','academy','stables'),default='exchange')
     parser.add_argument('--cache', type=Path)
     parser.add_argument('--samples', type=int, default=768)
     parser.add_argument('--workers', type=int, default=8)
@@ -148,7 +148,7 @@ if __name__ == '__main__':
     albedo = np.minimum(.85, triangles[:, 9:]).copy()
     dx,dz = lattice['dx'], lattice['dz']
     sun = norm(np.array([85*dx+34*dz,85*dz-34*dx,81], np.float32))
-    glazing = args.room in ('vorFrue', 'petri', 'kapel', 'nikolaj', 'spirit', 'hospital','domhus','lodging','school','north','amager','west','east','cottages','garrison','arsenal','theatre','magasin','spring','drill','holms','garnison','kunst','frelsers','christians','holm','study','academy')
+    glazing = args.room in ('vorFrue', 'petri', 'kapel', 'nikolaj', 'spirit', 'hospital','domhus','lodging','school','north','amager','west','east','cottages','garrison','arsenal','theatre','magasin','spring','drill','holms','garnison','kunst','ward','society','frelsers','christians','holm','study','academy')
     bounces = 6 if glazing or args.room == "stables" else 4
     sky = np.array([.887,.949,1.05],np.float32)
     earth = np.array([1.13,1.,.876],np.float32)
@@ -183,7 +183,7 @@ if __name__ == '__main__':
     data[..., 3] = np.where(valid,255,0)
     direction = np.zeros_like(data)
     direction[..., :3] = np.clip(out[..., 3:] * 127 + 128.5,0,255)
-    if args.room in ('stables','nikolaj','spirit','hospital','domhus','lodging','school','north','amager','west','east','cottages','garrison','arsenal','theatre','magasin','spring','drill','holms','garnison','kunst','frelsers','christians','holm','study','academy'):
+    if args.room in ('stables','nikolaj','spirit','hospital','domhus','lodging','school','north','amager','west','east','cottages','garrison','arsenal','theatre','magasin','spring','drill','holms','garnison','kunst','ward','society','frelsers','christians','holm','study','academy'):
         # A large part of each atlas contains open air.
         # Store only contiguous runs of occupied half-metre cells.
         rows = np.diff(np.pad(valid.ravel().astype(np.int8), 1))

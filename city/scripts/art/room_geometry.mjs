@@ -10,6 +10,8 @@ import {terrace as holms,rooms} from './src/kalvebod/terrace'
 import {buildSalon} from './src/broend/salon'
 import {buildDrill} from './src/broend/drill'
 import {buildChurch} from './src/garnison/church'
+import {buildSociety} from './src/kalleboder/society'
+import {buildWard} from './src/hospital/ward'
 import {buildMuseum} from './src/garnison/museum'
 import {buildTheatre} from './src/vestre/theatre'
 import {buildMagasin} from './src/oestervold/magasin'
@@ -72,7 +74,13 @@ function paving(left,right,back,front){
   triangles.push(left,back,-.016,right,back,-.016,left,front,-.016,...c,
     left,front,-.016,right,back,-.016,right,front,-.016,...c)
 }
-if(name==='garnison'||name==='kunst'){
+if(name==='society'){
+  buildSociety(elements)
+  paving(u0-10,u0+nx*.5+10,n0-10,n0+nn*.5+10)
+}else if(name==='ward'){
+  buildWard(elements)
+  paving(u0-10,u0+nx*.5+10,n0-10,n0+nn*.5+10)
+}else if(name==='garnison'||name==='kunst'){
   if(name==='garnison')buildChurch(elements)
   else buildMuseum(elements)
   paving(u0-10,u0+nx*.5+10,n0-10,n0+nn*.5+10)

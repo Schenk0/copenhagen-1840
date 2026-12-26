@@ -21,8 +21,8 @@ export const screens=signs.flatMap(s=>signs.flatMap(t=>[
 export const benches=signs.flatMap(s=>[-26.311,-5.144,16.057].map(v=>({x:x+s*24.686,n:n+v,s})))
 
 export const outbuildings=[
-  house(317.3,36.73,317.3,115.217,9.444),
-  house(317.3,124.436,317.3,163.362,8.558),
+  house(317.3,115.217,317.3,36.73,9.444),
+  house(317.3,163.362,317.3,124.436,8.558),
   house(291.867,30.526,309.216,30.526,9.413),
   house(305.088,144.161,292.494,144.161,7.708),
 ]

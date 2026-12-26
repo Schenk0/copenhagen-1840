@@ -1,3 +1,6 @@
+import {kalleboder} from './kalleboder/plan'
+import {borgergade} from './borgergade/plan'
+import {hospital} from './hospital/plan'
 import {backyards} from './backyards/plan'
 import {broend} from './broend/plan'
 import {nordervold} from './nordervold/plan'
@@ -49,7 +52,7 @@ import {royalQuarter} from './palace/castlePlan'
 import {churchQuarter} from './palace/plan'
 import type {District} from './district'
 
-export const districts: District[] = [churchQuarter, royalQuarter, horseback, vogngaard, trinity, holmen, latin, nyhavn, rosenborg, nikolaj, spirit, defence, nytorv, frelsers, gate, asiatic, dokken, christian, wilders, rasphus, kongens, southWall, christians, nyboder, amalienborg, kastellet, frederiksstad, orlog, porte, toejhus, toldbod, exercise, gammelholm, vestre, soelvgade, quintus, glacis, vestervold, oestervold, kalvebod, broend, nordervold, batteri, garden, langelinie, strandgade, garnison, krudtloeb, backyards]
+export const districts: District[] = [churchQuarter, royalQuarter, horseback, vogngaard, trinity, holmen, latin, nyhavn, rosenborg, nikolaj, spirit, defence, nytorv, frelsers, gate, asiatic, dokken, christian, wilders, rasphus, kongens, southWall, christians, nyboder, amalienborg, kastellet, frederiksstad, orlog, porte, toejhus, toldbod, exercise, gammelholm, vestre, soelvgade, quintus, glacis, vestervold, oestervold, kalvebod, broend, nordervold, batteri, garden, langelinie, strandgade, garnison, krudtloeb, backyards, kalleboder, borgergade, hospital]
 export const sites = districts.flatMap(d => d.sites)
 export const visits = districts.flatMap(d => d.visits)
 export const replaced = new Set(sites.flatMap(s => s.omit))

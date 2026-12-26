@@ -7,7 +7,7 @@ import {centre,deck,here,level,ruins,sheds} from './ruinPlan'
 export const frederiksstad:District={
   sites:[
     lot('Marmorkirkens Ruin',0,centre,[189],sheds,ruins),
-    lot('Frederiks Hospital',hospitalX,92.279,[142],[...wings,...outbuildings],[...screens,...walls]),
+    lot('Frederiks Hospital',hospitalX,92.279,[142],[...wings.filter(h=>h!==wards[1].side),...outbuildings],[...screens,...walls]),
     ...mansions.map(m=>m.s>0?lot('Bernstorffs Palæ',42,167,[179],m.wings,m.walls):
       lot('Dehns Palæ',-42,167,[149,177,178],m.wings,m.walls))
   ],

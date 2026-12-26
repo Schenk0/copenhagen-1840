@@ -220,7 +220,7 @@ export function service(w:Work,f:Frame,kind:number,seed:number){
 // A roof on a back wall or a sun cloth across the bench. Avoid putting
 // posts across either the working space or the opening towards the gate.
 export function shelter(w:Work,cloth:MarketCloth,f:Frame,kind:number,seed:number){
-  if([4,8,9,10,11,14,19].includes(kind))return
+  if([4,8,9,10,11,14,16,19].includes(kind))return
   const oven=kind===6
   const boards=oven||seed%4===0
   if(!boards&&seed%3===0)return

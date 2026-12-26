@@ -4,9 +4,11 @@ It is Wednesday morning. Walk from the bookshop and butchers’ booths on Ulfeld
 
 **[Download the latest playable build](https://github.com/Schenk0/copenhagen-1840/releases/latest)**. Save `Copenhagen-1840.html` and open it in a browser with WebGL 2 and hardware acceleration. All models, textures, sounds and field notes are included. The file works offline.
 
-Drag to look around, walk with **WASD** or press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 22 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+Drag to look around, walk with **WASD** or press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 37 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
 
 From **M** try **By the swan fountain** for a walk through the gardens, or find **Langelinies Bom** in **Places** for a walk along the sea. Choose **Christiansborg Slot** to walk through the palace vestibule and the court. **Rundetaarn** takes you to the foot of the tower, where you can walk the spiral to the roof. **Holmens Kirke** opens the view of the naval church and its chapel along the canal.
+
+Try **The ward by the green** to see patients in the long rooms at Frederiks Hospital. **How to build a carriage** leads through the courts of Borgergade, and **From palace to brewery** starts behind the gates of Prindsens Palais and ends near the water. In **Places** you can also find **Museets Gaard**, **Mecanicus Kretz’ Gaard** and **Brødremenighedens Sal**.
 
 Search for **Trækprammen** to cross a shipyard canal. Walk onto the middle of the deck, release the movement keys and let the ferryman pull the boat across. At the far quay, walk off the end. You can also call it from **Fra Arsenaløen** by approaching the rope.
 

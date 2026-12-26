@@ -147,6 +147,7 @@ export function hospital(w:Chapel){
     }
     if(s<0)clock(w,inside,l*.5,9.95)
     for(const [i,b] of [side,...lower].entries()){
+      if(b===side&&s>0)continue
       const length=span(b),bays=i?9:25
       const yard={...ward,bays,door:i?[2,6]:[3,12,21],shutter:i?[0,7]:[1,6,9,13,16,19,23]}
       buildWing(w,b,{front:{...ward,bays},back:yard,end:{...ward,bays:4},otherEnd:{...ward,bays:4},

@@ -1,3 +1,5 @@
+import {societyVolume} from './kalleboder/probes'
+import {wardVolume} from './hospital/probes'
 import {garnisonVolume,kunstVolume} from './garnison/probes'
 import {cottage as flat,cottageSpan} from './kalvebod/site'
 import {springVolume,drillVolume} from './broend/probes'
@@ -57,6 +59,8 @@ export const volumes={
   magasin:magasinVolume,
   garnison:garnisonVolume,
   kunst:kunstVolume,
+  ward:wardVolume,
+  society:societyVolume,
   spring:springVolume,
   drill:drillVolume,
   holms:{

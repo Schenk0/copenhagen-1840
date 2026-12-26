@@ -47,6 +47,8 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
   const buttons=new Map<Pin,HTMLButtonElement>()
   const details=new Set<Walk>()
   const possible=(needle:string,title:string)=>title.includes(needle)||title.replaceAll('ae','a').includes(needle.replaceAll('ae','a'))
+  const rows=Math.ceil(walks.length/4)
+  list.style.setProperty('--plate-height',rows*100+'%')
   list.style.setProperty('--plates','url("'+plates+'")')
   let focused:HTMLButtonElement|undefined
   const range=(p:P)=>dist(player,p)
@@ -90,7 +92,7 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
     view.className='plate'
     const column=index%4
     const offset=selected ? column/3 : (2.125*column+.5625)/7.5
-    view.style.backgroundPosition=(offset*100)+'% '+Math.floor(index/4)*20+'%'
+    view.style.backgroundPosition=(offset*100)+'% '+(Math.floor(index/4)*100/Math.max(1,rows-1))+'%'
     btn.prepend(view)
     btn.append(extra('span',metres(w.length)))
     btn.setAttribute('aria-expanded',String(selected))
