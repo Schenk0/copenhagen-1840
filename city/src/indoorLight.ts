@@ -1,3 +1,8 @@
+import frimandSample from '../assets/interiors/frimand.bin'
+import {depth as elephantDepth,exitN} from './nyboder/elephant'
+import nyboSample from '../assets/interiors/nybo.bin'
+import optikSample from '../assets/interiors/optik.bin'
+import peblingeSample from '../assets/interiors/peblinge.bin'
 import lysSample from '../assets/interiors/lys.bin'
 import sadelSample from '../assets/interiors/sadel.bin'
 import syposeSample from '../assets/interiors/sypose.bin'
@@ -141,6 +146,10 @@ const parasol=grid(parasolSample,volumes.parasol,true)
 const sypose=grid(syposeSample,volumes.sypose,true)
 const sadel=grid(sadelSample,volumes.sadel,true)
 const lys=grid(lysSample,volumes.lys,true)
+const peblinge=grid(peblingeSample,volumes.peblinge,true)
+const optik=grid(optikSample,volumes.optik,true)
+const nybo=grid(nyboSample,volumes.nybo,true)
+const frimand=grid(frimandSample,volumes.frimand,true)
 const sophie=grid(sophieSamples,volumes.sophiegade,true)
 const bookshop=grid(bookshopSamples,volumes.wahl,true)
 const tavern=grid(tavernSamples,volumes.vaertshuus,true)
@@ -152,7 +161,7 @@ const kunst=grid(kunstSamples,volumes.kunst,true)
 const drill=grid(drillSamples,volumes.drill,true)
 const magasin=grid(magasinSamples,volumes.magasin,true)
 const theatre=grid(theatreSamples,volumes.theatre,true)
-const smallRooms=[bager,tavern,bookshop,svane,paryk,kobbertryk,parasol,sypose,sadel,lys,sophie]
+const smallRooms=[bager,tavern,bookshop,svane,paryk,kobbertryk,parasol,sypose,sadel,lys,peblinge,optik,nybo,frimand,sophie]
 
 // Use the actual door and wall outlines. A street-level glance through
 // the glass should keep the wide street camera.
@@ -260,8 +269,13 @@ const look=new T.Vector3()
 
 // Exposure follows the delayed adaptation of the eye near the entrances.
 // A broad average avoids pumping as a single post crosses the camera.
-export function metering(camera:T.PerspectiveCamera){
-  const {x,y,z}=camera.position
+export function metering(camera:T.PerspectiveCamera,focus:P,attention:number){
+  // When looking over a shoulder in a little room, meter closer to
+  // the walker. The camera may still be up against a bright window.
+  const {position}=camera
+  const x=position.x+(focus[0]-position.x)*attention
+  const z=position.z+(focus[1]-position.z)*attention
+  const y=position.y
   let area=market,where=area.locate(x,z)
   for(const candidate of rooms){
     const at=candidate.locate(x,z)
@@ -320,10 +334,12 @@ export function metering(camera:T.PerspectiveCamera){
       const cover=y>5.9?4.72-Math.abs(u):Math.min(-n,depth+n)
       return 1+clamp(cover*.321,0,1)*clamp(.854*(.026+ambient/weight)**-.741-1,0,8.78)
     }
-    if(area===cottages){
+    if(area===cottages||area===nybo){
       // Adapt independently at all four doors, including the yard.
-      const cross=n< -12?-24.836-n:n
-      const cover=clamp(Math.min(-cross,7.67+cross)*.839,0,1)
+      const yardEnd=area===nybo?exitN:-24.836
+      const depth=area===nybo?elephantDepth:7.67
+      const cross=n<yardEnd*.5?yardEnd-n:n
+      const cover=clamp(Math.min(-cross,depth+cross)*.839,0,1)
       return 1+cover*clamp(1.021*(.021+ambient/weight)**-.724-1,0,10.38)
     }
     if(area===theatre){

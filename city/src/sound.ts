@@ -1,3 +1,8 @@
+import {wheel as spindle,wheelAngle} from './nyboder/rock'
+import {seat} from './nyboder/elephant'
+import {crankAngle} from './frimand/show'
+import {point as inShop,wheel as handle} from './frimand/plan'
+import {dredging} from './soundscape/dredge'
 import {worker as saddler} from './sadel/plan'
 import {tightened} from './sadel/stitch'
 import {leather} from './soundscape/leather'
@@ -188,6 +193,8 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const babble=loop('distant',.936), voices=loop('market',.974)
   const lap=loop('lap',.943),swell=loop('lap',.754)
   const square=loop('market',1.034)
+  const treadle=seat.point(spindle.x,-spindle.z)
+  const crank=inShop(handle.x,handle.d)
   const contact=inPrintshop(copperplate.x,copperplate.d)
   const rollers=loop('rumble',.683,.338)
   const carts=new Map<number,{rumble:ReturnType<typeof loop>;last:number;creak:number;heel:number}>()
@@ -205,6 +212,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const drill=hearDrill(hit,steps.push(drum)-1,near,bearing)
   const sounds=work(hit,rng,near,bearing)
   const acts=theatre(hit,near,bearing)
+  const mill=dredging(hit,near,bearing)
   const scratch=steps.push(pen)-1,comb=steps.push(hair)-1
   const lastStroke=new WeakMap<P,number>()
   const feather=steps.push(wings)-1,stitch=steps.push(hide)-1
@@ -302,6 +310,22 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     dz=Math.sin(yaw)
     gathered=false
     acts(clock,p)
+    mill(clock,lastPress,p)
+    if(lastPress>=0&&clock-lastPress<.19){
+      // Knock at the foot of the stroke. The spinner varies her tempo.
+      if(dist(p,treadle)<5){
+        const beat=(t:number)=>Math.floor(wheelAngle(t)/(2*Math.PI)+.25)
+        const turn=beat(clock)
+        if(turn!==beat(lastPress))hit('board',near(treadle,5)*.094,bearing(treadle),1.284+.078*Math.sin(turn*7),0,treadle)
+      }
+      // A runner changes direction twice per turn, slowing with the crank.
+      if(dist(p,crank)<5){
+        const slide=Math.floor(crankAngle(clock)/Math.PI)
+        if(slide!==Math.floor(crankAngle(lastPress)/Math.PI)){
+          hit('tap',near(crank,5)*.143,bearing(crank),slide%2?1.248:1.591,0,crank)
+        }
+      }
+    }
     // Let the timbers strain on each turn, then the loose bar knock
     // against the spindle when the binder changes grip.
     if(dist(p,press)<8&&clock-lastPress<.19){
@@ -462,6 +486,12 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   }
 
   let shoe=0
+  function millStep(q:P){
+    const gain=near(q,23),pan=bearing(q)
+    shoe=(shoe+3)%hooves.length
+    hit(hooves[shoe],gain*.234,pan,.852+.16*rng(),0,q)
+    hit(shoe%2?1:2,gain*.533,pan,.759+.137*rng(),.012,q)
+  }
   function hoof(left:boolean,trot:number,soft:boolean){
     const pan=(left?-1:1)*(.109+.064*rng())
     const sand=soft||lawn(pos)||sandUnderfoot(pos)
@@ -521,7 +551,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   function splash(q:P){
     hit('swirl',.142*near(q,7),bearing(q),1.346+rng()*.23)
   }
-  return {step,wheel,update,splash,hear,call,hoof,flush}
+  return {step,wheel,update,splash,hear,call,hoof,millStep,flush}
 }
 
 // Decode only after a gesture. Suspend the whole graph while hidden or
@@ -572,6 +602,9 @@ export function footsteps(button:HTMLElement){
     },
     hear(p:P,ground:number,action:Activity,localTime?:number){
       if(enabled)sound?.hear(p,ground,action,localTime)
+    },
+    millStep(p:P){
+      if(enabled)sound?.millStep(p)
     },
     hoof(left:boolean,trot:number,soft:boolean){
       if(enabled)sound?.hoof(left,trot,soft)

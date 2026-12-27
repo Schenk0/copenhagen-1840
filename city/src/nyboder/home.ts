@@ -1,4 +1,4 @@
-import {random,type Frame} from '../geometry'
+import {dist,random,type Frame} from '../geometry'
 import {onDuty} from '../holmen/yard/exterior'
 import {shrubs} from '../latin/planting'
 import {sides} from '../mason'
@@ -8,7 +8,7 @@ import {stand} from '../placement'
 import {spread} from '../wilders/earth'
 import type {YardWork} from '../wing'
 import {prop} from '../world'
-import {box,home,inside,type Row,type yards} from './site'
+import {box,elephant,home,inside,type Row,type yards} from './site'
 
 const pine=0x886141,brown=0x61422c,tar=0x422e21
 const linen=0xe3ccab,lime=0xdbc69e
@@ -113,12 +113,17 @@ export function garden(w:YardWork,{f,lo,hi,depth,open,guard}:(typeof yards)[numb
     if(open&&u>45&&u<76)continue
     const l=rng()<.5?1.645:0,r=l?depth:depth-1.645
     const h=1.255+rng()*.467
+    // Sample all the fittings before replacing the fence behind No. 29.
+    // The following yards must keep their original sequence.
+    const tub=depth>5&&rng()>.467?rng()>.48?'washTub':'tub':undefined
+    const line=rng()<.337&&hi-u>8
+    if(id===elephant.l.seed/2&&dist(f.point(u,0),inside(elephant.l).point(0,-elephant.l.deep))<2)continue
     wood.box(id%2?brown:0x736047,f,u,h*.5,(l+r)/2,.068,h,r-l)
     for(const n of [l+.057,(l+r)/2,r-.057])wood.box(tar,f,u,h*.531,n,.128,h*1.119,.123)
     for(const y of [.244,h-.18])wood.box(pine,f,u+.049,y,(l+r)/2,.073,.102,r-l)
     prop(box(f,u-.058,u+.058,l,r))
-    if(depth>5&&rng()>.467)set(rng()>.48?'washTub':'tub',u+.59,(l+r)*.5)
-    if(rng()<.337&&hi-u>8)laundry(w,f,u+1.14,depth*.698,id)
+    if(tub)set(tub,u+.59,(l+r)*.5)
+    if(line)laundry(w,f,u+1.14,depth*.698,id)
   }
   if(!open)return
   const beds=[[52,2.27,4.117,1.745],[67,7.63,4.17,1.922]]

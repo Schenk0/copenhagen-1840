@@ -1,3 +1,7 @@
+import {frimandVolume} from './frimand/probes'
+import {nyboVolume} from './nyboder/probes'
+import {peblingeVolume} from './peblinge/probes'
+import {optikVolume} from './optik/probes'
 import {lysVolume} from './lys/probes'
 import {sadelVolume} from './sadel/probes'
 import {syposeVolume} from './sypose/probes'
@@ -86,6 +90,10 @@ export const volumes={
   sypose:syposeVolume,
   sadel:sadelVolume,
   lys:lysVolume,
+  optik:optikVolume,
+  peblinge:peblingeVolume,
+  nybo:nyboVolume,
+  frimand:frimandVolume,
   sophiegade:sophieVolume,
   wahl:shop(wahl,[29,21,11]),
   bager:shop(faber,[21,20,10]),

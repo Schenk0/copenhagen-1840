@@ -27,8 +27,8 @@ export function yardMarks(){
     }
   }
   for(const [[a,b,,d]] of gardens)bed(a,b,dist(a,d),true)
-  for(const [[a,b],k] of courts)bed(a,b,3.729,k===8||k===9||k===11)
-  for(const [centre,scale] of fruitTrees){
+  for(const [,[[a,b],k]] of courts)bed(a,b,3.729,k===8||k===9||k===11)
+  for(const [,[centre,scale]] of fruitTrees){
     const angle=r()*Math.PI
     for(let i=0;i<4;i++)stamp(centre,angle,scale*(4.51-i),scale*(3.897-i),i)
   }

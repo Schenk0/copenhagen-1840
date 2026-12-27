@@ -25,7 +25,7 @@ export function buildBackyards(parent:Group){
   }
   for(const [i,[p,kind]] of ranges.entries())place(p[0],w=>backHouse(w,p,kind,i+341))
   for(const [i,[p,kind]] of stores.entries())place(p[0],w=>woodStore(w,p,kind,i+652))
-  for(const [i,[[a,b],kind]] of courts.entries())place(a,({near,cloth})=>{
+  for(const [i,[[a,b],kind]] of courts)place(a,({near,cloth})=>{
     const f=along(a,b),seed=19303+i*59
     if(kind<8)trade(near,f,kind,seed)
     else if(kind<12)household(near,f,kind-8,4894+i*23)

@@ -225,6 +225,29 @@ export class Batch {
     if (uv1 !== origin || (uv2 !== top && uv2 !== corner) || (uv3 !== corner && uv3 !== base)) this.unitUV = false
   }
   quad(c: number, a: V, b: V, d: V, e: V, u = 1, v = 1) {
+    // Emit both faces together for the common unit quad. At a page
+    // boundary, tri still decides exactly where to split the pair.
+    if (u === 1 && v === 1 && !this.raw && this.last && this.last.count + 2 <= pageSize) {
+      const {xyz, uv, dye, count} = this.last
+      const p = count * 9, t = count * 6
+      this.last.count += 2
+      xyz[p] = xyz[p + 9] = a[0]
+      xyz[p + 1] = xyz[p + 10] = a[1]
+      xyz[p + 2] = xyz[p + 11] = a[2]
+      xyz[p + 3] = b[0]
+      xyz[p + 4] = b[1]
+      xyz[p + 5] = b[2]
+      xyz[p + 6] = xyz[p + 12] = d[0]
+      xyz[p + 7] = xyz[p + 13] = d[1]
+      xyz[p + 8] = xyz[p + 14] = d[2]
+      xyz[p + 15] = e[0]
+      xyz[p + 16] = e[1]
+      xyz[p + 17] = e[2]
+      uv[t] = uv[t + 1] = uv[t + 2] = uv[t + 6] = uv[t + 7] = uv[t + 11] = 0
+      uv[t + 3] = uv[t + 4] = uv[t + 5] = uv[t + 8] = uv[t + 9] = uv[t + 10] = 1
+      dye[count] = dye[count + 1] = c
+      return
+    }
     if (u === 1 && v === 1) {
       this.tri(c, a, b, d)
       this.tri(c, a, d, e, origin, corner, base)

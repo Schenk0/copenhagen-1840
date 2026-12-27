@@ -2,14 +2,16 @@ import type {District} from '../district'
 import type {P,Frame} from '../geometry'
 import {look} from '../gates/site'
 import {box,door,home,hospital,inside,passage,path,post,pt,rows,school,stores,watch,watchShed} from './site'
+import {blocked,clear,flight,household,level,opening,rooms,solids,spindleWalk,wall} from './elephant'
 
-export const opening=.607
 const cottages=rows.flatMap(r=>{
   const o=passage.find(p=>p.row===r)
   if(!o)return [box(r.f,0,r.width,0,-r.deep)]
-  const x=door(r,o.i),l=r.width*o.i/r.count+.11,u=r.width*(o.i+1)/r.count-.11
+  const x=door(r,o.i),room=rooms.find(q=>q.row===r)
+  const l=room?x+room.l:r.width*o.i/r.count+.11,u=room?x+room.r:r.width*(o.i+1)/r.count-.11
+  const t=room?wall:.26,gap=room?clear:opening
   return [box(r.f,0,l,0,-r.deep),box(r.f,u,r.width,0,-r.deep),
-    ...[0,-r.deep+.26].flatMap(n=>[box(r.f,l,x-opening,n,n-.26),box(r.f,x+opening,u,n,n-.26)])]
+    ...[0,-r.deep+t].flatMap(n=>[box(r.f,l,x-gap,n,n-t),box(r.f,x+gap,u,n,n-t)])]
 })
 const a=inside(home.l),b=inside(home.r)
 const between=(f:Frame)=>[f.point(0,3.98),f.point(0,-9.173)]
@@ -22,7 +24,11 @@ const ward=pt(350,384)
 const tower=pt(854,59)
 const store=pt(1106,269)
 export const nyboder:District={
-  blocked([x,z],y){
+  level,flight,
+  blocked(p,y){
+    const hit=blocked(p,y)
+    if(hit!==undefined)return hit
+    const [x,z]=p
     if(y<1.90||Math.abs(x-a.x)>29||Math.abs(z-a.z)>29)return
     for(const f of [a,b]){
       const u=(x-f.x)*f.dx+(z-f.z)*f.dz
@@ -32,7 +38,7 @@ export const nyboder:District={
     }
   },
   sites:[
-    {name:'Nyboder',x:behind[0],z:behind[1],omit:['Nyboder'],footprints:cottages},
+    {name:'Nyboder',x:behind[0],z:behind[1],omit:['Nyboder'],footprints:[...cottages,...solids]},
     {name:'Nyboders Vagt',x:watch.f.x,z:watch.f.z,omit:[],footprints:[watch.p,watchShed.p]},
     {name:'Søetatens Hospital',x:ward[0],z:ward[1],omit:[],footprints:hospital.map(v=>v.p)},
     {name:'Søetatens Drengeskole',x:schoolyard[0],z:schoolyard[1],omit:[],footprints:school.map(v=>v.p)},
@@ -55,8 +61,9 @@ export const nyboder:District={
     look('Delfingade',pt(939,688),pt(942,572),2.117,
       'The higher rows belong to an expansion of Nyboder begun in the eighteenth century. Behind the street doors more than one family could live on each floor.'),
     look('Søetatens Drengeskole',pt(1017,444),pt(1075,400),2.605,
-      'The boys’ school occupies the wedge of land beside Grønland. Beyond the school the last few streets turn to follow the long building on the edge of the fortress grounds.')
+      'The boys’ school occupies the wedge of land beside Grønland. Beyond the school the last few streets turn to follow the long building on the edge of the fortress grounds.'),
+    ...household
   ],
   passages:[diagonal,traverse,street,path([157,777],[829,777]),path([939,234],[939,692]),
-    path([1019,301],[1019,596]),path([781,169],[781,751])]
+    path([1019,301],[1019,596]),path([781,169],[781,751]),spindleWalk]
 }

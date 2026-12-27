@@ -202,6 +202,7 @@ export function portal(w:Workshop,f:Frame,letters:Lettering){
   for(const s of sides)wall(b,brick,f,s<0?-3.124:1.03,s<0?-1.03:3.124,8.292,10.352)
   oval(w,f,0,9.322,.944,.944,636,false,true)
   wall(b,brick,f,-3.124,3.124,10.352,12.452)
+  body.stone.box(granite,f,0,.161,-.199,2*r,.322,.232)
   for(const [y,n,width,d] of [[.089,.451,3.203,.838],[.221,.218,2.586,.723]]){
     body.stone.box(granite,f,0,y,n,width,.191,d)
     trim.stone.box(0xb29e86,f,0,y+.056,n+d*.5,width+.013,.062,.054)

@@ -1,3 +1,6 @@
+import {frimand} from './frimand/plan'
+import {household,toWheel,toYard} from './nyboder/elephant'
+import {optik} from './optik/plan'
 import {lys} from './lys/plan'
 import {tutein} from './tutein/plan'
 import {sadel} from './sadel/plan'
@@ -67,6 +70,12 @@ export function approaches(){
   paths.set(tutein.visits[3].name,tutein.passages[0])
   paths.set(sadel.visits[1].name,sadel.passages[0])
   paths.set(lys.visits[1].name,lys.passages[0])
+  paths.set(household[1].name,toWheel)
+  paths.set(household[2].name,toYard)
+  paths.set(optik.visits[1].name,optik.passages[0])
+  paths.set(optik.visits[2].name,optik.passages[1])
+  paths.set(frimand.visits[1].name,frimand.passages[0])
+  paths.set(frimand.visits[2].name,frimand.passages[1])
   paths.set(sophiegade.visits[1].name,sophiegade.passages[0])
   bookshop.visits.forEach(({name},i)=>paths.set(name,bookshop.passages[i]))
 

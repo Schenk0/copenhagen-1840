@@ -1,3 +1,9 @@
+import {buildFrimand} from './frimand/build'
+import {nyboActivity} from './nyboder/activity'
+import {buildArsenalstrand} from './arsenalstrand/build'
+import {buildOptik} from './optik/build'
+import {eyepiece} from './eyepiece'
+import {buildPeblinge} from './peblinge/build'
 import {buildLys} from './lys/build'
 import {buildReformert} from './reformert/build'
 import {buildSadel} from './sadel/build'
@@ -174,6 +180,7 @@ async function start(texture:T.Texture) {
   const sun = new T.DirectionalLight(0xffe0b1, 9.83)
   const relight = reflectedLight(renderer,scene,sun,daylight)
   const view = streetView(renderer, scene, camera, relight.uniforms)
+  const scope=eyepiece(camera,el('lens'),view.cut)
   const tide=canals(renderer,scene,camera,view.visibility)
   const detail=graphics(el('graphics'),el('setting'),view.resize)
   function resize() {
@@ -313,14 +320,19 @@ async function start(texture:T.Texture) {
   buildTavern(areas)
   const bindBooks=buildBookshop(areas)
   buildSophiegade(areas)
+  const playTheatre=buildFrimand(areas)
+  const turnDisk=buildOptik(areas)
   const dip=buildLys(areas)
   const stitch=buildSadel(areas)
+  const workAtHome=nyboActivity(areas)
   const sew=buildSypose(areas)
   buildParasol(areas)
   const printProofs=buildKobbertryk(areas)
   buildParyk(areas)
   buildSvane(areas)
   buildTutein(areas)
+  const dredge=buildArsenalstrand(areas)
+  buildPeblinge(areas)
   buildReformert(areas)
   const lesson=buildLier(areas)
   const groom=buildHjorter(areas)
@@ -517,6 +529,7 @@ async function start(texture:T.Texture) {
     el('walk').title=trail.name
   }
   function bird(active: boolean) {
+    scope.close()
     if(overhead!==active)view.cut()
     focus = 1
     overhead = active
@@ -580,6 +593,7 @@ async function start(texture:T.Texture) {
     go(p,a,t,h)
   },()=>trail,selectWalk,()=>({p:pos,y:player.root.position.y,foot:!stable.horse&&!boat.aboard}))
   function walk() {
+    scope.close()
     if(stable.horse){
       stable.horse.toggle()
       pan=0
@@ -607,6 +621,7 @@ async function start(texture:T.Texture) {
     pan = 0
   }
   const note = () => {
+    scope.close()
     el('note').hidden = !el('note').hidden
   }
   const hide = () => {
@@ -616,7 +631,21 @@ async function start(texture:T.Texture) {
   el('bird').onclick = () => bird(!overhead)
   const paper=bindPaper(toggleMap)
   const posting=()=>!boat.aboard&&!stable.horse&&!overhead&&player.root.position.y<1.1?noticeAt(pos):undefined
+  const atLens=()=>!overhead&&!boat.aboard&&!stable.horse&&scope.ready(pos,player.root.position.y)
   function embark(){
+    if(scope.using()||atLens()){
+      if(scope.using())scope.close()
+      else{
+        guiding(false)
+        keys.clear()
+        resetStick()
+        vx=vz=0
+        el('note').hidden=true
+        scope.open()
+      }
+      travelPrompt(false)
+      return
+    }
     const notice=posting()
     if(notice){
       keys.clear()
@@ -687,8 +716,9 @@ async function start(texture:T.Texture) {
     const landing=boat.guide.to?undefined:boat.aboard?comeAlongside(pos):pierAt(pos)
     const b=el('boat')
     const offer=posting()
-    const action=offer?'Read the paper':waiting?'Ride horse':boat.aboard ? 'Land at '+landing?.place:'Hire a boat'
-    b.hidden=mounted||(!offer&&!waiting&&!landing)
+    const glass=atLens()
+    const action=scope.using()?'Step back':glass?'Look through telescope':offer?'Read the paper':waiting?'Ride horse':boat.aboard ? 'Land at '+landing?.place:'Hire a boat'
+    b.hidden=mounted||(!glass&&!offer&&!waiting&&!landing)
     if(!b.hidden&&b.dataset.label!==action){
       b.dataset.label=action
       b.innerHTML='<b>E</b> '+action
@@ -717,11 +747,13 @@ async function start(texture:T.Texture) {
   el('info').onclick = note
   el('hide').onclick = hide
   const look = bindLook(canvas, el, (dx, dy) => {
+    if(scope.using())return scope.look(dx,dy)
     yaw += dx / camera.zoom
     if (overhead) tilt = clamp(tilt + dy / camera.zoom, 0.56, 1.51)
     else pitch = clamp(pitch + dy / camera.zoom, -1.35, 1.25)
     pan = 2.2
   }, () => {
+    scope.close()
     keys.clear()
     resetStick()
   })
@@ -736,12 +768,16 @@ async function start(texture:T.Texture) {
     }
     if (e.target instanceof HTMLInputElement && e.code !== 'Escape') return
     if (e.code === 'KeyM' || (e.code === 'Escape' && !el('atlas').hidden)) {
+      scope.close()
       toggleMap()
       keys.clear()
       return
     }
     if (!el('atlas').hidden) return
-    if (e.code === 'Escape' && look.release()) return
+    if(e.code==='Escape'){
+      scope.close()
+      if(look.release())return
+    }
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) look.walk()
     keys.add(e.code)
     if (e.code === 'KeyQ') detail.choose()
@@ -774,9 +810,10 @@ async function start(texture:T.Texture) {
     knob.style.transform = ''
   }
   canvas.onwheel = (e) => {
-    if (overhead) altitude = clamp(altitude + e.deltaY * 0.12, 72, 206)
+    const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
+    if(scope.using())scope.wheel(delta)
+    else if (overhead) altitude = clamp(altitude + e.deltaY * 0.12, 72, 206)
     else if (firstPerson) {
-      const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)
       focus=clamp(focus*Math.exp(-delta*.0016),1,2.5)
     }
     else range = clamp(range + e.deltaY * 0.005, 2.2, 9)
@@ -816,12 +853,14 @@ async function start(texture:T.Texture) {
   const centre=(x:number,prior:number)=>Math.abs(x-prior)<2.57?prior:Math.round(x/4)*4
   const key = (name: string) => Number(keys.has(name))
   function update(dt: number) {
-    const roll = key('ArrowRight') - key('ArrowLeft')
-    yaw += roll * dt * 1.86
-    if (roll) pan = 2
-    pan -= dt
     const x = key('KeyD') - key('KeyA') + stick[0],
       z = key('KeyW') - key('KeyS') + key('ArrowUp') - key('ArrowDown') + stick[1]
+    if(x||z)scope.close()
+    const roll = key('ArrowRight') - key('ArrowLeft')
+    if(scope.using())scope.look(roll*dt*.61,0)
+    else yaw += roll * dt * 1.86
+    if (roll) pan = 2
+    pan -= dt
     const crossing=crossCanal(clock,dt,pos)
     if(!boat.aboard&&!stable.horse)pos=crossing
     const before = pos
@@ -911,6 +950,7 @@ async function start(texture:T.Texture) {
     updateCraft(pos)
     bindBooks(clock,pos)
     lesson(clock,pos)
+    dredge(clock,pos,audio.millStep)
     groom(clock,pos)
     land.update(pos)
     bors.enter(!overhead&&hallLevel(pos)!==undefined)
@@ -928,7 +968,10 @@ async function start(texture:T.Texture) {
     indoors+=(Number(!saddle&&!ride&&!!smallRoomAt(pos,ground))-indoors)*(1-Math.exp(-dt*9))
     // Keep the walker casting a shadow in first person and tight passages.
     player.actor.layers.enable(0)
-    if (overhead) {
+    if(scope.using()){
+      player.actor.layers.disable(0)
+      scope.aim()
+    }else if (overhead) {
       const offset = altitude / Math.tan(tilt)
       camera.position.set(pos[0] + dx * offset, altitude, pos[1] + dz * offset)
       camera.lookAt(pos[0], ground + 1.3, pos[1])
@@ -960,10 +1003,10 @@ async function start(texture:T.Texture) {
       // counter distance. Keep the wide framing out in the square.
       const close=indoors*(1-onSteps)
       const reach=range+onSteps*(Math.min(2.773,range)-range)
-        +close*(2.316+.374*(range-defaultRange)-range)
+        +close*(1.953+.408*(range-defaultRange)-range)
       const tilt=pitch+downhill*Math.max(0,.576-pitch)*clamp(1+pitch*1.617,0,1)
       const back=reach*Math.cos(Math.max(-.57,tilt))
-      const shoulder=Math.min(.806,back*(.186+.168*close))*(1-.442*onSteps)
+      const shoulder=Math.min(.806+.238*close,back*(.186+.347*close))*(1-.442*onSteps)
       const length = Math.hypot(back, shoulder)
       const ax = (dx * back + dz * shoulder) / length
       const az = (dz * back - dx * shoulder) / length
@@ -980,7 +1023,7 @@ async function start(texture:T.Texture) {
         eye + slope*arm,
         pos[1] + az * arm
       )
-      const shift = shoulder * arm / length * (1-.336*close)
+      const shift = shoulder * arm / length * (1-.33*close)
       const aim = camera.position.y - Math.tan(tilt)*back*arm/length
       camera.lookAt(pos[0] + dz * shift, aim, pos[1] - dx * shift)
     }
@@ -988,8 +1031,11 @@ async function start(texture:T.Texture) {
       if(!overhead)audio.play(p,false,v)
     },audio.splash,audio.hear,stable.body)
     animateNyhavn(clock,pos)
+    playTheatre(clock,pos)
+    turnDisk(clock,pos)
     dip(clock,pos)
     stitch(clock,pos)
+    workAtHome(clock,pos)
     sew(clock,pos)
     printProofs(clock,pos)
     turnMills(clock)
@@ -1027,7 +1073,7 @@ async function start(texture:T.Texture) {
     updateHouses(scene,pos,camera.position.y,reach)
     ships(clock,pos,reach)
     const rangeLimit=681+1512*reach
-    const zoom=overhead||!firstPerson?1:Math.abs(camera.zoom-focus)<.001?focus:
+    const zoom=scope.using()?scope.zoom():overhead||!firstPerson?1:Math.abs(camera.zoom-focus)<.001?focus:
       T.MathUtils.lerp(camera.zoom,focus,1-Math.exp(-dt*12))
     if(camera.far!==rangeLimit||camera.zoom!==zoom){
       camera.zoom=zoom
@@ -1036,7 +1082,7 @@ async function start(texture:T.Texture) {
       fog.far=584+1416*reach
     }
     moveGround(pos,overhead||player.root.position.y>3.7,camera.position)
-    view.adapt(dt)
+    view.adapt(dt,pos,firstPerson||overhead||scope.using()?0:.743*indoors)
     dome.time.value=clock
     dome.position.copy(camera.position)
     const sx=centre(pos[0],sun.target.position.x),sz=centre(pos[1],sun.target.position.z)

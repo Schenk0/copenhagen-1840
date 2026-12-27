@@ -43,11 +43,27 @@ def check(page):
     page.locator("#info").click()
     captured(True)
 
-    press("m")
-    page.locator("#places").click()
-    page.locator("#query").fill("Adresseavisen")
-    page.get_by_role("button", name="Adresseavisen", exact=True).first.click()
+    def visit(name):
+        press("m")
+        page.locator("#places").click()
+        page.locator("#query").fill(name)
+        page.get_by_role("button", name=name, exact=True).first.click()
+        captured(True)
+
+    # The optical view still steers the camera. The map and paper need a cursor.
+    visit("Kikkerten i Silkegade")
+    page.locator("#boat", has_text="Look through telescope").wait_for()
+    press("e")
+    page.locator("#lens").wait_for()
     captured(True)
+    page.mouse.wheel(0, -420)
+    press("m")
+    page.locator("#lens").wait_for(state="hidden")
+    captured(False)
+    page.locator("#close").click()
+    captured(True)
+
+    visit("Adresseavisen")
     page.locator("#boat", has_text="Read the paper").wait_for()
     press("e")
     captured(False)

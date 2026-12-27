@@ -6,6 +6,8 @@ import {attach,terrace} from './terrace'
 import {cottage,garden} from './home'
 import {guardhouse,wings} from './watch'
 import {neighbours} from './neighbours'
+import {interiors} from './house'
+import {yard} from './yard'
 
 function works(){
   return {body:new Work(),trim:new Work()}
@@ -45,5 +47,7 @@ export function buildNyboder(parent:Group){
     w.body.finish(parent,'Nyboder · Søetaten',p,846)
     w.trim.finish(parent,'Nyboder · Søetaten',p,211)
   }
+  interiors(parent)
   neighbours()
+  yard(parent)
 }

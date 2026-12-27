@@ -1,6 +1,7 @@
 import layout from '../../data/yards.json'
 import {foundations,type Plan} from '../courts'
-import {along,dist,type P} from '../geometry'
+import {plot as churchyard} from '../reformert/site'
+import {along,dist,inside,type P} from '../geometry'
 import type {Entry} from '../entrances'
 
 // Use the same stable street number as the façade generator. A property
@@ -10,8 +11,12 @@ type Range=[corners:Plan,kind:number]
 export const ranges=layout.ranges as Range[]
 export const gardens=layout.gardens as Range[]
 export const stores=layout.lots as Range[]
-export const fruitTrees=layout.trees as [P,number][]
-export const courts=layout.courts as [[P,P],number][]
+// The survey originally treated the churchyard as a pair of domestic
+// yards. Keep the original indices used for every other yard's seed.
+export const fruitTrees=Array.from((layout.trees as [P,number][]).entries())
+  .filter(([, [point]])=>!inside(point,churchyard))
+export const courts=Array.from((layout.courts as [[P,P],number][]).entries())
+  .filter(([, [[point]]])=>!inside(point,churchyard))
 
 export function frontage(seed:number,p:P[]){
   const g=gateways.get(seed)

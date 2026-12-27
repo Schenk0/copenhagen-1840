@@ -4,12 +4,14 @@ import { createPerson } from './people'
 import { draught } from './draught'
 import { carried } from './ware'
 import { paint } from './materials'
+import { line } from './cord'
+
+export { line }
 
 // The cart builder uses metric local coordinates, +X towards the horse
 // and +Z towards the right-hand wheel. The front axle carries the shafts.
 const axle=.976
 const lead=2.147
-const leather=new T.MeshStandardMaterial({color:0x37241a,roughness:.574,side:T.DoubleSide,userData:{actor:true}})
 const shade=new T.MeshBasicMaterial({transparent:true,opacity:.85,depthWrite:false,
   map:paint(128,128,c=>{
     const tint=c.createRadialGradient(64,64,0,64,64,64)
@@ -27,54 +29,6 @@ export function under(object:T.Object3D,x:number,z:number,w:number,d:number){
   m.rotation.x=-Math.PI*.5
   m.scale.set(w,d,1)
   object.add(m)
-}
-
-const local=new T.Vector3()
-const normal=new T.Vector3()
-const left=new T.Vector3()
-const right=new T.Vector3()
-
-// Sweep a narrow leather rein over a few control points. A small sag
-// between each support keeps the leather taut when the horse takes up pull.
-export function line(parent:T.Group,n:number,radius:number,flat=false){
-  const section=5, steps=6
-  const samples=(n-1)*steps+1
-  const points=Array.from({length:n},()=>new T.Vector3())
-  const cord=new T.CatmullRomCurve3(points,false,'catmullrom',.211)
-  const g=new T.BufferGeometry()
-  const attribute=new T.BufferAttribute(new Float32Array(samples*section*3),3).setUsage(T.DynamicDrawUsage)
-  g.setAttribute('position',attribute)
-  const faces:number[]=[]
-  for(let i=0;i<samples-1;i++)for(let j=0;j<section;j++){
-    const a=section*i+j,b=section*i+(j+1)%section
-    faces.push(a,b,b+section,a,b+section,a+section)
-  }
-  g.setIndex(faces)
-  const mesh=new T.Mesh(g,leather)
-  mesh.frustumCulled=false
-  mesh.receiveShadow=true
-  parent.add(mesh)
-  function update(sag:number){
-    for(let i=0;i<samples;i++){
-      const t=i/(samples-1)
-      cord.getPoint(t,local)
-      cord.getPoint(Math.max(0,t-.004),left)
-      cord.getPoint(Math.min(1,t+.004),right)
-      const axis=right.sub(left).normalize()
-      left.set(0,1,0).cross(axis).normalize()
-      normal.crossVectors(axis,left)
-      local.y-=sag*Math.sin(Math.PI*(i%steps)/steps)
-      for(let j=0;j<section;j++){
-        const a=j*2*Math.PI/section
-        const w=Math.sin(a)*radius
-        const v=Math.cos(a)*radius*(flat?.448:1)
-        attribute.setXYZ(i*section+j,local.x+left.x*v+normal.x*w,local.y+left.y*v+normal.y*w,local.z+left.z*v+normal.z*w)
-      }
-    }
-    attribute.needsUpdate=true
-    g.computeVertexNormals()
-  }
-  return {points,update}
 }
 
 export type Load='casks'|'grain'|'greens'|'timber'

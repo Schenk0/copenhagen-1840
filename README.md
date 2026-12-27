@@ -4,7 +4,11 @@ It is Wednesday morning. Walk from the bookshop and butchers’ booths on Ulfeld
 
 **[Download the latest playable build](https://github.com/Schenk0/copenhagen-1840/releases/latest)**. Save `Copenhagen-1840.html` and open it in a browser with WebGL 2 and hardware acceleration. All models, textures, sounds and field notes are included. The file works offline.
 
-Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 75 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 80 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+
+Try **The glass and the clock** for a walk from the top of St. Nicolai’s tower to an instrument maker’s workshop. At **Kikkerten i Silkegade**, press **E** and look back at the clock across the courtyards. Move the mouse to aim and scroll to zoom. Press **E** again to step away.
+
+On **A ship in the yard**, step past a spinning wheel into a Nyboder garden. **The horse mill** takes you to a working dredger in the naval harbour. For a much smaller vessel, watch the waves in the toy shop on **A theatre in a box**.
 
 Try **The colouring table** for a walk from the bookseller’s to a working copperplate press. Keep going past the wheel to see a colourist at the window. Find **Adresseavisen** in **M → Places** and press **E** to open the paper. Use **←** and **→** to choose from four lost-property notices printed that morning. The notice about a boy’s cap leads to a saddler’s workshop. Stand by the bench and listen to the thread draw tight.
 

@@ -61,7 +61,8 @@ export const home=pair([479,470,760,19,1],[532,450,760,19,1])
 pair([557,442,760,21,1],[610,422,760,21,1])
 pair([636,411,760,23,1],[690,390,760,23,1])
 pair([716,382,760,24,1],[768,360,760,24,1],true)
-pair([793,352,760,25,1],[846,352,760,25,1],true)
+// On Sterm's return side of Elephantgade the numbers run from 49 to 25.
+export const elephant=pair([793,352,760,49,25],[846,352,760,25,1],true)
 pair([871,165,774,36,1],[925,206,727,36,7],true)
 pair([952,235,704,31,3],[1006,274,659,26,3],true)
 
@@ -86,9 +87,9 @@ export const rows=blocks.flatMap(b=>[b.l,b.r]).concat(endRow)
 // Here the two end-to-end houses let the walker cross the entire yard.
 export const bay=(r:Row,i:number)=>r.width/r.count*(i+.5)
 export const door=(r:Row,i:number)=>bay(r,i)+(i%2?1:-1)*r.width/r.count*.308
-export const passage=[{row:home.l,i:10},{row:home.r,i:8}]
+export const passage=[{row:home.l,i:10},{row:home.r,i:8},{row:elephant.l,i:20},{row:elephant.r,i:4}]
 export const isOpen=(r:Row,i:number)=>passage.some(o=>o.row===r&&i===o.i)
-export const inside=(r:Row)=>frame(r.f.point(door(r,r===home.l?10:8),0),r.f.dx,r.f.dz)
+export const inside=(r:Row)=>frame(r.f.point(door(r,passage.find(o=>o.row===r)!.i),0),r.f.dx,r.f.dz)
 export const hearth=(r:Row,i:number)=>r.f.pos(bay(r,i),r.eaves+r.rise+1.01,-r.deep*.5)
 export const nyboderFires=rows.map((r,j)=>({
   start:hearth(r,Math.floor(r.count*(.319+(j*1.713)%.55))),size:.146,

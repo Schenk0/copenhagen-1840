@@ -18,6 +18,10 @@ import {house as parasolHouse} from './src/parasol/house'
 import {house as syposeHouse} from './src/sypose/house'
 import {house as sadelHouse} from './src/sadel/house'
 import {house as lysHouse} from './src/lys/house'
+import {house as optikHouse} from './src/optik/house'
+import {house as peblingeHouse} from './src/peblinge/shed'
+import {house as nyboHouse} from './src/nyboder/house'
+import {house as frimandHouse} from './src/frimand/house'
 import {house as sophieHouse} from './src/sophiegade/house'
 import {bookRoom} from './src/wahl/room'
 import {tavernRoom} from './src/vaertshuus/room'
@@ -134,6 +138,26 @@ if(name==='bager'){
   paving(-6,13,-16,14)
   const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
   quad([-9,11.75,0],[-9,11.75,8.52],[13,11.75,8.52],[13,11.75,0],[.495,.418,.359])
+}else if(name==='optik'){
+  optikHouse(elements)
+  paving(-9,33,-29,12)
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  quad([-10,7.23,0],[-10,7.23,11.67],[32,7.23,11.67],[32,7.23,0],[.462,.398,.303])
+  quad([12.31,-13.04,0],[12.31,-13.04,3.1],[11.15,-25.86,3.1],[11.15,-25.86,0],[.401,.326,.248])
+  quad([2.12,-24.98,0],[2.12,-24.98,2.85],[14.3,-26.99,2.85],[14.3,-26.99,0],[.387,.319,.242])
+}else if(name==='peblinge'){
+  peblingeHouse(elements)
+  paving(-18,16,-14,14)
+}else if(name==='nybo'){
+  nyboHouse(elements)
+  paving(-16,20,-28,14)
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  quad([1.085,-4.55,.692],[1.52,-4.55,.692],[1.52,-3.93,.692],[1.085,-3.93,.692],[-2.65,-.639,-.104])
+}else if(name==='frimand'){
+  frimandHouse(elements)
+  paving(-15,28,-19,20)
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  quad([-18,12.05,0],[-18,12.05,11.44],[27,12.05,11.44],[27,12.05,0],[.468,.383,.262])
 }else if(name==='sophiegade'){
   sophieHouse(elements)
   paving(-11,18,-15,12)

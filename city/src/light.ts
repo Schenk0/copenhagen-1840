@@ -1,3 +1,4 @@
+import type {P} from './geometry'
 import {bankMaps} from './defence/grass'
 import {yardMaps} from './nikolaj/earth'
 import {pavingMaps} from './paving'
@@ -92,6 +93,7 @@ const resolve = `
   uniform sampler2DShadow sunlight;
   uniform mat4 sunSpace, worldFromView, reproject;
   uniform vec2 slope, planes, pixel;
+  uniform float veiling;
   uniform float cycle, feedback;
   varying vec2 coord;
 
@@ -205,7 +207,7 @@ const resolve = `
       occlusion=contact(p,seed)*shortShadow(p,sun,seed);
     }
     vec4 scattering=air(p,seed);
-    vec3 haze=scattering.rgb;
+    vec3 haze=scattering.rgb*veiling;
     vec3 colour=raw.rgb;
     occlusion*=scattering.a;
     vec3 current=colour*occlusion+haze;
@@ -353,6 +355,7 @@ export function streetView(
     slope:{value:slope},
     pixel:{value:new T.Vector2()},
     feedback:{value:0},
+    veiling:{value:1},
     cycle:{value:0},
     exposure:{value:1},
     reconstruction:{value:0},
@@ -479,8 +482,8 @@ export function streetView(
       frame=0
       eye.set(Infinity,0,Infinity)
     },
-    adapt(dt:number){
-      const target=metering(camera)
+    adapt(dt:number,focus:P,attention:number){
+      const target=metering(camera,focus,attention)
       if(camera.position.distanceToSquared(eye)>25){
         adapt=target
         elapsed=-1
@@ -493,6 +496,9 @@ export function streetView(
     render(){
       const jitter=samples[frame%samples.length]
       uniforms.planes.value.y=camera.far
+      // Keep the distance haze, but cut the broad forward glow when
+      // looking through the hooded objective at the shaded tower.
+      uniforms.veiling.value=camera.zoom>3?.156:1
       const proj=camera.projectionMatrix
       slope.set(1/proj.elements[0],1/proj.elements[5])
       proj.elements[8]=jitter[0]*2/size.x

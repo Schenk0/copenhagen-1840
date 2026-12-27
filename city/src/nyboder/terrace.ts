@@ -1,13 +1,13 @@
 import {DoubleSide,MeshLambertMaterial} from 'three'
-import {Batch,frame,type Frame,type P,random} from '../geometry'
+import {along,Batch,frame,type Frame,type P,random} from '../geometry'
 import {Work,shifted,wall,sides} from '../mason'
 import {paint} from '../materials'
-import {course} from '../moulding'
+import {course,rod} from '../moulding'
 import {pierced,recess,type Hole} from '../palace/masonry'
 import {glass,mezzanine} from '../windows'
 import type {YardWork} from '../wing'
-import {opening} from './plan'
-import {bay,door,isOpen,type Row} from './site'
+import {ceiling,head,opening,wall as thickness} from './elephant'
+import {bay,door,elephant,isOpen,type Row} from './site'
 
 const washes=[0xeadcbd,0xdec9a3,0xe8ddc8,0xe4d2ae,0xe9d5af,0xe2d6c3]
 const paints=[0x46534a,0x45473c,0x415344,0x6a392a]
@@ -29,13 +29,33 @@ const plaque=paint(1024,512,g=>{
 },8)
 const plates=new MeshLambertMaterial({map:plaque,side:DoubleSide,vertexColors:true})
 
-function number(b:Batch,f:Frame,x:number,k:number){
+function number(b:Batch,f:Frame,x:number,k:number,h=2.14){
   const u=(k-1)%8/8,v=1-Math.ceil(k/8)/8
-  const p=(s:number,t:number)=>f.pos(x+s*.128,2.14+t*.072,.038)
+  const p=(s:number,t:number)=>f.pos(x+s*.128,h+t*.072,.038)
   // Seen head on, +u on the house runs towards the left.
   const a=p(1,-1),d=p(1,1),e=p(-1,1),g=p(-1,-1)
   b.tri(0xffffff,a,d,e,[u,v],[u,v+.125],[u+.125,v+.125])
   b.tri(0xffffff,a,e,g,[u,v],[u+.125,v+.125],[u+.125,v])
+}
+
+// Two leaves open over the sill. The hinge, stay and glazing turn
+// together, so a view from the wheel looks straight into the street.
+function casement({body,trim}:YardWork,f:Frame,o:Hole,ink:number,swing:boolean){
+  const {x,y,w,h}=o
+  recess(body.get('whitewash'),f,o,cream,thickness)
+  body.wood.box(cream,f,x,y-.038,-.271,w+.136,.079,.364)
+  for(const s of sides){
+    const u=x+s*(w/2-.021),top=y+h
+    const leaf=swing?along(f.point(u,-.055),f.point(u-.174*s,.424)):along(f.point(u,-.124),f.point(x,-.124))
+    const span=w*.5-.028,p=leaf.pos
+    body.wood.box(ink,f,u,y+h*.5,-.106,.054,h+.056,.169)
+    body.wood.box(ink,f,x,y+(s+1)*h*.5,-.107,w,.062,.166)
+    trim.wood.box(cream,f,u+s*.051,y+h*.5,-thickness,.09,h+.077,.061)
+    body.get('crownGlass').quad(0xcfdad7,p(0,y,0),p(0,top,0),p(span,top,0),p(span,y,0),2,4)
+    for(let i=0;i<3;i++)body.wood.box(ink,leaf,i*span*.5,y+h*.5,0,i===1?.018:.034,h,.044)
+    for(let i=0;i<5;i++)body.wood.box(ink,leaf,span*.5,y+i*h*.25,0,span,i%4?.021:.045,.043)
+    if(swing)rod(trim.iron,base,f.pos(x+s*.123,y+.04,-.048),p(span-.033,y+.048,0),.009,5)
+  }
 }
 
 function window(w:YardWork,f:Frame,o:Hole,id:number,ink:number,isRoom=false){
@@ -92,18 +112,22 @@ function facade(w:YardWork,r:Row,numbers:Batch,back:boolean){
     const x=back?width-door(r,i0)-i*span:door(r,i0)-i*span
     const flip=x>span*.5
     const id=216*seed+4*i
-    const open=isOpen(r,i0)
+    const open=isOpen(r,i0),walkIn=open&&tall
     const light=paints[rng()<.5?seed%3:Math.floor(rng()*paints.length)]
     const red=shutters[Math.floor(rng()*shutters.length)]
     const colour=rng()<.112?washes[Math.floor(rng()*washes.length)]:tone
     const sill=tall?.836:.861
-    const hole:Hole={x,y:-.04,w:2*opening,h:2.037}
+    const hole:Hole={x,y:-.04,w:2*opening,h:walkIn?head+.04:2.037}
     const holes:Hole[]=[hole]
     const pane=(u:number,y:number,width:number,h:number,blind=false)=>{
       const o={x:span*(flip?1-u:u),y,w:width,h}
       holes.push(o)
-      window(w,here,o,id+holes.length-1,light,open)
-      if(blind)shuttersAt(w,here,o,red,!open&&rng()<.096)
+      if(open&&r===elephant.l&&y<3)casement(w,here,o,light,!back&&u===.452)
+      else window(w,here,o,id+holes.length-1,light,open&&!tall)
+      if(blind){
+        const shut=(!open||walkIn)&&rng()<.096
+        shuttersAt(w,here,o,red,shut&&!open)
+      }
     }
     pane(.452,sill,tall?1.128:1.215,tall?1.329:1.112,!back)
     pane(.794,sill,tall?1.128:1.215,tall?1.329:1.112,!back)
@@ -114,11 +138,15 @@ function facade(w:YardWork,r:Row,numbers:Batch,back:boolean){
     }
     const mid=span*.5
     pierced(render,here,span,colour,eaves,holes,-.042)
+    if(walkIn&&r===elephant.l)
+      pierced(w.body.get('whitewash'),shifted(here,0,-thickness),span,back?0xdddfc8:0xf1dfbc,ceiling,holes.slice(0,3))
     const l=x-opening,u=x+opening
     wall(w.body.wood,base,here,0,l,-.04,.267,.009)
     wall(w.body.wood,base,here,u,span,-.04,.267,.009)
-    if(!back)number(numbers,here,x,r.first+r.direction*i0)
-    recess(render,here,hole,0xbfa487,open?.264:.133)
+    if(!back)number(numbers,here,x,r.first+r.direction*i0,walkIn?head+.159:2.14)
+    recess(render,here,hole,0xbfa487,walkIn?thickness:open?.264:.133)
+    // Keep the following bays on their original sequence of finishes.
+    if(walkIn&&!back)rng()
     if(!open){
       const paint=back||rng()>.63?light:red
       wall(w.body.wood,paint,here,l,u,0,1.998,-.129)

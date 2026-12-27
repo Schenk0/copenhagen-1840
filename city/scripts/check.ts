@@ -1,3 +1,5 @@
+import {frimand} from '../src/frimand/plan'
+import {optik} from '../src/optik/plan'
 import {lys} from '../src/lys/plan'
 import {numberedHouses} from '../src/properties'
 import {sadel} from '../src/sadel/plan'
@@ -98,6 +100,10 @@ for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]],
   [sypose.visits[0],sypose.visits[1]],[sypose.visits[1],sypose.visits[0]],
   [sadel.visits[0],sadel.visits[1]],[sadel.visits[1],sadel.visits[0]],
   [lys.visits[0],lys.visits[1]],[lys.visits[1],lys.visits[0]],
+  [optik.visits[0],optik.visits[1]],[optik.visits[1],optik.visits[0]],
+  [optik.visits[0],optik.visits[2]],[optik.visits[2],optik.visits[0]],
+  [frimand.visits[0],frimand.visits[1]],[frimand.visits[1],frimand.visits[0]],
+  [frimand.visits[0],frimand.visits[2]],[frimand.visits[2],frimand.visits[0]],
   [sophiegade.visits[0],sophiegade.visits[1]],[sophiegade.visits[1],sophiegade.visits[0]]]){
   const trail=await footpath(start.pos,footing(start.pos,start.height),finish,()=>false)
   if(!trail||dist(trail.at(0),start.pos)>.01||dist(trail.at(trail.length),finish.pos)>.01)

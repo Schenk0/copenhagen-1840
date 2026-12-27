@@ -51,7 +51,8 @@ function opening(a:P,b:P,at:P,width:number,wicket=false){
   const leaves=(wicket?[1]:sides).map(s=>{
     const len=wicket?width-.076:r-.049
     const hinge=s*(r+.048)
-    return railing(f.point(hinge,-post),f.point(hinge+s*len*.335,-post-len*.942),.073)
+    const swing=(wicket?20:34)*Math.PI/180
+    return railing(f.point(hinge,-post),f.point(hinge+s*len*Math.sin(swing),-post-len*Math.cos(swing)),.073)
   })
   return {f,r,post,spans,posts,leaves,wicket}
 }

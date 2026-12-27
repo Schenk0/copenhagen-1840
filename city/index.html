@@ -67,6 +67,25 @@
         background: radial-gradient(ellipse at center, transparent 58%, #160e052b 110%);
         mix-blend-mode: multiply;
       }
+      #lens {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(circle closest-side,
+          transparent 57%, #180e051e 78%, #160e0960 84%, #100c09e0 86.8%,
+          #0b0908 87.6%, #98784d 88%, #392c1f 88.5%, #191411 89.2%, #090807 92%);
+      }
+      #lens:not([hidden]) + #hud {
+        background: none;
+      }
+      #lens:not([hidden]) + #hud > :not(#boat) {
+        display: none;
+      }
+      #lens:not([hidden]) + #hud #boat {
+        bottom: max(9px, 2.4vh);
+        border: none;
+        font-size: 16px;
+      }
       #hud {
         pointer-events: none;
         background: linear-gradient(180deg, #16191b6b, transparent 18%, transparent 79%, #0a1116a6);
@@ -840,6 +859,7 @@
   <body>
     <canvas id="world" aria-label="Three-dimensional walk through Copenhagen"></canvas>
     <div id="veil"></div>
+    <div id="lens" hidden></div>
     <div id="hud">
       <div id="title">
         <div class="date">København<i></i>10 June 1840<i></i>08.45</div>
