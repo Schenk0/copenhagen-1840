@@ -35,9 +35,10 @@ export function along(a: P, b: P) {
   return frame(a, (b[0] - a[0]) / d, (b[1] - a[1]) / d)
 }
 
-// Share a scratch pool across builders to avoid repeated JS array growth.
-// Keep doubles until the last coordinate edits.
-const pageSize = 256
+// Group two 256-face runs in a page to reuse larger buffers. Keep the
+// existing weld boundaries so triangle indices and vertex order are stable.
+const runSize = 256
+const pageSize = runSize * 2
 class Page {
   count = 0
   xyz = new Float64Array(pageSize * 9)
@@ -45,6 +46,11 @@ class Page {
   dye = new Uint32Array(pageSize)
 }
 const spare: Page[] = []
+
+// The large district batches are finished before walking starts.
+export function releasePages() {
+  spare.length = 0
+}
 const linear = Float32Array.from({ length: 256 }, (_, value) => new T.Color(value).b)
 const pigment = Uint16Array.from(linear, value => Math.round(value * 65535))
 const origin: P = [0, 0], top: P = [0, 1], corner: P = [1, 1], base: P = [1, 0]
@@ -69,35 +75,38 @@ function triple(data: Int16Array | Uint16Array, count: number) {
 // Pack common meshes in 4.5 MiB of reusable buffers. These arrays are
 // always longer than the result, so only the used prefix reaches Three.
 const capacity = 131072
+const frameFloats = new Float32Array(pageSize * 9)
 const scratch = {
   positions: new Float32Array(3 * capacity),
   normals: new Int16Array(4 * capacity),
   colors: new Uint16Array(4 * capacity),
   coords: new Float32Array(2 * capacity),
 }
-const unitCoords = new Uint16Array(scratch.coords.buffer)
 
 function pack(pages: Page[], count: number, unitUV: boolean, raw?: Editable, cornerNormals?: number[]) {
   const small = count < capacity
   const positions = small ? scratch.positions : new Float32Array(count * 3)
   const normals = small ? scratch.normals : new Int16Array(count * 4)
   const colors = small ? scratch.colors : new Uint16Array(count * 4)
-  const coords = small ? (unitUV ? unitCoords : scratch.coords)
-    : (unitUV ? new Uint16Array(count * 2) : new Float32Array(count * 2))
+  // Use one array type per attribute while packing. Narrow the indices
+  // and unit UVs once we know the final vertex count.
+  const coords = small ? scratch.coords : new Float32Array(count * 2)
   const scale = unitUV ? 65535 : 1
-  const index = count > 65535 ? new Uint32Array(count) : new Uint16Array(count)
+  const index = new Uint32Array(count)
   let used = 0, first = 0
   const source = raw
     ? [{xyz: raw.xyz, uv: raw.uv, count: count / 3, dye: undefined}]
     : pages
   for (const {xyz: p, uv, count: size, dye} of source) {
+    // Round each source coordinate once, retaining the original doubles
+    // for the exact shared-edge test.
+    const xyz = p.length <= frameFloats.length ? frameFloats : new Float32Array(p.length)
+    xyz.set(p)
     for (let face = 0; face < size; face++, first += 3) {
-      // Work from the very same float positions used by the GPU. Thin
-      // objects far from the origin may lose a few bits on conversion.
       const j = face * 9, t = face * 6
-      const ax = Math.fround(p[j]), ay = Math.fround(p[j + 1]), az = Math.fround(p[j + 2])
-      const bx = Math.fround(p[j + 3]), by = Math.fround(p[j + 4]), bz = Math.fround(p[j + 5])
-      const x = Math.fround(p[j + 6]) - bx, y = Math.fround(p[j + 7]) - by, z = Math.fround(p[j + 8]) - bz
+      const ax = xyz[j], ay = xyz[j + 1], az = xyz[j + 2]
+      const bx = xyz[j + 3], by = xyz[j + 4], bz = xyz[j + 5]
+      const x = xyz[j + 6] - bx, y = xyz[j + 7] - by, z = xyz[j + 8] - bz
       const u = ax - bx, v = ay - by, w = az - bz
       const a = Math.fround(y * w - z * v)
       const b = Math.fround(z * u - x * w)
@@ -111,7 +120,7 @@ function pack(pages: Page[], count: number, unitUV: boolean, raw?: Editable, cor
       // when the second face really has the same normal, tint and mapping.
       const last = used * 4 - 4
       let start = 0
-      if (face && dye && !cornerNormals && shade === dye[face - 1] &&
+      if (face % runSize && dye && !cornerNormals && shade === dye[face - 1] &&
           p[j] === p[j - 9] && p[j + 1] === p[j - 8] && p[j + 2] === p[j - 7] &&
           p[j + 3] === p[j - 3] && p[j + 4] === p[j - 2] && p[j + 5] === p[j - 1] &&
           uv[t] === uv[t - 6] && uv[t + 1] === uv[t - 5] && uv[t + 2] === uv[t - 2] && uv[t + 3] === uv[t - 1] &&
@@ -123,9 +132,9 @@ function pack(pages: Page[], count: number, unitUV: boolean, raw?: Editable, cor
       for (let k = start; k < 3; k++, used++) {
         const src = face * 3 + k
         index[first + k] = used
-        positions[used * 3] = p[src * 3]
-        positions[used * 3 + 1] = p[src * 3 + 1]
-        positions[used * 3 + 2] = p[src * 3 + 2]
+        positions[used * 3] = xyz[src * 3]
+        positions[used * 3 + 1] = xyz[src * 3 + 1]
+        positions[used * 3 + 2] = xyz[src * 3 + 2]
         normals[used * 4] = nx
         normals[used * 4 + 1] = ny
         normals[used * 4 + 2] = nz
@@ -141,13 +150,14 @@ function pack(pages: Page[], count: number, unitUV: boolean, raw?: Editable, cor
   const geom = new T.BufferGeometry()
   const indexed = used !== count
   if (indexed) {
-    const compact = used <= 65535 && count > 65535 ? new Uint16Array(index) : index
+    const compact = used <= 65535 ? new Uint16Array(index) : index
     geom.setIndex(new T.BufferAttribute(compact, 1))
   }
   geom.setAttribute('position', new T.BufferAttribute(prefix(positions, used * 3), 3))
   geom.setAttribute('normal', cornerNormals ? new T.Float32BufferAttribute(cornerNormals, 3) : triple(normals, used))
   geom.setAttribute('color', raw ? new T.Float32BufferAttribute(raw.rgb, 3) : triple(colors, used))
-  geom.setAttribute('uv', new T.BufferAttribute(prefix(coords, used * 2), 2, unitUV))
+  const uvData = unitUV ? new Uint16Array(coords.subarray(0, used * 2)) : prefix(coords, used * 2)
+  geom.setAttribute('uv', new T.BufferAttribute(uvData, 2, unitUV))
   return geom
 }
 
@@ -157,8 +167,8 @@ export class Batch {
   private raw?: Editable
   private unitUV = true
   private release() {
-    // At most eight MB remain between builders.
-    for (const page of this.pages) if (spare.length < 256) spare.push(page)
+    // At most 31 MiB remain between builders.
+    for (const page of this.pages) if (spare.length < 512) spare.push(page)
     this.pages.length = 0
     this.last = undefined
   }

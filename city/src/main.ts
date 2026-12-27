@@ -85,7 +85,7 @@ import {exchange} from './exchange'
 import {canalHouses} from './vedStranden'
 import {weighYard} from './customs'
 import * as T from 'three'
-import { type P, clamp, dist } from './geometry'
+import { type P, clamp, dist, releasePages } from './geometry'
 import {paceLimit} from './steps'
 import {paint} from './materials'
 import {landing,waterline} from './landing'
@@ -180,42 +180,54 @@ async function start(texture:T.Texture) {
   sun.shadow.bias = -0.000021
   sun.shadow.radius = .873
   scene.add(sun, sun.target, new T.HemisphereLight(0xb6d5ff, 0xffe6c6, 1.42))
+  await stage('Laying out the streets',32)
   const land=terrain()
   printPlan(land.avenues)
+  // Yield between batches so cached models can finish decoding before
+  // shader compilation starts competing for the browser's GPU process.
+  await stage('Building Ulfeldts Plads',37)
   const bors=exchange()
   scene.add(land.group, square(), quayside(), fishmarket(), streetWork(), backGates(),postOffice(),breweryYard(),weighYard(),canalHouses(),bors.group,nationalBank(),watchhouse(),portTrade(),createLandmarks())
   const opening=new T.Vector3(route[0][0],1.7,route[0][1])
-  await streetModels
-  loadSurfaces()
+  await stage('Building the royal quarter',42)
   view.prime(scene,opening,relight.attach)
-  await stage('Building the royal quarter',44)
-  const ships=harbour(scene)
-  const boat=hireBoat(scene)
+  // These districts can be built from their plans while the street kits
+  // download. The first builders after the wait need the actual meshes.
   const areas = new T.Group()
   buildChapel(areas)
   buildGallery(areas)
   buildCastle(areas)
   buildRidebane(areas)
   buildVogngaard(areas)
-  liveHorses(areas)
-  await stage('Building the old town',49)
+  await stage('Building the churches',45)
   buildTrinity(areas)
   buildHolmen(areas)
+  view.prime(areas,opening,relight.attach)
+  buildNikolaj(areas)
+  buildSpirit(areas)
+  buildLatin(areas)
+  await stage('Opening the courtyards',49)
+  buildBackyards(areas)
+  buildHospital(areas)
+  buildBroend(areas)
+  const gardenGame=buildKingsGarden(areas)
+  buildStrandgade(areas)
+  view.prime(areas,opening,relight.attach)
+  await streetModels
+  const ships=harbour(scene)
+  const boat=hireBoat(scene)
+  liveHorses(areas)
+  await stage('Fitting out Nyhavn',52)
   buildNyhavn(areas)
   view.prime(areas,opening,relight.attach)
   await stage('Planting the gardens',54)
   buildRosenborg(areas)
-  buildBroend(areas)
-  const gardenGame=buildKingsGarden(areas)
   const northBank=buildNordervold(areas)
   buildLangelinie(areas)
-  buildStrandgade(areas)
   buildGarnison(areas)
-  await stage('Opening the courtyards',59)
-  buildBackyards(areas)
+  await stage('Building the wharves',59)
   buildKalleboder(areas)
   buildBorgergade(areas)
-  buildHospital(areas)
   view.prime(areas,opening,relight.attach)
   await stage('Fitting out the harbour',65)
   landings(areas)
@@ -270,9 +282,6 @@ async function start(texture:T.Texture) {
   buildChristians(areas)
   await stage('Finishing the streets',86)
   buildKongens(areas)
-  buildNikolaj(areas)
-  buildSpirit(areas)
-  buildLatin(areas)
   view.prime(areas,opening,relight.attach)
   farms(areas)
   flaxFields(areas)
@@ -317,6 +326,7 @@ async function start(texture:T.Texture) {
   const crowd = neighbours(addPerson,horses,camera.position)
   const dog=marketHound(scene,crowd,horses,camera)
   const animateBreeze=breeze(scene,relight.uniforms,crowd.people,horses.obstacles,audio.flush)
+  releasePages()
   const defaultRange = 4.815
   const defaultPitch = -.037
   let firstPerson = false
@@ -1026,7 +1036,7 @@ async function start(texture:T.Texture) {
   }
   previous=performance.now()
   loading.hidden = true
-  continueDownloads()
+  continueDownloads(renderer)
   requestAnimationFrame(frame)
 }
 
@@ -1039,7 +1049,10 @@ const streetModels=Promise.all([movableType.then(loadStock),makeCostumes(),makeH
 // Give the first districts priority on a slow connection. Download the
 // wagon kits and remaining models while the main thread builds the city.
 // Finish the close costumes alongside the last shader and surface work.
-const wagonModels=streetModels.then(finishStock)
+const wagonModels=streetModels.then(()=>{
+  loadSurfaces()
+  return finishStock()
+})
 const laterModels=streetModels.then(()=>Promise.all([loadSaly(),loadMonument(),loadGrazers(),makeHound()]))
 const bodies=streetModels.then(finishCostumes)
 Promise.all([landscape.then(([sky])=>start(sky)),wagonModels,laterModels,bodies]).catch((e) => {

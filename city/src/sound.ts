@@ -51,9 +51,34 @@ const byre=court(16.37,48.139)
 const breweryWall=brewery.workshop.p
 const vat=along(breweryWall[0],breweryWall[1]).point(8.489,1.602)
 
-function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
+// Prepare the room response and short effects while the recordings
+// download. Let the street draw between the more expensive audio jobs.
+async function prepare(ctx:AudioContext){
+  await new Promise(requestAnimationFrame)
   const rng=random(842612)
   const {shore,lawn}=waterside()
+  await new Promise(requestAnimationFrame)
+  const reverb=ctx.createConvolver()
+  const tail=ctx.createBuffer(2,Math.floor(ctx.sampleRate*2.39),ctx.sampleRate)
+  for(const c of [0,1]){
+    const a=tail.getChannelData(c)
+    for(let i=0;i<a.length;i++){
+      const t=i/ctx.sampleRate
+      a[i]=t<.042?0:(rng()-.5)*(.67*Math.exp(-t*10)+.33*Math.exp(-t*2.97))
+    }
+  }
+  await new Promise(requestAnimationFrame)
+  reverb.buffer=tail
+  await new Promise(requestAnimationFrame)
+  const drum=ropeDrum(ctx)
+  const pen=quill(ctx)
+  await new Promise(requestAnimationFrame)
+  const wings=flutter(ctx)
+  return {shore,lawn,rng,reverb,drum,pen,wings}
+}
+
+function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awaited<ReturnType<typeof prepare>>){
+  const {shore,lawn,rng,reverb,drum,pen,wings}=roomSound
   const output=ctx.createGain(),dry=ctx.createGain()
   output.gain.value=.858
   dry.connect(output)
@@ -76,16 +101,6 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
     dry.connect(delay).connect(cut).connect(volume).connect(pan).connect(output)
     return {s,volume,delay}
   })
-  const reverb=ctx.createConvolver()
-  const tail=ctx.createBuffer(2,Math.floor(ctx.sampleRate*2.39),ctx.sampleRate)
-  for(const c of [0,1]){
-    const a=tail.getChannelData(c)
-    for(let i=0;i<a.length;i++){
-      const t=i/ctx.sampleRate
-      a[i]=t<.042?0:(rng()-.5)*(.67*Math.exp(-t*10)+.33*Math.exp(-t*2.97))
-    }
-  }
-  reverb.buffer=tail
   const wet=ctx.createGain(),damp=ctx.createBiquadFilter()
   damp.frequency.value=3280
   wet.gain.value=.2
@@ -177,12 +192,12 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
     const d=Math.hypot(dist(q,pos),height)
     return d<r?(1-d/r)**1.39*(behind(q)?.188:1):0
   }
-  const drill=hearDrill(hit,steps.push(ropeDrum(ctx))-1,near,bearing)
+  const drill=hearDrill(hit,steps.push(drum)-1,near,bearing)
   const sounds=work(hit,rng,near,bearing)
   const acts=theatre(hit,near,bearing)
-  const scratch=steps.push(quill(ctx))-1
+  const scratch=steps.push(pen)-1
   const lastStroke=new WeakMap<P,number>()
-  const feather=steps.push(flutter(ctx))-1
+  const feather=steps.push(wings)-1
   function flush(q:P,to:P,delay:number){
     const power=near(q,20)
     if(power<.018)return
@@ -483,9 +498,10 @@ export function footsteps(button:HTMLElement){
     else void context.suspend()
   }
   async function setup(ctx:AudioContext){
-    const [bank,...steps]=await Promise.all([street,stone,left,right,leaves].map(async b=>
-      ctx.decodeAudioData(typeof b==='string'?(await read(b)).buffer:b.slice().buffer)))
-    sound=mix(ctx,bank,steps)
+    const recordings=Promise.all([street,stone,left,right,leaves].map(async b=>
+      ctx.decodeAudioData(typeof b==='string'?(await read(b,'high')).buffer:b.slice().buffer)))
+    const [[bank,...steps],roomSound]=await Promise.all([recordings,prepare(ctx)])
+    sound=mix(ctx,bank,steps,roomSound)
   }
   async function toggle(){
     enabled=!enabled

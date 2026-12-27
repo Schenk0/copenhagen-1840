@@ -66,9 +66,11 @@ export async function buildWeb(options, template, views, licenses) {
         const bytes = await readFile(path)
         const url = emit(bytes, extname(path))
         if (basename(path) === 'june.webp') sky = url
-        if (bytes.length > 42000 && !/^(?:walks|june|setts(-n)?|rounded(-n)?|beds|soil)\.webp$/.test(basename(path))) {
-          const preview = await sharp(bytes).resize(384, 384, {fit:'inside', withoutEnlargement:true})
-            .webp({quality:82, effort:3}).toBuffer()
+        if (bytes.length > 42000 && !/^(?:walks|june|beds|soil)\.webp$/.test(basename(path))) {
+          const paving = /^(?:setts|rounded)(?:-n)?\.webp$/.test(basename(path))
+          const size = paving ? 1024 : 384
+          const preview = await sharp(bytes).resize(size, size, {fit:'inside', withoutEnlargement:true})
+            .webp({quality:paving ? 88 : 82, effort:3}).toBuffer()
           if (preview.length < bytes.length * .75) previews[url] = emit(preview, '.webp')
         }
         return urlModule(url)

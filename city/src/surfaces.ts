@@ -34,10 +34,41 @@ export function refineOnUse(maps:T.Texture[], src:string) {
   for (const map of maps) map.onUpdate = schedule
 }
 
+// A 2K map is 16 MiB of pixels. Fill a new texture in strips across
+// frames so a single transfer cannot stop a sprint. Keep every material
+// on the old source until the last strip and its mipmaps are ready.
+async function refineLarge(renderer:T.WebGLRenderer, map:T.Texture, image:ImageBitmap) {
+  const pixels=new T.Texture(image)
+  const next=map.clone()
+  next.source=pixels.source
+  next.source.dataReady=false
+  const {width,height}=image
+  const patch=new T.Box2()
+  const step=256
+  try {
+    // Allocate and adopt the texture with the same sampler settings.
+    // Suppress mip generation only for the intermediate copies.
+    renderer.initTexture(next)
+    for(let row=0; row<height; row+=step){
+      await new Promise(requestAnimationFrame)
+      patch.min.set(0,row)
+      patch.max.set(width, Math.min(row+step,height))
+      next.mipmapsAutoUpdate=patch.max.y===height
+      renderer.copyTextureToTexture(pixels,next,patch,patch.min)
+    }
+    next.source.dataReady=true
+    map.dispose()
+    map.source=next.source
+    renderer.initTexture(map)
+  } finally {
+    next.dispose()
+  }
+}
+
 async function refine() {
   if (streaming) return
   streaming = true
-  await playing
+  const renderer=await playing
   while (queue.length) {
     const {maps,src} = queue.shift()!
     try {
@@ -47,6 +78,10 @@ async function refine() {
         imageOrientation:maps[0].flipY?'flipY':undefined, premultiplyAlpha:'none', colorSpaceConversion:'none'
       })
       await new Promise(requestAnimationFrame)
+      if(maps.length===1 && bitmap.width*bitmap.height>=2048*2048){
+        await refineLarge(renderer,maps[0],bitmap)
+        continue
+      }
       // WebGL storage is immutable. Release the smaller allocation before
       // handing the renderer the full-size, already decoded pixels.
       for (const map of maps) map.dispose()

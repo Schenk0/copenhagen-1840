@@ -1,3 +1,5 @@
+import type {WebGLRenderer} from 'three'
+
 // The downloadable edition embeds every asset and needs no network.
 export type Bytes = Uint8Array<ArrayBuffer>
 
@@ -20,7 +22,7 @@ export async function fetchModel(source: string) {
   models++
   const bytes = await read(source,'high')
   ready++
-  if (!building) show('Loading models · ' + ready + ' of ' + models, 42 * ready / models)
+  if (!building) show('Loading models · ' + ready + ' of ' + models, 30 * ready / models)
   return bytes
 }
 
@@ -33,9 +35,9 @@ export function stage(label: string, value: number) {
   return new Promise<void>(resolve => setTimeout(resolve, 0))
 }
 
-// Start the fine costume meshes once the square is ready for play.
-let begin: () => void
-export const playing = new Promise<void>(resolve => { begin = resolve })
-export function continueDownloads() {
-  begin()
+// Stream close-up costumes and upload detailed surfaces once play starts.
+let begin: (renderer:WebGLRenderer) => void
+export const playing = new Promise<WebGLRenderer>(resolve => { begin = resolve })
+export function continueDownloads(renderer:WebGLRenderer) {
+  begin(renderer)
 }

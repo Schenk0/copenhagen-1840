@@ -110,18 +110,22 @@ function footsteps(){
   return map
 }
 
+// The first long view past Amagertorv reaches this ground. Its extra
+// samplers live in the shader and cannot be found via material.map.
+export const yardMaps=new Set<T.Texture>()
 function dirt(){
-  const use=footsteps()
+  const layers={
+    earth:{value:texture(clay,true)},earthN:{value:texture(bed)},
+    groundUse:{value:footsteps()},meadow:{value:texture(field,true)},
+    rocks:{value:texture(trail,true)},stones:{value:texture(pebble)},
+  }
+  for(const {value} of Object.values(layers))yardMaps.add(value)
   const soil=new T.MeshStandardMaterial({
     map:texture(grit,true),normalMap:texture(shingle),side:T.DoubleSide,roughness:.921,
   })
   soil.userData.outdoors=true
   soil.onBeforeCompile=shader=>{
-    Object.assign(shader.uniforms,{
-      earth:{value:texture(clay,true)},earthN:{value:texture(bed)},
-      groundUse:{value:use},meadow:{value:texture(field,true)},
-      rocks:{value:texture(trail,true)},stones:{value:texture(pebble)},
-    })
+    Object.assign(shader.uniforms,layers)
     shader.fragmentShader='uniform sampler2D earth,earthN,groundUse,meadow,rocks,stones;\n'+shader.fragmentShader
       .replace('#include <map_fragment>',`
         vec2 p=vMapUv;

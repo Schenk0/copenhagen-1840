@@ -62,6 +62,12 @@ const stonesInPlace={
     stones:{value:texture(pebbles,true)},stonesN:{value:texture(pebbleNormal)},
     earth:{value:texture(soil)},
 }
+// The colour and relief run from the player's feet to the horizon. Put
+// them first in the queue for full-size textures on the web.
+export const pavingMaps=[
+  stonesInPlace.rocks.value,stonesInPlace.rocksN.value,
+  stonesInPlace.stones.value,stonesInPlace.stonesN.value,
+]
 surface.userData.outdoors=true
 surface.onBeforeCompile=(shader)=>{
   Object.assign(shader.uniforms,stonesInPlace)

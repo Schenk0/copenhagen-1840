@@ -237,12 +237,16 @@ export function harbour(scene:T.Scene){
   const t={value:0}
   const finish=shipwright(t)
   const lines=moorings(scene,ships.length*2,finish)
+  const untinted=new T.Color()
   function batch(name:string,count:number,shadow=false){
     const mesh=new T.InstancedMesh(stock.get(name)!,finish,count)
     mesh.name=name
     mesh.castShadow=mesh.receiveShadow=true
     if(shadow)mesh.layers.set(1)
-    else mesh.userData.moored=true
+    else {
+      mesh.userData.moored=true
+      mesh.setColorAt(0,untinted)
+    }
     mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
     scene.add(mesh)
     mesh.count=0

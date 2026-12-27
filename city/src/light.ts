@@ -1,3 +1,5 @@
+import {yardMaps} from './nikolaj/earth'
+import {pavingMaps} from './paving'
 import {boardMaps} from './interiorMaterials'
 import {openingNotices} from './shop'
 import {finishSurfaces} from './surfaces'
@@ -369,7 +371,7 @@ export function streetView(
   // visit. Link its programs during construction, but reserve actual texture
   // uploads for the opening district and the shared cast.
   const seen=new WeakMap<T.Material,number>()
-  const maps=new Set<T.Texture>()
+  const maps=new Set<T.Texture>(pavingMaps)
   const sphere=new T.Sphere()
   function compile(root:T.Object3D,focus:T.Vector3,attach:(material:T.Material)=>void,wait:boolean){
     const nearby=new T.Group()
@@ -382,7 +384,12 @@ export function streetView(
       if(variant&prior)return
       let local=true
       if(mesh instanceof T.InstancedMesh){
-        if(!mesh.count&&!material.userData.preload)return
+        // Goods and boats can start with an empty instance buffer.
+        // Prepare the tinted shaders now and leave distant maps for play.
+        if(!mesh.count&&!material.userData.preload){
+          if(!mesh.instanceColor)return
+          local=false
+        }
       }else if(mesh.parent!==handTools&&!material.userData.preload&&!material.userData.actor){
         const geom=mesh.geometry
         if(!geom.boundingSphere)geom.computeBoundingSphere()
@@ -443,6 +450,7 @@ export function streetView(
       await finishSurfaces()
       for(const map of openingNotices)maps.add(map)
       for(const map of boardMaps)maps.add(map)
+      for(const map of yardMaps)maps.add(map)
       for(const map of maps)if(map.image&&!map.isRenderTargetTexture)renderer.initTexture(map)
       maps.clear()
     },

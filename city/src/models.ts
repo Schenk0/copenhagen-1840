@@ -215,12 +215,16 @@ export function arrangeStock(parent:T.Scene){
   parent.add(group)
   let lastX=Infinity,lastZ=Infinity
   const buffer=new T.Matrix4()
+  const untinted=new T.Color()
   function batch(name:string,count:number){
     const object=source.get(name)!
     const parts:{mesh:T.InstancedMesh;local:T.Matrix4}[]=[]
     object.traverse(o=>{
       if(!(o instanceof T.Mesh))return
       const mesh=new T.InstancedMesh(o.geometry,o.material,count)
+      // Even an initially empty batch uses instance colour once in
+      // range. Give the shader compiler the same attributes at startup.
+      mesh.setColorAt(0,untinted)
       mesh.name=name
       mesh.userData.stock=!(o.material instanceof T.Material&&o.material.transparent)
       mesh.receiveShadow=true
