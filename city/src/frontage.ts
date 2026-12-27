@@ -39,7 +39,7 @@ function build(fronts:Front[]){
     finishFront(wood,ashlar,iron,glazed,front)
     if(door>=0){
       paintFront(front,letters,wood)
-      notice(group,front,wood,iron)
+      notice(group,front.key,wood,iron)
       shade(front,cloth,iron)
     }
     gutter(wood,ashlar,stream,bits,face,w,door,seed)

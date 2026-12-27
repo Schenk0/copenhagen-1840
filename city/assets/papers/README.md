@@ -1,0 +1,15 @@
+# Reading the notices
+
+The [Royal Danish Library’s newspaper batch 400027101486](https://doi.org/10.21994/loar7637) identifies the material as public domain. The full sheets on the street are reduced copies of the digital pages. The reader uses the actual type from the same scans at the original resolution. The newspaper is often referred to as *Adresseavisen*.
+
+| Issue in June 1840 | Digital page | Scan | Extract |
+| --- | --- | --- | --- |
+| 5 June | 3 | 0347B | [Textiles at auction](auction.webp), top of right column |
+| 9 June | 4 | 0354A | [The brewery](brewery.webp), foot of right column |
+| 10 June | 2 | 0356A | [The shoes](shoes.webp), foot of middle column under *Efterlysning* |
+
+Use [the extraction script](../../scripts/art/notices.sh) with the three presentation JPEG 2000 files from the collection. Run `bash scripts/art/notices.sh /path/to/pages` in the city directory. The June 10 file is named `adresseavisen1759-1840-06-10-01-0356A-presentation.jp2`. The English summaries condense the notices. Where the papers hang, and who sees them there, are staged.
+
+The first two properties appear in the registers for [Strand 16](https://slaegtsbibliotek.dk/2023/904161.pdf#page=15) and [Frimands 123](https://slaegtsbibliotek.dk/2023/904153.pdf#page=38). See the [house on Sophiegaden](../../src/sophiegade/REFERENCE.md) for the return address. The numbers in the paper refer to properties within the old quarters.
+
+The display and handwriting fonts are distributed under their [respective](OFL.txt) [licenses](OFL-HerrVonMuellerhoff.txt).

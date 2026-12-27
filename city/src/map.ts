@@ -334,15 +334,15 @@ export function bindMap(go:Go, current:()=>Walk, select:SelectWalk,location:()=>
       if(highlight!==pin){ highlight=pin; render() }
     }
   },go,select)
-  function toggle(){
+  function toggle(feature?:Walk){
     if(!atlas.hidden){close();return}
     atlas.hidden=false
     const {p,y,foot}=location()
     player=p
     if(foot)record(entries,p,y)
-    index.open(p,current(),y,foot)
+    index.open(p,feature??current(),y,foot,!!feature)
   }
-  for(const id of ['map','dial','close'])el(id).onclick=toggle
+  for(const id of ['map','dial','close'])el(id).onclick=()=>toggle()
   el('fit').onclick=()=>focus([[-1308,-1970],[2110,1010]])
   el('locate').onclick=()=>focus([player])
   function scale(k: number, p: P) {

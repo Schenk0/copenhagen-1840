@@ -1,3 +1,4 @@
+import {postings} from './notices/plan'
 import type {MarketCloth,ClothPoint} from './marketCloth'
 import * as T from 'three'
 import { type Front,trades } from './designs'
@@ -111,24 +112,22 @@ export function paintFront(front:Front,letters:Batch,wood:Batch){
   }
 }
 
-const printers=[fifth,ninth,tenth].map(src=>{
+function printed(src:string){
   const map=texture(src,true)
   map.wrapS=map.wrapT=T.ClampToEdgeWrapping
   return new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.94,color:0xfff1d5})
-})
+}
+const printers={auction:printed(fifth),brewery:printed(ninth),shoes:printed(tenth)}
 
 // The gate and shop in Løvstræde carry large, closely printed sheets.
 // Pay for their first GPU upload before the sprint down the street.
-export const openingNotices=printers.slice(1).map(m=>m.map!)
+export const openingNotices=[printers.brewery.map!,printers.shoes.map!]
 
 // Stage a copy of the dated issue at the place it concerns.
-export function notice(g:T.Group,front:Pick<Front,'key'|'face'|'door'|'w'>,wood:Batch,iron:Batch,offset?:number){
-  const {key,face,w,door}=front
-  const paper=key==='Frimands:123'?1:key==='Frimands:118'?2:key==='Strand:16'?0:-1
-  if(paper<0)return
-  // At Wahl’s the sheet hangs on the solid plinth of the shop window.
-  const x=offset??(paper===2?door+w/8:door+(door>w*.5?-1:1)*1.186)
-  const n=paper===2?.32:0,y=paper===2?-.178:0
+export function notice(g:T.Group,key:string,wood:Batch,iron:Batch){
+  const board=postings.get(key)
+  if(!board)return
+  const {id,face,x,n,y}=board
   const {pos}=face
   const sheet=new Batch()
   const at=(s:number,t:number)=>pos(x+(.5-s)*.458,y+1.197+t*.649+.011*s,
@@ -142,7 +141,7 @@ export function notice(g:T.Group,front:Pick<Front,'key'|'face'|'door'|'w'>,wood:
     }
   }
   for(const s of [-1,1])iron.box(0x3c3933,face,x+.205*s,y+1.824,n+.074,.021,.022,.008)
-  sheet.mesh(g,printers[paper])
+  sheet.mesh(g,printers[id])
 }
 
 // The rod at the front stays straight. Wind can lift the belly of the

@@ -11,6 +11,7 @@ import {buildSalon} from './src/broend/salon'
 import {buildDrill} from './src/broend/drill'
 import {buildChurch} from './src/garnison/church'
 import {buildSociety} from './src/kalleboder/society'
+import {house as sophieHouse} from './src/sophiegade/house'
 import {bookRoom} from './src/wahl/room'
 import {tavernRoom} from './src/vaertshuus/room'
 import {bakeryRoom} from './src/bager/shop'
@@ -87,6 +88,12 @@ if(name==='bager'){
   quad([1.37,-7.725,1.55],[1.37,-7.725,1.733],[2.43,-7.725,1.733],[2.43,-7.725,1.55],[-2.65,-.639,-.104])
   quad([-19,7.88,0],[-19,7.88,10.43],[29,7.88,10.43],[29,7.88,0],[.44,.326,.187])
   quad([2.142,0,3.98],[2.142,1.38,3.01],[7.04,1.38,3.01],[7.04,0,3.98],[.54,.487,.374])
+}else if(name==='sophiegade'){
+  sophieHouse(elements)
+  paving(-11,18,-15,12)
+  // The upstairs windows face a row of houses across the narrow street.
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  quad([-13,10.9,0],[-13,10.9,10.6],[19,10.9,10.6],[19,10.9,0],[.422,.319,.221])
 }else if(name==='wahl'){
   bookRoom(elements)
   paving(-11,24,-11,31)

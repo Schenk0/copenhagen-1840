@@ -129,7 +129,7 @@ export function breweryYard(){
   trim.drain(brew,w,10.35,123)
   legend(trim,brew,5.366,4.039,.212,2.692,.463,['BRYGGERIE'],true)
   legend(trim,brew,10.351,4.245,.213,.866,.277,['Nº 123'])
-  notice(trim.group,{face:brew,key:'Frimands:123',w,door:10.35},trim.wood,trim.iron,8.461)
+  notice(trim.group,'Frimands:123',trim.wood,trim.iron)
   dress(brew)('oil',8.474,2.729,.065,0,.941)
   buildWing(work,brewery.workshop,{front:side,roof:{high:7.183,rise:2.261,tile:0x994b37,stacks:[.608]}},395)
   buildWing(work,brewery.malting,{front:{...malt,door:[2]},roof:{high:7.328,rise:4.472,tile:0x805337,

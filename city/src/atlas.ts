@@ -276,7 +276,7 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
   nearby.onclick=()=>tab(false)
   unseen.onclick=()=>{onlyNew=!onlyNew;refresh();if(results.length)fitSearch()}
   return {
-    open(p:P,active:Walk,y:number,foot:boolean){
+    open(p:P,active:Walk,y:number,foot:boolean,feature=false){
       player=p
       ground=y
       onFoot=foot
@@ -291,7 +291,8 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
         else chart.focus([p])
         return
       }
-      tab(active.path.some(q=>dist(p,q)<170))
+      if(feature)details.add(active)
+      tab(feature||active.path.some(q=>dist(p,q)<170))
     },
     hover(pin?:Pin){
       focused?.classList.remove('focus')

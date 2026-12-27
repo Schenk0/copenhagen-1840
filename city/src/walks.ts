@@ -39,9 +39,9 @@ export const morning:Walk = {
   stops:stops.slice(0,5).map(s=>({...s,at:alongWalk(original,s.pos).at})),
 }
 
-export const walks:Walk[] = [morning, ...raw.map(({name,path,stops})=>{
+export const walks:Walk[] = [morning, ...raw.map(({name,path,stops,heights})=>{
   const line=measure(path as P[])
-  return {...line,name,stops:stops.map(([label,i])=>{
+  return {...line,name,heights,stops:stops.map(([label,i])=>{
     const v=byName.get(String(label))
     if (!v) throw new Error('Missing stop on '+name+' · '+label)
     return {...v,at:line.distances[Number(i)]}

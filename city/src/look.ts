@@ -8,7 +8,8 @@ export function bindLook(
 ) {
   const atlas = el('atlas'), note = el('note'), hud = el('hud'), hint = el('look')
   const locked = () => document.pointerLockElement === canvas
-  const reading = () => !atlas.hidden || (!hud.hidden && !note.hidden)
+  const paper = el('gazette') as HTMLDialogElement
+  const reading = () => paper.open || !atlas.hidden || (!hud.hidden && !note.hidden)
   const supported = typeof canvas.requestPointerLock === 'function'
   let drag: Drag | undefined
   let firstWalk = true, pending = false, resume = false
@@ -65,7 +66,7 @@ export function bindLook(
       capture()
     }
   })
-  for (const panel of [atlas, hud, note]) panels.observe(panel, { attributes: true, attributeFilter: ['hidden'] })
+  for (const panel of [atlas, hud, note, paper]) panels.observe(panel, { attributes: true, attributeFilter: ['hidden', 'open'] })
   addEventListener('blur', release)
   document.addEventListener('visibilitychange', () => { if (document.hidden) release() })
   canvas.oncontextmenu = e => { if (locked()) e.preventDefault() }

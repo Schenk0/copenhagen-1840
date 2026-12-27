@@ -1,3 +1,5 @@
+import {noticeAt,notices} from '../src/notices/plan'
+import {sophiegade} from '../src/sophiegade/plan'
 import {bookshop} from '../src/wahl/plan'
 import {tavern} from '../src/vaertshuus/plan'
 import {bakery} from '../src/bager/plan'
@@ -47,6 +49,9 @@ for (const { name, pos, height } of [...stops, ...visits]) {
   labels.add(name)
   if (!height && !open(pos)) throw new Error('Inaccessible stop at ' + name)
 }
+for(const v of notices.visits.slice(0,3)){
+  if(!noticeAt(v.pos))throw new Error('Paper out of reach at '+v.name)
+}
 for (let d = 0; d < length; d += 0.25) traverse(onWalk(d), onWalk(d + 0.25))
 for (const walk of walks) {
   if (walk === morning) continue
@@ -56,13 +61,23 @@ for (const walk of walks) {
     previous = stop.at
   }
   for (let i=1; i<walk.path.length; i++) traverse(walk.path[i-1], walk.path[i])
+  if(walk.heights){
+    if(walk.heights.length!==walk.path.length)throw new Error('Missing floor in '+walk.name)
+    for(const [i,p] of walk.path.entries()){
+      const at=walk.distances[i]
+      if(at>=walk.length-1)continue
+      const joined=join(walk,p,at,walk.heights[i])
+      if(joined===null||Math.abs(joined-at)>.015)throw new Error('Wrong floor at '+walk.name+' step '+i)
+    }
+  }
 }
 // A custom walk starts at the player, crosses the canal and ends at the
 // selected view. Try the shop steps and both sides of Løvstræde.
 for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]],
   [stops[0],bakery.visits[0]],[bakery.visits[1],tavern.visits[0]],
-  [tavern.visits[1],bookshop.visits[0]],[bookshop.visits[1],stops[0]]]){
-  const trail=await footpath(start.pos,footing(start.pos),finish,()=>false)
+  [tavern.visits[1],bookshop.visits[0]],[bookshop.visits[1],stops[0]],
+  [sophiegade.visits[0],sophiegade.visits[1]],[sophiegade.visits[1],sophiegade.visits[0]]]){
+  const trail=await footpath(start.pos,footing(start.pos,start.height),finish,()=>false)
   if(!trail||dist(trail.at(0),start.pos)>.01||dist(trail.at(trail.length),finish.pos)>.01)
     throw new Error('No walking directions to '+finish.name)
   for(let i=1;i<trail.path.length;i++)traverse(trail.path[i-1],trail.path[i])

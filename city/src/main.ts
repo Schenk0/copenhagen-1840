@@ -1,3 +1,6 @@
+import {noticeAt} from './notices/plan'
+import {bindPaper} from './notices/read'
+import {buildSophiegade} from './sophiegade/build'
 import {buildBookshop} from './wahl/build'
 import {buildTavern} from './vaertshuus/build'
 import {buildBakery} from './bager/build'
@@ -295,6 +298,7 @@ async function start(texture:T.Texture) {
   buildBakery(areas)
   buildTavern(areas)
   const bindBooks=buildBookshop(areas)
+  buildSophiegade(areas)
   await stage('Setting out the market',91)
   const updateStock = arrangeStock(scene)
   const player = createPerson(10, 0)
@@ -575,7 +579,17 @@ async function start(texture:T.Texture) {
   }
   el('view').onclick = toggleView
   el('bird').onclick = () => bird(!overhead)
+  const paper=bindPaper(toggleMap)
+  const posting=()=>!boat.aboard&&!stable.horse&&!overhead&&player.root.position.y<1.1?noticeAt(pos):undefined
   function embark(){
+    const notice=posting()
+    if(notice){
+      keys.clear()
+      resetStick()
+      el('note').hidden=true
+      paper.read(notice)
+      return
+    }
     if(stable.horse){
       const h=stable.horse
       const step=stable.dismount(clock)
@@ -637,8 +651,9 @@ async function start(texture:T.Texture) {
     const waiting=!boat.aboard&&!mounted&&stable.nearby(pos)
     const landing=boat.guide.to?undefined:boat.aboard?comeAlongside(pos):pierAt(pos)
     const b=el('boat')
-    const action=waiting?'Ride horse':boat.aboard ? 'Land at '+landing?.place:'Hire a boat'
-    b.hidden=mounted||(!waiting&&!landing)
+    const offer=posting()
+    const action=offer?'Read the paper':waiting?'Ride horse':boat.aboard ? 'Land at '+landing?.place:'Hire a boat'
+    b.hidden=mounted||(!offer&&!waiting&&!landing)
     if(!b.hidden&&b.dataset.label!==action){
       b.dataset.label=action
       b.innerHTML='<b>E</b> '+action
@@ -677,14 +692,21 @@ async function start(texture:T.Texture) {
   })
   addEventListener('keydown', (e) => {
     if (!loading.hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+    if(paper.dialog.open){
+      if(e.code==='Escape'||e.code==='KeyE'){
+        e.preventDefault()
+        paper.dialog.close()
+      }
+      return
+    }
     if (e.target instanceof HTMLInputElement && e.code !== 'Escape') return
-    if (e.code === 'Escape' && look.release()) return
     if (e.code === 'KeyM' || (e.code === 'Escape' && !el('atlas').hidden)) {
       toggleMap()
       keys.clear()
       return
     }
     if (!el('atlas').hidden) return
+    if (e.code === 'Escape' && look.release()) return
     if (['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) look.walk()
     keys.add(e.code)
     if (e.code === 'KeyQ') detail.choose()
@@ -991,7 +1013,7 @@ async function start(texture:T.Texture) {
   const pending: WebGLSync[] = []
   function frame(now: number) {
     requestAnimationFrame(frame)
-    if (!el('atlas').hidden || document.hidden) {
+    if (!el('atlas').hidden || paper.dialog.open || document.hidden) {
       previous = now
       return
     }

@@ -1,0 +1,7 @@
+# Sophiegaden No. 337
+
+In the [10 June 1840 issue of *Adresseavisen*, page 2](../../assets/papers/10.webp), below the lost purse in the middle column, a notice reports two women’s shoes of different sizes lost on Saturday evening, 6 June. The route runs from Fortunstrædet along Gammelstrand, over Slotspladsen and Knippelsbro, then along Torvegaden. The finder could claim a reward on the second floor at Sophiegaden 337. The [Royal Danish Library scan](https://loar.kb.dk/handle/1902/7835) gives no name or outcome.
+
+[Christianshavns Kvarter, plot 337](https://slaegtsbibliotek.dk/2023/904152.pdf#page=101) became Sofiegade 12 in 1859. The [1806](../../../research/1806.geojson) and [1860](../../../research/1860.geojson) parcel records agree on a frontage of about 5.5 m. The [city model](../../data/plots.json) rounds the street corners and [estimates the building depth](../../scripts/parcels.py). The positions of the entrance, rear return stair and three windows are interpretations. The four flights rise to an estimated 6.56 m above the street.
+
+Emil Ditlev Bærentzen’s [*Familiebillede*, 1827](https://open.smk.dk/artwork/image/KMS8588) suggested the green walls, coral drapery and a figure silhouetted against the street. The print over the settle reuses [Andreas Flint’s *Hæderens kvindelige genius*, 1793](https://open.smk.dk/artwork/image/KKS16149), from the [Nyhavn collection](../nyhavn/REFERENCE.md). The household, furniture and wooden last on the table are imagined. The two missing shoes remain offstage.

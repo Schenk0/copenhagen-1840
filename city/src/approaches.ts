@@ -1,3 +1,4 @@
+import {sophiegade} from './sophiegade/plan'
 import {bookshop} from './wahl/plan'
 import {tavern} from './vaertshuus/plan'
 import {bakery} from './bager/plan'
@@ -45,6 +46,7 @@ export function approaches(){
   paths.set(bar.name,aisle)
   paths.set(window.name,aisle.slice(0,-1))
 
+  paths.set(sophiegade.visits[1].name,sophiegade.passages[0])
   bookshop.visits.forEach(({name},i)=>paths.set(name,bookshop.passages[i]))
 
   const ramp=[ring(0,11),ring(0,4.1)]

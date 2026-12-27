@@ -702,6 +702,123 @@
           height: 82px;
         }
       }
+      #gazette {
+        color: var(--paper);
+        background: #192321;
+        border: 0;
+        padding: 0;
+        width: min(1050px,93vw);
+        max-height: 89dvh;
+        box-shadow: 0 18px 62px #120f098c;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+      }
+      #gazette::backdrop {background: #0e14137d; backdrop-filter: blur(5px)}
+      #gazette article {
+        display: grid;
+        grid-template-columns: 56% 1fr;
+      }
+      #gazette figure {
+        margin: 0;
+        background: #efe3c9;
+        color: #372b20;
+        padding: clamp(22px,3vw,45px);
+        text-align: center;
+        align-content: center;
+        overflow: auto;
+        max-height: 89dvh;
+        touch-action: pan-y;
+        scrollbar-color: #9c8b6b transparent;
+      }
+      #gazette figcaption {
+        color: inherit;
+        margin: 0;
+        font: clamp(34px,4vw,48px)/1.2 Maguntia,Georgia,serif;
+        padding-bottom: 5px;
+      }
+      #gazette header {
+        display: flex;
+        justify-content: space-between;
+        border-top: 3px double;
+        border-bottom: 1px solid;
+        font: 16px/1.76 Georgia,serif;
+      }
+      #gazette img {
+        display: block;
+        width: 100%;
+        mix-blend-mode: multiply;
+        margin: 20px auto;
+      }
+      @media (min-width: 761px) and (min-height: 501px) {
+        #gazette[data-edition="auction"] figure {padding-block: 25px}
+        #gazette[data-edition="auction"] img {width: min(100%, max(345px, (89dvh - 200px) * .8464))}
+      }
+      #gazette figure::after {
+        content: "";
+        display: block;
+        width: 14%;
+        margin: 0 auto;
+        border-bottom: 3px double;
+      }
+      #gazette section {
+        align-self: center;
+        padding: clamp(40px,4vw,63px) clamp(22px,3.3vw,54px);
+      }
+      #fold:focus-visible {outline: 1px solid #e0cc9a50; outline-offset: -6px}
+      #fold {
+        position: absolute;
+        right: 6px;
+        top: 5px;
+        text-align: center;
+        font: 30px Georgia,serif;
+        width: 44px;
+        height: 44px;
+      }
+      #address {
+        display: block;
+        color: var(--gold);
+        font: bold 12px/1.4 system-ui;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+        padding-right: 17px;
+      }
+      #headline {
+        font: 400 clamp(32px,3.55vw,47px)/1.04 Georgia,serif;
+        letter-spacing: -.025em;
+        text-wrap: balance;
+        margin: 11px 0 21px;
+      }
+      #gazette p {
+        font: 18px/1.48 Georgia,serif;
+        margin-bottom: 13px;
+        color: #e4e1d4;
+      }
+      #trace {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 5px;
+        width: 100%;
+        border-top: 1px solid #e0cc9a50;
+        padding: 20px 0 0;
+        margin-top: 28px;
+      }
+      #trace small {font: 600 13px/1.25 system-ui; color: var(--gold)}
+      #notice-route {font: 21px/1.2 Georgia,serif; grid-column: 1}
+      #trace::after {content: "→"; font: 24px Georgia,serif}
+      @media (max-width: 760px) {
+        #gazette {width: min(94vw,540px)}
+        #gazette article {display: flex; flex-direction: column-reverse}
+        #gazette section {padding: 33px 24px 24px}
+        #gazette figure {max-height: none; overflow: visible}
+        #gazette header {font-size: 14px}
+        #gazette p {font-size: 17px}
+        #headline {margin: 9px 0 15px}
+        #trace {padding-top: 13px; margin-top: 18px}
+      }
+      @media (max-height: 500px) and (min-width: 761px) {
+        #gazette figure {max-height: none}
+        #gazette section {padding-block: 30px}
+      }
     </style>
   </head>
   <body>
@@ -752,6 +869,23 @@
         <button id="walk"><b>G</b> Follow walk</button>
       </div>
     </div>
+    <dialog id="gazette" aria-labelledby="headline">
+      <article>
+        <button id="fold" aria-label="Close paper" aria-keyshortcuts="E Escape" autofocus>×</button>
+        <figure lang="da">
+          <figcaption>Adresseavisen</figcaption>
+          <header><span id="issue"></span><span id="folio"></span></header>
+          <img alt="" />
+        </figure>
+        <section>
+          <span id="address"></span>
+          <h2 id="headline"></h2>
+          <p id="notice-body"></p>
+          <p id="notice-end"></p>
+          <button id="trace"><small>Show walk on map</small><span id="notice-route"></span></button>
+        </section>
+      </article>
+    </dialog>
     <section id="atlas" hidden>
       <aside>
         <header>

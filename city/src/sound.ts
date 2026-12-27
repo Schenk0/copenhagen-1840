@@ -485,16 +485,17 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
 }
 
 // Decode only after a gesture. Suspend the whole graph while hidden or
-// viewing the atlas so the looping sounds pause along with the street.
+// viewing the atlas or reading a paper so the looping sounds pause along with the street.
 export function footsteps(button:HTMLElement){
   let context:AudioContext|undefined
   let sound:ReturnType<typeof mix>|undefined
   let loading:Promise<void>|undefined
   let enabled=false
   const atlas=document.getElementById('atlas')!
+  const paper=document.querySelector<HTMLDialogElement>('#gazette')!
   function sync(){
     if(!context)return
-    if(enabled&&atlas.hidden&&!document.hidden)void context.resume()
+    if(enabled&&atlas.hidden&&!paper.open&&!document.hidden)void context.resume()
     else void context.suspend()
   }
   async function setup(ctx:AudioContext){
@@ -521,7 +522,9 @@ export function footsteps(button:HTMLElement){
   }
   button.onclick=toggle
   document.addEventListener('visibilitychange',sync)
-  new MutationObserver(sync).observe(atlas,{attributes:true,attributeFilter:['hidden']})
+  const panels=new MutationObserver(sync)
+  panels.observe(atlas,{attributes:true,attributeFilter:['hidden']})
+  panels.observe(paper,{attributes:true,attributeFilter:['open']})
   return {
     toggle,
     update(clock:number,p:P,yaw:number,overhead:boolean,height=0){
