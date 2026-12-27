@@ -13,3 +13,9 @@
 - [Eckersberg’s view of the wharf](https://artsandculture.google.com/asset/view-of-the-wharf-at-nyholm-with-the-crane-and-some-warships-0095/JQGpC0rDIZxL1A) and [a view of the frigate Thetis on the stocks](https://samlinger.natmus.dk/thm/asset/3179) provide visual context for the working harbour.
 
 Access across the military grounds, on the ship and on the crane is a concession to exploration. The three hulls on the ways illustrate different stages of building. Anchored vessels, workers, traffic, open bays, field planting, cargo and the placement of guns and stores are staged.
+
+## Flaadens Leie
+
+Eckersberg’s [1826 view of Nyholm](https://commons.wikimedia.org/wiki/File:Christoffer_Wilhelm_Eckersberg_-_View_of_the_wharf_at_Nyholm_with_the_crane_and_some_warships_-_Google_Art_Project.jpg) shows ships with bare lower masts. His [1834 portrait of *Dronning Marie*](https://commons.wikimedia.org/wiki/File:CW_Eckersberg,_Et_dansk_orlogsskib_Dronning_Marie_p%C3%A5_84_kanoner_under_sejl_i_Sundet,_1834,_KMS255,_Statens_Museum_for_Kunst.jpg) informs the two bands of gunports on the larger vessels. [Danish frigates fitting out in spring 1849, painted in 1850](https://commons.wikimedia.org/wiki/File:Christoffer_Wilhelm_Eckersberg_-_Danske_Fregatter_under_Equipering_i_Foraaret_1849_-_1850.png) shows a single pale battery stripe, light lower masts, dark shrouds, anchors carried at the bow and forked ensigns. The stern glazing and furled canvas also draw on [his 1828 study of the Russian *Assow* at Helsingør](https://commons.wikimedia.org/wiki/File:Det_russiske_linieskib_%22Assow%22_og_en_fregat_til_ankers_p%C3%A5_Helsing%C3%B8r_red.jpg).
+
+The five vessels share a scaled version of the game's *Christian VIII* hull form. Their identities, fittings, carved ornaments, moorings and stages of readiness are interpretations. The paintings informed the models without supplying any game textures.
