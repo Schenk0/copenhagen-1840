@@ -1,12 +1,28 @@
 import auction from '../../assets/papers/auction.webp'
 import brewery from '../../assets/papers/brewery.webp'
 import shoes from '../../assets/papers/shoes.webp'
+import parasol from '../../assets/papers/parasol.webp'
+import sypose from '../../assets/papers/sypose.webp'
 import {walks,type Walk} from '../walks'
 import type {Board} from './plan'
 
+const wednesday={day:'Onsdag den 10de Juni 1840',page:2}
+const lost=['shoes','parasol','sypose'] as const
 const stories={
+  parasol:{
+    ...wednesday,image:parasol,place:'Ulfeldtsplads 101',title:'A green silk parasol',
+    text:'A green silk parasol with a white border went missing on Monday in Grøndahl’s garden at Charlottenlund. The owner says it is easy to recognise.',
+    last:'A reward is offered on the first floor of No. 101. Look across the square for the locksmith’s key.',
+    walk:'The green parasol'
+  },
+  sypose:{
+    ...wednesday,image:sypose,place:'Peder Madsens Gang 313',title:'A blue sewing bag',
+    text:'A blue sewing bag with green taffeta was lost at Charlottenlund. Inside were two keys, a pair of shoes, two pairs of gloves, a veil and some small change.',
+    last:'The finder can claim a reward on the ground floor at the corner of Peder Madsens Gang and Pistolstræde.',
+    walk:'The blue sewing bag'
+  },
   shoes:{
-    image:shoes,day:'Onsdag den 10de Juni 1840',page:2,place:'Sophiegaden 337',title:'Two missing shoes',
+    ...wednesday,image:shoes,place:'Sophiegaden 337',title:'Two missing shoes',
     text:'On Saturday evening two women’s shoes went missing, one large and one smaller. The journey began in Fortunstræde and led along Gammel Strand, across the palace square and over Knippelsbro into Torvegade.',
     last:'A reward awaits the finder on the second floor at No. 337 in Christianshavn.',
     walk:'Two missing shoes'
@@ -31,29 +47,49 @@ export function bindPaper(preview:(walk:Walk)=>void){
   const plan=dialog.querySelector<HTMLButtonElement>('#trace')!
   dialog.querySelector<HTMLButtonElement>('#fold')!.onclick=()=>dialog.close()
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+  const nav=dialog.querySelector<HTMLElement>('#clippings')!
+  let index=-1
+  function page(id:keyof typeof stories){
+    const s=stories[id]
+    const text=(key:string,value:string)=>{dialog.querySelector('#'+key)!.textContent=value}
+    text('issue',s.day)
+    text('folio','Side '+s.page)
+    text('address',s.place)
+    text('headline',s.title)
+    text('notice-body',s.text)
+    text('notice-end',s.last)
+    dialog.dataset.edition=id
+    clipping.src=s.image
+    clipping.alt='Original newspaper notice in Danish. '+s.title+'.'
+    const route=walks.find(w=>w.name===s.walk)!
+    text('notice-route',s.walk)
+    plan.onclick=()=>{
+      dialog.close()
+      preview(route)
+    }
+    index=lost.findIndex(name=>name===id)
+    nav.hidden=index<0
+    text('item-number',`Notice ${index+1} of ${lost.length}`)
+    dialog.scrollTop=0
+    dialog.querySelector('figure')!.scrollTop=0
+  }
+  function turn(step:number){
+    page(lost[(index+step+lost.length)%lost.length])
+  }
+  dialog.querySelector<HTMLButtonElement>('#earlier')!.onclick=()=>turn(-1)
+  dialog.querySelector<HTMLButtonElement>('#later')!.onclick=()=>turn(1)
+  dialog.addEventListener('keydown',e=>{
+    if(nav.hidden||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault()
+      turn(e.key==='ArrowRight'?1:-1)
+    }
+  })
   return {
     dialog,
     read(id:Board['id']){
-      const s=stories[id]
-      const text=(key:string,value:string)=>{dialog.querySelector('#'+key)!.textContent=value}
-      text('issue',s.day)
-      text('folio','Side '+s.page)
-      text('address',s.place)
-      text('headline',s.title)
-      text('notice-body',s.text)
-      text('notice-end',s.last)
-      dialog.dataset.edition=id
-      clipping.src=s.image
-      clipping.alt='Original newspaper notice in Danish. '+s.title+'.'
-      const route=walks.find(w=>w.name===s.walk)!
-      text('notice-route',s.walk)
-      plan.onclick=()=>{
-        dialog.close()
-        preview(route)
-      }
+      page(id)
       dialog.showModal()
-      dialog.scrollTop=0
-      dialog.querySelector('figure')!.scrollTop=0
     },
   }
 }

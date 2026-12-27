@@ -1,3 +1,4 @@
+import {innSeed} from './hjorter/plan'
 import {fladerneJetty} from './fladerne/site'
 import {frontage,ranges} from './backyards/layout'
 import {pond,plankSpans} from './garden/site'
@@ -19,7 +20,8 @@ import { type P, clamp, dist, inside } from './geometry'
 
 export const cornerStreets = new Map(returns.map(([id,...sides]) => [propertyLines[id][1],sides]))
 export const houses = numberedHouses
-  .filter(([id])=>!custom.has(id)&&!replaced.has(id))
+  // The coach inn has two street houses on No. 12. Keep its rear gate.
+  .filter(([id,,seed])=>seed!==innSeed&&!custom.has(id)&&!replaced.has(id))
 
 // Carriage gates divide the ground floor in two. Upper storeys still
 // use the original footprint and the same numbering as the street.

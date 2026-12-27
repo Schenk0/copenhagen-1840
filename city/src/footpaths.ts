@@ -105,7 +105,7 @@ function queue(){
 
 // A* joins adjacent rectangles through the middle of the shared opening.
 // Keep the full set of crossings until the path has been straightened.
-function* search(from:P,to:P,avoid:P[],radius:number,scale:number){
+function* search(from:P,to:P,avoid:P[],radius:number,scale:number,budget=Infinity){
   if(dist(from,to)<.001)return [from]
   const side=blockSize*scale
   const blocks=new Map<number,Block>()
@@ -114,6 +114,7 @@ function* search(from:P,to:P,avoid:P[],radius:number,scale:number){
     const key=j*1024+i
     let squares=blocks.get(key)
     if(!squares){
+      if(blocks.size>=budget)return
       squares=block(i,j,avoid,radius,scale)
       blocks.set(key,squares)
     }
@@ -181,7 +182,7 @@ function* search(from:P,to:P,avoid:P[],radius:number,scale:number){
   }
 }
 
-function clear(a:P,b:P,avoid:P[]){
+function clear(a:P,b:P,avoid:P[],margin=.734){
   const n=ceil(dist(a,b)/.45)
   for(let i=0;i<=n;i++){
     const x=a[0]+(b[0]-a[0])*i/n,z=a[1]+(b[1]-a[1])*i/n
@@ -191,7 +192,7 @@ function clear(a:P,b:P,avoid:P[]){
     for(const {a:[u,v],b:[s,t],kind} of edges){
       const dx=s-u,dz=t-v
       const f=clamp(((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz||1),0,1)
-      if((x-u-f*dx)**2+(z-v-f*dz)**2>.734**2)continue
+      if((x-u-f*dx)**2+(z-v-f*dz)**2>margin**2)continue
       if(kind==='shore'&&(bridge([x,z])||landing([x,z])))continue
       return false
     }
@@ -200,12 +201,12 @@ function clear(a:P,b:P,avoid:P[]){
 }
 
 const maxStraight=62
-function straighten(line:P[],avoid:P[]){
+function straighten(line:P[],avoid:P[],margin?:number){
   const path=[line[0]]
   for(let i=0;i<line.length-1;){
     let j=i+1
     while(j+1<line.length&&j-i<25&&dist(line[i],line[j+1])<maxStraight)j++
-    while(j>i+1&&!clear(line[i],line[j],avoid))j--
+    while(j>i+1&&!clear(line[i],line[j],avoid,margin))j--
     path.push(line[j])
     i=j
   }
@@ -287,7 +288,7 @@ export async function footpath(start:P,height:number,place:Visit,cancelled:()=>b
     return result.value
   }
   const leave=await finish(departure(start,height))
-  if(!leave)return
+  if(!leave||cancelled())return
   const approach=approaches().get(place.name)
   const enter=approach&&dist(approach.at(-1)!,goal)<.001?approach:[goal]
   // Two views in one tower share the same staircase. Keep only the
@@ -305,39 +306,59 @@ export async function footpath(start:P,height:number,place:Visit,cancelled:()=>b
     const {x,z,dx,dz}=location()
     for(const k of [-1,0,1])avoid.push([x+dx*k,z+dz*k])
   }
-  // Someone already beside the view need not retrace the whole approach.
-  if((back.length||ahead.length)&&gap>.001&&gap<maxStraight&&clear(start,goal,avoid)){
+  // A clear sightline through a gate can fall between cells on the grid.
+  if(gap>.001&&gap<maxStraight&&clear(start,goal,avoid)){
     const step=traverse(start,goal,height)
     if(!step.blocker&&abs(step.height-end)<.01)return walk([start,goal],[height,step.height])
   }
+  async function check(street:P[]){
+    const path=[...back,...street,...ahead].filter((p,i,line)=>!i||dist(p,line[i-1])>.001)
+    const heights=[height]
+    for(let i=1;i<path.length;i++){
+      if(performance.now()>until&&await pause())return
+      const step=traverse(path[i-1],path[i],heights[i-1])
+      if(step.blocker)return {blocker:step.blocker}
+      heights.push(step.height)
+    }
+    if(abs(heights.at(-1)!-end)<=.38)return walk(path,heights)
+  }
+  const span=dist(from,to)
   let radius=.61,scale=2
   for(let trial=0;trial<5;trial++){
     const reverse=trial%2===0||radius<.5
     const planner=reverse?search(to,from,avoid,radius,scale):search(from,to,avoid,radius,scale)
     const result=await finish(planner)
     if(cancelled())return
-    if(!result){
-      // Even at walking clearance an oblique doorway can fall between
-      // adjoining half-metre cells. Refine only after both coarse searches.
+    const street=result&&(onFlight?[]:straighten(reverse?result.reverse():result,avoid))
+    // Measure only the street, leaving fixed approaches and stairs intact.
+    // On a diagonal a 1.10 m lane leaves .21 m after the two clearances.
+    // At seven cells per metre even a cell's diagonal fits. Bound the
+    // extra blocks so a real obstruction cannot trigger a city-wide retry.
+    const local=trial===0&&span<=12*blockSize
+    const distance=local&&street?measure(street).length:Infinity
+    if(local&&distance>span*1.5+5){
+      const budget=4+4*ceil(span/blockSize)
+      const line=await finish(search(to,from,avoid,.445,7,budget))
+      if(cancelled())return
+      if(line){
+        const shortcut=straighten(line.reverse(),avoid,.465)
+        if(measure(shortcut).length+2<distance){
+          const route=await check(shortcut)
+          if(cancelled())return
+          if(route&&'path' in route)return route
+        }
+      }
+    }
+    if(!street){
+      // The unbounded retries use walking clearance, then smaller cells.
       if(scale===4)return
       if(radius<.5)scale=4
       radius=.465
       continue
     }
-    const street=onFlight?[]:straighten(reverse?result.reverse():result,avoid)
-    const path=[...back,...street,...ahead].filter((p,i,line)=>!i||dist(p,line[i-1])>.001)
-    const heights=[height]
-    let blocker:P|undefined
-    for(let i=1;i<path.length;i++){
-      if(performance.now()>until&&await pause())return
-      const step=traverse(path[i-1],path[i],heights[i-1])
-      if(step.blocker){blocker=step.blocker;break}
-      heights.push(step.height)
-    }
-    if(!blocker){
-      if(abs(heights.at(-1)!-end)>.38)return
-      return walk(path,heights)
-    }
+    const route=await check(street)
+    if(!route||'path' in route)return route
+    const {blocker}=route
     if(common||dist(blocker,from)<1||dist(blocker,to)<1)return
     avoid.push(blocker)
   }

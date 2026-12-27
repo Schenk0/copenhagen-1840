@@ -56,6 +56,13 @@ def check(page):
     captured(True)
     press("e")
     captured(False)
+    press("ArrowRight")
+    assert page.locator("#notice-route").inner_text() == "The green parasol"
+    page.locator("#later").click()
+    assert page.locator("#notice-route").inner_text() == "The blue sewing bag"
+    page.wait_for_function("document.querySelector('#gazette img').naturalWidth === 951")
+    captured(False)
+    press("ArrowRight")
     page.locator("#trace").click()
     captured(False)
     assert page.locator("#list .selected").get_attribute("aria-label") == "Two missing shoes"

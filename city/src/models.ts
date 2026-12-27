@@ -122,9 +122,21 @@ export async function loadStock(){
   installStock(await Promise.all([loadModel(stock),loadModel(fittings)]))
 }
 
-export async function finishStock(){
-  const scene=await Promise.all([loadModel(market),loadModel(wheels),loadModel(classic),loadModel(bourse),loadModel(pier),loadModel(salon),loadModel(shops),loadModel(spring),loadModel(fruit),loadModel(shores),loadModel(fish),loadModel(royal),loadModel(pediments)])
-  const goods=wares(),book=wares(daybook()),cloth=airing()
+// Rosendal's produce cart and the wheelwright need actual meshes. The
+// other workshops are only placed by dimensions until the market is set.
+export async function loadWagons(){
+  const scene=await Promise.all([loadModel(market),loadModel(wheels)])
+  const goods=wares()
+  for(const kit of scene)kit.traverse(o=>{
+    if(o instanceof T.Mesh)o.material=goods
+  })
+  installStock(scene)
+  return goods
+}
+
+export async function finishStock(wagons:ReturnType<typeof loadWagons>){
+  const [goods,...scene]=await Promise.all([wagons,loadModel(classic),loadModel(bourse),loadModel(pier),loadModel(salon),loadModel(shops),loadModel(spring),loadModel(fruit),loadModel(shores),loadModel(fish),loadModel(royal),loadModel(pediments)])
+  const book=wares(daybook()),cloth=airing()
   const cod=swimming(false),eel=swimming(true)
   for(const kit of scene)kit.traverse(o=>{
     if(!(o instanceof T.Mesh))return

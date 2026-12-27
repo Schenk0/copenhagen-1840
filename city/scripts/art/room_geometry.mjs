@@ -14,6 +14,8 @@ import {buildSociety} from './src/kalleboder/society'
 import {house as svaneHouse} from './src/svane/house'
 import {house as parykHouse} from './src/paryk/house'
 import {house as kobbertrykHouse} from './src/kobbertryk/house'
+import {house as parasolHouse} from './src/parasol/house'
+import {house as syposeHouse} from './src/sypose/house'
 import {house as sophieHouse} from './src/sophiegade/house'
 import {bookRoom} from './src/wahl/room'
 import {tavernRoom} from './src/vaertshuus/room'
@@ -107,6 +109,19 @@ if(name==='bager'){
   paving(-11,20,-29,12)
   const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
   quad([-13,8.05,0],[-13,8.05,11.8],[24,8.05,11.8],[24,8.05,0],[.463,.382,.317])
+}else if(name==='parasol'){
+  parasolHouse(elements)
+  paving(-10,22,-18,28)
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  // Yard wall by the narrow side casements and booths facing the square.
+  quad([-3.4,-13,0],[-3.4,-13,12],[-3.4,0,12],[-3.4,0,0],[.439,.368,.277])
+  quad([-9,12.611,0],[-9,12.611,2.4],[19,12.611,2.4],[19,12.611,0],[.235,.173,.108])
+}else if(name==='sypose'){
+  syposeHouse(elements)
+  paving(-6,21,-14,8)
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  quad([-9,4.87,0],[-9,4.87,10.38],[23,4.87,10.38],[23,4.87,0],[.433,.348,.283])
+  quad([14.92,1,0],[14.92,1,9.12],[14.92,-18,9.12],[14.92,-18,0],[.485,.413,.321])
 }else if(name==='sophiegade'){
   sophieHouse(elements)
   paving(-11,18,-15,12)

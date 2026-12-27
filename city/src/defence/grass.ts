@@ -7,6 +7,8 @@ import {type Grove,local} from '../rosenborg/walks'
 import {faces} from './bank'
 import {mills,paths,rows} from './avenue'
 
+export const bankMaps:T.Texture[]=[]
+
 type Landscape={
   columns:number;lines:number;offsetU:number;offsetN:number;scale:number
   paths:typeof paths;yards:{at:P;post?:boolean}[]
@@ -71,6 +73,7 @@ export function embankment(parent:T.Group){
 export function landscape(parent:T.Group,plot:Landscape){
   const {columns,lines,offsetU,offsetN,scale,axis,faces}=plot
   const paths=tracks(plot)
+  bankMaps.push(paths.texture)
   const soil=soilMaterial(paths.texture,offsetU,offsetN,columns/scale,lines/scale)
   // Each bank runs for kilometres. Give a bend its own bounds so that
   // a narrow sight line between two houses cannot submit the entire wall.

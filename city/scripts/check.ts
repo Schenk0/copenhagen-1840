@@ -1,3 +1,9 @@
+import {hjorter} from '../src/hjorter/plan'
+import {designs} from '../src/designs'
+import {registerFront} from '../src/stoops'
+import {pistol} from '../src/pistol/plan'
+import {sypose} from '../src/sypose/plan'
+import {parasol} from '../src/parasol/plan'
 import {kobbertryk} from '../src/kobbertryk/plan'
 import {paryk} from '../src/paryk/plan'
 import {svane} from '../src/svane/plan'
@@ -40,10 +46,12 @@ if (JSON.stringify(landmarkPlans()) !== JSON.stringify(civic)) {
   throw new Error('Rebuild landmark outlines before testing the route.')
 }
 
-function traverse(from: P, to: P) {
-  const end = move(from, to[0] - from[0], to[1] - from[1])
+function traverse(from: P, to: P, height?:number) {
+  const end = move(from, to[0] - from[0], to[1] - from[1],height)
   if (dist(to, end) > 0.001) throw new Error('Blocked at ' + to.join(', '))
 }
+
+designs.forEach(registerFront)
 
 // The map and field notes both identify a stop by its public name.
 const labels=new Set<string>()
@@ -52,7 +60,7 @@ for (const { name, pos, height } of [...stops, ...visits]) {
   labels.add(name)
   if (!height && !open(pos)) throw new Error('Inaccessible stop at ' + name)
 }
-for(const v of notices.visits.slice(0,3)){
+for(const v of [...notices.visits.slice(0,3),sypose.visits[0]]){
   if(!noticeAt(v.pos))throw new Error('Paper out of reach at '+v.name)
 }
 for (let d = 0; d < length; d += 0.25) traverse(onWalk(d), onWalk(d + 0.25))
@@ -63,7 +71,7 @@ for (const walk of walks) {
     if (!(stop.at > previous) || dist(stop.pos, walk.at(stop.at)) > .01) throw new Error('Misplaced stop at ' + stop.name)
     previous = stop.at
   }
-  for (let i=1; i<walk.path.length; i++) traverse(walk.path[i-1], walk.path[i])
+  for (let i=1; i<walk.path.length; i++) traverse(walk.path[i-1], walk.path[i],walk.heights?.[i-1])
   if(walk.heights){
     if(walk.heights.length!==walk.path.length)throw new Error('Missing floor in '+walk.name)
     for(const [i,p] of walk.path.entries()){
@@ -82,11 +90,28 @@ for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]],
   [svane.visits[0],svane.visits[1]],[svane.visits[1],svane.visits[0]],
   [paryk.visits[0],paryk.visits[1]],[paryk.visits[1],paryk.visits[0]],
   [kobbertryk.visits[0],kobbertryk.visits[1]],[kobbertryk.visits[1],kobbertryk.visits[0]],
+  [pistol.visits[0],pistol.visits[2]],[pistol.visits[2],pistol.visits[0]],
+  [parasol.visits[0],parasol.visits[1]],[parasol.visits[1],parasol.visits[0]],
+  [sypose.visits[0],sypose.visits[1]],[sypose.visits[1],sypose.visits[0]],
   [sophiegade.visits[0],sophiegade.visits[1]],[sophiegade.visits[1],sophiegade.visits[0]]]){
   const trail=await footpath(start.pos,footing(start.pos,start.height),finish,()=>false)
   if(!trail||dist(trail.at(0),start.pos)>.01||dist(trail.at(trail.length),finish.pos)>.01)
     throw new Error('No walking directions to '+finish.name)
-  for(let i=1;i<trail.path.length;i++)traverse(trail.path[i-1],trail.path[i])
+  for(let i=1;i<trail.path.length;i++)traverse(trail.path[i-1],trail.path[i],trail.heights?.[i-1])
+}
+// A lost diagonal gap can send the guide around the block. The third
+// check follows the same narrow lane and continues up both galleries.
+const rear:Visit={name:'Street',pos:hjorter.passages[0].at(-1)!,angle:0,detail:''}
+for(const [a,b,limit] of [
+  [hjorter.visits[2],rear,18],
+  [svane.visits[0],pistol.visits[0],91],
+  [svane.visits[1],pistol.visits[2],204]
+] as const){
+  for(const [from,to] of [[a,b],[b,a]]){
+    const trail=await footpath(from.pos,footing(from.pos,from.height),to,()=>false)
+    if(!trail||trail.length>limit)throw new Error('Detour from '+from.name+' to '+to.name+': '+trail?.length)
+    for(let i=1;i<trail.path.length;i++)traverse(trail.path[i-1],trail.path[i],trail.heights?.[i-1])
+  }
 }
 // Approach each view from its street entrance, and leave by the same
 // door. A return must start at the actual floor occupied by the player.

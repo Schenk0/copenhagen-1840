@@ -774,6 +774,22 @@
         width: 44px;
         height: 44px;
       }
+      #clippings:not([hidden]) {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: -12px 0 11px -10px;
+        font: 600 13px/1.2 system-ui;
+      }
+      #clippings button {
+        width: 40px;
+        height: 40px;
+        font: 23px/1 Georgia,serif;
+        text-align: center;
+        color: var(--gold);
+      }
+      #clippings button:focus-visible {outline: 1px solid var(--gold)}
+      #clippings button:hover {color: white}
       #address {
         display: block;
         color: var(--gold);
@@ -878,8 +894,13 @@
           <img alt="" />
         </figure>
         <section>
+          <nav id="clippings" aria-label="Lost-property notices" hidden>
+            <button id="earlier" aria-label="Previous notice" aria-keyshortcuts="ArrowLeft">←</button>
+            <span id="item-number"></span>
+            <button id="later" aria-label="Next notice" aria-keyshortcuts="ArrowRight">→</button>
+          </nav>
           <span id="address"></span>
-          <h2 id="headline"></h2>
+          <h2 id="headline" aria-live="polite"></h2>
           <p id="notice-body"></p>
           <p id="notice-end"></p>
           <button id="trace"><small>Show walk on map</small><span id="notice-route"></span></button>

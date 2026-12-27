@@ -6,6 +6,7 @@ The [Royal Danish Library’s newspaper batch 400027101486](https://doi.org/10.2
 | --- | --- | --- | --- |
 | 5 June | 3 | 0347B | [Textiles at auction](auction.webp), top of right column |
 | 9 June | 4 | 0354A | [The brewery](brewery.webp), foot of right column |
+| 10 June | 2 | 0356A | [The green parasol](parasol.webp) and [the sewing bag](sypose.webp), adjacent notices under *Efterlysning* |
 | 10 June | 2 | 0356A | [The shoes](shoes.webp), foot of middle column under *Efterlysning* |
 
 Use [the extraction script](../../scripts/art/notices.sh) with the three presentation JPEG 2000 files from the collection. Run `bash scripts/art/notices.sh /path/to/pages` in the city directory. The June 10 file is named `adresseavisen1759-1840-06-10-01-0356A-presentation.jp2`. The English summaries condense the notices. Where the papers hang, and who sees them there, are staged.

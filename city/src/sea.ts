@@ -162,7 +162,10 @@ export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveC
     uniforms.planar.value=above?0:1-T.MathUtils.smoothstep(range,58,87)
     if(uniforms.planar.value>0){
       eye.getWorldDirection(look)
-      const changed=camera.zoom!==eye.zoom||past.distanceToSquared(eye.position)>.021||heading.dot(look)<.998
+      // Keep using the capture's own projection as we approach a quay.
+      // Across a square the water occupies only a sliver of the view.
+      const stride=Math.max(.145,.006*range)
+      const changed=camera.zoom!==eye.zoom||past.distanceToSquared(eye.position)>stride*stride||heading.dot(look)<.998
       if(changed||time-stamp>.095||stamp<0||time<stamp){
         renderer.getDrawingBufferSize(size)
         const s=Math.min(.59,896/size.x,751/size.y)

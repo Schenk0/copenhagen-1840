@@ -13,17 +13,18 @@ import {blind,canvas} from './shop'
 import { stone } from './siding'
 import { designs, streetSide, projecting, type Front } from './designs'
 import { nearbyWork } from './frontage'
-import { houses, prop, overheadGate } from './world'
+import { houses, overheadGate } from './world'
+import { bayDepth, bayInset, registerFront } from './stoops'
 
 // The more labour-intensive joinery, steps, downpipes and roof furniture are
 // generated a city block at a time, as their street comes into view.
 type House = { key: string; p: P[]; seed: number }
 type Block = { center: P; houses: House[]; shell?: T.Group; details?: T.Group; distant?: T.Mesh; shellVertices?: number }
 const blocks = new Map<number, Block>()
-const registeredFronts = new Set<number>()
 for (const [seed, [key, p]] of houses.entries()) {
   const facade=designs[seed]
   if(facade.madeByHand)continue
+  registerFront(facade)
   if(facade.entry?.passage){
     const through=yardPassage(facade.seed,p)
     if(through)overheadGate(through.ring,facade.entry.top-facade.entry.rise-.124)
@@ -149,22 +150,19 @@ function build(block: Block, details: boolean) {
         const outset = inset - 0.092
         const projection = j===0&&projecting(front,i)
         if (projection) {
-          const d = 0.32
-          if (!registeredFronts.has(seed)) {
-            prop([face.point(l, 0), face.point(l + 0.17, d), face.point(r - 0.17, d), face.point(r, 0)])
-          }
+          const d = bayDepth
           if(!entry?.walkIn){
-            const a = pos(l + 0.17, height, d),
-              b = pos(l + 0.17, head, d),
-              c = pos(r - 0.17, head, d),
-              e = pos(r - 0.17, height, d)
+            const a = pos(l + bayInset, height, d),
+              b = pos(l + bayInset, head, d),
+              c = pos(r - bayInset, head, d),
+              e = pos(r - bayInset, height, d)
             const display=room===-1?4:room
             glass(panes, join, seed + i * 7, a, b, c, e, display)
             glass(panes, join, seed + i * 7 + 1, pos(l, height, 0), pos(l, head, 0), b, a, display)
             glass(panes, join, seed + i * 7 + 2, e, c, pos(r, head, 0), pos(r, height, 0), display)
           }
           for (const s of [-1, 1])
-            box(join, u + s * (half - 0.17), (height + head) / 2, d, 0.072, head - height, 0.061)
+            box(join, u + s * (half - bayInset), (height + head) / 2, d, 0.072, head - height, 0.061)
           box(join, u, sill, 0.14, half * 2 + 0.14, 0.19, 0.44)
           box(join, u, head + 0.062, 0.14, half * 2 + 0.14, 0.146, 0.45)
           box(0x695139, u, head + 0.163, 0.14, half * 2 + 0.23, 0.07, 0.49)
@@ -235,17 +233,8 @@ function build(block: Block, details: boolean) {
         }
       }
     }
-    if(entry){
-      const {x,width,steps}=entry
-      surround(joinery,trim,front)
-      if(steps&&!entry.walkIn&&!registeredFronts.has(seed)){
-        const {point}=face
-        const reach=.31+.258*(steps-1)
-        prop([point(x-width,0),point(x+width,0),point(x+width,reach),point(x-width,reach)])
-      }
-    }
+    if(entry)surround(joinery,trim,front)
     if(!primary)return
-    registeredFronts.add(seed)
     const board=front.lane?.sign??ads[key]
     if (board && (front.address || key==='Strand:16')) {
       shop(g, board, face, w / 2, w, base + y + 0.06)

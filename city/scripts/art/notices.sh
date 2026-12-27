@@ -9,4 +9,6 @@ cutting(){
 }
 cutting 05 0347B 948x1120+2098+913 auction
 cutting 09 0354A 944x685+2340+3720 brewery
+cutting 10 0356A 951x140+1345+3158 parasol
+cutting 10 0356A 951x175+1345+3297 sypose
 cutting 10 0356A 950x207+1359+4057 shoes

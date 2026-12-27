@@ -1,3 +1,6 @@
+import {pistol,galleryPath} from './pistol/plan'
+import {sypose} from './sypose/plan'
+import {parasol} from './parasol/plan'
 import {kobbertryk} from './kobbertryk/plan'
 import {paryk} from './paryk/plan'
 import {svane} from './svane/plan'
@@ -52,6 +55,10 @@ export function approaches(){
   paths.set(svane.visits[1].name,svane.passages[0])
   paths.set(paryk.visits[1].name,paryk.passages[0])
   kobbertryk.visits.slice(1).forEach(({name},i)=>paths.set(name,kobbertryk.passages[i]))
+  paths.set(pistol.visits[1].name,pistol.passages[1])
+  paths.set(pistol.visits[2].name,galleryPath)
+  paths.set(parasol.visits[1].name,parasol.passages[0])
+  paths.set(sypose.visits[1].name,sypose.passages[0])
   paths.set(sophiegade.visits[1].name,sophiegade.passages[0])
   bookshop.visits.forEach(({name},i)=>paths.set(name,bookshop.passages[i]))
 

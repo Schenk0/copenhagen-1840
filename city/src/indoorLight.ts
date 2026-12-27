@@ -1,3 +1,5 @@
+import syposeSample from '../assets/interiors/sypose.bin'
+import parasolSample from '../assets/interiors/parasol.bin'
 import kobbertrykSample from '../assets/interiors/kobbertryk.bin'
 import parykSample from '../assets/interiors/paryk.bin'
 import svaneSample from '../assets/interiors/svane.bin'
@@ -133,6 +135,8 @@ const garnison=grid(garnisonSamples,volumes.garnison,true)
 const svane=grid(svaneSample,volumes.svane,true)
 const paryk=grid(parykSample,volumes.paryk,true)
 const kobbertryk=grid(kobbertrykSample,volumes.kobbertryk,true)
+const parasol=grid(parasolSample,volumes.parasol,true)
+const sypose=grid(syposeSample,volumes.sypose,true)
 const sophie=grid(sophieSamples,volumes.sophiegade,true)
 const bookshop=grid(bookshopSamples,volumes.wahl,true)
 const tavern=grid(tavernSamples,volumes.vaertshuus,true)
@@ -144,7 +148,7 @@ const kunst=grid(kunstSamples,volumes.kunst,true)
 const drill=grid(drillSamples,volumes.drill,true)
 const magasin=grid(magasinSamples,volumes.magasin,true)
 const theatre=grid(theatreSamples,volumes.theatre,true)
-const smallRooms=[bager,tavern,bookshop,svane,paryk,kobbertryk,sophie]
+const smallRooms=[bager,tavern,bookshop,svane,paryk,kobbertryk,parasol,sypose,sophie]
 
 // Use the actual door and wall outlines. A street-level glance through
 // the glass should keep the wide street camera.

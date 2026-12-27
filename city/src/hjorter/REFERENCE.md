@@ -1,0 +1,11 @@
+# Vestergade, 10 June 1840
+
+[The old street numbers](https://slaegtsbibliotek.dk/2023/904156.pdf#page=13) and the project’s 1806 parcel survey put Garvergaarden at Nørre 11, now Vestergade 10, and the inn at Nørre 12. The two houses have separate gates.
+
+- [Langberg and Langkilde, fig. 4](https://slaegtsbibliotek.dk/2023/932297.pdf#page=17) reproduces the inn’s street view. I counted eleven bays on Vestergade, nine on the return and one across the cut corner. The hipped roof, squat dormers, central panels, short baluster strips, arched window head and gate near the party wall follow the print. [Jeppesen’s illustration](https://slaegtsbibliotek.dk/2023/932334.pdf#page=129) informs the three stags, shell and scrolls over the fanlight. The geometry is hand-built. The print predates the later extension along Larsbjørnsstræde.
+- [The inn](https://www.pisserenden.com/ejendomme/vestergade-12/) and [its other street house](https://www.pisserenden.com/ejendomme/larsbjornsstraede-8-10/) give the Zealand coach terminus, entrance inside the arch, exit by the stable and lost timber buildings. [A later photograph of the yard](https://commons.wikimedia.org/wiki/File:Tre_Hjorter,_g%C3%A6stgiverg%C3%A5rd.jpg) informed the loft opening and hoist. The [closed passenger coach](https://lex.dk/diligence), its livery, the three stalls, the work and the people are plausible arrangements. The photograph does not establish their positions in 1840.
+- [Garvergaarden](https://www.pisserenden.com/ejendomme/vestergade-10/) had three floors over a basement, twelve bays, a central two-bay sandstone arch, framed end windows, two different Greek bands and eight dormers. The exact fret and lozenge designs are conjectural. [Letter 1613 to Johannes](https://slaegtsbibliotek.dk/2023/937605.pdf#page=208) and [letter 1699 to Adam Oehlenschläger](https://slaegtsbibliotek.dk/2023/937605.pdf#page=217) bracket the date. The latter specifies the first floor. The windows over the gate, room contents, colours and finishes are interpretations. The poet’s presence is unknown.
+
+## On foot
+
+Start at the poet’s windows in Garvergaarden. The next arch leads past the coach and the stable to the narrow opening onto Larsbjørnsstræde. The street house at the far end of the inn yard shares the inn’s parcel number and retains a separate gate.

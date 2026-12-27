@@ -1,3 +1,4 @@
+import {laneDrain} from './pistol/plan'
 import {MarketCloth} from './marketCloth'
 import * as T from 'three'
 import { Batch, type P, dist } from './geometry'
@@ -42,7 +43,7 @@ function build(fronts:Front[]){
       notice(group,front.key,wood,iron)
       shade(front,cloth,iron)
     }
-    gutter(wood,ashlar,stream,bits,face,w,door,seed)
+    if(!laneDrain(front))gutter(wood,ashlar,stream,bits,face,w,door,seed)
   }
   glazed.mesh(group,casement,false)
   letters.mesh(group,lettering,false)

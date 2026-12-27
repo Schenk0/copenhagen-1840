@@ -1,3 +1,4 @@
+import {bankMaps} from './defence/grass'
 import {yardMaps} from './nikolaj/earth'
 import {pavingMaps} from './paving'
 import {boardMaps} from './interiorMaterials'
@@ -427,7 +428,10 @@ export function streetView(
       const shadows=new T.Scene()
       const plane=new T.PlaneGeometry()
       const depth=new T.MeshDepthMaterial({side:T.DoubleSide})
-      shadows.add(new T.Mesh(plane,depth),new T.SkinnedMesh(plane,depth))
+      // A pair of skiffs reaches the moving shadow map at Højbro.
+      // Their instanced depth pass still inherits the hull texture.
+      const hull=new T.MeshDepthMaterial({side:T.DoubleSide,map:new T.Texture()})
+      shadows.add(new T.Mesh(plane,depth),new T.SkinnedMesh(plane,depth),new T.InstancedMesh(plane,hull,1))
       for(const child of scene.children)if(child instanceof T.Light)shadows.children.push(child)
       renderer.compile(shadows,camera)
       ready=renderer.compileAsync(nearby,camera,scene)
@@ -444,7 +448,11 @@ export function streetView(
       compile(root,focus,attach,false)
     },
     async prepare(attach:(material:T.Material)=>void){
-      await compile(scene,camera.position,attach,true)
+      const programs=compile(scene,camera.position,attach,true)
+      // Canals can reveal a 24 MiB embankment mask for the first time in
+      // a single reflection. Transfer it while the shader programs link.
+      for(const map of bankMaps)renderer.initTexture(map)
+      await programs
       // compileAsync only waits for linking. The first draw would still
       // block on attribute and uniform lookups halfway across the market.
       for(const program of renderer.info.programs??[])program.getUniforms()

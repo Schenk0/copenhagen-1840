@@ -1,3 +1,7 @@
+import {buildHjorter} from './hjorter/build'
+import {buildPistol,pistolResidents} from './pistol/build'
+import {buildSypose} from './sypose/build'
+import {buildParasol} from './parasol/build'
 import {smallRoomAt} from './indoorLight'
 import {buildKobbertryk} from './kobbertryk/build'
 import {buildParyk} from './paryk/build'
@@ -99,7 +103,7 @@ import {landing,waterline} from './landing'
 import {canals} from './sea'
 import { fishmarket } from './fishmarket'
 import { quayside } from './quayside'
-import { loadStock,finishStock,arrangeStock } from './models'
+import { loadStock,loadWagons,finishStock,arrangeStock } from './models'
 import { loadSurfaces } from './surfaces'
 import { moveGround } from './paving'
 import {buildGarden} from './trees'
@@ -263,7 +267,7 @@ async function start(texture:T.Texture) {
   buildFrelsers(areas)
   buildGates(areas)
   buildNyboder(areas)
-  await laterModels
+  await saly
   buildAmalienborg(areas)
   buildQuintus(areas)
   buildKalvebod(areas)
@@ -288,6 +292,7 @@ async function start(texture:T.Texture) {
   buildWilders(areas)
   buildChristians(areas)
   await stage('Finishing the streets',86)
+  await laterModels
   buildKongens(areas)
   view.prime(areas,opening,relight.attach)
   farms(areas)
@@ -303,9 +308,14 @@ async function start(texture:T.Texture) {
   buildTavern(areas)
   const bindBooks=buildBookshop(areas)
   buildSophiegade(areas)
+  const sew=buildSypose(areas)
+  buildParasol(areas)
   const printProofs=buildKobbertryk(areas)
   buildParyk(areas)
   buildSvane(areas)
+  const groom=buildHjorter(areas)
+  buildPistol(areas)
+  pistolResidents()
   await stage('Setting out the market',91)
   const updateStock = arrangeStock(scene)
   const player = createPerson(10, 0)
@@ -889,6 +899,7 @@ async function start(texture:T.Texture) {
     if (gait.step && !overhead&&!ride&&!saddle) audio.play(pos,true,speed)
     updateCraft(pos)
     bindBooks(clock,pos)
+    groom(clock,pos)
     land.update(pos)
     bors.enter(!overhead&&hallLevel(pos)!==undefined)
     updateStock(pos)
@@ -965,6 +976,7 @@ async function start(texture:T.Texture) {
       if(!overhead)audio.play(p,false,v)
     },audio.splash,audio.hear,stable.body)
     animateNyhavn(clock,pos)
+    sew(clock,pos)
     printProofs(clock,pos)
     turnMills(clock)
     turnCitadel(clock)
@@ -1093,11 +1105,12 @@ const streetModels=Promise.all([movableType.then(loadStock),makeCostumes(),makeH
 // Finish the close costumes alongside the last shader and surface work.
 const wagonModels=streetModels.then(()=>{
   loadSurfaces()
-  return finishStock()
+  return loadWagons()
 })
-const laterModels=streetModels.then(()=>Promise.all([loadSaly(),loadMonument(),loadGrazers(),makeHound()]))
+const saly=streetModels.then(loadSaly)
+const laterModels=streetModels.then(()=>Promise.all([finishStock(wagonModels),loadMonument(),loadGrazers(),makeHound()]))
 const bodies=streetModels.then(finishCostumes)
-Promise.all([landscape.then(([sky])=>start(sky)),wagonModels,laterModels,bodies]).catch((e) => {
+Promise.all([landscape.then(([sky])=>start(sky)),wagonModels,saly,laterModels,bodies]).catch((e) => {
   el('arrival-progress').hidden=true
   el('arrival-stage').textContent=canvas.getContext('webgl2')
     ? 'Could not load the city. Check the connection and try again.'
