@@ -1,3 +1,5 @@
+import {holmensgadeVolume} from './holmensgade/probes'
+import {teglgaardVolume} from './teglgaard/probes'
 import {hotelVolume} from './hotel/probes'
 import {kladeboVolume} from './kladebo/probes'
 import {parkvejVolume} from './parkvej/probes'
@@ -103,6 +105,8 @@ export const volumes={
   little:littleVolume,
   overgade:overgadeVolume,
   parkvej:parkvejVolume,
+  holmensgade:holmensgadeVolume,
+  teglgaard:teglgaardVolume,
   hotel:hotelVolume,
   kladebo:kladeboVolume,
   sophiegade:sophieVolume,

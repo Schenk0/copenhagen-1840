@@ -28,6 +28,8 @@ const chambers=[
   [volumes.oesterbroegade,.425,.29],[volumes.little,.471,'passage'],
   [volumes.overgade,.369,'wood'],
   [volumes.parkvej,.373,'passage'],
+  [volumes.holmensgade,.43,.031],
+  [volumes.teglgaard,.463,.037],
   [volumes.hotel,.56,.052],
   [volumes.kladebo,.423,.027],
   [volumes.sophiegade,.391,'wood'],

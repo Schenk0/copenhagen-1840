@@ -130,7 +130,7 @@ if __name__ == '__main__':
         'nikolaj','spirit','hospital','domhus','lodging','school','north','amager','west','east',
         'cottages','garrison','arsenal','theatre','magasin','spring','drill','holms','garnison',
         'kunst','ward','society','enghave','bager','vaertshuus','wahl','svane','paryk','kobbertryk',
-        'parasol','sypose','sadel','lys','optik','peblinge','nybo','frimand','oesterbroegade','little','overgade','parkvej','kladebo','hotel','sophiegade','frelsers','christians','holm','study','academy'
+        'parasol','sypose','sadel','lys','optik','peblinge','nybo','frimand','oesterbroegade','little','overgade','parkvej','kladebo','hotel','holmensgade','teglgaard','sophiegade','frelsers','christians','holm','study','academy'
     )
     glazed = ('vorFrue','petri','kapel',*compact)
     rooms = ('exchange','vestibule','pavilions',*glazed,'stables')

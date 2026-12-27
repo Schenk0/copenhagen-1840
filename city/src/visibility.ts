@@ -115,7 +115,7 @@ export function streetVisibility() {
       if (!frustum.intersectsSphere(sphere)) continue
       const { x, y, z } = sphere.center,
         r = sphere.radius
-      if (occluded(x, y + r, z, r, y - r)) continue
+      if (!mesh.userData.moored && occluded(x, y + r, z, r, y - r)) continue
       if (visible !== i) {
         mesh.getMatrixAt(visible, exchange)
         mesh.setMatrixAt(visible, transform)
@@ -140,7 +140,9 @@ export function streetVisibility() {
     }
   }
   function test(object: T.Object3D) {
-    if ((object.userData.stock || object.userData.streetInstances) && object instanceof T.InstancedMesh) {
+    // A single mooring batch spans the harbour. Test each hull and sail
+    // against this camera, keeping its separate shadow batch intact.
+    if ((object.userData.stock || object.userData.streetInstances || object.userData.moored) && object instanceof T.InstancedMesh) {
       return instances(object)
     }
 

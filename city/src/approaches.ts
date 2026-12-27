@@ -1,3 +1,5 @@
+import {teglgaard} from './teglgaard/plan'
+import {holmensgade} from './holmensgade/plan'
 import {hotel} from './hotel/plan'
 import {overgade} from './overgade/plan'
 import {oesterbroegade} from './oesterbroegade/plan'
@@ -83,6 +85,10 @@ export function approaches(){
   // pharmacy and would pull passing walkers back across Østergade.
   paths.set(oesterbroegade.visits[3].name,oesterbroegade.passages[2].slice(1))
   paths.set(overgade.visits[2].name,overgade.passages[0])
+  paths.set(holmensgade.visits[1].name,holmensgade.passages[0])
+  paths.set(holmensgade.visits[2].name,[...holmensgade.passages[0],...holmensgade.passages[1].slice(1)])
+  paths.set(teglgaard.visits[3].name,teglgaard.passages[1])
+  paths.set(teglgaard.visits[4].name,[...teglgaard.passages[1],...teglgaard.passages[2].slice(1)])
   paths.set(hotel.visits[1].name,hotel.passages[0])
   paths.set(hotel.visits[2].name,[...hotel.passages[0],...hotel.passages[1].slice(1)])
   paths.set(sophiegade.visits[1].name,sophiegade.passages[0])

@@ -25,6 +25,8 @@ import {house as frimandHouse} from './src/frimand/house'
 import {house as oesterbroegadeHouse} from './src/oesterbroegade/house'
 import {buildOvergade} from './src/overgade/build'
 import {house as parkvejHouse} from './src/parkvej/house'
+import {house as teglgaardHouse} from './src/teglgaard/house'
+import {house as holmensgadeHouse} from './src/holmensgade/house'
 import {interior as hotelInterior} from './src/hotel/house'
 import {house as kladeboHouse} from './src/kladebo/house'
 import {house as sophieHouse} from './src/sophiegade/house'
@@ -178,6 +180,12 @@ if(name==='bager'){
   paving(-18,37,-37,17)
   const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
   quad([-22,12.41,0],[-22,12.41,10.6],[37,12.41,10.6],[37,12.41,0],[.389,.325,.269])
+}else if(name==='teglgaard'){
+  teglgaardHouse(elements)
+  paving(-8,24,-14,12)
+}else if(name==='holmensgade'){
+  holmensgadeHouse(elements)
+  paving(-8,18,-12,11)
 }else if(name==='hotel'){
   hotelInterior(elements)
   paving(-14,37,-12,15)

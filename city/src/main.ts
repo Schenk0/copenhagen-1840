@@ -1,3 +1,6 @@
+import {buildAmagerbier} from './amagerbier/build'
+import {buildGrocer} from './teglgaard/build'
+import {buildHolmensgade} from './holmensgade/build'
 import {buildStrandfront} from './strandfront/build'
 import {buildKultorv} from './kultorv/build'
 import {interior as hotelInterior} from './hotel/house'
@@ -375,6 +378,9 @@ async function start(texture:T.Texture) {
   marketCamera(areas)
   const fuelMarket=buildKultorv(areas)
   buildStrandfront(areas)
+  const grocer=buildGrocer(areas)
+  const orchard=buildAmagerbier(areas)
+  const stockingFrame=buildHolmensgade(areas)
   hotelInterior(areas)
   const traveller=hotelGuest(areas)
   const sleepingMan=sleeper(areas)
@@ -1103,6 +1109,9 @@ async function start(texture:T.Texture) {
     garden(clock,pos)
     dancers(clock,pos)
     fuelMarket(clock,pos)
+    grocer(clock,pos)
+    orchard(clock,pos)
+    stockingFrame(clock,pos)
     traveller(clock,pos)
     sleepingMan(clock,pos)
     waders.update(clock,dt,pos,audio.wingBeat)
