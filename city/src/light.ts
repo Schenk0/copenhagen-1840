@@ -403,7 +403,7 @@ export function streetView(
   function compile(root:T.Object3D,focus:T.Vector3,attach:(material:T.Material)=>void,wait:boolean){
     const nearby=new T.Group()
     function prepareMesh(mesh:T.Object3D){
-      if(!(mesh instanceof T.Mesh)||!mesh.layers.test(camera.layers))return
+      if(!(mesh instanceof T.Mesh||mesh instanceof T.Points)||!mesh.layers.test(camera.layers))return
       const material=mesh.material
       if(Array.isArray(material))return
       if(material.userData.depthFirst||mesh.userData.depthFirst)material.onBeforeRender=cover
@@ -458,7 +458,8 @@ export function streetView(
       // A pair of skiffs reaches the moving shadow map at Højbro.
       // Their instanced depth pass still inherits the hull texture.
       const hull=new T.MeshDepthMaterial({side:T.DoubleSide,map:new T.Texture()})
-      shadows.add(new T.Mesh(plane,depth),new T.SkinnedMesh(plane,depth),new T.InstancedMesh(plane,hull,1))
+      const back=new T.MeshDepthMaterial({side:T.BackSide})
+      shadows.add(new T.Mesh(plane,depth),new T.Mesh(plane,back),new T.SkinnedMesh(plane,depth),new T.InstancedMesh(plane,hull,1))
       for(const child of scene.children)if(child instanceof T.Light)shadows.children.push(child)
       renderer.compile(shadows,camera)
       nearby.children.push(new T.Mesh(plane,solidDepth),new T.SkinnedMesh(plane,clothDepth))

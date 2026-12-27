@@ -345,9 +345,10 @@ function horizon(scene:T.Scene){
 
 export function updateHouses(scene: T.Scene, pos: P,height:number,reach:number) {
   walker.value.set(...pos)
-  const visible=height>8||reach>0
-  if(visible&&!panorama)panorama=horizon(scene)
-  if(panorama)panorama.visible=visible
+  // Build once before shader preparation. Otherwise the first glimpse
+  // from an upstairs window constructs every distant roof in one frame.
+  panorama??=horizon(scene)
+  panorama.visible=height>8||reach>0
   nearbyWork(scene,pos)
   for (const block of blocks.values()) {
     const d = dist(block.center, pos)

@@ -110,6 +110,32 @@ export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveC
   const look=new T.Vector3(),above=new T.Vector3(0,1,0)
   const past=new T.Vector3(Infinity,0,Infinity),heading=new T.Vector3()
   let waveReady=false,stamp=-1,last:P=[Infinity,Infinity],range=0
+  // Three draws the water after the opaque streets. Count only pixels
+  // surviving both the canal mask and depth test in the player's view.
+  // Read a completed query on a later frame, never wait on the driver.
+  const gl=renderer.domElement.getContext('webgl2')!
+  const test=gl.createQuery()
+  let measuring=false,pending=false,visible=true,sampled=-1,submitted=-1
+  mesh.onBeforeRender=(_renderer,_scene,view)=>{
+    if(!test||view!==eye||pending||uniforms.planar.value<=0)return
+    gl.beginQuery(gl.ANY_SAMPLES_PASSED,test)
+    submitted=uniforms.seconds.value
+    measuring=true
+  }
+  mesh.onAfterRender=()=>{
+    if(!measuring)return
+    gl.endQuery(gl.ANY_SAMPLES_PASSED)
+    measuring=false
+    pending=true
+  }
+  function hidden(time:number){
+    if(test&&pending&&gl.getQueryParameter(test,gl.QUERY_RESULT_AVAILABLE)){
+      visible=gl.getQueryParameter(test,gl.QUERY_RESULT)
+      sampled=submitted
+      pending=false
+    }
+    return !visible&&time>=sampled&&time-sampled<.152
+  }
   function reflect(){
     camera.position.copy(eye.position)
     camera.position.y=2*waterline-eye.position.y
@@ -162,11 +188,15 @@ export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveC
     uniforms.planar.value=above?0:1-T.MathUtils.smoothstep(range,58,87)
     if(uniforms.planar.value>0){
       eye.getWorldDirection(look)
-      // Keep using the capture's own projection as we approach a quay.
-      // Across a square the water occupies only a sliver of the view.
-      const stride=Math.max(.145,.006*range)
-      const changed=camera.zoom!==eye.zoom||past.distanceToSquared(eye.position)>stride*stride||heading.dot(look)<.998
-      if(changed||time-stamp>.095||stamp<0||time<stamp){
+      // Reproject the last capture while a wall hides the canal. Limit
+      // the distance and angle so a newly revealed edge still has a
+      // reflection before its first visibility result comes back.
+      const obscured=hidden(time)
+      const stride=obscured ? .82 : Math.max(.145,.006*range)
+      const turn=obscured ? .987 : .998
+      const interval=obscured ? .32 : .095
+      const changed=camera.zoom!==eye.zoom||past.distanceToSquared(eye.position)>stride*stride||heading.dot(look)<turn
+      if(changed||time-stamp>interval||stamp<0||time<stamp){
         renderer.getDrawingBufferSize(size)
         const s=Math.min(.59,896/size.x,751/size.y)
         mirror.setSize(Math.ceil(size.x*s),Math.ceil(size.y*s))

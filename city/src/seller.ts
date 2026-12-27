@@ -1,6 +1,6 @@
 import * as T from 'three'
 import type {armature} from './costume'
-import {reaching} from './handwork'
+import {handTools,reaching} from './handwork'
 import {propModel} from './models'
 import {carried} from './ware'
 
@@ -119,6 +119,9 @@ export function dip(root:T.Group,pose:ReturnType<typeof armature>){
 const falling=new T.IcosahedronGeometry(1,0)
 const spray=new T.MeshStandardMaterial({roughness:.049,envMapIntensity:2.13,metalness:.813,
   color:0xb8c9cd,opacity:.737,transparent:true,depthWrite:false,userData:{actor:true,outdoors:true}})
+// The fish sellers join the scene only as you reach the quay. Give the
+// renderer one drop so it can link the instanced shader with the tools.
+handTools.add(new T.InstancedMesh(falling,spray,1))
 
 // Let the last drops fall from the lifted mesh under gravity. Remember
 // their release points so a moving wrist doesn't tow the stream sideways.
