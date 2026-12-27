@@ -1,3 +1,4 @@
+import {boardMaps} from './interiorMaterials'
 import {openingNotices} from './shop'
 import {finishSurfaces} from './surfaces'
 import {handTools} from './handwork'
@@ -441,6 +442,7 @@ export function streetView(
       for(const program of renderer.info.programs??[])program.getUniforms()
       await finishSurfaces()
       for(const map of openingNotices)maps.add(map)
+      for(const map of boardMaps)maps.add(map)
       for(const map of maps)if(map.image&&!map.isRenderTargetTexture)renderer.initTexture(map)
       maps.clear()
     },

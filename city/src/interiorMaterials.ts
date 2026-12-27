@@ -41,13 +41,16 @@ crownGlass.onBeforeCompile=shader=>{
 
 // Wide scrubbed planks with a duller surface at the edges of the room.
 // Sample an independent layer at an oblique angle for scuffs and grain.
+// The same timber first appears in distant rooms. Include all four
+// layers in the shop warm-up, including the two custom shader samplers.
+export const boardMaps=[texture(oak,true),texture(relief),texture(grain,true),texture(wear)]
 export const floorboards=new T.MeshStandardMaterial({
-  map:texture(oak,true),normalMap:texture(relief),side:T.DoubleSide,vertexColors:true,
+  map:boardMaps[0],normalMap:boardMaps[1],side:T.DoubleSide,vertexColors:true,
   normalScale:new T.Vector2(.293,.468),roughness:.562
 })
 floorboards.onBeforeCompile=shader=>{
-  shader.uniforms.fibres={value:texture(grain,true)}
-  shader.uniforms.scratches={value:texture(wear)}
+  shader.uniforms.fibres={value:boardMaps[2]}
+  shader.uniforms.scratches={value:boardMaps[3]}
   shader.fragmentShader='uniform sampler2D fibres, scratches;\n'+shader.fragmentShader
     .replace('#include <map_fragment>',`
       vec2 uv0=vMapUv;
