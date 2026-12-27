@@ -1,0 +1,10 @@
+# Liers Huse, Nørrevold, 10 June 1840
+
+Look across the road from the rampart. Both houses carry the number 223. The [parcel register, printed pp. 70–71](https://slaegtsbibliotek.dk/2023/904156.pdf#page=71) dates the division into A and B to 1836. Both parts still have the same numeric identifier in the [1860 survey](../../../research/1860.geojson). Their common boundary places the change of height about 27.2 m along the [old frontage](../../data/plots.json).
+
+- **223 B** is the tall house, now [Nørre Voldgade 16](https://www.indenforvoldene.dk/noerre-voldgade-16). Look for twelve bays, five storeys over a cellar and the line of leaves under the egg moulding. [The neighbourhood history](https://www.pisserenden.com/ejendomme/n%C3%B8rre-voldgade-16/) describes the earlier garden, white ground floor, oxblood brick, sandstone hood and red yard wall. Its construction date differs from the register’s 1836–37. The house was altered in 1932–33. The nine dormers and open gate are interpretations of the surviving building.
+- **223 A** is the ten-bay house, now [Nørre Voldgade 18](https://www.indenforvoldene.dk/noerre-voldgade-18). The fourth storey and mansard belong to 1852. The [account of the earlier green finish](https://www.pisserenden.com/ejendomme/n%C3%B8rre-voldgade-18/) informed the ground floor. The exact colours, window spacing and tiled roof are estimates.
+
+The [1840 directory, printed p. 421](https://user-9y8ca5x.cld.bz/Kraks-Vejviser-1840/425/) lists H. F. H. Nissen at 223 B. [The school’s staff history, entry 188](https://www.ronlev.dk/bibliotek/2648.pdf#page=153) puts his transfer to Frederiksborg the following month. The teacher and boy practising Latin are fictional. You can visit [Metropolitanskolen](../latin/REFERENCE.md) on Fiolstræde.
+
+Walk through B, turn left by the washing and come out through A. The model keeps the surrounding yard buildings and imagines a connecting path. The historical side wings, ownership boundaries and private access behind these gates remain unresolved. The pump, roses and washing are domestic scenes staged for this walk.

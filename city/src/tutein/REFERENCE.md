@@ -1,0 +1,9 @@
+# No. 135 at the turn of Vimmelskaftet
+
+Stand in Vimmelskaftet and press **I**. H. G. F. Holm looked along [the street towards Gammel Torv](https://www.hovedstadshistorie.dk/indre-by/vimmelskaftet/) around 1840. The game uses a [reproduction of the watercolour](https://strogettand.dk/om-os-2/vores-historiske-bygning-paa-stroeget-i-indre-by/). The artist died in 1861. You can compare the [local copy](../../../research/views/1840-Holm.jpg) with the turn of the street in the game.
+
+Follow the curve into Badstuestræde. [The 1840 directory, p. 588](https://user-9y8ca5x.cld.bz/Kraks-Vejviser-1840/592/) puts Fr. Tutein & Comp. at this corner. [Page 664](https://user-9y8ca5x.cld.bz/Kraks-Vejviser-1840/668/) places the Prussian consular offices here too. The address uses the old numbering of Snarens Kvarter. Two building outlines on that parcel define the high street house and the low wing in the lane.
+
+Notice how the pilasters stop on either side of the curve. Their Ionic capitals, the shuttered shop and the two shallow arches were modelled from the [Royal Danish Library’s view DT023630](https://kb-images.kb.dk/DAMJP2/online_master_arkiv_3/non-archival/Images/BILLED/Migrering/DT19/DT19Pix/DT023630/full/1160,/0/default.jpg) and the [architectural description in Trap Danmark](https://trap5.lex.dk/kapitel/gamle-og-nye-huse-iii-statsforvaltning-arkitektur-og-historie/). The building changed after our morning. Compare the [history of the house, pp. 17–19 and 25](https://www.jorck.dk/Files/Files/PDF/Jorck_netudgave.pdf#page=9) and the [account of the parcel, leaf 44](https://slaegtsbibliotek.dk/2023/904160.pdf#page=44). The later taller treatment and café do not appear in the model.
+
+The bend fits the two surviving street lines. Dimensions between them, finishes, dormers and colours are estimates. One gate is open so you can walk into the daylight in the yard. The exact passage, yard windows, cargo, clerk and visitor are interpretations.

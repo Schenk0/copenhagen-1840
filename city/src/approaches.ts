@@ -1,3 +1,6 @@
+import {lys} from './lys/plan'
+import {tutein} from './tutein/plan'
+import {sadel} from './sadel/plan'
 import {pistol,galleryPath} from './pistol/plan'
 import {sypose} from './sypose/plan'
 import {parasol} from './parasol/plan'
@@ -25,6 +28,8 @@ import {walk as jetty} from './toejhus/jetty'
 import {route as royal} from './toejhus/site'
 import {westGate} from './porte/approaches'
 import {smith} from './randen/site'
+import {pt as court} from './nytorv/site'
+import {bridge as timber,length as reach} from './gammelholm/staging'
 import {home,inside} from './nyboder/site'
 
 // Each line starts on the ordinary street network. Keep the landings
@@ -59,6 +64,9 @@ export function approaches(){
   paths.set(pistol.visits[2].name,galleryPath)
   paths.set(parasol.visits[1].name,parasol.passages[0])
   paths.set(sypose.visits[1].name,sypose.passages[0])
+  paths.set(tutein.visits[3].name,tutein.passages[0])
+  paths.set(sadel.visits[1].name,sadel.passages[0])
+  paths.set(lys.visits[1].name,lys.passages[0])
   paths.set(sophiegade.visits[1].name,sophiegade.passages[0])
   bookshop.visits.forEach(({name},i)=>paths.set(name,bookshop.passages[i]))
 
@@ -103,10 +111,17 @@ export function approaches(){
 
   // Cross the quay by its timber steps. Approach the earthworks along
   // their slopes, and the Nyboder cottage through its oblique front door.
+  add('Hovedvestibulen',[court(0,-2)])
+  add('Tømmerbroen',[timber.point(reach+.25,.82)])
   add('Landingsbroen',[jetty.point(-2,0)])
   add('Kongens Bryghus',royal([-47,132],[-88,132],[-88,102]))
   const w=westGate.f.point
   add('Vesterport · Kirsebærgangen',[w(-2,-7.77),w(-8,-7.77),w(-21,1)])
+  add('Vesterport',[w(-1.5,-5)])
+  add('Vesterport · Ridehest',[w(0,-69)])
+  add('Vestervold',[w(-68,-9)])
+  add('Store Kongens Mølle',[w(100,-59)])
+  add('Bomhuset ved Langebro',[[187,735]])
   add('Smedien ved Kalvebod',[[241,765],[247,780],smith.point(-5,6)])
   add('Ved Ildstedet',[inside(home.l).point(0,3.98)])
   return paths

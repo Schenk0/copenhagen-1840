@@ -63,6 +63,9 @@ def check(page):
     page.wait_for_function("document.querySelector('#gazette img').naturalWidth === 951")
     captured(False)
     press("ArrowRight")
+    assert page.locator("#notice-route").inner_text() == "A purse and a boy’s cap"
+    page.wait_for_function("document.querySelector('#gazette img').naturalWidth === 938")
+    press("ArrowRight")
     page.locator("#trace").click()
     captured(False)
     assert page.locator("#list .selected").get_attribute("aria-label") == "Two missing shoes"

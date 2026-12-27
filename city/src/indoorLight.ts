@@ -1,3 +1,5 @@
+import lysSample from '../assets/interiors/lys.bin'
+import sadelSample from '../assets/interiors/sadel.bin'
 import syposeSample from '../assets/interiors/sypose.bin'
 import parasolSample from '../assets/interiors/parasol.bin'
 import kobbertrykSample from '../assets/interiors/kobbertryk.bin'
@@ -137,6 +139,8 @@ const paryk=grid(parykSample,volumes.paryk,true)
 const kobbertryk=grid(kobbertrykSample,volumes.kobbertryk,true)
 const parasol=grid(parasolSample,volumes.parasol,true)
 const sypose=grid(syposeSample,volumes.sypose,true)
+const sadel=grid(sadelSample,volumes.sadel,true)
+const lys=grid(lysSample,volumes.lys,true)
 const sophie=grid(sophieSamples,volumes.sophiegade,true)
 const bookshop=grid(bookshopSamples,volumes.wahl,true)
 const tavern=grid(tavernSamples,volumes.vaertshuus,true)
@@ -148,14 +152,14 @@ const kunst=grid(kunstSamples,volumes.kunst,true)
 const drill=grid(drillSamples,volumes.drill,true)
 const magasin=grid(magasinSamples,volumes.magasin,true)
 const theatre=grid(theatreSamples,volumes.theatre,true)
-const smallRooms=[bager,tavern,bookshop,svane,paryk,kobbertryk,parasol,sypose,sophie]
+const smallRooms=[bager,tavern,bookshop,svane,paryk,kobbertryk,parasol,sypose,sadel,lys,sophie]
 
 // Use the actual door and wall outlines. A street-level glance through
 // the glass should keep the wide street camera.
 export function smallRoomAt([x,z]:P,ground:number){
   for(const area of smallRooms){
     const {u,n,distance}=area.locate(x,z)
-    if(!distance && (area!==svane||ground>.26) && area.volume.contains(u,n,ground+.12))return area.volume
+    if(!distance && (area!==sadel&&area!==svane||ground>.26) && area.volume.contains(u,n,ground+.12))return area.volume
   }
 }
 const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study,holm,cottages,garrison,west,east,arsenal,theatre,magasin,drill,spring,holms,garnison,kunst,ward,society,enghave,...smallRooms]
@@ -199,19 +203,20 @@ export const interiorLight=`
     vec2 d=p.xz-roomFrame.xy;
     return vec3(dot(d,roomFrame.zw),dot(d,vec2(roomFrame.w,-roomFrame.z)),p.y);
   }
+  float probeShelter(vec3 q){
+    // A chamber can narrow to an arch, split or rise into a cupola.
+    // Let the occupied probes describe the shape of the room.
+    vec3 size=vec3(textureSize(roomLight,0));
+    vec3 cell=probeOffset+q*2.;
+    vec3 end=vec3(size.xy,size.z*.5);
+    if(any(lessThan(cell,vec3(0.,0.,-.27)))||any(greaterThan(cell,end)))return 0.;
+    cell.z=clamp(cell.z,.5,end.z-.5);
+    return smoothstep(.196,.788,texture(roomLight,cell/size).a);
+  }
   float shelter(vec3 q){
     if(roomType<0)return 0.;
+    if(roomType>1)return probeShelter(q);
     float wall;
-    if(roomType>1){
-      // A chamber can narrow to an arch, split or rise into a cupola.
-      // Let the occupied probes describe the shape of the room.
-      vec3 size=vec3(textureSize(roomLight,0));
-      vec3 cell=probeOffset+q*2.;
-      vec3 end=vec3(size.xy,size.z*.5);
-      if(any(lessThan(cell,vec3(0.,0.,-.27)))||any(greaterThan(cell,end)))return 0.;
-      cell.z=clamp(cell.z,.5,end.z-.5);
-      return smoothstep(.196,.788,texture(roomLight,cell/size).a);
-    }
     if(roomType==1){
       vec2 d=abs(q.xy-vec2(0.,${hall.centre}));
       wall=max(d.x-${palace.gate},max(q.y-${palace.nose},${palace.entrance}-q.y));

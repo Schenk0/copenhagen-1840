@@ -3,11 +3,12 @@ import brewery from '../../assets/papers/brewery.webp'
 import shoes from '../../assets/papers/shoes.webp'
 import parasol from '../../assets/papers/parasol.webp'
 import sypose from '../../assets/papers/sypose.webp'
+import sadel from '../../assets/papers/sadel.webp'
 import {walks,type Walk} from '../walks'
 import type {Board} from './plan'
 
 const wednesday={day:'Onsdag den 10de Juni 1840',page:2}
-const lost=['shoes','parasol','sypose'] as const
+const lost=['shoes','parasol','sypose','sadel'] as const
 const stories={
   parasol:{
     ...wednesday,image:parasol,place:'Ulfeldtsplads 101',title:'A green silk parasol',
@@ -20,6 +21,12 @@ const stories={
     text:'A blue sewing bag with green taffeta was lost at Charlottenlund. Inside were two keys, a pair of shoes, two pairs of gloves, a veil and some small change.',
     last:'The finder can claim a reward on the ground floor at the corner of Peder Madsens Gang and Pistolstræde.',
     walk:'The blue sewing bag'
+  },
+  sadel:{
+    ...wednesday,image:sadel,place:'Hyskenstræde 145',title:'A purse and a boy’s cap',
+    text:'A beaded purse was lost at Frederiksberg and a boy’s cap near Nørrefælled. The notice gives one address for both.',
+    last:'A reward awaits the finder on the ground floor at No. 145 in Hyskenstræde. The directory lists a master saddler there.',
+    walk:'A purse and a boy’s cap'
   },
   shoes:{
     ...wednesday,image:shoes,place:'Sophiegaden 337',title:'Two missing shoes',

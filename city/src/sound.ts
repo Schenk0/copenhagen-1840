@@ -1,3 +1,6 @@
+import {worker as saddler} from './sadel/plan'
+import {tightened} from './sadel/stitch'
+import {leather} from './soundscape/leather'
 import {combStroke} from './paryk/coiffure'
 import {bristles} from './soundscape/bristles'
 import {rollerMotion} from './kobbertryk/turner'
@@ -76,14 +79,14 @@ async function prepare(ctx:AudioContext){
   reverb.buffer=tail
   await new Promise(requestAnimationFrame)
   const drum=ropeDrum(ctx)
-  const pen=quill(ctx)
+  const pen=quill(ctx),hide=leather(ctx)
   await new Promise(requestAnimationFrame)
   const wings=flutter(ctx),hair=bristles(ctx)
-  return {shore,lawn,rng,reverb,drum,pen,wings,hair}
+  return {shore,lawn,rng,reverb,drum,pen,wings,hair,hide}
 }
 
 function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awaited<ReturnType<typeof prepare>>){
-  const {shore,lawn,rng,reverb,drum,pen,wings,hair}=roomSound
+  const {shore,lawn,rng,reverb,drum,pen,wings,hair,hide}=roomSound
   const output=ctx.createGain(),dry=ctx.createGain()
   output.gain.value=.858
   dry.connect(output)
@@ -204,7 +207,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const acts=theatre(hit,near,bearing)
   const scratch=steps.push(pen)-1,comb=steps.push(hair)-1
   const lastStroke=new WeakMap<P,number>()
-  const feather=steps.push(wings)-1
+  const feather=steps.push(wings)-1,stitch=steps.push(hide)-1
   function flush(q:P,to:P,delay:number){
     const power=near(q,20)
     if(power<.018)return
@@ -318,6 +321,9 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
         hit('board',power*(index===3?.133:.076),pan,.695+.061*direction,.016,contact)
       }
     }else rollers(0,0)
+    if(clock-lastPress<.19&&dist(p,saddler)<7&&tightened(clock,lastPress)){
+      hit(stitch,near(saddler,7)*.213,bearing(saddler),.86+.25*rng(),0,saddler)
+    }
     lastPress=clock
     if(tick<due&&tick>due-.18)return
     due=tick+.127

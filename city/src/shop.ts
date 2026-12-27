@@ -141,7 +141,7 @@ export function notice(g:T.Group,key:string,wood:Batch,iron:Batch){
     }
   }
   for(const s of [-1,1])iron.box(0x3c3933,face,x+.205*s,y+1.824,n+.074,.021,.022,.008)
-  sheet.mesh(g,printers[id==='sypose'?'shoes':id])
+  sheet.mesh(g,printers[id==='sypose'||id==='sadel'?'shoes':id])
 }
 
 // The rod at the front stays straight. Wind can lift the belly of the

@@ -138,6 +138,32 @@ function* search(from:P,to:P,avoid:P[],radius:number,scale:number,budget=Infinit
     }
     if(best)return {space:best,point}
   }
+  // The walker can be inside a court whose narrow gate has vanished on
+  // this grid. Prove the other endpoint is cut off before searching all
+  // of Copenhagen. An inconclusive probe leaves the main search running.
+  function* enclosed(end:Space){
+    const limit=blocks.size+(dist(from,to)<12*blockSize?64:12)
+    let visited=0
+    const seen=new Set([end])
+    function visit(x:number,z:number){
+      const cell=lookup(x,z)
+      if(cell)seen.add(cell)
+    }
+    for(const node of seen){
+      if(node.closed||blocks.size>=limit||seen.size>1024)return false
+      if(++visited%128===0)yield
+      const {x,z,w,h}=node
+      for(let i=x;i<x+w;i++){
+        visit(i,z-1)
+        visit(i,z+h)
+      }
+      for(let j=z;j<z+h;j++){
+        visit(x-1,j)
+        visit(x+w,j)
+      }
+    }
+    return true
+  }
   const start=closest(from),goal=closest(to)
   if(!start||!goal)return
   const {offer,take}=queue()
@@ -154,6 +180,7 @@ function* search(from:P,to:P,avoid:P[],radius:number,scale:number,budget=Infinit
       return line.reverse().filter((p,i,v)=>!i||dist(p,v[i-1])>.001)
     }
     if(++count%256===0)yield
+    if(count===1024&&budget===Infinity&&(yield* enclosed(goal.space)))return
     const here=node
     function edge(horizontal:boolean,fixed:number,begin:number,end:number,delta:number){
       let i=begin

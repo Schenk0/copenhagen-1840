@@ -1,3 +1,6 @@
+import {lys} from '../src/lys/plan'
+import {numberedHouses} from '../src/properties'
+import {sadel} from '../src/sadel/plan'
 import {hjorter} from '../src/hjorter/plan'
 import {designs} from '../src/designs'
 import {registerFront} from '../src/stoops'
@@ -40,7 +43,7 @@ import { passages } from '../src/courts'
 import {deck, floor as rampFloor, ring} from '../src/trinity/site'
 import { clamp, dist, type P } from '../src/geometry'
 import { landmarkPlans } from '../src/landmarks'
-import { bridges, footing, houses, civic, landmarks, length, move, onWalk, open, stops } from '../src/world'
+import { bridges, footing, civic, landmarks, length, move, onWalk, open, stops } from '../src/world'
 
 if (JSON.stringify(landmarkPlans()) !== JSON.stringify(civic)) {
   throw new Error('Rebuild landmark outlines before testing the route.')
@@ -60,7 +63,7 @@ for (const { name, pos, height } of [...stops, ...visits]) {
   labels.add(name)
   if (!height && !open(pos)) throw new Error('Inaccessible stop at ' + name)
 }
-for(const v of [...notices.visits.slice(0,3),sypose.visits[0]]){
+for(const v of [...notices.visits.slice(0,3),sypose.visits[0],sadel.visits[0]]){
   if(!noticeAt(v.pos))throw new Error('Paper out of reach at '+v.name)
 }
 for (let d = 0; d < length; d += 0.25) traverse(onWalk(d), onWalk(d + 0.25))
@@ -93,6 +96,8 @@ for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]],
   [pistol.visits[0],pistol.visits[2]],[pistol.visits[2],pistol.visits[0]],
   [parasol.visits[0],parasol.visits[1]],[parasol.visits[1],parasol.visits[0]],
   [sypose.visits[0],sypose.visits[1]],[sypose.visits[1],sypose.visits[0]],
+  [sadel.visits[0],sadel.visits[1]],[sadel.visits[1],sadel.visits[0]],
+  [lys.visits[0],lys.visits[1]],[lys.visits[1],lys.visits[0]],
   [sophiegade.visits[0],sophiegade.visits[1]],[sophiegade.visits[1],sophiegade.visits[0]]]){
   const trail=await footpath(start.pos,footing(start.pos,start.height),finish,()=>false)
   if(!trail||dist(trail.at(0),start.pos)>.01||dist(trail.at(trail.length),finish.pos)>.01)
@@ -101,11 +106,15 @@ for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]],
 }
 // A lost diagonal gap can send the guide around the block. The third
 // check follows the same narrow lane and continues up both galleries.
+const byName=(name:string)=>visits.find(v=>v.name===name)!
 const rear:Visit={name:'Street',pos:hjorter.passages[0].at(-1)!,angle:0,detail:''}
 for(const [a,b,limit] of [
   [hjorter.visits[2],rear,18],
   [svane.visits[0],pistol.visits[0],91],
-  [svane.visits[1],pistol.visits[2],204]
+  [svane.visits[1],pistol.visits[2],204],
+  [byName('Vesterport'),byName('Store Kongens Mølle'),155],
+  [byName('Slutterigade'),byName('Hovedvestibulen'),104],
+  [byName('Tømmerbroen'),byName('Tømmerpladsen'),65]
 ] as const){
   for(const [from,to] of [[a,b],[b,a]]){
     const trail=await footpath(from.pos,footing(from.pos,from.height),to,()=>false)
@@ -143,16 +152,14 @@ for (const path of [...passages,...districts.flatMap(d=>d.passages),fishPath,wei
     traverse(path[i],path[i-1])
   }
 }
-let gates=0
-for(const [,p,seed] of houses){
-  const passage=yardPassage(seed,p)
-  if(!passage)continue
-  const [outside,inside]=passage.path
+// Keep testing the original crossing after an ordinary frontage is
+// replaced by a walk-in building such as the saddler's shop.
+for(const seed of gateways.keys()){
+  const [,p]=numberedHouses[seed]
+  const [outside,inside]=yardPassage(seed,p)!.path
   traverse(outside,inside)
   traverse(inside,outside)
-  gates++
 }
-if(gates!==gateways.size)throw new Error('A yard entrance has lost its street house')
 
 // The footpath crosses above the carriageway inside the gatehouse.
 function crossGate(name:string,path:P[]){

@@ -41,6 +41,8 @@ const lightHelpers=sampleSkylight+overcast+`
   uniform mat4 laneSpace;
   uniform sampler2D laneSun;
   uniform float diskPhase;
+  // Keep the two sampling loops compact across street materials.
+  uniform int discTaps,discSearch;
   float penumbra(sampler2DShadow depth,vec3 q,float radius){
     vec2 a=radius*vec2(.92388,.38268);
     vec2 b=vec2(a.y,-a.x);
@@ -69,7 +71,7 @@ const lightHelpers=sampleSkylight+overcast+`
     float closest=blocker(q,grade,vec2(0.));
     float reach=max(0.,closest);
     float hits=step(.0,closest);
-    for(int i=1;i<=5;i++){
+    for(int i=1;i<=discSearch;i++){
       float z=blocker(q,grade,dir*(float(i)*1.965));
       hits+=step(.0,z);
       reach+=max(.0,z);
@@ -80,7 +82,7 @@ const lightHelpers=sampleSkylight+overcast+`
     // About .53 degrees of arc, with a small floor from the texel size.
     float radius=clamp(.00465*(4096./54.)*reach/hits,.971,12.);
     float amount=0.;
-    for(int i=0;i<11;i++){
+    for(int i=0;i<discTaps;i++){
       vec2 offset=dir*radius*sqrt((float(i)+.5)/11.);
       amount+=step(blocker(q,grade,offset),0.);
       dir=spiral*dir;
@@ -133,7 +135,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
   const field=skylight(roofs.depthTexture!,streets.texture,common)
   const reflections=probes(renderer,scene)
   const phase={value:0}
-  const uniforms={roofPlan:{value:roofs.depthTexture},diskPhase:phase,...roomUniforms,...common,...reflections.uniforms,laneSpace:{value:laneSpace},laneSun:{value:laneSun},lightAnchor:{value:sun.target.position},probeAtlas:{value:field.texture},skyOrigin:{value:field.origin}}
+  const uniforms={roofPlan:{value:roofs.depthTexture},discSearch:{value:5},discTaps:{value:11},diskPhase:phase,...roomUniforms,...common,...reflections.uniforms,laneSpace:{value:laneSpace},laneSun:{value:laneSun},lightAnchor:{value:sun.target.position},probeAtlas:{value:field.texture},skyOrigin:{value:field.origin}}
   const lit=new WeakSet<T.Material>()
   function attach(material:T.Material){
     if(lit.has(material))return
@@ -161,7 +163,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
             float highView=smoothstep(8.5,50.,cameraPosition.y);
             float skyline=smoothstep(fogFar*mix(.612,.474,highView),fogFar,eyeDistance);
             float fogAmount=1.-exp(-mix(.00048,.00089,highView)*airDistance)*(1.-skyline);
-            ${indoor?'fogAmount*=1.-.94*shelter(roomLocation(streetPoint));':''}
+            ${indoor?'fogAmount*=1.-.94*(roomType>1?probeShelter(roomLocation(streetPoint)):inRoom);':''}
             vec3 wind=normalize(-vViewPosition*mat3(viewMatrix));
             float forwardScatter=max(.0,dot(wind,normalize(vec3(85.,81.,34.))));
             vec3 morning=mix(vec3(1.97,1.85,1.76),vec3(2.84,2.38,1.96),pow(forwardScatter,4.));

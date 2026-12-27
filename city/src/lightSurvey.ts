@@ -1,3 +1,5 @@
+import {lysVolume} from './lys/probes'
+import {sadelVolume} from './sadel/probes'
 import {syposeVolume} from './sypose/probes'
 import {parasolVolume} from './parasol/probes'
 import {kobbertrykVolume} from './kobbertryk/probes'
@@ -82,6 +84,8 @@ export const volumes={
   kobbertryk:kobbertrykVolume,
   parasol:parasolVolume,
   sypose:syposeVolume,
+  sadel:sadelVolume,
+  lys:lysVolume,
   sophiegade:sophieVolume,
   wahl:shop(wahl,[29,21,11]),
   bager:shop(faber,[21,20,10]),

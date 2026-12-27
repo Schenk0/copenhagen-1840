@@ -1,3 +1,8 @@
+import {buildLys} from './lys/build'
+import {buildReformert} from './reformert/build'
+import {buildSadel} from './sadel/build'
+import {buildTutein} from './tutein/build'
+import {buildLier} from './lier/build'
 import {buildHjorter} from './hjorter/build'
 import {buildPistol,pistolResidents} from './pistol/build'
 import {buildSypose} from './sypose/build'
@@ -308,11 +313,16 @@ async function start(texture:T.Texture) {
   buildTavern(areas)
   const bindBooks=buildBookshop(areas)
   buildSophiegade(areas)
+  const dip=buildLys(areas)
+  const stitch=buildSadel(areas)
   const sew=buildSypose(areas)
   buildParasol(areas)
   const printProofs=buildKobbertryk(areas)
   buildParyk(areas)
   buildSvane(areas)
+  buildTutein(areas)
+  buildReformert(areas)
+  const lesson=buildLier(areas)
   const groom=buildHjorter(areas)
   buildPistol(areas)
   pistolResidents()
@@ -483,7 +493,8 @@ async function start(texture:T.Texture) {
     if (el('place').textContent !== title) el('place').textContent = title
     if (el('copy').textContent !== text) {
       el('copy').textContent = text
-      el('faber').hidden = title !== 'Ulfeldts Plads'
+      el('faber').hidden = title !== 'Ulfeldts Plads' && title !== 'Paa første Sal'
+      el('holm').hidden = title !== 'Vimmelskaftet' && title !== 'Tuteins Gaard'
       el('henriques').hidden = title !== 'Højbro Plads'
       el('petersen').hidden = title !== 'Gammel Strand' && title !== 'Fiskegangen'
       el('neubourg').hidden = title !== 'Højbro'
@@ -899,6 +910,7 @@ async function start(texture:T.Texture) {
     if (gait.step && !overhead&&!ride&&!saddle) audio.play(pos,true,speed)
     updateCraft(pos)
     bindBooks(clock,pos)
+    lesson(clock,pos)
     groom(clock,pos)
     land.update(pos)
     bors.enter(!overhead&&hallLevel(pos)!==undefined)
@@ -976,6 +988,8 @@ async function start(texture:T.Texture) {
       if(!overhead)audio.play(p,false,v)
     },audio.splash,audio.hear,stable.body)
     animateNyhavn(clock,pos)
+    dip(clock,pos)
+    stitch(clock,pos)
     sew(clock,pos)
     printProofs(clock,pos)
     turnMills(clock)

@@ -16,6 +16,8 @@ import {house as parykHouse} from './src/paryk/house'
 import {house as kobbertrykHouse} from './src/kobbertryk/house'
 import {house as parasolHouse} from './src/parasol/house'
 import {house as syposeHouse} from './src/sypose/house'
+import {house as sadelHouse} from './src/sadel/house'
+import {house as lysHouse} from './src/lys/house'
 import {house as sophieHouse} from './src/sophiegade/house'
 import {bookRoom} from './src/wahl/room'
 import {tavernRoom} from './src/vaertshuus/room'
@@ -122,6 +124,16 @@ if(name==='bager'){
   const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
   quad([-9,4.87,0],[-9,4.87,10.38],[23,4.87,10.38],[23,4.87,0],[.433,.348,.283])
   quad([14.92,1,0],[14.92,1,9.12],[14.92,-18,9.12],[14.92,-18,0],[.485,.413,.321])
+}else if(name==='sadel'){
+  sadelHouse(elements)
+  paving(-10,22,-18,11)
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  quad([-12,7.03,0],[-12,7.03,11.3],[24,7.03,11.3],[24,7.03,0],[.458,.378,.281])
+}else if(name==='lys'){
+  lysHouse(elements)
+  paving(-6,13,-16,14)
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  quad([-9,11.75,0],[-9,11.75,8.52],[13,11.75,8.52],[13,11.75,0],[.495,.418,.359])
 }else if(name==='sophiegade'){
   sophieHouse(elements)
   paving(-11,18,-15,12)
