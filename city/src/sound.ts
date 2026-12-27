@@ -1,3 +1,4 @@
+import {hearSales,oats} from './soundscape/sales'
 import {hearLinenAndPaper,rustling} from './soundscape/cloth'
 import {hearTrade,knittingJacks,swarm} from './soundscape/trade'
 import {charcoal,hearMeasure} from './soundscape/charcoal'
@@ -112,12 +113,12 @@ async function prepare(ctx:AudioContext){
   await new Promise(requestAnimationFrame)
   const jacks=knittingJacks(ctx),bees=swarm(ctx)
   await new Promise(requestAnimationFrame)
-  const paper=rustling(ctx,false),linen=rustling(ctx,true)
-  return {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss,pieces,jacks,bees,paper,linen}
+  const paper=rustling(ctx,false),linen=rustling(ctx,true),grain=oats(ctx)
+  return {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss,pieces,jacks,bees,paper,linen,grain}
 }
 
 function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awaited<ReturnType<typeof prepare>>){
-  const {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss,pieces,jacks,bees,paper,linen}=roomSound
+  const {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss,pieces,jacks,bees,paper,linen,grain}=roomSound
   const output=ctx.createGain(),dry=ctx.createGain()
   output.gain.value=.858
   dry.connect(output)
@@ -253,6 +254,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const scratch=steps.push(pen)-1,comb=steps.push(hair)-1
   const lastStroke=new WeakMap<P,number>()
   const feather=steps.push(wings)-1,stitch=steps.push(hide)-1
+  const sales=hearSales(hit,steps.push(grain)-1,stitch,near,bearing)
   // Stretch just the first downstroke of the pigeon flutter. Each
   // impulse follows the larger bird's own wing, including on landing.
   function wingBeat(q:P,power:number){
@@ -363,6 +365,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     measure(clock,lastPress,p)
     trade(clock,lastPress,p)
     sheets(clock,lastPress,p)
+    sales(clock,lastPress,p)
     if(dist(p,bench)<9){
       const cut=planeStroke(clock)
       scrape(near(bench,9)*.488*cut,bearing(bench),.584+.625*cut)

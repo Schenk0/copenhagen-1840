@@ -116,11 +116,21 @@ def check(page):
     }""")
     press("ArrowRight")
     page.wait_for_function("document.querySelector('#page-count').textContent === 'Page 2 of 6'")
-    page.locator("#news-lost").click()
+    page.locator("#news-walks").click()
     assert page.locator("#notice-route").inner_text() == "Two missing shoes"
     page.locator("#whole-page").click()
     page.locator("#news-stage").wait_for()
-    press("e")
+    press("ArrowLeft")
+    press("ArrowLeft")
+    page.locator("#news-walks").click()
+    assert page.locator("#notice-route").inner_text() == "A one-horse wagon"
+    press("ArrowRight")
+    assert page.locator("#notice-route").inner_text() == "The chestnut mare"
+    page.locator("#whole-page").click()
+    page.locator("#all-sales").click()
+    captured(False)
+    assert page.locator("#list .selected").get_attribute("aria-label") == "Three notices"
+    page.locator("#close").click()
     captured(True)
 
     visit("Adresseavisen")

@@ -1,3 +1,6 @@
+import {listing as inn} from '../hvidesvane/plan'
+import {listing as wagon} from '../silkegade/plan'
+import {listing as mare} from '../rodhoppe/plan'
 import {reader} from '../ostergade/plan'
 import {axis as saddler,key as workshop} from '../sadel/plan'
 import {axis as corner,key as house} from '../sypose/plan'
@@ -10,7 +13,7 @@ import {wahl} from '../shopfront'
 
 // The readers use the position of the board itself. Positive n
 // faces out, so the prompt cannot reach through the wall into the shop.
-function board(id:'auction'|'brewery'|'shoes'|'sypose'|'sadel',key:string,face:Frame,x:number,n=0,y=0){
+function board(id:'auction'|'brewery'|'shoes'|'sypose'|'sadel'|'vogn'|'hoppe'|'svane',key:string,face:Frame,x:number,n=0,y=0){
   return {id,key,face,x,n,y,centre:face.point(x,n)}
 }
 export type Board=ReturnType<typeof board>
@@ -20,7 +23,12 @@ const brewery=board('brewery','Frimands:123',brew,8.461)
 const shoes=board('shoes',wahl.key,wahl.f,wahl.entry.x+wahl.w/8,.32,-.178)
 const sypose=board('sypose',house,corner,7.375)
 const sadel=board('sadel',workshop,saddler,4.21)
-const boards=[auction,brewery,shoes,sypose,sadel]
+const boards=[
+  auction,brewery,shoes,sypose,sadel,
+  board('svane','Nørre:62',inn.face,inn.x,inn.n,inn.y),
+  board('vogn','Købmager:42',wagon.face,wagon.x,wagon.n,wagon.y),
+  board('hoppe','Vesterbro:73',mare.face,mare.x,mare.n,mare.y),
+]
 export const postings=new Map(boards.map(b=>[b.key,b]))
 
 export function noticeAt([x,z]:P):Board['id']|'issue'|undefined{

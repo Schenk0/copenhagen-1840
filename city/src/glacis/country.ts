@@ -1,3 +1,4 @@
+import {yardMask} from '../rodhoppe/site'
 import {blegdammeGround} from '../blegdamme/ground'
 import {amagerbierGround} from '../amagerbier/ground'
 import {blegedamGround} from '../blegedam/ground'
@@ -81,6 +82,7 @@ export function country(parent:T.Group){
     }
   }
   roundel(g)
+  yardMask(g)
   tending(g)
   furrows(g)
   const margin=new Uint8Array(columns*lines)

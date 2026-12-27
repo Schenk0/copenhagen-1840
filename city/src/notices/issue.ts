@@ -17,11 +17,11 @@ const pages=[
     text:'Even the passengers make the news. Skipper Holm from Holbæk and Inspector Kornerup from Roskilde are listed among the arrivals on yesterday’s post route.'},
   {src:fifth,title:'Land outside Nørreport',x:.172,y:.24,
     text:'The supplement opens with auction notices. On Monday afternoon two parcels of the Blaagaard fields come up for sale together or separately.'},
-  {src:sixth,title:'A mare for sale',x:.177,y:.371,
-    text:'A spacious carriage is for sale on Silkegade. The very next notice offers a five-year-old chestnut mare on Vesterbro. Ask the yard man at No. 73.'}
+  {src:sixth,title:'A wagon and two horses',x:.177,y:.371,
+    text:'Three notices run together in the first column. A board wagon on Silkegade, a red mare on Vesterbro and a horse trained to saddle and harness at the White Swan.'}
 ]
 
-export function bindIssue(dialog:HTMLDialogElement,clippings:()=>void){
+export function bindIssue(dialog:HTMLDialogElement,clippings:(forSale:boolean)=>void){
   const button=(id:string)=>dialog.querySelector<HTMLButtonElement>('#'+id)!
   const edition=dialog.querySelector<HTMLElement>('#edition')!
   const stage=dialog.querySelector<HTMLElement>('#news-stage')!
@@ -59,6 +59,9 @@ export function bindIssue(dialog:HTMLDialogElement,clippings:()=>void){
     drag=undefined
     scale=1
     text('page-head',page.title)
+    button('all-sales').hidden=index<4
+    text('news-count',index<4?'Four walks from page 2':'Three walks from page 6')
+    text('news-section',index<4?'Lost property':'For sale')
     text('page-text',page.text)
     text('page-count',(index<4?'Page ':'Supplement · ')+(index+1)+' of '+pages.length)
     edition.querySelector('.reading-note')!.scrollTop=0
@@ -79,7 +82,7 @@ export function bindIssue(dialog:HTMLDialogElement,clippings:()=>void){
     retry.hidden=false
   }
   retry.onclick=()=>show(index)
-  button('news-lost').onclick=clippings
+  button('news-walks').onclick=()=>clippings(index>=4)
   button('earlier-page').onclick=()=>show(index-1)
   button('later-page').onclick=()=>show(index+1)
   button('read-line').onclick=()=>{

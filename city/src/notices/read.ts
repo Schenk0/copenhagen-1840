@@ -1,3 +1,6 @@
+import vogn from '../../assets/papers/vogn.webp'
+import hoppe from '../../assets/papers/hoppe.webp'
+import svane from '../../assets/papers/svane.webp'
 import {bindIssue} from './issue'
 import auction from '../../assets/papers/auction.webp'
 import brewery from '../../assets/papers/brewery.webp'
@@ -9,6 +12,8 @@ import {walks,type Walk} from '../walks'
 import type {Board} from './plan'
 
 const wednesday={day:'Onsdag den 10de Juni 1840',page:2}
+const supplement={day:wednesday.day,page:6}
+const sales=['vogn','hoppe','svane'] as const
 const lost=['shoes','parasol','sypose','sadel'] as const
 const stories={
   parasol:{
@@ -35,6 +40,24 @@ const stories={
     last:'A reward awaits the finder on the second floor at No. 337 in Christianshavn.',
     walk:'Two missing shoes'
   },
+  vogn:{
+    ...supplement,image:vogn,place:'Silkegaden 42',title:'A one-horse wagon',
+    text:'The owner describes a used board wagon in good condition, light and roomy. Notice the passenger seat covered in leather.',
+    last:'Ask on the ground floor at No. 42. We have put the wagon in the yard. The horse in the very next notice is being sold separately.',
+    walk:'A one-horse wagon'
+  },
+  hoppe:{
+    ...supplement,image:hoppe,place:'Vesterbro 73',title:'The chestnut mare',
+    text:'“A red mare, five years old, is for sale on Vesterbro at No. 73.” The yard man will show her to anyone who asks.',
+    last:'Look for the obelisk outside the western gate. Follow the road beyond it towards the rows of trees.',
+    walk:'The chestnut mare'
+  },
+  svane:{
+    ...supplement,image:svane,place:'Studiestrædet 62',title:'At the White Swan',
+    text:'A handsome trained horse for sale. The notice gives its height as ten and a half kvarter. It goes as well before a cart as it does under saddle.',
+    last:'Look for the sign of the White Swan at No. 62. The notice says nothing about the colour of the horse.',
+    walk:'At the White Swan'
+  },
   brewery:{
     image:brewery,day:'Tirsdag den 9de Juni 1840',page:4,place:'Løvstræde 123',title:'The brewery is for sale',
     text:'Next Wednesday, 17 June, the first auction of this house begins at two in the afternoon. The property was insured last year for 18,000 rigsdaler in silver.',
@@ -59,8 +82,16 @@ export function bindPaper(preview:(walk:Walk)=>void){
   const article=dialog.querySelector('article')!
   const edition=dialog.querySelector<HTMLElement>('#edition')!
   const full=dialog.querySelector<HTMLButtonElement>('#whole-page')!
-  const issue=bindIssue(dialog,()=>page(lost[0]))
-  full.onclick=()=>unfold(1)
+  function route(name:string){
+    const walk=walks.find(w=>w.name===name)
+    if(!walk)throw Error('Missing walk for newspaper notice '+name)
+    dialog.close()
+    preview(walk)
+  }
+  dialog.querySelector<HTMLButtonElement>('#all-sales')!.onclick=()=>route('Three notices')
+  const issue=bindIssue(dialog,forSale=>page(forSale?sales[0]:lost[0]))
+  let group:typeof lost|typeof sales=lost
+  full.onclick=()=>unfold(group===sales?5:1)
   function unfold(n:number){
     dialog.dataset.edition='full'
     dialog.setAttribute('aria-labelledby','paper-title')
@@ -86,21 +117,18 @@ export function bindPaper(preview:(walk:Walk)=>void){
     dialog.dataset.edition=id
     clipping.src=s.image
     clipping.alt='Original newspaper notice in Danish. '+s.title+'.'
-    const route=walks.find(w=>w.name===s.walk)!
     text('notice-route',s.walk)
-    plan.onclick=()=>{
-      dialog.close()
-      preview(route)
-    }
-    index=lost.findIndex(name=>name===id)
+    plan.onclick=()=>route(s.walk)
+    group=s.page===6?sales:lost
+    index=group.findIndex(name=>name===id)
     nav.hidden=full.hidden=index<0
     if(dialog.open&&wasOpen)dialog.querySelector<HTMLButtonElement>('#later')!.focus()
-    text('item-number',`Notice ${index+1} of ${lost.length}`)
+    text('item-number',`Notice ${index+1} of ${group.length}`)
     dialog.scrollTop=0
     dialog.querySelector('figure')!.scrollTop=0
   }
   function turn(step:number){
-    page(lost[(index+step+lost.length)%lost.length])
+    page(group[(index+step+group.length)%group.length])
   }
   dialog.querySelector<HTMLButtonElement>('#earlier')!.onclick=()=>turn(-1)
   dialog.querySelector<HTMLButtonElement>('#later')!.onclick=()=>turn(1)

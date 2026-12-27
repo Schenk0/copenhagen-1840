@@ -47,7 +47,10 @@ const journeys:[lane:number,at:number,pace:number,coat:number,goods:Load][]=[
   [14,1491,1.28,0,'casks'],
   [15,278,1.32,2,'grain'],
   [15,864,1.344,0,'casks'],
-  [6,410.621,1.249,3,'grain']
+  [6,410.621,1.249,3,'grain'],
+  [16,54,1.344,4,'casks'],
+  [16,211,1.293,0,'grain'],
+  [16,383,1.369,2,'greens']
 ]
 
 // Both animals face the hitching rail along the stable wall.

@@ -1,3 +1,6 @@
+import {silkegade} from '../src/silkegade/plan'
+import {hvidesvane} from '../src/hvidesvane/plan'
+import {rodhoppe} from '../src/rodhoppe/plan'
 import {ostergade} from '../src/ostergade/plan'
 import {teglgaard} from '../src/teglgaard/plan'
 import {holmensgade} from '../src/holmensgade/plan'
@@ -73,7 +76,8 @@ for (const { name, pos, height } of [...stops, ...visits]) {
   labels.add(name)
   if (!height && !open(pos)) throw new Error('Inaccessible stop at ' + name)
 }
-for(const v of [...notices.visits.slice(0,3),sypose.visits[0],sadel.visits[0]]){
+for(const v of [...notices.visits.slice(0,3),sypose.visits[0],sadel.visits[0],
+  ostergade.visits[3],silkegade.visits[0],hvidesvane.visits[2],rodhoppe.visits[3]]){
   if(!noticeAt(v.pos))throw new Error('Paper out of reach at '+v.name)
 }
 for (let d = 0; d < length; d += 0.25) traverse(onWalk(d), onWalk(d + 0.25))
@@ -119,6 +123,8 @@ for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]],
   [overgade.visits[1],overgade.visits[2]],[overgade.visits[2],overgade.visits[1]],
   [parkvej.visits[0],parkvej.visits[1]],[parkvej.visits[2],parkvej.visits[0]],
   [kladebo.visits[0],kladebo.visits[2]],[kladebo.visits[2],kladebo.visits[3]],
+  [silkegade.visits[0],silkegade.visits[2]],[silkegade.visits[1],silkegade.visits[0]],
+  [hvidesvane.visits[0],hvidesvane.visits[1]],[rodhoppe.visits[0],rodhoppe.visits[2]],
   [ostergade.visits[0],ostergade.visits[3]],[ostergade.visits[3],ostergade.visits[0]],
   [teglgaard.visits[0],teglgaard.visits[4]],[teglgaard.visits[4],teglgaard.visits[2]],
   [holmensgade.visits[0],holmensgade.visits[2]],[holmensgade.visits[2],holmensgade.visits[3]],

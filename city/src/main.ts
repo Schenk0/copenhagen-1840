@@ -1,3 +1,6 @@
+import {buildHvideSvane} from './hvidesvane/build'
+import {buildRodhoppe} from './rodhoppe/build'
+import {buildSilkegade} from './silkegade/build'
 import {buildBlegdamme} from './blegdamme/build'
 import {buildOstergade} from './ostergade/build'
 import {buildAmagerbier} from './amagerbier/build'
@@ -380,6 +383,9 @@ async function start(texture:T.Texture) {
   marketCamera(areas)
   const fuelMarket=buildKultorv(areas)
   buildStrandfront(areas)
+  const whiteSwan=buildHvideSvane(areas)
+  const redMare=buildRodhoppe(areas)
+  const boardWagon=buildSilkegade(areas)
   const paperOffice=buildOstergade(areas)
   const grocer=buildGrocer(areas)
   const linenField=buildBlegdamme(areas)
@@ -538,6 +544,10 @@ async function start(texture:T.Texture) {
       text = 'Face west along the canal. You can trace the two leaves of the lifting bridge, the mooring posts and the weigh house in this view from the hotel. Neubourg made his photograph later this summer.'
     }
     if (title === 'København') {
+      if (pos[0] < -915 && Math.abs(pos[1] - 150 + (pos[0] + 910) * .53) < 58) {
+        title = 'Vesterbroe'
+        text = 'The road leads home through the western gate. Follow it away from town, past the obelisk and the tax office, to find the chestnut mare advertised at No. 73.'
+      }
       if (dist(pos, [-50, -755]) < 198) title = 'Kongens Have'
       if (dist(pos, [433, -1219]) < 217) title = 'Nyboder'
       if (dist(pos, [937, -1598]) < 204) title = 'Kastellet'
@@ -1113,6 +1123,9 @@ async function start(texture:T.Texture) {
     garden(clock,pos)
     dancers(clock,pos)
     fuelMarket(clock,pos)
+    whiteSwan(clock,pos)
+    redMare(clock,pos)
+    boardWagon(clock,pos)
     paperOffice(clock,pos)
     grocer(clock,pos)
     linenField(clock,pos)

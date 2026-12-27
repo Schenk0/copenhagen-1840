@@ -210,7 +210,12 @@ export function footing(p:P, previousHeight=0){
 export function highDeck(s:number,l:number){
   return .048+1.624*clamp((Math.min(s,l-s)-.41)/(l*.5-1.6),0,1)
 }
-export const bounds = { west: -1308, east: 2110, north: -2150, south: 1010 }
+export const bounds = { west: -1510, east: 2110, north: -2150, south: 1010 }
+// Extend only the road and neighbouring yards on Vesterbro. Both the
+// walking guide and the player's collision sweep use these boundaries.
+for(const [a,b] of [[bounds.north-2,273],[586,bounds.south+2]]){
+  prop([[bounds.west-2,a],[-1308,a],[-1308,b],[bounds.west-2,b]])
+}
 export function open(p: P) {
   return (
     p[0] > bounds.west &&

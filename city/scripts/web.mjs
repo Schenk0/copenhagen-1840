@@ -96,7 +96,7 @@ export async function buildWeb(options, template, views, licenses) {
         const bytes = await readFile(path)
         const url = emit(bytes, extname(path))
         if (basename(path) === 'june.webp') sky = url
-        if (bytes.length > 42000 && !/^(?:walks|june|auction|brewery|shoes|parasol|sypose|sadel|page[1-6])\.webp$/.test(basename(path))) {
+        if (bytes.length > 42000 && !/^(?:walks|june|auction|brewery|shoes|parasol|sypose|sadel|svane|hoppe|vogn|page[1-6])\.webp$/.test(basename(path))) {
           const paving = /^(?:setts|rounded)(?:-n)?\.webp$/.test(basename(path))
           // Keep the full grid of packed slopes and stone heights. The
           // shader samples these at a specific mip level even at a distance.

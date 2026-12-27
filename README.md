@@ -4,9 +4,11 @@ It is Wednesday morning. Walk from the bookshop and butchers’ booths on Ulfeld
 
 **[Download the latest playable build](https://github.com/Schenk0/copenhagen-1840/releases/latest)**. Save `Copenhagen-1840.html` and open it in a browser with WebGL 2 and hardware acceleration. All models, textures, sounds and field notes are included. The file works offline.
 
-Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 100 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 104 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
 
 Visit [**The morning edition**](city/src/ostergade/REFERENCE.md) at Østergade No. 63. Press **E** by the counter to read [all six pages of Wednesday’s paper](city/assets/papers/README.md). For a view across the lake, take [**The bleaching grounds**](city/src/blegdamme/REFERENCE.md) and watch the workers snap a long sheet out over the grass.
+
+Turn to the supplement with **←** from page 1. **For sale** opens three consecutive advertisements. See the [one-horse wagon](city/src/silkegade/REFERENCE.md) in the yard, follow the painted swan to [the inn](city/src/hvidesvane/REFERENCE.md), and go through Vesterport to see the [chestnut mare](city/src/rodhoppe/REFERENCE.md). Choose **Walk all three together** to follow the route from the newspaper office.
 
 On [**A swarm on Amager**](city/src/amagerbier/REFERENCE.md), follow the sound of a spoon on an iron lid. Watch the hive rise under a bough of the apple tree. In town, step inside [**The stocking frame**](city/src/holmensgade/REFERENCE.md) on Laxegade and find [**The grocer’s balance**](city/src/teglgaard/REFERENCE.md) under three carved sugar loaves.
 
