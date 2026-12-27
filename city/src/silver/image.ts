@@ -100,7 +100,7 @@ export function silverImage(){
     uniforms.extent.value.copy(crop)
     show.render(renderer)
   }
-  function save(renderer:T.WebGLRenderer){
+  function save(renderer:T.WebGLRenderer,name:string){
     // Use the free accumulation buffer for the print. Invert y on the
     // way out because the first row read from WebGL is the bottom row.
     const {width,height}=next
@@ -118,7 +118,7 @@ export function silverImage(){
       if(!file)return
       const link=document.createElement('a')
       link.href=URL.createObjectURL(file)
-      link.download='Kongens-Nytorv-1840.png'
+      link.download=name+'-1840.png'
       link.click()
       setTimeout(()=>URL.revokeObjectURL(link.href),30000)
     })

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {Batch,type V} from '../../geometry'
+import {Batch,type Frame,type V} from '../../geometry'
 import {shifted,sides} from '../../mason'
 import {rod} from '../../moulding'
 import type {Textiles} from '../../nyhavn/lodging/textiles'
@@ -11,12 +11,12 @@ import {floor,instrument,school} from './site'
 const walnut=0x5b3020,cherry=0x834c2e,mahogany=0x864128,dark=0x38211b
 const brass=0xd4a757,old=0x916123,burnished=0xfadca1,iron=0x292620
 const axis=shifted(school,instrument.x+.301,-instrument.d)
-const lens=1.736
+const level=1.736
 
 // A close-up of the school apparatus shows a sliding wooden box with a
 // brass tube and a rotating lens cover. It takes a full 21.66 × 16.24 cm plate.
-function box({body,trim}:YardWork){
-  const g=axis,p=g.pos
+function box({body,trim}:YardWork,g=axis,lens=level){
+  const p=g.pos
   body.wood.box(walnut,g,0,lens-.133,-.193,.364,.033,.462)
   body.wood.box(mahogany,g,0,lens,-.107,.327,.256,.238)
   body.wood.box(cherry,g,0,lens,-.289,.298,.215,.223)
@@ -55,8 +55,8 @@ function box({body,trim}:YardWork){
   }
 }
 
-function screen({body,trim}:YardWork){
-  const g=axis,p=g.pos,n=-.416
+function screen({body,trim}:YardWork,g=axis,lens=level,focus=true){
+  const p=g.pos,n=-.416
   const w=.1083,h=.0812
   body.wood.box(dark,g,0,lens,n+.014,.311,.237,.026)
   for(const s of sides){
@@ -66,6 +66,7 @@ function screen({body,trim}:YardWork){
     trim.iron.box(brass,g,0,lens+s*(h+.002),n-.008,w*2,.004,.011)
     trim.iron.box(old,g,s*(w+.014),lens,n-.021,.017,.007,.006)
   }
+  if(!focus)return
   // Focus on the ground glass before a silver plate goes in. A darkened
   // upside-down view of the game scene, rendered from the lens position.
   const b=new Batch()
@@ -84,11 +85,32 @@ function screen({body,trim}:YardWork){
   b.mesh(body.group,material,false)
 }
 
+// Portable variant, with the dark slide fitted instead of ground glass.
+// Tilt the wooden box about the lens before adding its level support.
+export function fieldCamera(work:YardWork,g:Frame,height:number,rise:number){
+  const {body,trim}=work
+  box(work,g,height)
+  screen(work,g,height,false)
+  trim.wood.box(walnut,g,0,height,-.427,.213,.162,.015)
+  trim.iron.box(brass,g,0,height+.083,-.441,.062,.015,.013)
+  const c=Math.cos(rise),s=Math.sin(rise)
+  for(const batch of [body.wood,trim.wood,trim.iron]){
+    const v=batch.xyz
+    for(let i=0;i<v.length;i+=3){
+      const n=(v[i]-g.x)*g.dz-(v[i+2]-g.z)*g.dx-.144,y=v[i+1]-height
+      const delta=n*(c-1)-y*s
+      v[i]+=delta*g.dz
+      v[i+1]=height+y*c+n*s
+      v[i+2]-=delta*g.dx
+    }
+  }
+}
+
 export function apparatus(work:YardWork,cloth:Textiles){
   box(work)
   screen(work)
   const g=axis,p=g.pos,{body,trim}=work
-  const top=lens-.152
+  const lens=level,top=lens-.152
   body.wood.box(cherry,g,0,top-.026,-.231,.518,.052,.717)
   body.wood.box(dark,g,0,top-.065,-.231,.484,.033,.686)
   for(const s of sides){

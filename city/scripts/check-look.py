@@ -85,6 +85,26 @@ def check(page):
         page.locator("#world").click(position={"x": 580, "y": 400})
     captured(True)
 
+    visit("Cameraet paa Torvet")
+    page.locator("#boat", has_text="Use the camera").wait_for()
+    press("e")
+    page.locator("#darkcloth[data-step=glass]").wait_for()
+    press("Space")
+    page.locator("#darkcloth[data-step=silver]").wait_for(timeout=20000)
+    press("c")
+    page.wait_for_function("document.querySelector('#archival img')?.naturalWidth > 300")
+    captured(True)
+    page.keyboard.down("ArrowLeft")
+    try:
+        page.wait_for_function("parseFloat(document.querySelector('#comparison').style.getPropertyValue('--split')) < 48")
+    finally:
+        page.keyboard.up("ArrowLeft")
+    press("c")
+    page.locator("#comparison").wait_for(state="hidden")
+    press("e")
+    page.locator("#lens").wait_for(state="hidden")
+    captured(True)
+
     visit("Adresseavisen")
     page.locator("#boat", has_text="Read the paper").wait_for()
     press("e")

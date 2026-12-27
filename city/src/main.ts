@@ -1,3 +1,7 @@
+import {sleeper} from './silver/sleeper'
+import {buildBlegedam} from './blegedam/build'
+import {buildBredgade} from './bredgade/build'
+import {marketCamera} from './silver/market'
 import {daguerreotype} from './silver/plate'
 import {buildKladebo} from './kladebo/build'
 import {buildStorkene} from './storkene/build'
@@ -223,13 +227,17 @@ async function start(texture:T.Texture) {
   scene.add(sun, sun.target, new T.HemisphereLight(0xb6d5ff, 0xffe6c6, 1.42))
   await stage('Laying out the streets',32)
   const land=terrain()
+  const opening=new T.Vector3(route[0][0],1.7,route[0][1])
+  // Let the driver link the paving, banks and trees while the stalls
+  // are being built. Later passes skip materials already submitted.
+  scene.add(land.group)
+  view.prime(scene,opening,relight.attach)
   printPlan(land.avenues)
   // Yield between batches so cached models can finish decoding before
   // shader compilation starts competing for the browser's GPU process.
   await stage('Building Ulfeldts Plads',37)
   const bors=exchange()
-  scene.add(land.group, square(), quayside(), fishmarket(), streetWork(), backGates(),postOffice(),breweryYard(),weighYard(),canalHouses(),bors.group,nationalBank(),watchhouse(),portTrade(),createLandmarks())
-  const opening=new T.Vector3(route[0][0],1.7,route[0][1])
+  scene.add(square(), quayside(), fishmarket(), streetWork(), backGates(),postOffice(),breweryYard(),weighYard(),canalHouses(),bors.group,nationalBank(),watchhouse(),portTrade(),createLandmarks())
   await stage('Building the royal quarter',42)
   view.prime(scene,opening,relight.attach)
   // These districts can be built from their plans while the street kits
@@ -324,6 +332,7 @@ async function start(texture:T.Texture) {
   await stage('Finishing the streets',86)
   await laterModels
   buildKongens(areas)
+  buildBredgade(areas)
   view.prime(areas,opening,relight.attach)
   farms(areas)
   flaxFields(areas)
@@ -359,6 +368,9 @@ async function start(texture:T.Texture) {
   const morningGames=buildSundsti(areas)
   const swing=buildKalvebodsti(areas)
   const garden=buildVestersoe(areas)
+  marketCamera(areas)
+  const sleepingMan=sleeper(areas)
+  const dancers=buildBlegedam(areas)
   const waders=buildStorkene(areas)
   buildReformert(areas)
   const lesson=buildLier(areas)
@@ -531,7 +543,7 @@ async function start(texture:T.Texture) {
     if (el('place').textContent !== title) el('place').textContent = title
     if (el('copy').textContent !== text) {
       el('copy').textContent = text
-      el('faber').hidden = title !== 'Ulfeldts Plads' && title !== 'Paa første Sal'
+      el('faber').hidden = title !== 'Ulfeldts Plads' && title !== 'Paa første Sal' && title !== 'Cameraet paa Torvet' && title !== 'Ved Skamstøtten'
       el('kyhn').hidden = title !== 'Bag Haverne'
       el('juel').hidden = title !== 'Gyngen ved Reberbanerne'
       el('koebke').hidden = title !== 'Udsigt mod Kjøbenhavn'
@@ -665,13 +677,13 @@ async function start(texture:T.Texture) {
     const glass=atLens()
     if(scope.using()||glass){
       if(scope.using())scope.close()
-      else{
+      else if(glass){
         guiding(false)
         keys.clear()
         resetStick()
         vx=vz=0
         el('note').hidden=true
-        scope.open(glass==='camera')
+        scope.open(glass)
       }
       travelPrompt(false)
       return
@@ -747,7 +759,7 @@ async function start(texture:T.Texture) {
     const b=el('boat')
     const offer=posting()
     const glass=atLens()
-    const action=scope.using()?'Step back':glass==='camera'?'Use the camera':glass?'Look through telescope':offer?'Read the paper':waiting?'Ride horse':boat.aboard ? 'Land at '+landing?.place:'Hire a boat'
+    const action=scope.using()?'Step back':glass==='telescope'?'Look through telescope':glass?'Use the camera':offer?'Read the paper':waiting?'Ride horse':boat.aboard ? 'Land at '+landing?.place:'Hire a boat'
     b.hidden=mounted||(!glass&&!offer&&!waiting&&!landing)
     if(!b.hidden&&b.dataset.label!==action){
       b.dataset.label=action
@@ -1081,6 +1093,8 @@ async function start(texture:T.Texture) {
     morningGames(clock,pos)
     swing(clock,pos)
     garden(clock,pos)
+    dancers(clock,pos)
+    sleepingMan(clock,pos)
     waders.update(clock,dt,pos,audio.wingBeat)
     sew(clock,pos)
     printProofs(clock,pos)

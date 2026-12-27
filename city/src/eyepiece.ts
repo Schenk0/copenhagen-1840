@@ -1,3 +1,4 @@
+import {station,type Location} from './silver/sites'
 import type {daguerreotype} from './silver/plate'
 import type {PerspectiveCamera} from 'three'
 import {clamp,type P} from './geometry'
@@ -9,18 +10,20 @@ export function eyepiece(camera:PerspectiveCamera,lens:HTMLElement,cut:()=>void,
   const {eye,target}=telescope
   let pan=0,tilt=0,field=0,previousZoom=1
   const using=()=>!lens.hidden
-  function ready(p:P,height:number){
-    if(plate.ready(p,height))return 'camera'
+  function ready(p:P,height:number):Location|'telescope'|false{
+    const photo=station(p,height)
+    if(photo)return photo
     const x=p[0]-eye[0],z=p[1]-eye[2]
     return x*x+z*z<1.82**2&&Math.abs(height-floor)<.13?'telescope':false
   }
-  function open(photo:boolean){
+  function open(glass:Location|'telescope'){
+    const photo=glass!=='telescope'
     pan=tilt=0
     field=3.45
     previousZoom=camera.zoom
     lens.hidden=false
     lens.classList.toggle('photographic',photo)
-    if(photo)plate.open()
+    if(photo)plate.open(glass)
     cut()
   }
   function close(){

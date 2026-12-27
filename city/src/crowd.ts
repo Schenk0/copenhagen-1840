@@ -11,7 +11,7 @@ import {createPerson,type Activity} from './people'
 export const boyAt:P=[-207.811,-225.137]
 
 export const locals: [number, number, number][] = [
-  [-202.754, -221.353, 1.723],
+  [-202.882, -221.466, 1.723],
   [-203.938, -229.496, -2.11],
   [-191.689, -227.422, 1.48],
   [-196.651, -237.602, -2.15],

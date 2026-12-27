@@ -93,6 +93,39 @@
         box-shadow: 0 0 0 1px #352a1a, 0 0 0 2px #ad9161,
           0 0 0 6px #372719, 0 0 0 7px #796040, 0 0 0 100vmax #110f0d;
       }
+      #comparison {
+        position: absolute;
+        inset: 0;
+      }
+      #comparison::before {
+        content: "";
+        position: absolute;
+        left: var(--split);
+        top: 0;
+        height: 100%;
+        border-left: 2px solid #e8c982;
+        box-shadow: 1px 0 2px #19120a85;
+      }
+      #archival {
+        width: 100%;
+        height: 100%;
+        clip-path: inset(0 calc(100% - var(--split)) 0 0);
+      }
+      #archival img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform: scaleX(-1);
+      }
+      #comparison span {
+        position: absolute;
+        bottom: 3%;
+        font: 500 clamp(13px, 1.84vh, 20px) Georgia, serif;
+        padding: 3px 8px;
+        background: #110d09c4;
+      }
+      #sourcePlate {left: 2%}
+      #ownPlate {right: 2%}
       #exposure {
         position: absolute;
         width: 100%;
@@ -130,7 +163,7 @@
         #caption {display: none}
         #cameraName {font-size: 18px}
       }
-      @media (max-width: 430px) {
+      @media (max-width: 570px) {
         #plateActions b {display: none}
       }
       #lens:not([hidden]) + #hud {
@@ -919,11 +952,19 @@
     <div id="veil"></div>
     <div id="lens" hidden>
       <section id="darkcloth" hidden aria-labelledby="cameraName">
-        <div id="fullplate"><div id="exposure" hidden></div></div>
+        <div id="fullplate">
+          <div id="exposure" hidden></div>
+          <div id="comparison" hidden>
+            <div id="archival"></div>
+            <span id="sourcePlate">1840</span>
+            <span id="ownPlate">Your plate</span>
+          </div>
+        </div>
         <h2 id="cameraName">Kongens Nytorv, 1840</h2>
         <div id="plateActions">
           <p id="caption" role="status"></p>
           <button type="button" id="operate" aria-keyshortcuts="Space"></button>
+          <button type="button" id="compare" aria-keyshortcuts="C" hidden><b>C</b> Compare</button>
           <button type="button" id="print" aria-keyshortcuts="P" hidden><b>P</b> Save PNG</button>
           <button type="button" id="stepback" aria-keyshortcuts="E"><b>E</b> Step back</button>
         </div>

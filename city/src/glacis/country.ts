@@ -1,3 +1,4 @@
+import {blegedamGround} from '../blegedam/ground'
 import {vestersoeGround} from '../vestersoe/ground'
 import {storkeneGround} from '../storkene/meadow'
 import {kalvebodstiGround} from '../kalvebodsti/ground'
@@ -174,6 +175,7 @@ export function country(parent:T.Group){
   sundstiGround(g,countryTrees,plants)
   kalvebodstiGround(g,countryTrees,plants)
   vestersoeGround(g,countryTrees,plants)
+  blegedamGround(g,countryTrees,plants)
   storkeneGround(g,countryTrees,plants)
   read()
   function pasture([x,z]:P){

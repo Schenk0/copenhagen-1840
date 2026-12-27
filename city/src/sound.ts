@@ -1,3 +1,4 @@
+import {clapAt,clapCycle,claps,danceAt,stepTime} from './blegedam/rhythm'
 import {interval as farewell,parentAt} from './kladebo/plan'
 import {sprayAt,spray} from './vestersoe/rhythm'
 import {forge,steam} from './soundscape/forge'
@@ -349,6 +350,18 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       scrape(near(bench,9)*.488*cut,bearing(bench),.584+.625*cut)
     }else scrape(0)
     if(lastPress>=0&&clock-lastPress<.19){
+      if(dist(p,danceAt)<19){
+        const cue=(cycle:number,t=0)=>Math.floor((clock-t)/cycle)!==Math.floor((lastPress-t)/cycle)
+        if(cue(stepTime)){
+          const side=Math.floor(clock/stepTime)%2===0?1:-1
+          const level=near(danceAt,10),pan=bearing(danceAt)
+          hit(3,level*.514,pan+.172*side,.978+.048*side,0,danceAt)
+          hit('cloth',level*.057,pan-.082*side,.886+rng()*.273,.05,danceAt)
+        }
+        for(const at of claps)if(cue(clapCycle,at)){
+          hit(rng()<.53?'hand0':'hand1',near(clapAt,13)*.348,bearing(clapAt),1.146+rng()*.207,0,clapAt)
+        }
+      }
       if(dist(p,parentAt)<6){
         const lift=(t:number)=>Math.floor((clock-t)/farewell)!==Math.floor((lastPress-t)/farewell)
         if(lift(.57)||lift(7.68))hit('cloth',near(parentAt,6)*.164,bearing(parentAt),1.142,0,parentAt)
