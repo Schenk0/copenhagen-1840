@@ -8,7 +8,8 @@ Start at the south end of Ulfeldts Plads. Press **2** to try a narrow street, **
 | --- | --- |
 | W A S D | Walk relative to the camera |
 | Shift | Run, including during the guided walk |
-| Drag and scroll | Turn and tilt. Scroll to move the camera, or to zoom in up to 2.5× at eye level. V or a new map stop resets the zoom. |
+| Mouse | Click the scene or start walking with WASD to hide the cursor. Move the mouse to turn and tilt. If the browser blocks mouse capture, drag to look. |
+| Scroll | Move the camera, or zoom in up to 2.5× at eye level. V or a new map stop resets the zoom. |
 | V | Switch between third person and eye level |
 | F | Enable or mute spatial sound |
 | Arrow keys | Move forwards or back and turn |
@@ -21,7 +22,9 @@ Start at the south end of Ulfeldts Plads. Press **2** to try a narrow street, **
 | B | Switch between the rooftop and street views |
 | R | Return to the start |
 | H | Hide or restore the display |
-| Escape | Close the map or leave the walk and restore the display |
+| Escape | Release the cursor. With the cursor free, close the map or leave the walk and restore the display. |
+
+Click the scene to resume mouse look after Escape. The map and field notes temporarily release the cursor so you can select a destination or scroll. Closing them normally restores mouse look if it was active.
 
 **Auto** measures the first few seconds of play and chooses a scene resolution for the current window size. **Full** restores the original detail. **Performance** lowers the scene resolution immediately. These settings preserve the resolution of the text and map. You can also change the setting in **I**. The browser remembers it if local storage is available.
 

@@ -127,6 +127,7 @@ import {makeCostumes} from './costume'
 import {detour,directions, join, morning, walks, type Walk} from './walks'
 import {printPlan} from './cartography'
 import { bindMap, el, updateMini } from './map'
+import { bindLook } from './look'
 import {
   boom,
   footing,
@@ -313,7 +314,6 @@ async function start(texture:T.Texture) {
     pad = el('pad'),
     knob = el('knob')
   const stick: P = [0, 0]
-  let drag: { id: number; x: number; y: number } | undefined
   const turn = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
   const fieldNotes=new Map(viewpoints.map(s=>[s.name,s.detail]))
   function label() {
@@ -624,15 +624,26 @@ async function start(texture:T.Texture) {
   el('walk').onclick = walk
   el('info').onclick = note
   el('hide').onclick = hide
+  const look = bindLook(canvas, el, (dx, dy) => {
+    yaw += dx / camera.zoom
+    if (overhead) tilt = clamp(tilt + dy / camera.zoom, 0.56, 1.51)
+    else pitch = clamp(pitch + dy / camera.zoom, -1.35, 1.25)
+    pan = 2.2
+  }, () => {
+    keys.clear()
+    resetStick()
+  })
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
     if (e.target instanceof HTMLInputElement && e.code !== 'Escape') return
+    if (e.code === 'Escape' && look.release()) return
     if (e.code === 'KeyM' || (e.code === 'Escape' && !el('atlas').hidden)) {
       toggleMap()
       keys.clear()
       return
     }
     if (!el('atlas').hidden) return
+    if (loading.hidden && ['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) look.walk()
     keys.add(e.code)
     if (e.code === 'KeyQ') detail.choose()
     if (e.code === 'KeyE') embark()
@@ -662,29 +673,6 @@ async function start(texture:T.Texture) {
   function resetStick() {
     stick[0] = stick[1] = 0
     knob.style.transform = ''
-  }
-  addEventListener('blur', () => {
-    keys.clear()
-    resetStick()
-    drag = undefined
-  })
-  canvas.onpointerdown = (e) => {
-    canvas.setPointerCapture(e.pointerId)
-    drag = { id: e.pointerId, x: e.clientX, y: e.clientY }
-  }
-  canvas.onpointermove = (e) => {
-    if (!drag || drag.id !== e.pointerId) return
-    const scale = (e.pointerType === 'touch' ? 0.006 : 0.0042) / camera.zoom
-    yaw += (e.clientX - drag.x) * scale
-    const dy = (e.clientY - drag.y) * scale
-    if (overhead) tilt = clamp(tilt + dy, 0.56, 1.51)
-    else pitch = clamp(pitch + dy, -1.35, 1.25)
-    drag.x = e.clientX
-    drag.y = e.clientY
-    pan = 2.2
-  }
-  canvas.onlostpointercapture = () => {
-    drag = undefined
   }
   canvas.onwheel = (e) => {
     if (overhead) altitude = clamp(altitude + e.deltaY * 0.12, 72, 206)

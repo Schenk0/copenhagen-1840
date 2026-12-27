@@ -1,0 +1,67 @@
+"""Verify mouse capture, real camera movement and menu transitions in a desktop browser."""
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+
+def check(page):
+    def captured(yes):
+        page.wait_for_function(
+            "yes => (document.pointerLockElement === document.getElementById('world')) === yes",
+            arg=yes, timeout=5000,
+        )
+        page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+        assert page.evaluate('document.pointerLockElement === document.getElementById("world")') == yes
+
+    press = page.keyboard.press
+    press("w")
+    captured(True)
+    press("r")
+    # Read the heading actually used by the compass, without a test API in the game.
+    page.evaluate("""() => {
+        const compass = document.getElementById('mini').getContext('2d')
+        const rotate = compass.rotate
+        compass.rotate = function (heading) {
+            window.heading = heading
+            rotate.call(this, heading)
+        }
+    }""")
+    page.wait_for_function("Number.isFinite(window.heading)")
+    before = page.evaluate("window.heading")
+    page.mouse.move(180, 260)
+    page.mouse.move(650, 260)
+    page.wait_for_function("a => Math.abs(window.heading - a) > .3", arg=before, timeout=5000)
+    page.evaluate("delete document.getElementById('mini').getContext('2d').rotate")
+
+    press("m")
+    captured(False)
+    page.locator("#query").fill("wasd")
+    page.locator("#close").click()
+    captured(True)
+    press("i")
+    captured(False)
+    page.locator("#info").click()
+    captured(True)
+    press("Escape")
+    captured(False)
+    press("w")
+    page.locator("#map").click()
+    page.locator("#close").click()
+    captured(False)
+    page.mouse.click(410, 320)
+    captured(True)
+    press("Escape")
+    captured(False)
+
+
+if __name__ == "__main__":
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(args=[
+            "--enable-gpu", "--ignore-gpu-blocklist", "--use-gl=angle",
+            "--use-angle=gl-egl", "--ozone-platform=headless",
+        ])
+        page = browser.new_page(viewport={"width": 1080, "height": 640}, offline=True)
+        page.goto(Path("dist/Copenhagen-1840.html").resolve().as_uri(), timeout=120000)
+        page.locator("#load").wait_for(state="hidden", timeout=90000)
+        check(page)
+        browser.close()
