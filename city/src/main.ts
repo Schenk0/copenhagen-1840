@@ -1,3 +1,5 @@
+import {buildBlegdamme} from './blegdamme/build'
+import {buildOstergade} from './ostergade/build'
 import {buildAmagerbier} from './amagerbier/build'
 import {buildGrocer} from './teglgaard/build'
 import {buildHolmensgade} from './holmensgade/build'
@@ -378,7 +380,9 @@ async function start(texture:T.Texture) {
   marketCamera(areas)
   const fuelMarket=buildKultorv(areas)
   buildStrandfront(areas)
+  const paperOffice=buildOstergade(areas)
   const grocer=buildGrocer(areas)
+  const linenField=buildBlegdamme(areas)
   const orchard=buildAmagerbier(areas)
   const stockingFrame=buildHolmensgade(areas)
   hotelInterior(areas)
@@ -1109,7 +1113,9 @@ async function start(texture:T.Texture) {
     garden(clock,pos)
     dancers(clock,pos)
     fuelMarket(clock,pos)
+    paperOffice(clock,pos)
     grocer(clock,pos)
+    linenField(clock,pos)
     orchard(clock,pos)
     stockingFrame(clock,pos)
     traveller(clock,pos)

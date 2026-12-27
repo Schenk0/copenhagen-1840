@@ -1,3 +1,4 @@
+import {hearLinenAndPaper,rustling} from './soundscape/cloth'
 import {hearTrade,knittingJacks,swarm} from './soundscape/trade'
 import {charcoal,hearMeasure} from './soundscape/charcoal'
 import {reader as guest} from './hotel/salon-plan'
@@ -110,11 +111,13 @@ async function prepare(ctx:AudioContext){
   const pieces=charcoal(ctx)
   await new Promise(requestAnimationFrame)
   const jacks=knittingJacks(ctx),bees=swarm(ctx)
-  return {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss,pieces,jacks,bees}
+  await new Promise(requestAnimationFrame)
+  const paper=rustling(ctx,false),linen=rustling(ctx,true)
+  return {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss,pieces,jacks,bees,paper,linen}
 }
 
 function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awaited<ReturnType<typeof prepare>>){
-  const {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss,pieces,jacks,bees}=roomSound
+  const {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss,pieces,jacks,bees,paper,linen}=roomSound
   const output=ctx.createGain(),dry=ctx.createGain()
   output.gain.value=.858
   dry.connect(output)
@@ -243,6 +246,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const sounds=work(hit,rng,near,bearing)
   const acts=theatre(hit,near,bearing)
   const mill=dredging(hit,near,bearing)
+  const sheets=hearLinenAndPaper(hit,steps.push(paper)-1,steps.push(linen)-1,near,bearing)
   const trade=hearTrade(hit,steps.push(jacks)-1,loop(bees,1,.214,.121),near,bearing)
   const measure=hearMeasure(hit,steps.push(pieces)-1,near,bearing)
   const iron=forge(hit,steps.push(hiss)-1,near,bearing)
@@ -358,6 +362,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     iron(clock,lastPress,p)
     measure(clock,lastPress,p)
     trade(clock,lastPress,p)
+    sheets(clock,lastPress,p)
     if(dist(p,bench)<9){
       const cut=planeStroke(clock)
       scrape(near(bench,9)*.488*cut,bearing(bench),.584+.625*cut)

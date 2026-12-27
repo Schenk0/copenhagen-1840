@@ -105,6 +105,24 @@ def check(page):
     page.locator("#lens").wait_for(state="hidden")
     captured(True)
 
+    visit("Onsdagens Avis")
+    press("e")
+    captured(False)
+    page.wait_for_function("document.querySelector('#impression').naturalWidth === 2250")
+    page.locator("#read-line").click()
+    page.wait_for_function("""() => {
+        const stage = document.querySelector('#news-stage')
+        return stage.scrollWidth > stage.clientWidth * 1.5
+    }""")
+    press("ArrowRight")
+    page.wait_for_function("document.querySelector('#page-count').textContent === 'Page 2 of 6'")
+    page.locator("#news-lost").click()
+    assert page.locator("#notice-route").inner_text() == "Two missing shoes"
+    page.locator("#whole-page").click()
+    page.locator("#news-stage").wait_for()
+    press("e")
+    captured(True)
+
     visit("Adresseavisen")
     page.locator("#boat", has_text="Read the paper").wait_for()
     press("e")

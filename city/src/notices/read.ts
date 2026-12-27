@@ -1,3 +1,4 @@
+import {bindIssue} from './issue'
 import auction from '../../assets/papers/auction.webp'
 import brewery from '../../assets/papers/brewery.webp'
 import shoes from '../../assets/papers/shoes.webp'
@@ -55,8 +56,25 @@ export function bindPaper(preview:(walk:Walk)=>void){
   dialog.querySelector<HTMLButtonElement>('#fold')!.onclick=()=>dialog.close()
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
   const nav=dialog.querySelector<HTMLElement>('#clippings')!
+  const article=dialog.querySelector('article')!
+  const edition=dialog.querySelector<HTMLElement>('#edition')!
+  const full=dialog.querySelector<HTMLButtonElement>('#whole-page')!
+  const issue=bindIssue(dialog,()=>page(lost[0]))
+  full.onclick=()=>unfold(1)
+  function unfold(n:number){
+    dialog.dataset.edition='full'
+    dialog.setAttribute('aria-labelledby','paper-title')
+    article.hidden=true
+    edition.hidden=false
+    issue(n)
+    if(dialog.open)dialog.querySelector<HTMLButtonElement>('#later-page')!.focus()
+  }
   let index=-1
   function page(id:keyof typeof stories){
+    const wasOpen=!edition.hidden
+    edition.hidden=true
+    article.hidden=false
+    dialog.setAttribute('aria-labelledby','headline')
     const s=stories[id]
     const text=(key:string,value:string)=>{dialog.querySelector('#'+key)!.textContent=value}
     text('issue',s.day)
@@ -75,7 +93,8 @@ export function bindPaper(preview:(walk:Walk)=>void){
       preview(route)
     }
     index=lost.findIndex(name=>name===id)
-    nav.hidden=index<0
+    nav.hidden=full.hidden=index<0
+    if(dialog.open&&wasOpen)dialog.querySelector<HTMLButtonElement>('#later')!.focus()
     text('item-number',`Notice ${index+1} of ${lost.length}`)
     dialog.scrollTop=0
     dialog.querySelector('figure')!.scrollTop=0
@@ -86,7 +105,7 @@ export function bindPaper(preview:(walk:Walk)=>void){
   dialog.querySelector<HTMLButtonElement>('#earlier')!.onclick=()=>turn(-1)
   dialog.querySelector<HTMLButtonElement>('#later')!.onclick=()=>turn(1)
   dialog.addEventListener('keydown',e=>{
-    if(nav.hidden||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
+    if(article.hidden||nav.hidden||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return
     if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
       e.preventDefault()
       turn(e.key==='ArrowRight'?1:-1)
@@ -94,8 +113,9 @@ export function bindPaper(preview:(walk:Walk)=>void){
   })
   return {
     dialog,
-    read(id:Board['id']){
-      page(id)
+    read(id:Board['id']|'issue'){
+      if(id==='issue')unfold(0)
+      else page(id)
       dialog.showModal()
     },
   }

@@ -5,7 +5,7 @@ import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import sharp from 'sharp'
 import { meshPack, packResidents } from './art/pack_residents.mjs'
-import { packPortable, packStreet } from './art/pack_street.mjs'
+import { packPortable, packStreet, packStatue } from './art/pack_street.mjs'
 
 // These goods first appear well beyond the square. Only stage static
 // batches, never props cloned directly by the drivers or traders.
@@ -80,6 +80,8 @@ export async function buildWeb(options, template, views, licenses) {
           }
           return urlModule(split(pack(immediate), close))
         }
+        if (['lions.glb', 'hesten.glb', 'saly.glb'].includes(name))
+          return urlModule(emit(await packStatue(bytes, emit(bytes, '.glb')), '.glb'))
         if (name === 'portable.glb') return urlModule(emit(await packPortable(bytes, emit), '.glb'))
         if (distant[name] || ['boats.glb', 'bourse.glb', 'royal.glb', 'petzold.glb'].includes(name)) {
           const kit = await packStreet(bytes, distant[name])
@@ -94,7 +96,7 @@ export async function buildWeb(options, template, views, licenses) {
         const bytes = await readFile(path)
         const url = emit(bytes, extname(path))
         if (basename(path) === 'june.webp') sky = url
-        if (bytes.length > 42000 && !/^(?:walks|june|auction|brewery|shoes|parasol|sypose|sadel)\.webp$/.test(basename(path))) {
+        if (bytes.length > 42000 && !/^(?:walks|june|auction|brewery|shoes|parasol|sypose|sadel|page[1-6])\.webp$/.test(basename(path))) {
           const paving = /^(?:setts|rounded)(?:-n)?\.webp$/.test(basename(path))
           // Keep the full grid of packed slopes and stone heights. The
           // shader samples these at a specific mip level even at a distance.

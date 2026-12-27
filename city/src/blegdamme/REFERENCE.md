@@ -1,0 +1,7 @@
+# Paa Blegen, Sortedams Sø, 10 June 1840
+
+[Otto B. Wroblewski, *Nørrebro i Trediverne* (1895), pp. 4–5](https://www.kb.dk/e-mat/dod/130020338173.pdf#page=13) remembers the lake in the 1830s. Long white strips of linen lay side by side in the sun. Young women and men handled great rolls. After dark the watchmen sounded cow horns. [On pp. 10 and 42](https://www.kb.dk/e-mat/dod/130020338173.pdf#page=19) he recalls little pools, gardens and red roofs. The walk follows the [existing interpretation of the long plots](../glacis/REFERENCE.md).
+
+Look at the two women at the far left of [C.W. Eckersberg’s view from Kronborg, 1829, SMK KMS3241](https://iip.smk.dk/iiif/jp2/6395wb56f_KMSKMS3241.tif.reconstructed-cropped.tif.jp2/full/1240,/0/default.jpg). The linen stands out against deep shade. The broken sunlight in [P.C. Skovgaard’s *Blegeplads under store træer*, 1858, SMK KMS3772](https://iip.smk.dk/iiif/jp2/9019s5867_KMSKMS3772-cropped.tif.jp2/full/720,/0/default.jpg) suggested leaving a gap between the trees. [Viveka Hansen](https://www.ikfoundation.org/itextilis/linen-bleaching-grounds.html) discusses both paintings.
+
+[Greve Museum](https://grevemuseum.dk/arkiv-og-samling/hedebo-embroidery/about-hedebo-embroidery/hedebo-embroidery-and-flax) describes rinsing and beating linen. [Kirsten Rykind-Eriksen in Lex](https://lex.dk/banket%C3%A6rskel) describes the broad wooden bat, its short handle and carved decoration. The workers, the flick of the cloth, the star on the bat, the rack for the rolls and the timber lining of this pool are interpretations.

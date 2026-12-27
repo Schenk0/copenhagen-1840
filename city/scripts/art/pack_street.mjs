@@ -1,3 +1,4 @@
+import { MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
 import { meshPack, readGLB } from './pack_residents.mjs'
 
@@ -50,4 +51,57 @@ export async function packPortable(bytes, emit) {
   }
   source.buffers[0].byteLength = size
   return write(source, chunks)
+}
+
+// Both equestrian monuments and the lions are over 650 m from the start.
+// Aim for 8% of the triangles with a relative error limit of .009. Reuse
+// the original transforms, bounds and retained vertex attributes.
+export async function packStatue(bytes, original) {
+  const { source, streams, pack } = await meshPack(bytes)
+  await MeshoptSimplifier.ready
+  const meshOrder = []
+  function visit(index) {
+    const node = source.nodes[index]
+    if (node.mesh !== undefined) meshOrder.push(node.mesh)
+    node.children?.forEach(visit)
+  }
+  source.scenes[source.scene ?? 0].nodes.forEach(visit)
+  if (new Set(meshOrder).size !== source.meshes.length || meshOrder.length !== source.meshes.length)
+    throw new Error('Expected one node per statue part')
+  function view(id) {
+    const attr = source.accessors[id]
+    const stride = source.bufferViews[attr.bufferView].extensions.EXT_meshopt_compression.byteStride
+    const raw = streams[attr.bufferView].subarray(attr.byteOffset, attr.byteOffset + attr.count * stride)
+    return { attr, stride, raw }
+  }
+  for (const [part, id] of meshOrder.entries()) {
+    const [prim, extra] = source.meshes[id].primitives
+    const pos = view(prim.attributes.POSITION)
+    const faces = view(prim.indices)
+    if (extra || prim.targets || faces.stride !== 2 || ![8, 12].includes(pos.stride))
+      throw new Error('Unexpected sculpture format')
+    // Positions are uniform ushorts except the lions' exponential floats.
+    const xyz = pos.stride === 8
+      ? Float32Array.from(new Uint16Array(pos.raw.buffer, pos.raw.byteOffset, pos.raw.length / 2))
+      : Float32Array.from(new Int32Array(pos.raw.buffer, pos.raw.byteOffset, pos.raw.length / 4),
+        n => ((n << 8) >> 8) * 2 ** (n >> 24))
+    const index = new Uint16Array(faces.raw.buffer, faces.raw.byteOffset, faces.attr.count)
+    const [coarse] = MeshoptSimplifier.simplify(Uint32Array.from(index), xyz, xyz.length / pos.attr.count,
+      Math.floor(index.length * .08 / 3) * 3, .009, ['Permissive'])
+    const [remap, size] = MeshoptSimplifier.compactMesh(coarse)
+    index.set(coarse)
+    // TRIANGLES can rotate a face. Preserve the packer's byte-for-byte check.
+    source.bufferViews[faces.attr.bufferView].extensions.EXT_meshopt_compression.mode = 'INDICES'
+    faces.attr.count = coarse.length
+    for (const key of Object.values(prim.attributes)) {
+      const { attr, stride, raw } = view(key)
+      const before = Buffer.from(raw)
+      for (let i = 0; i < remap.length; i++) {
+        if (remap[i] < size) raw.set(before.subarray(i * stride, (i + 1) * stride), remap[i] * stride)
+      }
+      attr.count = size
+    }
+    prim.extras = { ...prim.extras, fineStatue: original, part }
+  }
+  return pack(source.meshes.map((_, mesh) => ({ mesh })), { hierarchy: true })
 }

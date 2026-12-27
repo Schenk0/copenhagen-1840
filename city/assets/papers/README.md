@@ -1,6 +1,14 @@
 # Reading the notices
 
-The [Royal Danish Library’s newspaper batch 400027101486](https://doi.org/10.21994/loar7637) identifies the material as public domain. The full sheets on the street are reduced copies of the digital pages. The reader uses the actual type from the same scans at the original resolution. The newspaper is often referred to as *Adresseavisen*.
+The [Royal Danish Library’s newspaper batch 400027101486](https://doi.org/10.21994/loar7637) identifies the material as public domain. The full sheets on the street are reduced copies of the digital pages. The clippings use the actual type from the same scans at the original resolution. The newspaper is often referred to as *Adresseavisen*.
+
+## Wednesday, 10 June 1840, no. 133
+
+At [the newspaper office](../../src/ostergade/REFERENCE.md) the two readers hold the front page. The full reader shows the four pages of the main issue and the two pages of its supplement in order. **Find it on the page** centres a short item on each sheet. English text condenses the Danish. It is not a full transcription.
+
+Run `bash scripts/art/issue.sh /path/to/pages` with the six presentation scans, in order 0355B, 0356A, 0356B, 0357A, 0357B and 0358A, named as below. [The crop settings](../../scripts/art/issue.sh) remove blank margins. The desk uses a 1,024 pixel wide front page. The reader uses 2,250 pixel wide copies. The web edition fetches each of those on first reading. The single HTML file carries all six.
+
+## Clippings
 
 | Issue in June 1840 | Digital page | Scan | Extract |
 | --- | --- | --- | --- |

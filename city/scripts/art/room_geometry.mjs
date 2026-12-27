@@ -27,6 +27,7 @@ import {buildOvergade} from './src/overgade/build'
 import {house as parkvejHouse} from './src/parkvej/house'
 import {house as teglgaardHouse} from './src/teglgaard/house'
 import {house as holmensgadeHouse} from './src/holmensgade/house'
+import {house as ostergadeHouse} from './src/ostergade/house'
 import {interior as hotelInterior} from './src/hotel/house'
 import {house as kladeboHouse} from './src/kladebo/house'
 import {house as sophieHouse} from './src/sophiegade/house'
@@ -186,6 +187,9 @@ if(name==='bager'){
 }else if(name==='holmensgade'){
   holmensgadeHouse(elements)
   paving(-8,18,-12,11)
+}else if(name==='ostergade'){
+  ostergadeHouse(elements)
+  paving(-8,26,-18,14)
 }else if(name==='hotel'){
   hotelInterior(elements)
   paving(-14,37,-12,15)

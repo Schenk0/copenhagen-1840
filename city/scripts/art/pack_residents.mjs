@@ -35,7 +35,7 @@ export async function meshPack(bytes) {
     return raw
   })
 
-  function pack(nodes, { aliases = [], predict = false } = {}) {
+  function pack(nodes, { aliases = [], predict = false, hierarchy = false } = {}) {
     const accessors = [], bufferViews = [], meshes = []
     const slices = new Map()
     function take(id, colour = false) {
@@ -103,8 +103,8 @@ export async function meshPack(bytes) {
 
     const doc = {
       ...source, accessors, meshes, bufferViews,
-      nodes: nodes.map((node, mesh) => ({ ...node, mesh })),
-      scenes: [{ nodes: nodes.map((_, id) => id) }],
+      nodes: hierarchy ? source.nodes : nodes.map((node, mesh) => ({ ...node, mesh })),
+      scenes: hierarchy ? source.scenes : [{ nodes: nodes.map((_, id) => id) }],
       buffers: [{ byteLength: packed }, { ...source.buffers[1], byteLength: plain }],
     }
     // The starter has both node names, backed by the same distant mesh.
@@ -116,7 +116,7 @@ export async function meshPack(bytes) {
     }
     return write(doc, chunks)
   }
-  return { source, pack }
+  return { source, streams, pack }
 }
 
 // Keep every walking-distance body ready, even after a jump across town.

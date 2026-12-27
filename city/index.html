@@ -945,6 +945,109 @@
         #gazette figure {max-height: none}
         #gazette section {padding-block: 30px}
       }
+      #gazette[data-edition="full"] {
+        width: min(96vw, 1190px, 71dvh + 415px);
+        height: 92dvh;
+        max-height: 92dvh;
+        overflow: hidden;
+      }
+      #gazette[data-edition="full"] #fold {z-index: 1}
+      #edition {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) clamp(315px, 30vw, 386px);
+        height: 100%;
+        color: var(--paper);
+      }
+      #reading-desk {
+        display: grid;
+        grid-template-rows: minmax(0,1fr) auto;
+        min-height: 0;
+        min-width: 0;
+        background: #101716;
+      }
+      #news-stage {
+        display: grid;
+        place-items: safe center;
+        overflow: auto;
+        overscroll-behavior: contain;
+        scrollbar-color: #968467 #171e1c;
+        scrollbar-width: thin;
+        cursor: zoom-in;
+        touch-action: none;
+      }
+      #news-stage.enlarged {cursor: grab}
+      #news-stage.enlarged:active {cursor: grabbing}
+      #news-stock {background: #fff3d8; box-shadow: 0 3px 20px #0006}
+      #gazette #impression {margin: 0; width: 100%; height: auto}
+      #glass-bar, #leaves, #edition .dateline {display: flex; align-items: center}
+      #glass-bar {min-height: 50px; padding: 0 12px; font-size: 13px; font-weight: 600}
+      #glass-bar button, #leaves button {min-width: 42px; min-height: 42px; text-align: center}
+      #glass-bar button:not(#fit-sheet,#reload-sheet), #leaves button {font: 24px/1 Georgia,serif}
+      #glass-bar #fit-sheet {padding: 0 7px}
+      #glass-bar button:disabled {color: #837f72; cursor: default}
+      #paper-help, #reload-sheet {margin: 0 6px 0 auto; text-align: right; color: #d7ceba}
+      #edition .reading-note {
+        display: flex;
+        flex-direction: column;
+        overflow: auto;
+        touch-action: pan-y;
+        padding: clamp(38px, 7dvh, 68px) clamp(25px, 3vw, 42px) 25px;
+      }
+      #edition .dateline, #news-lost small, #whole-page {
+        color: var(--gold);
+        font: 600 12px/1.3 system-ui;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+      }
+      #edition .dateline i {background: var(--gold); width: 3px; height: 3px; margin: 0 11px}
+      #paper-title {font: 400 clamp(39px, 3.55vw, 51px)/1.15 Maguntia, Georgia, serif; margin: 9px 0 24px}
+      #leaves {
+        justify-content: space-between;
+        border-block: 1px solid #e0cc9a50;
+        font: 600 14px/1.1 system-ui;
+        padding: 3px 0;
+      }
+      #leaves button {color: var(--gold)}
+      #leaves button:hover, #read-line:hover, #whole-page:hover {color: white}
+      #paper-story {margin: clamp(23px, 5dvh, 50px) 0}
+      #page-head {font: 400 30px/1.1 Georgia,serif; margin: 0 0 12px; text-wrap: balance}
+      #read-line {color: var(--gold); font-weight: 600; padding-block: 5px}
+      #read-line::after {content: " ↗"}
+      #news-lost {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 5px;
+        margin-top: auto;
+        border-block: 1px solid #e0cc9a50;
+        padding: 17px 0;
+      }
+      #news-lost span {font: 23px/1.2 Georgia,serif; grid-column: 1}
+      #news-lost::after {content: "→"; font: 24px/1 Georgia,serif}
+      #edition .library {font: 12px/1.4 system-ui; color: #cdc5b2; margin-top: 21px}
+      #edition :focus-visible, #whole-page:focus-visible {outline: 1px solid var(--gold); outline-offset: -2px}
+      #whole-page {padding-block: 15px; margin-bottom: -11px; letter-spacing: .04em}
+      @media (max-width: 760px) {
+        #gazette[data-edition="full"] {width: 100vw; height: 100dvh; max-height: 100dvh; max-width: 100vw}
+        #edition {grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto}
+        #edition .reading-note {padding: 0 19px 16px; max-height: 35dvh}
+        #edition .library, #edition .dateline, #paper-title, #paper-help {display: none}
+        #glass-bar {min-height: 44px; padding-right: 15px}
+        #leaves {padding: 0}
+        #paper-story {margin: 12px 0}
+        #page-head {font-size: 22px; margin-bottom: 5px}
+        #gazette #page-text {font-size: 16px; margin-bottom: 4px; line-height: 1.32}
+        #news-lost {padding-block: 11px}
+        #gazette[data-edition="full"] #fold {background: #192321; right: 0; top: 0}
+        #gazette #reading-desk {padding-top: 2px}
+      }
+      @media (max-height: 500px) and (orientation: landscape) {
+        #edition {grid-template-columns: 1fr 285px; grid-template-rows: minmax(0, 1fr)}
+        #edition .reading-note {max-height: 100%; padding: 42px 18px 14px}
+        #edition .library, #edition .dateline, #paper-title, #paper-help {display: none}
+        #paper-story {margin: 13px 0}
+        #page-head {font-size: 25px}
+      }
     </style>
   </head>
   <body>
@@ -1032,8 +1135,8 @@
       </div>
     </div>
     <dialog id="gazette" aria-labelledby="headline">
+      <button id="fold" aria-label="Close paper" aria-keyshortcuts="E Escape" autofocus>×</button>
       <article>
-        <button id="fold" aria-label="Close paper" aria-keyshortcuts="E Escape" autofocus>×</button>
         <figure lang="da">
           <figcaption>Adresseavisen</figcaption>
           <header><span id="issue"></span><span id="folio"></span></header>
@@ -1050,8 +1153,42 @@
           <p id="notice-body"></p>
           <p id="notice-end"></p>
           <button id="trace"><small>Show walk on map</small><span id="notice-route"></span></button>
+          <button id="whole-page" hidden>Read the full issue →</button>
         </section>
       </article>
+      <div id="edition" hidden>
+        <div id="reading-desk">
+          <div id="news-stage" tabindex="0" role="region" aria-label="Newspaper page. Select a point to magnify it and drag to move around.">
+            <div id="news-stock"><img id="impression" lang="da" alt="" draggable="false" /></div>
+          </div>
+          <div id="glass-bar">
+            <button id="smaller" aria-label="Zoom out" aria-keyshortcuts="-">−</button>
+            <button id="fit-sheet" aria-keyshortcuts="0">Fit page</button>
+            <button id="larger" aria-label="Zoom in" aria-keyshortcuts="+">+</button>
+            <span id="paper-help">Click to enlarge · Drag to move</span>
+            <button id="reload-sheet" hidden>Load page again</button>
+          </div>
+        </div>
+        <div class="reading-note">
+          <div class="dateline">10 June 1840 <i></i> № 133</div>
+          <h2 id="paper-title" lang="da">Adresseavisen</h2>
+          <nav id="leaves" aria-label="Issue pages">
+            <button id="earlier-page" aria-label="Previous page" aria-keyshortcuts="ArrowLeft">←</button>
+            <span id="page-count" aria-live="polite"></span>
+            <button id="later-page" aria-label="Next page" aria-keyshortcuts="ArrowRight">→</button>
+          </nav>
+          <div id="paper-story">
+            <h3 id="page-head"></h3>
+            <p id="page-text"></p>
+            <button id="read-line">Find it on the page</button>
+          </div>
+          <button id="news-lost">
+            <small>Four walks from page 2</small>
+            <span>Lost property</span>
+          </button>
+          <div class="library">Royal Danish Library · Facsimile</div>
+        </div>
+      </div>
     </dialog>
     <section id="atlas" hidden>
       <aside>

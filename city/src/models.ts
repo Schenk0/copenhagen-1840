@@ -232,9 +232,51 @@ export function place(name:Model,at:V,yaw=0,scale:number|V=1,pitch=0,roll=0,tint
   registered.get(name)!.push({transform,colour:new T.Color(tint),radius:Math.max(x*k.x,y*k.y,z*k.z)})
 }
 
+// The lions are cloned and the mounted groups are moved under their own
+// plinths. Find the installed meshes once, after all three sites are built.
+function statuary(parent:T.Scene){
+  const kits=new Map<string,T.Mesh[]>()
+  if(typeof __STREET_DETAILS__!=='undefined')parent.traverse(o=>{
+    if(!(o instanceof T.Mesh))return
+    const {fineStatue,part}=o.geometry.userData
+    if(!fineStatue)return
+    const users=kits.get(fineStatue)??[]
+    users[part]=o
+    kits.set(fineStatue,users)
+  })
+  const waiting=new Set<()=>boolean>()
+  async function restore(){
+    for(const [url,users] of kits)await detailsAfterOpening([url],group=>{
+      const full:T.BufferGeometry[]=[]
+      group.traverse(o=>{if(o instanceof T.Mesh)full.push(o.geometry)})
+      if(full.length!==users.length)throw new Error('Mismatched sculpture kit')
+      // A direct jump can overtake a download. Don't switch a visible
+      // silhouette. Count real rendered frames, including the mirror pass.
+      let seen=true
+      const previous=users.map(mesh=>mesh.onAfterRender)
+      for(const mesh of users)mesh.onAfterRender=()=>{seen=true}
+      waiting.add(()=>{
+        if(seen){seen=false;return false}
+        users.forEach((mesh,i)=>{
+          mesh.onAfterRender=previous[i]
+          mesh.geometry.dispose()
+          mesh.geometry=full[i]
+        })
+        return true
+      })
+    })
+    kits.clear()
+  }
+  void restore()
+  return ()=>{
+    for(const ready of waiting)if(ready())waiting.delete(ready)
+  }
+}
+
 // The same article can be seen in several streets. Only submit nearby
 // instances, and share both their buffers and maps across the whole city.
 export function arrangeStock(parent:T.Scene){
+  const restore=statuary(parent)
   const group=new T.Group()
   group.name='Street goods'
   group.renderOrder=-3
@@ -292,6 +334,7 @@ export function arrangeStock(parent:T.Scene){
     far:source.has(name+'_far')?batch(name+'_far',items.length):undefined
   }))
   return ([x,z]:P)=>{
+    restore()
     if((lastX-x)**2+(lastZ-z)**2<.96)return
     lastX=x
     lastZ=z

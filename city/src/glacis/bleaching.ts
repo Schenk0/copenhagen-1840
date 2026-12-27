@@ -16,7 +16,7 @@ const chalk=[0xe9e1d3,0xe3dbc9,0xcac0a8,0xeee7d8,0xddd8c9]
 function cloth(b:Batch,x:number,n:number,l:number,width:number,tone:number){
   const count=Math.ceil(l/1.76)
   const turn=(u:number,v:number)=>{
-    const y=.054+.023*sin(v*.848+u*1.98)*cos(.818*v)+.016*sin(.143*v+1.754*u)
+    const y=.016+.007*sin(v*.848+u*1.98)*cos(.818*v)+.005*sin(.143*v+1.754*u)
     return lake.pos(u+.049*cos(.713*v+u),grade+y,v)
   }
   for(let k=0;k<count;k++){

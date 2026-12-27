@@ -1,3 +1,4 @@
+import {reader} from '../ostergade/plan'
 import {axis as saddler,key as workshop} from '../sadel/plan'
 import {axis as corner,key as house} from '../sypose/plan'
 import {brew} from '../courts'
@@ -22,7 +23,9 @@ const sadel=board('sadel',workshop,saddler,4.21)
 const boards=[auction,brewery,shoes,sypose,sadel]
 export const postings=new Map(boards.map(b=>[b.key,b]))
 
-export function noticeAt([x,z]:P){
+export function noticeAt([x,z]:P):Board['id']|'issue'|undefined{
+  const a=x-reader.centre[0],b=z-reader.centre[1]
+  if(a*a+b*b<=3.14**2&&a*reader.face.dz-b*reader.face.dx>.02)return 'issue'
   for(const {centre,face,id} of boards){
     const u=x-centre[0],v=z-centre[1]
     if(u*u+v*v<=3.14**2&&u*face.dz-v*face.dx>.02)return id

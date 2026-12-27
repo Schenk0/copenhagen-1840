@@ -1,3 +1,4 @@
+import {ostergade} from '../src/ostergade/plan'
 import {teglgaard} from '../src/teglgaard/plan'
 import {holmensgade} from '../src/holmensgade/plan'
 import {hotel} from '../src/hotel/plan'
@@ -118,6 +119,7 @@ for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]],
   [overgade.visits[1],overgade.visits[2]],[overgade.visits[2],overgade.visits[1]],
   [parkvej.visits[0],parkvej.visits[1]],[parkvej.visits[2],parkvej.visits[0]],
   [kladebo.visits[0],kladebo.visits[2]],[kladebo.visits[2],kladebo.visits[3]],
+  [ostergade.visits[0],ostergade.visits[3]],[ostergade.visits[3],ostergade.visits[0]],
   [teglgaard.visits[0],teglgaard.visits[4]],[teglgaard.visits[4],teglgaard.visits[2]],
   [holmensgade.visits[0],holmensgade.visits[2]],[holmensgade.visits[2],holmensgade.visits[3]],
   [hotel.visits[0],hotel.visits[2]],[hotel.visits[2],hotel.visits[0]],
