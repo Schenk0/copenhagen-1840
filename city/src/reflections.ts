@@ -55,13 +55,23 @@ export function probes(renderer:T.WebGLRenderer,scene:T.Scene){
   const exclude:T.Object3D[]=[]
   function update(p:P,time:number,ground:number,shadowPass:boolean){
     const eye=ground+1.834
-    const first=!at || dist(at,p)>21 || Math.abs(origin.y-eye)>2.689
-    if(!first){
+    const first=!at
+    const here=camera.position
+    // A cut can interrupt a capture partway through. Use the sky alone
+    // until the new district has all six faces, never the old street.
+    if(!first&&(Math.hypot(here.x-p[0],here.z-p[1])>21||Math.abs(here.y-eye)>2.689)){
+      uniforms.fadeEnv.value=-1
+      face=0
+    }
+    const arriving=uniforms.fadeEnv.value<0
+    if(arriving){
+      if(!first&&shadowPass)return
+    }else{
       uniforms.fadeEnv.value=Math.min(1,uniforms.fadeEnv.value+time*2.7)
       cooldown-=time
       if(shadowPass||cooldown>0)return
       if(!face && (dist(at!,p)<(eye>3.1?2.871:8.6) || uniforms.fadeEnv.value<1))return
-    }else face=0
+    }
     if(!face){
       camera.position.set(p[0],eye,p[1])
       camera.updateMatrixWorld(true)
@@ -77,7 +87,8 @@ export function probes(renderer:T.WebGLRenderer,scene:T.Scene){
     // cobble relief. Reserve the displaced geometry for the player's view.
     const stones=paving.geometry
     paving.geometry=flat
-    // Amortise the six sides while walking, but refresh all at once for a map jump.
+    // Only the loading screen takes all six pictures at once. After a
+    // jump take one every frame, then resume the slower walking cadence.
     const end=first?6:face+1
     while(face<end){
       write.texture.mipmapsAutoUpdate=face===5
@@ -101,7 +112,7 @@ export function probes(renderer:T.WebGLRenderer,scene:T.Scene){
     at=[origin.x,origin.z]
     uniforms.lastEnv.value=read.texture
     uniforms.streetEnv.value=write.texture
-    uniforms.fadeEnv.value=first?1:0
+    uniforms.fadeEnv.value=arriving?1:0
     const done=write
     write=read
     read=done

@@ -1,0 +1,82 @@
+import {clamp,type P} from './geometry'
+import {visits} from './survey'
+import {ring} from './trinity/site'
+import {pt as nicolai,watch} from './nikolaj/site'
+import {runs} from './nikolaj/stair'
+import {ascent} from './frelsers/climb'
+import {clockFloor} from './frelsers/landings'
+import {point as lodging,entry,room} from './nyhavn/lodging/site'
+import {point as academy,stair} from './nyhavn/academy/room'
+import {nave} from './garnison/site'
+import {brow,run as gangway,ship} from './orlog/gangway'
+import {crane} from './orlog/site'
+import {flights} from './orlog/ascent'
+import {walk as jetty} from './toejhus/jetty'
+import {route as royal} from './toejhus/site'
+import {westGate} from './porte/approaches'
+import {smith} from './randen/site'
+import {home,inside} from './nyboder/site'
+
+// Each line starts on the ordinary street network. Keep the landings
+// in order: successive turns can share exactly the same map coordinates.
+const paths=new Map<string,P[]>()
+function stop(name:string){
+  const place=visits.find(v=>v.name===name)
+  if(!place)throw new Error('Missing stop on approach to '+name)
+  return place
+}
+function add(name:string,path:P[]){
+  paths.set(name,[...path,stop(name).pos])
+}
+
+export function approaches(){
+  if(paths.size)return paths
+  const ramp=[ring(0,11),ring(0,4.1)]
+  let turn=0
+  function climb(to:number){
+    const count=Math.ceil((to-turn)*25)
+    for(let i=1;i<=count;i++){
+      const a=turn+(to-turn)*i/count
+      ramp.push(ring(a,4.1+1.45*clamp((a-8.29)/.151,0,1)))
+    }
+    turn=to
+  }
+  climb(4.54)
+  add('Sneglegangen',ramp)
+  climb(8.65)
+  add('Rundetaarn · Observatoriet',[...ramp,ring(.65,6.968),ring(.615,6.968),ring(.58,6.968)])
+
+  const tower=[nicolai(15.81,0),nicolai(3.77,0)]
+  for(const [i,r] of runs.entries()){
+    const n=(r.south+r.north)/2
+    tower.push(nicolai(r.x-r.sign*(i?.74:1.122),n),nicolai(r.k+r.sign*.74,n))
+    if(r.top===watch)add('Taarnvagten',[...tower,nicolai(-3.44,-3.21),nicolai(2.669,-3.21)])
+  }
+  add('Over St. Nicolai',[...tower,nicolai(-4.74,.61)])
+
+  // Leave the return stair at the clock landing, before the next flight.
+  const clock=ascent.findIndex(step=>step.y===clockFloor)
+  add('Taarnuhret',ascent.slice(0,clock+2).map(step=>step.p))
+  const spire=stop('Vor Frelsers Kirkes Spir')
+  add(spire.name,ascent.filter(step=>step.y<spire.height!).map(step=>step.p))
+
+  const floor=[lodging(entry.x,5.55),lodging(6.36,5.55),lodging(6.36,room.door)]
+  add('Ved vinduet i Nyhavn',[lodging(entry.x,12.4),...floor,lodging(entry.x,room.door),...floor,
+    lodging(room.opening,room.door),lodging(room.opening,3.54)])
+  add('Antiksalen',[academy(.35,stair.entry),academy(12.1,stair.entry),academy(12.1,4.62),
+    academy(9.95,4.62),academy(9.95,stair.entry),academy(7.53,stair.entry),academy(7.53,8.52)])
+  add('Pulpituret',[nave.point(2.31,.1),nave.point(2.31,5.33),nave.point(11.3,5.33)])
+  add('Christian VIII',[brow.point(-2.436,0),brow.point(gangway,0),ship.point(48.9,-2.681)])
+  add('Over Flaadens Leie',[crane.point(-9,0),...flights.flatMap(({side:s})=>
+    [crane.point(-s*3.59,s*1.17),crane.point(s*3.59,s*1.17)])])
+
+  // Cross the quay by its timber steps. Approach the earthworks along
+  // their slopes, and the Nyboder cottage through its oblique front door.
+  add('Landingsbroen',[jetty.point(-2,0)])
+  add('Kongens Bryghus',royal([-47,132],[-88,132],[-88,102]))
+  const w=westGate.f.point
+  add('Vesterport · Kirsebærgangen',[w(-2,-7.77),w(-8,-7.77),w(-21,1)])
+  add('Smedien ved Kalvebod',[[241,765],[247,780],smith.point(-5,6)])
+  add('Ved Ildstedet',[inside(home.l).point(0,3.98)])
+  return paths
+}

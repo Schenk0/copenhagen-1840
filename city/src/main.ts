@@ -91,6 +91,7 @@ import {canals} from './sea'
 import { fishmarket } from './fishmarket'
 import { quayside } from './quayside'
 import { loadStock,finishStock,arrangeStock } from './models'
+import { loadSurfaces } from './surfaces'
 import { moveGround } from './paving'
 import {buildGarden} from './trees'
 import { terrain } from './terrain'
@@ -182,8 +183,9 @@ async function start(texture:T.Texture) {
   const bors=exchange()
   scene.add(land.group, square(), quayside(), fishmarket(), streetWork(), backGates(),postOffice(),breweryYard(),weighYard(),canalHouses(),bors.group,nationalBank(),watchhouse(),portTrade(),createLandmarks())
   const opening=new T.Vector3(route[0][0],1.7,route[0][1])
-  view.prime(scene,opening,relight.attach)
   await streetModels
+  loadSurfaces()
+  view.prime(scene,opening,relight.attach)
   await stage('Building the royal quarter',44)
   const ships=harbour(scene)
   const boat=hireBoat(scene)
@@ -230,6 +232,7 @@ async function start(texture:T.Texture) {
   const updateFladerne=buildFladerne(areas)
   const updateDitch=buildStadsgrav(areas)
   const crossCanal=buildKrudtloeb(areas)
+  view.prime(areas,opening,relight.attach)
   await stage('Building the ramparts',71)
   buildBatteri(areas)
   const turnMills=buildDefence(areas)
@@ -247,6 +250,7 @@ async function start(texture:T.Texture) {
   buildVestre(areas)
   buildOestervold(areas)
   const grind=buildVestervold(areas)
+  view.prime(areas,opening,relight.attach)
   await stage('Building the dockyards',76)
   buildToejhus(areas)
   buildToldbod(areas)
@@ -262,12 +266,12 @@ async function start(texture:T.Texture) {
   buildRasphus(areas)
   buildWilders(areas)
   buildChristians(areas)
-  view.prime(areas,opening,relight.attach)
   await stage('Finishing the streets',86)
   buildKongens(areas)
   buildNikolaj(areas)
   buildSpirit(areas)
   buildLatin(areas)
+  view.prime(areas,opening,relight.attach)
   farms(areas)
   flaxFields(areas)
   countryWalks()
@@ -446,7 +450,7 @@ async function start(texture:T.Texture) {
     }
   }
   function guideLabel() {
-    const text = boat.aboard ? boat.prompt(pos) : stable.horse ? (stable.horse.lap?'Take reins':stable.horse.progress?'Ride circuit':'Follow ride') : guide ? 'Leave walk' : join(trail,pos,progress) === null ? 'Restart walk' : 'Follow walk'
+    const text = boat.aboard ? boat.prompt(pos) : stable.horse ? (stable.horse.lap?'Take reins':stable.horse.progress?'Ride circuit':'Follow ride') : guide ? 'Leave walk' : join(trail,pos,progress,player.root.position.y) === null ? 'Restart walk' : 'Follow walk'
     if (el('walk').dataset.label !== text) {
       el('walk').innerHTML = '<b>G</b> ' + text
       el('walk').dataset.label = text
@@ -539,8 +543,8 @@ async function start(texture:T.Texture) {
       guiding(false)
       return
     }
-    const from = join(trail,pos,progress)
-    if (from === null) go(trail.path[0], directions(trail,0))
+    const from = join(trail,pos,progress,player.root.position.y)
+    if (from === null) go(trail.path[0], directions(trail,0),undefined,trail.heights?.[0])
     progress = from ?? 0
     pos = trail.at(progress)
     nextMark=trail.stops.findIndex(s=>s.at>progress+.5)
@@ -767,7 +771,7 @@ async function start(texture:T.Texture) {
     }else if (guide) {
       const mark=trail.stops[nextMark]
       const end=trail.stops[trail.stops.length-1]
-      const speed=sprint ? 4.4 : 1.4
+      const speed=paceLimit(pos,sprint ? 4.4 : 1.4,previousHeight)
       // Wait for a cart or a tight doorway rather than cutting across the
       // next corner while the walker is still behind it.
       const close=dist(before,horses.pass(trail.at(progress),before))<1.46
@@ -996,7 +1000,9 @@ async function start(texture:T.Texture) {
   }
   await stage('Lighting Ulfeldts Plads',95)
   update(0.001)
-  await view.prepare(relight.attach)
+  await Promise.all([view.prepare(relight.attach),bodies])
+  // Bind the walking-distance costumes before drawing the opening frame.
+  update(0.001)
   view.render()
   await stage('Opening the square',99)
   // The first complete shadow map enables the cube of reflected streets.
@@ -1021,16 +1027,17 @@ async function start(texture:T.Texture) {
 
 const movableType=Promise.all([new FontFace('Maguntia',fraktur),new FontFace('Muellerhoff',script)]
   .map(font=>font.load().then(face=>document.fonts.add(face)).catch(()=>undefined)))
-// Start the ground and market shaders while the rest of the cast,
-// carriage teams and harbour models are still coming over the wire.
+// Build the ground and square while the first street models download.
+// Only the sky, planting and shop type are needed for this pass.
 const landscape=Promise.all([morningSky,buildGarden(),collectPlants(),collectBorder(),movableType])
 const streetModels=Promise.all([movableType.then(loadStock),makeCostumes(),makeHorses(),buildBoats(),collectLions(),loadCasts()])
 // Give the first districts priority on a slow connection. Download the
 // wagon kits and remaining models while the main thread builds the city.
-// Both groups finish before their first use, including on a map jump.
+// Finish the close costumes alongside the last shader and surface work.
 const wagonModels=streetModels.then(finishStock)
-const laterModels=streetModels.then(()=>Promise.all([loadSaly(),loadMonument(),loadGrazers(),makeHound(),finishCostumes()]))
-Promise.all([landscape.then(([sky])=>start(sky)),wagonModels,laterModels]).catch((e) => {
+const laterModels=streetModels.then(()=>Promise.all([loadSaly(),loadMonument(),loadGrazers(),makeHound()]))
+const bodies=streetModels.then(finishCostumes)
+Promise.all([landscape.then(([sky])=>start(sky)),wagonModels,laterModels,bodies]).catch((e) => {
   el('arrival-progress').hidden=true
   el('arrival-stage').textContent=canvas.getContext('webgl2')
     ? 'Could not load the city. Check the connection and try again.'

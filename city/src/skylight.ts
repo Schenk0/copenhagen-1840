@@ -122,6 +122,7 @@ const gather=`
 const filter=`
   varying vec2 uv0;
   uniform sampler2D sky, energy, moment;
+  uniform float fraction;
   const vec2 spacing=vec2(.25,.5)/${resolution}.;
   void main(){
     vec2 st=uv0*vec2(1.,3.);
@@ -132,7 +133,7 @@ const filter=`
     for(int x=-1;x<=1;x++){
       for(int y=-1;y<=1;y++){
         vec2 d=vec2(float(x),float(y));
-        vec2 at=st+spacing*d;
+        vec2 at=st*fraction+spacing*d;
         vec4 e=texture2D(energy,at);
         vec4 v=field<1.?texture2D(sky,at):field<2.?e:texture2D(moment,at);
         float w=(x==0?1.:.549)*(y==0?1.:.549)*(.021+e.a*e.a);
@@ -192,7 +193,8 @@ export function skylight(roof:T.DepthTexture,sunColour:T.Texture,lighting:Lighti
   )
   const integrate=pass(gather,{...lighting,roof:{value:roof},sunColour:{value:sunColour}})
   const [sky,energy,moment]=sample.textures
-  const pack=pass(filter,{sky:{value:sky},energy:{value:energy},moment:{value:moment}})
+  const fraction={value:1}
+  const pack=pass(filter,{fraction,sky:{value:sky},energy:{value:energy},moment:{value:moment}})
   // The gather traces 16 rays for each of 819,200 probes. Keep sampling
   // the last complete atlas while we fill strips of the next one. Only
   // publish the new origin when the filtered atlas is ready with it.
@@ -202,16 +204,23 @@ export function skylight(roof:T.DepthTexture,sunColour:T.Texture,lighting:Lighti
   function step(renderer:T.WebGLRenderer,all=false){
     if(row===h)return
     const before=renderer.getRenderTarget()
-    const lines=all?h:stripHeight
+    // On a cut the previous sky may be kilometres away. Gather a complete
+    // half-resolution estimate into the same target, then refine as we walk.
+    const preview=all&&Number.isFinite(origin.x)
+    const width=preview?w/2:w,height=preview?h/2:h
+    const lines=all?height:stripHeight
+    sample.viewport.set(0,0,width,height)
     sample.scissorTest=true
-    sample.scissor.set(0,row,w,lines)
+    sample.scissor.set(0,row,width,lines)
     renderer.setRenderTarget(sample)
     integrate.render(renderer)
     row+=lines
-    if(row===h){
+    if(row===height){
+      fraction.value=preview ? .5 : 1
       renderer.setRenderTarget(atlas)
       pack.render(renderer)
       origin.copy(lighting.neighbourhood.value)
+      if(preview)row=0
     }
     renderer.setRenderTarget(before)
   }

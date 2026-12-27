@@ -11,6 +11,12 @@ const previews = typeof __PREVIEWS__ === 'undefined' ? {} : __PREVIEWS__
 const queue: {maps:T.Texture[]; src:string}[] = []
 let streaming = false
 const pending: Promise<void>[] = []
+// Give the first model kits the connection while generating the street
+// plan. The downloadable edition already has all its surface maps.
+let resume:()=>void
+const street=new Promise<void>(resolve=>{resume=resolve})
+export function loadSurfaces(){resume()}
+
 let missing: string | undefined
 export async function finishSurfaces() {
   await Promise.all(pending.splice(0))
@@ -61,7 +67,10 @@ export function texture(src:string,colour=false){
   if(found) return found
   const preview=previews[src]
   const t=new T.Texture()
-  const ready=loader.loadAsync(preview??src).then(loaded=>{
+  const source=typeof __PREVIEWS__==='undefined'
+    ? loader.loadAsync(src)
+    : street.then(()=>loader.loadAsync(preview??src))
+  const ready=source.then(loaded=>{
     t.image=loaded.image
     t.needsUpdate=true
   }).catch(async()=>{

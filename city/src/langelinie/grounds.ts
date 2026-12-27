@@ -16,7 +16,7 @@ function picture(){
   const image=document.createElement('canvas')
   image.width=width*2
   image.height=length*2
-  const g=image.getContext('2d')!
+  const g=image.getContext('2d',{willReadFrequently:true})!
   g.fillStyle='#00ff00'
   g.fillRect(0,0,width*2,length*2)
   g.setTransform(2,0,0,2,-west*2,-north*2)

@@ -4,17 +4,26 @@ import {dist, type P} from './geometry'
 import {footing,move,measure, nearest, projection, route, stops, viewpoints} from './world'
 
 type Mark = Visit & {at:number}
-export type Walk = ReturnType<typeof measure> & {name:string; stops:Mark[]; direct?:boolean}
+export type Walk = ReturnType<typeof measure> & {name:string; stops:Mark[]; direct?:boolean; heights?:number[]}
 const byName = new Map(viewpoints.map(place => [place.name, place]))
 
 // A player can join a route in the middle or return after exploring a shop.
 // At a crossing, prefer the leg they were on when they left the walk.
-export function alongWalk({path, distances}: ReturnType<typeof measure>, p:P, last=0) {
+export function alongWalk({path,distances,heights}: Pick<Walk,'path'|'distances'|'heights'>, p:P, last=0, height?:number) {
   let gap = Infinity, at = 0
   for (let i=1;i<path.length;i++) {
-    const a=path[i-1], b=path[i], d=dist(p,nearest(p,a,b))
-    if (d>gap+.01) continue
-    const t=distances[i-1]+projection(p,a,b)*(distances[i]-distances[i-1])
+    const a=path[i-1], b=path[i], xz=dist(p,nearest(p,a,b))
+    if (xz>gap+.01) continue
+    const f=projection(p,a,b)
+    // Each turn of a spiral occupies much the same space on the plan.
+    // Use the height sampled by the walker to rejoin the right turn.
+    let d=xz
+    if(heights && height!==undefined){
+      const y=heights[i-1]+f*(heights[i]-heights[i-1])
+      if(Math.abs(y-height)>1.2)continue
+      d=Math.hypot(xz,y-height)
+    }
+    const t=distances[i-1]+f*(distances[i]-distances[i-1])
     if (d<gap-.01 || Math.abs(t-last)<Math.abs(at-last)) {
       gap=d
       at=t
@@ -45,8 +54,8 @@ export function directions(w:Walk, from:number) {
   return Math.atan2(u-x,z-v)
 }
 
-export function join(w:Walk,p:P,last=0) {
-  const {gap,at}=alongWalk(w,p,last)
+export function join(w:Walk,p:P,last=0,height?:number) {
+  const {gap,at}=alongWalk(w,p,last,height)
   return gap>3 || at>w.length-1 ? null : at
 }
 

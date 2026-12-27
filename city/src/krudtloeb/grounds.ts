@@ -27,7 +27,7 @@ export function yardField(u:number,n:number){
 // Keep the large fields on the 1841 plate open. Tracks, old wheel ruts
 // and close-cropped grass break up the gaps between the working yards.
 export function markFields(parent:T.Group){
-  const canvas=document.createElement('canvas'),g=canvas.getContext('2d')!
+  const canvas=document.createElement('canvas'),g=canvas.getContext('2d',{willReadFrequently:true})!
   canvas.width=width*2
   canvas.height=height*2
   g.fillStyle='#00ff00'

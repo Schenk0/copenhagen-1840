@@ -133,13 +133,34 @@ const drill=grid(drillSamples,volumes.drill,true)
 const magasin=grid(magasinSamples,volumes.magasin,true)
 const theatre=grid(theatreSamples,volumes.theatre,true)
 const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study,holm,cottages,garrison,west,east,arsenal,theatre,magasin,drill,spring,holms,garnison,kunst,ward,society,enghave,bager]
+// Every fragment in a view uses the same room. Choose its colour response
+// here so adding interiors doesn't grow every plaster and cloth shader.
+const response=new Map<typeof market,{base:T.Vector3;gain:T.Vector3}>()
+function lightFor(areas:typeof market[],base:[number,number,number],gain:[number,number,number]){
+  const tone={base:new T.Vector3(...base),gain:new T.Vector3(...gain)}
+  for(const area of areas)response.set(area,tone)
+}
+lightFor([market],[.017,.016,.014],[1,1,1])
+const neutral={base:new T.Vector3(.008,.008,.009),gain:new T.Vector3(1,1,1)}
+lightFor([west,east,north,amager],[.025,.024,.021],[1.834,1.926,1.969])
+lightFor([holms,cottages],[.022,.018,.014],[2.108,2.035,1.843])
+lightFor([spring,drill,magasin,theatre,garrison,arsenal],[.015,.014,.013],[1.621,1.734,1.825])
+lightFor([school,academy,study,holm],[.014,.013,.012],[1.534,1.683,1.745])
+lightFor([frelsers,christians],[.015,.014,.013],[1.562,1.683,1.728])
+lightFor([tower],[.009,.009,.01],[1.34,1.412,1.484])
+lightFor([bager],[.027,.022,.018],[2.178,2.106,1.979])
+lightFor([enghave,society,ward,kunst,garnison,petri,chapel,spirit,domhus,hospital,lodging],[.013,.012,.011],[1.476,1.581,1.641])
+// The pale walls keep exchanging light beyond the six calculated bounces.
+lightFor([church],[.033,.029,.024],[2.06,2.2,2.28])
+
 // A jump to a new district may outrun the download. Use daylight until the
 // correct room is ready, without carrying the last interior into this one.
 const unlit=new T.Data3DTexture(new Uint8Array(8),1,1,2)
 unlit.needsUpdate=true
 export const roomUniforms={
   roomLight:{value:unlit},roomFrame:{value:market.transform},
-  probeOffset:{value:market.offset},roomType:{value:0}
+  probeOffset:{value:market.offset},roomType:{value:0},
+  roomBase:{value:response.get(market)!.base},roomGain:{value:response.get(market)!.gain}
 }
 
 export const interiorLight=`
@@ -147,6 +168,7 @@ export const interiorLight=`
   uniform vec4 roomFrame;
   uniform vec3 probeOffset;
   uniform int roomType;
+  uniform vec3 roomBase,roomGain;
   vec3 roomLocation(vec3 p){
     vec2 d=p.xz-roomFrame.xy;
     return vec3(dot(d,roomFrame.zw),dot(d,vec2(roomFrame.w,-roomFrame.z)),p.y);
@@ -193,24 +215,13 @@ export const interiorLight=`
     vec3 incident=colour.rgb*(255./237.)/max(.49,colour.a);
     vec3 dir=(texture(roomLight,uvw+vec3(0.,0.,.5)).rgb*255.-128.)/127.;
     float scattering=clamp(1.+1.53*dot(local,dir),.21,2.4);
-    vec3 baseline=roomType!=0?vec3(.008,.008,.009):vec3(.017,.016,.014);
     vec3 fill=incident*incident*scattering*vec3(2.22,2.17,2.08);
-    // The light church walls keep exchanging light beyond the six
-    // calculated reflections. Preserve the warmth of the lower nave.
-    if(roomType==${rooms.indexOf(west)}||roomType==${rooms.indexOf(east)}||roomType==${rooms.indexOf(north)}||roomType==${rooms.indexOf(amager)})return vec3(.025,.024,.021)+fill*vec3(1.834,1.926,1.969);
-    if(roomType==${rooms.indexOf(holms)}||roomType==${rooms.indexOf(cottages)})return vec3(.022,.018,.014)+fill*vec3(2.108,2.035,1.843);
-    if(roomType==${rooms.indexOf(spring)}||roomType==${rooms.indexOf(drill)}||roomType==${rooms.indexOf(magasin)}||roomType==${rooms.indexOf(theatre)}||roomType==${rooms.indexOf(garrison)}||roomType==${rooms.indexOf(arsenal)})return vec3(.015,.014,.013)+fill*vec3(1.621,1.734,1.825);
-    if(roomType==${rooms.indexOf(school)}||roomType==${rooms.indexOf(academy)}||roomType==${rooms.indexOf(study)}||roomType==${rooms.indexOf(holm)})return vec3(.014,.013,.012)+fill*vec3(1.534,1.683,1.745);
-    if(roomType==${rooms.indexOf(frelsers)}||roomType==${rooms.indexOf(christians)})return vec3(.015,.014,.013)+fill*vec3(1.562,1.683,1.728);
-    if(roomType==${rooms.indexOf(tower)})return vec3(.009,.009,.01)+fill*vec3(1.34,1.412,1.484);
-    if(roomType==${rooms.indexOf(bager)})return vec3(.027,.022,.018)+fill*vec3(2.178,2.106,1.979);
-    if(roomType==${rooms.indexOf(enghave)}||roomType==${rooms.indexOf(society)}||roomType==${rooms.indexOf(ward)}||roomType==${rooms.indexOf(kunst)}||roomType==${rooms.indexOf(garnison)}||roomType==${rooms.indexOf(petri)}||roomType==${rooms.indexOf(chapel)}||roomType==${rooms.indexOf(spirit)}||roomType==${rooms.indexOf(domhus)}||roomType==${rooms.indexOf(hospital)}||roomType==${rooms.indexOf(lodging)})return vec3(.013,.012,.011)+fill*vec3(1.476,1.581,1.641);
-    if(roomType==${rooms.indexOf(church)})return vec3(.033,.029,.024)+fill*vec3(2.06,2.2,2.28);
+    vec3 light=roomBase+fill*roomGain;
     if(roomType==${rooms.indexOf(riding)}){
       float hall=smoothstep(61.2,63.,abs(q.x))*(1.-smoothstep(29.13,30.77,abs(q.y)));
-      return mix(baseline+fill,vec3(.016,.015,.013)+fill*vec3(1.59,1.52,1.469),hall);
+      return mix(light,vec3(.016,.015,.013)+fill*vec3(1.59,1.52,1.469),hall);
     }
-    return baseline+fill;
+    return light;
   }
 `
 
@@ -239,6 +250,9 @@ export function metering(camera:T.PerspectiveCamera){
   const {texture,samples}=light
   roomUniforms.roomLight.value=texture
   roomUniforms.roomType.value=rooms.indexOf(area)
+  const tone=response.get(area)??neutral
+  roomUniforms.roomBase.value=tone.base
+  roomUniforms.roomGain.value=tone.gain
   roomUniforms.roomFrame.value=transform
   roomUniforms.probeOffset.value=offset
   const {u,n,distance}=where

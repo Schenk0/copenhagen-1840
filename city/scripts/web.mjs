@@ -32,6 +32,7 @@ export async function buildWeb(options, template, views, licenses) {
   const urlModule = url => ({ contents: 'export default ' + JSON.stringify(url), loader: 'js' })
   const previews = {}
   const details = []
+  let sky
   const webAssets = {
     name: 'city-assets',
     setup(ctx) {
@@ -49,6 +50,7 @@ export async function buildWeb(options, template, views, licenses) {
       ctx.onLoad({ filter: /\.(jpg|webp|png)$/ }, async ({path}) => {
         const bytes = await readFile(path)
         const url = emit(bytes, extname(path))
+        if (basename(path) === 'june.webp') sky = url
         if (bytes.length > 42000 && !/^(?:walks|june|setts(-n)?|rounded(-n)?|beds|soil)\.webp$/.test(basename(path))) {
           const preview = await sharp(bytes).resize(384, 384, {fit:'inside', withoutEnlargement:true})
             .webp({quality:82, effort:3}).toBuffer()
@@ -62,7 +64,10 @@ export async function buildWeb(options, template, views, licenses) {
   const js = 'const __PREVIEWS__=' + JSON.stringify(previews, Object.keys(previews).sort()) +
     ',__STREET_DETAILS__=' + JSON.stringify(details.sort()) + ';\n' + result.outputFiles[0].text
   const bundle = emit(Buffer.from(js), '.js')
-  let page = template.replace(/<script>\s*\/\* BUNDLE \*\/\s*<\/script>/,
+  // Three needs the sky before it can light the first scene. Start it
+  // with the script so it doesn't wait behind the paving and wall maps.
+  let page = template.replace('</head>', '<link rel="preload" as="image" crossorigin href="' + sky + '" />\n  </head>')
+  page = page.replace(/<script>\s*\/\* BUNDLE \*\/\s*<\/script>/,
     '<script src="' + bundle + '" defer onerror="document.getElementById(\'arrival-progress\').hidden=true;document.getElementById(\'arrival-stage\').textContent=\'Connection lost.\';document.getElementById(\'retry\').hidden=false"></script>')
   for (const [name, jpg] of views) page = page.replaceAll(name + '.jpg', emit(jpg, '.jpg'))
   await Promise.all(pending.values())

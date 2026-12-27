@@ -16,7 +16,7 @@ From **M** try **By the swan fountain** for a walk through the gardens, or find 
 
 Try **The ward by the green** to see patients in the long rooms at Frederiks Hospital. **How to build a carriage** leads through the courts of Borgergade, and **From palace to brewery** starts behind the gates of Prindsens Palais and ends near the water. In **Places** you can also find **Museets Gaard**, **Mecanicus Kretz’ Gaard** and **Brødremenighedens Sal**.
 
-In **M → Places**, choose **Walk** beside a name for directions from where you stand. **Start walk** follows that path. Choosing the name itself jumps to the scene. **Unvisited only** filters out places you’ve reached. The list of visited names stays in this browser.
+In **M → Places**, choose **Walk** beside a name for directions from where you stand. **Start walk** follows that path, including the spiral ramp to **Rundetaarn · Observatoriet** and the climb to **Vor Frelsers Kirkes Spir**. Choosing the name itself jumps to the scene. **Unvisited only** filters out places you’ve reached. The list of visited names stays in this browser.
 
 Try **A morning of street acts** for the juggler, puppet theatre and balancing act. **From Tre Hjorter to the mills** leads beyond the gates to gardens and post mills, while **The catch and the canter** follows the fishing nets and riders on Amager.
 

@@ -1,8 +1,9 @@
 import type {Obstacle} from './teams'
 import type {Visit} from './district'
+import {approaches} from './approaches'
 import {clamp,dist,type P} from './geometry'
 import {landing} from './landing'
-import {blockEdges,blockSize,bounds,bridge,footing,measure,move} from './world'
+import {blockEdges,blockSize,bounds,bridge,footing,measure,move,nearest} from './world'
 import type {Walk} from './walks'
 
 // Use the same edges as the player, including the stalls, rails and trees
@@ -104,6 +105,7 @@ function queue(){
 // A* joins adjacent rectangles through the middle of the shared opening.
 // Keep the full set of crossings until the path has been straightened.
 function* search(from:P,to:P,avoid:P[],radius:number,scale:number){
+  if(dist(from,to)<.001)return [from]
   const side=blockSize*scale
   const blocks=new Map<number,Block>()
   function lookup(x:number,z:number){
@@ -196,11 +198,12 @@ function clear(a:P,b:P,avoid:P[]){
   return true
 }
 
+const maxStraight=62
 function straighten(line:P[],avoid:P[]){
   const path=[line[0]]
   for(let i=0;i<line.length-1;){
     let j=i+1
-    while(j+1<line.length&&j-i<25&&dist(line[i],line[j+1])<62)j++
+    while(j+1<line.length&&j-i<25&&dist(line[i],line[j+1])<maxStraight)j++
     while(j>i+1&&!clear(line[i],line[j],avoid))j--
     path.push(line[j])
     i=j
@@ -209,31 +212,107 @@ function straighten(line:P[],avoid:P[]){
 }
 
 // The plan alone cannot see drops, closed stairs or different levels
-// above the same paving. Check the proposed walk with the player's feet.
-export async function footpath(from:P,height:number,place:Visit,cancelled:()=>boolean):Promise<Walk|undefined>{
-  const to=place.pos
-  if(dist(from,to)<.82||abs(footing(to,place.height)-footing(to))>.4)return
+// above the same paving. Check each segment with the player's feet.
+function traverse(a:P,b:P,height:number,profile=false){
+  const count=ceil(dist(a,b)/.27)
+  let p=a
+  for(let j=1;j<=count;j++){
+    const q:P=[a[0]+(b[0]-a[0])*j/count,a[1]+(b[1]-a[1])*j/count]
+    const h=footing(q,height)
+    if(!profile){
+      const next=move(p,q[0]-p[0],q[1]-p[1],height)
+      if(abs(height-h)>.309||dist(q,next)>.012)return {height,blocker:q}
+    }
+    height=h
+    p=q
+  }
+  return {height}
+}
+
+// Find the reachable flight under the walker, even if they left the
+// guide partway up. Remember only the elevations of the fixed stairs.
+// The proposed walk is swept for collisions every time.
+const profiles=new WeakMap<P[],number[]>()
+function* departure(p:P,height:number){
+  // An upstairs room may extend beyond the landing. At ground level
+  // stay close to the track so a passing pedestrian stays on the street.
+  const radius=abs(height-footing(p))>.2||height<0?12:1
+  const nearby:{path:P[];i:number;q:P;d:number}[]=[]
+  for(const path of approaches().values()){
+    for(let i=1;i<path.length;i++){
+      const q=nearest(p,path[i-1],path[i]),d=dist(q,p)
+      if(d<radius)nearby.push({path,i,q,d})
+    }
+  }
+  for(const {path,i,q} of nearby.sort((a,b)=>a.d-b.d)){
+    const join=traverse(p,q,height)
+    if(join.blocker)continue
+    const heights=profiles.get(path)??[footing(path[0])]
+    profiles.set(path,heights)
+    while(heights.length<i){
+      const j=heights.length
+      heights.push(traverse(path[j-1],path[j],heights[j-1],true).height)
+      if(j%24===0)yield
+    }
+    const approach=traverse(path[i-1],q,heights[i-1])
+    if(!approach.blocker&&abs(join.height-approach.height)<.15)return [...path.slice(0,i),q,p]
+  }
+  return [p]
+}
+
+export async function footpath(start:P,height:number,place:Visit,cancelled:()=>boolean):Promise<Walk|undefined>{
+  const goal=place.pos,end=footing(goal,place.height)
+  const gap=dist(start,goal)
+  if(gap<.82&&abs(height-end)<.4)return
+  function walk(path:P[],heights:number[]):Walk{
+    const line=measure(path)
+    return {...line,heights,direct:true,name:place.name,stops:[{...place,at:line.length}]}
+  }
   let until=performance.now()+12
   async function pause(){
     await new Promise<void>(resolve=>setTimeout(resolve,0))
     until=performance.now()+12
     return cancelled()
   }
+  async function finish<T>(job:Generator<void,T>){
+    let result=job.next()
+    while(!result.done){
+      if(performance.now()>until&&await pause())return
+      result=job.next()
+    }
+    return result.value
+  }
+  const leave=await finish(departure(start,height))
+  if(!leave)return
+  const approach=approaches().get(place.name)
+  const enter=approach&&dist(approach.at(-1)!,goal)<.001?approach:[goal]
+  // Two views in one tower share the same staircase. Keep only the
+  // turns between them, including a partial flight under the walker.
+  let common=0
+  while(common<leave.length&&common<enter.length&&dist(leave[common],enter[common])<.001)common++
+  const first=max(0,common-1)
+  const from=leave[first],to=enter[first]
+  const back=leave.slice(first+1).reverse()
+  const ahead=enter.slice(first+1)
+  const join=back.at(-1)
+  const onFlight=common>0&&join&&ahead.length>0&&dist(join,nearest(join,from,ahead[0]))<.001
   const avoid:P[]=[]
   for(const location of resting){
     const {x,z,dx,dz}=location()
     for(const k of [-1,0,1])avoid.push([x+dx*k,z+dz*k])
   }
+  // Someone already beside the view need not retrace the whole approach.
+  if((back.length||ahead.length)&&gap>.001&&gap<maxStraight&&clear(start,goal,avoid)){
+    const step=traverse(start,goal,height)
+    if(!step.blocker&&abs(step.height-end)<.01)return walk([start,goal],[height,step.height])
+  }
   let radius=.61,scale=2
   for(let trial=0;trial<5;trial++){
     const reverse=trial%2===0||radius<.5
     const planner=reverse?search(to,from,avoid,radius,scale):search(from,to,avoid,radius,scale)
-    let result=planner.next()
-    while(!result.done){
-      if(performance.now()>until&&await pause())return
-      result=planner.next()
-    }
-    if(!result.value){
+    const result=await finish(planner)
+    if(cancelled())return
+    if(!result){
       // Even at walking clearance an oblique doorway can fall between
       // adjoining half-metre cells. Refine only after both coarse searches.
       if(scale===4)return
@@ -241,30 +320,21 @@ export async function footpath(from:P,height:number,place:Visit,cancelled:()=>bo
       radius=.465
       continue
     }
-    const path=straighten(reverse?result.value.reverse():result.value,avoid)
-    let p=from,y=height,blocker:P|undefined
-    check:for(let i=1;i<path.length;i++){
-      const a=path[i-1],b=path[i]
-      const count=ceil(dist(a,b)/.27)
+    const street=onFlight?[]:straighten(reverse?result.reverse():result,avoid)
+    const path=[...back,...street,...ahead].filter((p,i,line)=>!i||dist(p,line[i-1])>.001)
+    const heights=[height]
+    let blocker:P|undefined
+    for(let i=1;i<path.length;i++){
       if(performance.now()>until&&await pause())return
-      for(let j=1;j<=count;j++){
-        const q:P=[a[0]+(b[0]-a[0])*j/count,a[1]+(b[1]-a[1])*j/count]
-        const next=move(p,q[0]-p[0],q[1]-p[1],y)
-        const h=footing(q,y)
-        if(abs(y-h)>.309||dist(q,next)>.012){
-          blocker=q
-          break check
-        }
-        y=h
-        p=q
-      }
+      const step=traverse(path[i-1],path[i],heights[i-1])
+      if(step.blocker){blocker=step.blocker;break}
+      heights.push(step.height)
     }
     if(!blocker){
-      if(abs(y-footing(to,place.height))>.38)return
-      const line=measure(path)
-      return {...line,direct:true,name:place.name,stops:[{...place,at:line.length}]}
+      if(abs(heights.at(-1)!-end)>.38)return
+      return walk(path,heights)
     }
-    if(dist(blocker,from)<1||dist(blocker,to)<1)return
+    if(common||dist(blocker,from)<1||dist(blocker,to)<1)return
     avoid.push(blocker)
   }
 }

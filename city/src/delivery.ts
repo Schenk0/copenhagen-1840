@@ -2,9 +2,9 @@
 declare const __RESIDENTS__: string | undefined
 export type Bytes = Uint8Array<ArrayBuffer>
 
-export async function read(source: Bytes | string): Promise<Bytes> {
+export async function read(source: Bytes | string, priority: RequestPriority = 'auto'): Promise<Bytes> {
   if (typeof source !== 'string') return source
-  const response = await fetch(source)
+  const response = await fetch(source,{priority})
   if (!response.ok) throw new Error('Could not load ' + source)
   return new Uint8Array(await response.arrayBuffer())
 }
@@ -19,7 +19,7 @@ function show(step: string, value: number) {
 
 export async function fetchModel(source: string) {
   models++
-  const bytes = await read(source)
+  const bytes = await read(source,'high')
   ready++
   if (!building) show('Loading models · ' + ready + ' of ' + models, 42 * ready / models)
   return bytes

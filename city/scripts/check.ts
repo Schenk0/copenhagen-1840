@@ -1,4 +1,6 @@
 import {bakery} from '../src/bager/plan'
+import {approaches} from '../src/approaches'
+import type {Visit} from '../src/district'
 import {footpath} from '../src/footpaths'
 import {posts} from '../src/mounted/plan'
 import {ridingHorse} from '../src/mounted/bridle'
@@ -7,7 +9,7 @@ import {comeAlongside,pierAt,stages} from '../src/hyre/stages'
 import {firstCourse,pilot,voyages} from '../src/hyre/voyage'
 import {punt,rope,span,deck as puntDeck} from '../src/krudtloeb/passage'
 import {gateways,yardPassage} from '../src/backyards/layout'
-import {walks, morning} from '../src/walks'
+import {join,walks, morning} from '../src/walks'
 import {traverse as aboveAmagerport} from '../src/christiansvold/plan'
 import {amager,cross as atAmager,crown as aboveAmager} from '../src/christiansvold/site'
 import {ascent} from '../src/frelsers/climb'
@@ -22,7 +24,7 @@ import {rampPath,porticoHeight,throughHall,rostrumPath,throughAuction} from '../
 import {weighPass} from '../src/quayPlan'
 import {fishPath,fishWalk} from '../src/landing'
 import { passages } from '../src/courts'
-import {deck, ring} from '../src/trinity/site'
+import {deck, floor as rampFloor, ring} from '../src/trinity/site'
 import { clamp, dist, type P } from '../src/geometry'
 import { landmarkPlans } from '../src/landmarks'
 import { bridges, footing, houses, civic, landmarks, length, move, onWalk, open, stops } from '../src/world'
@@ -62,6 +64,27 @@ for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]],
     throw new Error('No walking directions to '+finish.name)
   for(let i=1;i<trail.path.length;i++)traverse(trail.path[i-1],trail.path[i])
 }
+// Approach each view from its street entrance, and leave by the same
+// door. A return must start at the actual floor occupied by the player.
+for(const [name,path] of approaches()){
+  const place=visits.find(v=>v.name===name)!
+  const street:Visit={name:'Street',pos:path[0],angle:0,detail:''}
+  for(const [a,b] of [[street,place],[place,street]]){
+    const height=footing(a.pos,a.height)
+    const trail=await footpath(a.pos,height,b,()=>false)
+    if(!trail?.heights||trail.path.length!==trail.heights.length||trail.heights[0]!==height||
+      dist(trail.path[0],a.pos)>.001||dist(trail.path.at(-1)!,b.pos)>.001||
+      Math.abs(trail.heights.at(-1)!-footing(b.pos,b.height))>.01)
+      throw new Error('Broken approach between '+a.name+' and '+b.name)
+  }
+}
+// One full turn above the stop, the player stands at exactly the same
+// map position. Neither leaving nor rejoining should skip that turn.
+const bend=visits.find(v=>v.name==='Sneglegangen')!
+const turnDown=await footpath(bend.pos,rampFloor(5.54),bend,()=>false)
+if(!turnDown||turnDown.length<23||turnDown.length>31||join(turnDown,bend.pos,0,rampFloor(5.54))!==0||
+  join(turnDown,bend.pos,0,bend.height)!==null)
+  throw new Error('Directions confused two levels of Rundetaarn')
 for (const [x, z, u, v] of bridges) traverse([x, z], [u, v])
 if(footing(fishPath[1])!==fishWalk.deck)throw new Error('The fish landing is above its steps')
 if (Math.abs(footing(rampPath[3])-porticoHeight)>.001) throw new Error('Børsen ramp misses portico')

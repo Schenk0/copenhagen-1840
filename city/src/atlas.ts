@@ -3,7 +3,7 @@ import {seen} from './journal'
 import type {Visit} from './district'
 import {exchangeAxis, stage} from './boursePlan'
 import {dist, type P} from './geometry'
-import {viewpoints} from './world'
+import {footing,viewpoints} from './world'
 import {metres, walks, type Walk} from './walks'
 import plates from '../assets/walks.webp'
 
@@ -145,7 +145,7 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
     row.className='destination'
     row.append(entry)
     entry.append(extra('span',(pin.visited?'✓  ':'')+metres(range(pin.pos))))
-    if(onFoot&&range(pin.pos)>.82){
+    if(onFoot&&(range(pin.pos)>.82||Math.abs(ground-footing(place.pos,place.height))>.4)){
       const route=document.createElement('button')
       route.className='route'
       route.textContent='Walk'

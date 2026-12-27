@@ -425,6 +425,9 @@ export function streetView(
     },
     async prepare(attach:(material:T.Material)=>void){
       await compile(scene,camera.position,attach,true)
+      // compileAsync only waits for linking. The first draw would still
+      // block on attribute and uniform lookups halfway across the market.
+      for(const program of renderer.info.programs??[])program.getUniforms()
       await finishSurfaces()
       for(const map of openingNotices)maps.add(map)
       for(const map of maps)if(map.image&&!map.isRenderTargetTexture)renderer.initTexture(map)
