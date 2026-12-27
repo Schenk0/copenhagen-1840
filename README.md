@@ -4,7 +4,9 @@ It is Wednesday morning. Walk from the bookshop and butchers’ booths on Ulfeld
 
 **[Download the latest playable build](https://github.com/Schenk0/copenhagen-1840/releases/latest)**. Save `Copenhagen-1840.html` and open it in a browser with WebGL 2 and hardware acceleration. All models, textures, sounds and field notes are included. The file works offline.
 
-Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 80 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 83 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+
+Take **Købke’s horizon** up the coast. Watch a ribboned hoop fly between two players, walk out to the cattle and press **I** to see how Christen Købke painted this shore. For a shorter walk, follow **The plaster mould** through two arches to a gallery or watch the cabinetmaker at work on **A desk by the canal**.
 
 Try **The glass and the clock** for a walk from the top of St. Nicolai’s tower to an instrument maker’s workshop. At **Kikkerten i Silkegade**, press **E** and look back at the clock across the courtyards. Move the mouse to aim and scroll to zoom. Press **E** again to step away.
 

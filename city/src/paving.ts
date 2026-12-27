@@ -131,7 +131,9 @@ surface.onBeforeCompile=(shader)=>{
       float shadow=0.;
       float nearby=1.-smoothstep(8.,20.,metres);
       if(nearby>0.) {
-        for(int i=1;i<=3;i++){
+        // A third step would need a 70.7 mm rise. Even the tallest
+        // possible texel above the relief floor gives less than 70 mm.
+        for(int i=1;i<=2;i++){
           float stepY=.0083*float(i*i);
           vec2 test=rockFace(bed+vec2(1.049,.4198)*stepY,lod+.34);
           float dh=.061*(1.-.39*use.r)*(mix(test.x,test.y,f)-max(.148,relief));

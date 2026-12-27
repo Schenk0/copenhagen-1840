@@ -109,7 +109,9 @@ function ship({body}:YardWork,cloth:MarketCloth,f:Frame,length:number,brig:boole
 export function roadstead(w:YardWork){
   const sailcloth=new MarketCloth()
   for(const [i,[x,z,l,angle]] of [
-    [1390.3,-1619,34,.915],[1462,-1767,23.137,1.662],[1537,-1515,29.3,1.005],[1401,-1397,19.5,2.079]
+    [1390.3,-1619,34,.915],[1462,-1767,23.137,1.662],[1537,-1515,29.3,1.005],[1401,-1397,19.5,2.079],
+    // A brig and a smaller coaster beyond the pasture in Købke's direction.
+    [1248,-2031,21.5,1.139],[1148,-2068,13.8,1.244]
   ].entries()){
     ship(w,sailcloth,frame([x,z],Math.cos(angle),Math.sin(angle)),l,i%2===0,i)
   }

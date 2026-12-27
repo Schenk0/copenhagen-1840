@@ -22,6 +22,8 @@ import {house as optikHouse} from './src/optik/house'
 import {house as peblingeHouse} from './src/peblinge/shed'
 import {house as nyboHouse} from './src/nyboder/house'
 import {house as frimandHouse} from './src/frimand/house'
+import {house as oesterbroegadeHouse} from './src/oesterbroegade/house'
+import {buildOvergade} from './src/overgade/build'
 import {house as sophieHouse} from './src/sophiegade/house'
 import {bookRoom} from './src/wahl/room'
 import {tavernRoom} from './src/vaertshuus/room'
@@ -158,6 +160,16 @@ if(name==='bager'){
   paving(-15,28,-19,20)
   const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
   quad([-18,12.05,0],[-18,12.05,11.44],[27,12.05,11.44],[27,12.05,0],[.468,.383,.262])
+}else if(name==='oesterbroegade'||name==='little'){
+  oesterbroegadeHouse(elements)
+  paving(-18,37,-65,22)
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  quad([-16,10.36,0],[-16,10.36,14],[32,10.36,14],[32,10.36,0],[.419,.349,.28])
+}else if(name==='overgade'){
+  buildOvergade(elements)
+  paving(-14,28,-27,15)
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  quad([-18,9.37,0],[-18,9.37,10.47],[25,9.37,10.47],[25,9.37,0],[.427,.389,.292])
 }else if(name==='sophiegade'){
   sophieHouse(elements)
   paving(-11,18,-15,12)

@@ -9,8 +9,6 @@ import type { P } from './geometry'
 // Cache the fixed sun and an approximate sky / reflected light field in a
 // neighbourhood around the walker. Moving people still use the near shadow.
 const cell = 24
-// Do not rebuild both shadow maps every time a foot crosses a cell seam.
-const anchor=(v:number,last:number)=>Math.abs(v-last)<.619*cell?last:cell*Math.round(v/cell)
 const depth = (size:number) => new T.DepthTexture(size,size,T.UnsignedIntType)
 const capture = new T.ShaderMaterial({
   vertexColors:true,
@@ -228,14 +226,19 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
   function update([x,z]:P,time:number,height:number){
     common.weatherTime.value=time
     phase.value=(phase.value+.618034)%1
-    const ix=anchor(x,neighbourhood.x),iz=anchor(z,neighbourhood.y)
+    // Cross a corner once. Snapping both axes when either leaves the
+    // overlap avoids two 4096² captures a few steps apart on diagonals.
+    const offset=Math.max(Math.abs(x-neighbourhood.x),Math.abs(z-neighbourhood.y))
+    const shift=offset>=.619*cell
+    const ix=shift?cell*Math.round(x/cell):neighbourhood.x
+    const iz=shift?cell*Math.round(z/cell):neighbourhood.y
     const outside=height>15
     const moved=!laneCentre.equals(sun.target.position)
     // Keep the roof plan paired with its own centre and the street shadows
     // with their own projection. At walking speed either remains accurate
     // for the next frame, so give each capture a separate turn on the GPU.
-    const arrival=outside!==high||Math.abs(x-neighbourhood.x)>cell*1.5||Math.abs(z-neighbourhood.y)>cell*1.5
-    const roofsDue=arrival||(!moved&&(ix!==neighbourhood.x||iz!==neighbourhood.y))
+    const arrival=outside!==high||offset>cell*1.5
+    const roofsDue=arrival||(!moved&&shift)
     const streetsDue=arrival||(!moved&&streetsPending&&!roofsDue)
     const busy=moved||roofsDue||streetsDue
     if(high!==outside){
@@ -262,6 +265,9 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
     const before=renderer.getRenderTarget()
     const prior=renderer.shadowMap.autoUpdate
     renderer.shadowMap.autoUpdate=false
+    // Only the wide street pass supplies colour to the bounce probes.
+    const clearColour=renderer.autoClearColor
+    capture.colorWrite=renderer.autoClearColor=false
     scene.overrideMaterial=capture
     for(const obj of hidden)obj.visible=false
     // Nearby leaves cast moving shadows. Keep their alpha masks in
@@ -291,6 +297,8 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
         streetsPending=true
       }
       if(streetsDue){
+        renderer.autoClearColor=clearColour
+        capture.colorWrite=true
         wide.position.set(ix,0,iz).addScaledVector(direction,high?6.532:2.079)
         wide.lookAt(ix,0,iz)
         wide.updateMatrixWorld()
@@ -307,6 +315,8 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
     hidden.length=0
     cutouts.clear()
     scene.overrideMaterial=null
+    capture.colorWrite=true
+    renderer.autoClearColor=clearColour
     renderer.shadowMap.autoUpdate=prior
     return true
   }

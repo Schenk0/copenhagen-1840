@@ -210,7 +210,7 @@ export function footing(p:P, previousHeight=0){
 export function highDeck(s:number,l:number){
   return .048+1.624*clamp((Math.min(s,l-s)-.41)/(l*.5-1.6),0,1)
 }
-export const bounds = { west: -1308, east: 2110, north: -1970, south: 1010 }
+export const bounds = { west: -1308, east: 2110, north: -2150, south: 1010 }
 export function open(p: P) {
   return (
     p[0] > bounds.west &&

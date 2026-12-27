@@ -5,7 +5,7 @@ import {record} from './journal'
 import {entries,indexOfCity, type Go, type Pin, type SelectWalk} from './atlas'
 import {morning, type Walk} from './walks'
 import { type P, clamp, dist } from './geometry'
-import { namedSites, open, route } from './world'
+import { bounds, namedSites, open, route } from './world'
 
 export const el = (id: string) => document.getElementById(id)!
 const plan = el('plan') as HTMLCanvasElement
@@ -343,7 +343,7 @@ export function bindMap(go:Go, current:()=>Walk, select:SelectWalk,location:()=>
     index.open(p,feature??current(),y,foot,!!feature)
   }
   for(const id of ['map','dial','close'])el(id).onclick=()=>toggle()
-  el('fit').onclick=()=>focus([[-1308,-1970],[2110,1010]])
+  el('fit').onclick=()=>focus([[bounds.west,bounds.north],[bounds.east,bounds.south]])
   el('locate').onclick=()=>focus([player])
   function scale(k: number, p: P) {
     const before = pixel(p)

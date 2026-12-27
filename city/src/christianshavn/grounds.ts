@@ -2,11 +2,11 @@ import {exerciseWear,exerciseBeds} from '../exercise/field'
 import {pt as fieldPoint} from '../rosenborg/site'
 import {local as toField} from '../rosenborg/walks'
 import type {Bed} from '../rosenborg/thicket'
-import * as T from 'three'
+import type * as T from 'three'
 import {Batch,random,dist,inside,type P} from '../geometry'
 import {pt,local,face} from '../frelsers/site'
 import {type Work} from '../mason'
-import {soilMaterial} from '../rosenborg/meadow'
+import {readPathMask,soilMaterial} from '../rosenborg/meadow'
 import {havnGrove,plots} from './arbours'
 import {buried,orchards,parade,gardens,railings} from './site'
 
@@ -93,10 +93,7 @@ function cultivation(){
     g.fillStyle=shade
     g.fillRect(x[0]-r,x[1]-r,r*2,r*2)
   }
-  const texture=new T.CanvasTexture(canvas)
-  texture.flipY=false
-  texture.anisotropy=4
-  return {texture,pixels:g.getImageData(0,0,size,size).data}
+  return readPathMask(g)
 }
 
 export function beds(parent:T.Group){

@@ -1,3 +1,9 @@
+import {churn,game,span} from './sundsti/site'
+import {churnTurns,flight,hoop} from './sundsti/rhythm'
+import {desk,point as inWorkshop} from './overgade/plan'
+import {cabinetContacts,cabinetCycle,planeStroke} from './overgade/activity'
+import {planing} from './soundscape/planing'
+import {cycle as mouldCycle,contact as rest,spot as mould} from './oesterbroegade/plan'
 import {wheel as spindle,wheelAngle} from './nyboder/rock'
 import {seat} from './nyboder/elephant'
 import {crankAngle} from './frimand/show'
@@ -87,11 +93,12 @@ async function prepare(ctx:AudioContext){
   const pen=quill(ctx),hide=leather(ctx)
   await new Promise(requestAnimationFrame)
   const wings=flutter(ctx),hair=bristles(ctx)
-  return {shore,lawn,rng,reverb,drum,pen,wings,hair,hide}
+  const shaving=planing(ctx)
+  return {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving}
 }
 
 function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awaited<ReturnType<typeof prepare>>){
-  const {shore,lawn,rng,reverb,drum,pen,wings,hair,hide}=roomSound
+  const {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving}=roomSound
   const output=ctx.createGain(),dry=ctx.createGain()
   output.gain.value=.858
   dry.connect(output)
@@ -160,9 +167,10 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   }
   // Release the source entirely after its fade. In particular a long
   // walk should not leave a silent wheel loop running for every cart.
-  function loop(name:Clip,rate=1,phase=rng()){
+  function loop(name:Clip|AudioBuffer,rate=1,phase=rng(),attack=.185){
     let v:Voice|undefined
-    const [start,duration]=clips[name]
+    const buffer=typeof name==='string'?bank:name
+    const [start,duration]=typeof name==='string'?clips[name]:[0,name.duration]
     return (gain:number,pan=0,pitch=rate)=>{
       const t=ctx.currentTime
       if(gain<.0009){
@@ -173,7 +181,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
         return
       }
       if(!v){
-        v=voice()
+        v=voice(buffer)
         v.src.loop=true
         v.src.loopStart=start
         v.src.loopEnd=start+duration
@@ -182,7 +190,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
         v.pan.value=pan
         v.src.start(t,start+(phase*duration+t*rate)%duration)
       }
-      v.level.setTargetAtTime(gain,t,.185)
+      v.level.setTargetAtTime(gain,t,attack)
       v.pan.setTargetAtTime(pan,t,.156)
       if(Math.abs(pitch-rate)>.001||name==='rumble')v.src.playbackRate.setTargetAtTime(pitch,t,.222)
     }
@@ -193,6 +201,10 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const babble=loop('distant',.936), voices=loop('market',.974)
   const lap=loop('lap',.943),swell=loop('lap',.754)
   const square=loop('market',1.034)
+  const cabinet=desk.point(0,.281),bench=inWorkshop(6.817,1.999)
+  const scrape=loop(shaving,1,0,.026)
+  const dairy=churn.point(0,-.478)
+  const field=game.point(0,0)
   const treadle=seat.point(spindle.x,-spindle.z)
   const crank=inShop(handle.x,handle.d)
   const contact=inPrintshop(copperplate.x,copperplate.d)
@@ -311,7 +323,41 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     gathered=false
     acts(clock,p)
     mill(clock,lastPress,p)
+    if(dist(p,bench)<9){
+      const cut=planeStroke(clock)
+      scrape(near(bench,9)*.488*cut,bearing(bench),.584+.625*cut)
+    }else scrape(0)
     if(lastPress>=0&&clock-lastPress<.19){
+      if(dist(p,field)<17){
+        const {turn,age,side}=hoop(clock)
+        const launch=turn!==hoop(lastPress).turn
+        // At release and catch the sticks reach inward from the two players.
+        if(launch||age>=flight&&age-(clock-lastPress)<flight){
+          const q=game.point((launch?side:-side)*(span-.787),0)
+          const strength=near(q,13),pan=bearing(q)
+          hit('board',strength*(launch?.166:.216),pan,1.61+side*.116,0,q)
+          if(!launch)hit('board',strength*.097,pan,1.478-side*.107,.043,q)
+        }
+      }
+      if(dist(p,dairy)<9){
+        const stroke=Math.floor(churnTurns(clock))
+        if(stroke!==Math.floor(churnTurns(lastPress))){
+          const strength=near(dairy,9),pan=bearing(dairy)
+          hit('tap',strength*.141,pan,.802+.076*Math.sin(stroke*2.35),0,dairy)
+          hit('swirl',strength*.124,pan,1.637+.159*Math.sin(stroke*5.2),.027,dairy)
+        }
+      }
+      if(dist(p,cabinet)<8){
+        for(const t of cabinetContacts){
+          if(Math.floor((clock-t)/cabinetCycle)!==Math.floor((lastPress-t)/cabinetCycle)){
+            hit('board',near(cabinet,8)*.127,bearing(cabinet),t===cabinetContacts[0]?.965:1.168,0,cabinet)
+          }
+        }
+      }
+      // The plaster round settles on its wooden bed.
+      if(dist(p,mould)<9&&Math.floor((clock-rest)/mouldCycle)!==Math.floor((lastPress-rest)/mouldCycle)){
+        hit('board',near(mould,9)*.262,bearing(mould),1.115,0,mould)
+      }
       // Knock at the foot of the stroke. The spinner varies her tempo.
       if(dist(p,treadle)<5){
         const beat=(t:number)=>Math.floor(wheelAngle(t)/(2*Math.PI)+.25)

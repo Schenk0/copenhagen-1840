@@ -2,9 +2,8 @@ const profiles=['Auto','Full','Performance'] as const
 const setting='kbh1840.graphics'
 
 // Measure submitted frames, including the browser callbacks skipped while
-// the GPU was busy. Isolated stalls or opening the map should not lower
-// detail. Settle once per window size to avoid pulsing or reallocating
-// the colour and depth buffers as the player turns.
+// the GPU was busy. Calibrate once and reserve a single further drop
+// for sustained overload at the next deliberate change of view.
 export function graphics(button:HTMLElement,notice:HTMLElement,resize:(ratio:number)=>void){
   let profile:typeof profiles[number]='Auto'
   try{
@@ -12,7 +11,8 @@ export function graphics(button:HTMLElement,notice:HTMLElement,resize:(ratio:num
     profile=profiles.find(p=>p===choice)??'Auto'
   }catch{ /* Local HTML files may not have a persistent origin. */ }
   let minimum=1,initial=1,scale=1,skip=0
-  let sampling=false
+  let phase:'opening'|'watch'|'done'='done'
+  let slow=false,pending=0
   const samples:number[]=[]
   let timer:number|undefined
 
@@ -31,7 +31,9 @@ export function graphics(button:HTMLElement,notice:HTMLElement,resize:(ratio:num
   function calibrate(){
     skip=11
     samples.length=0
-    sampling=profile==='Auto'&&minimum<.99
+    slow=false
+    pending=0
+    phase=profile==='Auto'&&minimum<.99?'opening':'done'
     set(profile==='Performance'?.6:profile==='Auto'?initial:1)
   }
   function choose(){
@@ -44,16 +46,38 @@ export function graphics(button:HTMLElement,notice:HTMLElement,resize:(ratio:num
     timer=window.setTimeout(()=>{notice.hidden=true},1860)
   }
   function measure(ms:number){
-    if(!sampling||ms<1||ms>147)return
+    if(phase==='done'||ms<1||ms>147)return
     if(skip>0){skip--;return}
     samples.push(ms)
     if(samples.length<51)return
-    sampling=false
     samples.sort((a,b)=>a-b)
-    const duration=samples.slice(9,42).reduce((a,b)=>a+b)/33
-    const ratio=duration<21?1:Math.max(.612, Math.min(1,scale*Math.sqrt(27/duration)))
-    if(Math.abs(scale-Math.max(minimum,ratio))>.055)set(ratio)
+    // Keep alternating one- and two-refresh intervals in the average.
+    // Cap larger outliers so a one-off upload has little influence.
+    const limit=2*samples[25]
+    const duration=samples.reduce((total,t)=>total+Math.min(limit,t),0)/samples.length
+    samples.length=0
+    const floor=Math.max(minimum,Math.min(.612,initial))
+    if(phase==='opening'){
+      // Scale pixel count with the frame budget. A fast 1440-wide probe
+      // does not imply the GPU can sustain twice as many pixels.
+      const ratio=Math.max(floor,Math.min(1,initial*Math.sqrt(27/duration)))
+      if(Math.abs(scale-ratio)>.055)set(ratio)
+      phase=scale-floor>.055?'watch':'done'
+      skip=11
+      return
+    }
+    // Require two slow windows. Drop a queued change if play recovers
+    // before the next cut. Keep isolated loading spikes out of the vote.
+    if(duration>42&&slow)pending=Math.max(floor,scale*Math.sqrt(32/duration))
+    if(duration<37)pending=0
+    slow=duration>42
+  }
+  function transition(){
+    if(!pending)return
+    phase='done'
+    set(pending)
+    pending=0
   }
   button.onclick=choose
-  return {fit,measure,choose}
+  return {fit,measure,choose,transition}
 }

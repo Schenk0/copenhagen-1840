@@ -1,6 +1,6 @@
-import * as T from 'three'
+import type * as T from 'three'
 import {Batch,inside,type P} from '../../geometry'
-import {soilMaterial} from '../../rosenborg/meadow'
+import {readPathMask,soilMaterial} from '../../rosenborg/meadow'
 import {botanicalTrees,ground,local} from './plan'
 
 // Parallel beds of annuals, biennials and perennials. The medicinal
@@ -80,10 +80,7 @@ export function walks(parent:T.Group){
     g.fillStyle=mark
     g.fillRect(x-r,d-r,r*2,r*2)
   }
-  const pixels=g.getImageData(0,0,side,side).data
-  const paper=new T.CanvasTexture(chart)
-  paper.flipY=false
-  paper.anisotropy=4
+  const {texture:paper,pixels}=readPathMask(g)
   const soil=new Batch()
   soil.surface(0xfffaf0,ground,()=>.019,local)
   const turf=soil.mesh(parent,soilMaterial(paper,0,0,span,span),false)

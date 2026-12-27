@@ -1,13 +1,11 @@
 import {nordPaths,nordFaces} from '../nordervold/site'
-import * as T from 'three'
+import type * as T from 'three'
 import {Batch,type Frame,type P,type V} from '../geometry'
-import {soilMaterial} from '../rosenborg/meadow'
+import {readPathMask,soilMaterial} from '../rosenborg/meadow'
 import {axis} from '../rosenborg/site'
 import {type Grove,local} from '../rosenborg/walks'
 import {faces} from './bank'
 import {mills,paths,rows} from './avenue'
-
-export const bankMaps:T.Texture[]=[]
 
 type Landscape={
   columns:number;lines:number;offsetU:number;offsetN:number;scale:number
@@ -49,19 +47,11 @@ function tracks({columns,lines,offsetU,offsetN,scale,paths,yards,rows,toLocal}:L
     g.fillStyle=mark
     g.fillRect(p[0]-7,p[1]-7,14,14)
   }
-  const pixels=g.getImageData(0,0,columns,lines).data
+  const {texture,pixels}=readPathMask(g)
   function grass(u:number,n:number){
     const i=4*(Math.floor((u+offsetU)*scale)+columns*Math.floor((n+offsetN)*scale))
     return pixels[i]<72&&pixels[i+2]<182
   }
-  // Grass placement already reads the path mask. Reuse those pixels so
-  // a glimpse of a distant rampart doesn't copy a 4K canvas on demand.
-  const texture=new T.DataTexture(new Uint8Array(pixels.buffer),columns,lines)
-  texture.magFilter=T.LinearFilter
-  texture.minFilter=T.LinearMipMapLinearFilter
-  texture.generateMipmaps=true
-  texture.needsUpdate=true
-  texture.anisotropy=4
   return {texture,grass}
 }
 
@@ -73,7 +63,6 @@ export function embankment(parent:T.Group){
 export function landscape(parent:T.Group,plot:Landscape){
   const {columns,lines,offsetU,offsetN,scale,axis,faces}=plot
   const paths=tracks(plot)
-  bankMaps.push(paths.texture)
   const soil=soilMaterial(paths.texture,offsetU,offsetN,columns/scale,lines/scale)
   // Each bank runs for kilometres. Give a bend its own bounds so that
   // a narrow sight line between two houses cannot submit the entire wall.

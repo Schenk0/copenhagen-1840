@@ -1,3 +1,7 @@
+import {buildSundsti} from './sundsti/build'
+import {overgadeActivity} from './overgade/activity'
+import {buildOvergade} from './overgade/build'
+import {buildOesterbroegade} from './oesterbroegade/build'
 import {buildFrimand} from './frimand/build'
 import {nyboActivity} from './nyboder/activity'
 import {buildArsenalstrand} from './arsenalstrand/build'
@@ -180,9 +184,13 @@ async function start(texture:T.Texture) {
   const sun = new T.DirectionalLight(0xffe0b1, 9.83)
   const relight = reflectedLight(renderer,scene,sun,daylight)
   const view = streetView(renderer, scene, camera, relight.uniforms)
-  const scope=eyepiece(camera,el('lens'),view.cut)
+  const scope=eyepiece(camera,el('lens'),cut)
   const tide=canals(renderer,scene,camera,view.visibility)
   const detail=graphics(el('graphics'),el('setting'),view.resize)
+  function cut(){
+    detail.transition()
+    view.cut()
+  }
   function resize() {
     renderer.setPixelRatio(Math.min(1.65, devicePixelRatio, 2144 / Math.max(1, innerWidth)))
     renderer.setSize(innerWidth, innerHeight, false)
@@ -320,11 +328,14 @@ async function start(texture:T.Texture) {
   buildTavern(areas)
   const bindBooks=buildBookshop(areas)
   buildSophiegade(areas)
+  buildOvergade(areas)
+  const castMaking=buildOesterbroegade(areas)
   const playTheatre=buildFrimand(areas)
   const turnDisk=buildOptik(areas)
   const dip=buildLys(areas)
   const stitch=buildSadel(areas)
   const workAtHome=nyboActivity(areas)
+  const planeBoard=overgadeActivity(areas)
   const sew=buildSypose(areas)
   buildParasol(areas)
   const printProofs=buildKobbertryk(areas)
@@ -333,6 +344,7 @@ async function start(texture:T.Texture) {
   buildTutein(areas)
   const dredge=buildArsenalstrand(areas)
   buildPeblinge(areas)
+  const morningGames=buildSundsti(areas)
   buildReformert(areas)
   const lesson=buildLier(areas)
   const groom=buildHjorter(areas)
@@ -506,6 +518,7 @@ async function start(texture:T.Texture) {
     if (el('copy').textContent !== text) {
       el('copy').textContent = text
       el('faber').hidden = title !== 'Ulfeldts Plads' && title !== 'Paa første Sal'
+      el('koebke').hidden = title !== 'Udsigt mod Kjøbenhavn'
       el('holm').hidden = title !== 'Vimmelskaftet' && title !== 'Tuteins Gaard'
       el('henriques').hidden = title !== 'Højbro Plads'
       el('petersen').hidden = title !== 'Gammel Strand' && title !== 'Fiskegangen'
@@ -530,7 +543,7 @@ async function start(texture:T.Texture) {
   }
   function bird(active: boolean) {
     scope.close()
-    if(overhead!==active)view.cut()
+    if(overhead!==active)cut()
     focus = 1
     overhead = active
     el('bird').innerHTML = active ? '<b>B</b> Street' : '<b>B</b> Above'
@@ -541,7 +554,7 @@ async function start(texture:T.Texture) {
     bird(false)
     const atRest = pitch === levelPitch()
     firstPerson = !firstPerson
-    view.cut()
+    cut()
     if (atRest) pitch = levelPitch()
     el('view').innerHTML = firstPerson ? '<b>V</b> Third person' : '<b>V</b> Eye level'
   }
@@ -551,7 +564,7 @@ async function start(texture:T.Texture) {
     player.root.visible=true
     bird(false)
     pos = [...p]
-    view.cut()
+    cut()
     yaw = a
     pitch = tilt ?? levelPitch()
     player.root.position.y = footing(p,height)
@@ -848,9 +861,6 @@ async function start(texture:T.Texture) {
       } else node.updateMatrixWorld(true)
     }
   }
-  // A short overlap keeps the cached sun depth from switching back and
-  // forth when the player sidesteps near the edge of a four-metre cell.
-  const centre=(x:number,prior:number)=>Math.abs(x-prior)<2.57?prior:Math.round(x/4)*4
   const key = (name: string) => Number(keys.has(name))
   function update(dt: number) {
     const x = key('KeyD') - key('KeyA') + stick[0],
@@ -1031,11 +1041,14 @@ async function start(texture:T.Texture) {
       if(!overhead)audio.play(p,false,v)
     },audio.splash,audio.hear,stable.body)
     animateNyhavn(clock,pos)
+    castMaking(clock,pos)
     playTheatre(clock,pos)
     turnDisk(clock,pos)
     dip(clock,pos)
     stitch(clock,pos)
     workAtHome(clock,pos)
+    planeBoard(clock,pos)
+    morningGames(clock,pos)
     sew(clock,pos)
     printProofs(clock,pos)
     turnMills(clock)
@@ -1085,7 +1098,11 @@ async function start(texture:T.Texture) {
     view.adapt(dt,pos,firstPerson||overhead||scope.using()?0:.743*indoors)
     dome.time.value=clock
     dome.position.copy(camera.position)
-    const sx=centre(pos[0],sun.target.position.x),sz=centre(pos[1],sun.target.position.z)
+    // Move both axes at once, keeping a short overlap between cells.
+    const prior=sun.target.position
+    const shift=Math.max(Math.abs(pos[0]-prior.x),Math.abs(pos[1]-prior.z))>=2.57
+    const sx=shift?Math.round(pos[0]/4)*4:prior.x
+    const sz=shift?Math.round(pos[1]/4)*4:prior.z
     sun.position.set(sx, 0, sz).add(daylight)
     sun.target.position.set(sx, 0, sz)
     pose(scene)
@@ -1106,6 +1123,7 @@ async function start(texture:T.Texture) {
   function frame(now: number) {
     requestAnimationFrame(frame)
     if (!el('atlas').hidden || paper.dialog.open || document.hidden) {
+      if(!document.hidden)detail.transition()
       previous = now
       return
     }
@@ -1118,7 +1136,7 @@ async function start(texture:T.Texture) {
       gl.deleteSync(oldest)
       pending.shift()
     }
-    detail.measure(now-previous)
+    if(!overhead&&!scope.using())detail.measure(now-previous)
     const dt = clamp((now - previous) / 1000, 0.001, 0.1)
     previous = now
     clock += dt

@@ -1,3 +1,5 @@
+import {overgade} from './overgade/plan'
+import {oesterbroegade} from './oesterbroegade/plan'
 import {frimand} from './frimand/plan'
 import {household,toWheel,toYard} from './nyboder/elephant'
 import {optik} from './optik/plan'
@@ -76,6 +78,10 @@ export function approaches(){
   paths.set(optik.visits[2].name,optik.passages[1])
   paths.set(frimand.visits[1].name,frimand.passages[0])
   paths.set(frimand.visits[2].name,frimand.passages[1])
+  // Start at the steps. The view across the street lies beyond the
+  // pharmacy and would pull passing walkers back across Østergade.
+  paths.set(oesterbroegade.visits[3].name,oesterbroegade.passages[2].slice(1))
+  paths.set(overgade.visits[2].name,overgade.passages[0])
   paths.set(sophiegade.visits[1].name,sophiegade.passages[0])
   bookshop.visits.forEach(({name},i)=>paths.set(name,bookshop.passages[i]))
 

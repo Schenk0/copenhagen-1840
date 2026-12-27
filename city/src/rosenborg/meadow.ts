@@ -18,6 +18,23 @@ import clover from '../../assets/trees/leafy_grass_diff_1k.jpg'
 const side=2048,step=side/544
 export type Paths={grass:(u:number,n:number)=>boolean;texture:T.Texture}
 
+export const pathMasks:T.DataTexture[]=[]
+
+// Planting already reads the finished mask. The same bytes can go to
+// the GPU without a second canvas copy when the garden comes into view.
+export function readPathMask(g:CanvasRenderingContext2D){
+  const {width,height}=g.canvas
+  const pixels=g.getImageData(0,0,width,height).data
+  const texture=new T.DataTexture(new Uint8Array(pixels.buffer),width,height)
+  texture.magFilter=T.LinearFilter
+  texture.minFilter=T.LinearMipmapLinearFilter
+  texture.generateMipmaps=true
+  texture.anisotropy=4
+  texture.needsUpdate=true
+  pathMasks.push(texture)
+  return {texture,pixels}
+}
+
 // One metre-based field drives both the continuous paths and the plants.
 // Red marks trodden earth, green gives the original stone paving room
 // to show around the gates. Blue records patches of wear under mature trees.
@@ -81,15 +98,12 @@ export function design():Paths{
     g.fillRect(p[0]-8,p[1]-8,16,16)
   }
   g.globalCompositeOperation='source-over'
-  const pixels=g.getImageData(0,0,side,side).data
+  const {texture,pixels}=readPathMask(g)
   function grass(u:number,n:number){
     const i=4*(Math.floor((u+112)*step)+side*Math.floor((n+258)*step))
     return pixels[i]<72 && pixels[i+1]<74 && pixels[i+2]<182
   }
-  const map=new T.CanvasTexture(sheet)
-  map.flipY=false
-  map.anisotropy=4
-  return {texture:map,grass}
+  return {texture,grass}
 }
 
 export function soilMaterial(plan:T.Texture,u:number,n:number,w:number,h:number){

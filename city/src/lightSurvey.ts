@@ -1,3 +1,5 @@
+import {overgadeVolume} from './overgade/probes'
+import {oesterbroegadeVolume,littleVolume} from './oesterbroegade/probes'
 import {frimandVolume} from './frimand/probes'
 import {nyboVolume} from './nyboder/probes'
 import {peblingeVolume} from './peblinge/probes'
@@ -94,6 +96,9 @@ export const volumes={
   peblinge:peblingeVolume,
   nybo:nyboVolume,
   frimand:frimandVolume,
+  oesterbroegade:oesterbroegadeVolume,
+  little:littleVolume,
+  overgade:overgadeVolume,
   sophiegade:sophieVolume,
   wahl:shop(wahl,[29,21,11]),
   bager:shop(faber,[21,20,10]),

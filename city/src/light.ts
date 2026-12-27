@@ -1,5 +1,5 @@
 import type {P} from './geometry'
-import {bankMaps} from './defence/grass'
+import {pathMasks} from './rosenborg/meadow'
 import {yardMaps} from './nikolaj/earth'
 import {pavingMaps} from './paving'
 import {boardMaps} from './interiorMaterials'
@@ -452,9 +452,9 @@ export function streetView(
     },
     async prepare(attach:(material:T.Material)=>void){
       const programs=compile(scene,camera.position,attach,true)
-      // Canals can reveal a 24 MiB embankment mask for the first time in
-      // a single reflection. Transfer it while the shader programs link.
-      for(const map of bankMaps)renderer.initTexture(map)
+      // A turn or reflection can expose a distant garden or rampart.
+      // Transfer the large path masks while the shader programs link.
+      for(const map of pathMasks)renderer.initTexture(map)
       await programs
       // compileAsync only waits for linking. The first draw would still
       // block on attribute and uniform lookups halfway across the market.

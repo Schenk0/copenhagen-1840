@@ -37,6 +37,7 @@ export async function buildWeb(options, template, views, licenses) {
   const urlModule = url => ({ contents: 'export default ' + JSON.stringify(url), loader: 'js' })
   const previews = {}
   const details = []
+  const planting = []
   let sky
   const webAssets = {
     name: 'city-assets',
@@ -60,17 +61,24 @@ export async function buildWeb(options, template, views, licenses) {
           details.push(...kit.close.map(chunk => emit(chunk, '.glb')))
           return urlModule(emit(kit.starter, '.glb'))
         }
-        return urlModule(emit(bytes, extname(path)))
+        const url = emit(bytes, extname(path))
+        if (/^(grove|plants|botany)\.glb$/.test(name)) planting.push(url)
+        return urlModule(url)
       })
       ctx.onLoad({ filter: /\.(jpg|webp|png)$/ }, async ({path}) => {
         const bytes = await readFile(path)
         const url = emit(bytes, extname(path))
         if (basename(path) === 'june.webp') sky = url
-        if (bytes.length > 42000 && !/^(?:walks|june|beds|soil|auction|brewery|shoes|parasol|sypose|sadel)\.webp$/.test(basename(path))) {
+        if (bytes.length > 42000 && !/^(?:walks|june|auction|brewery|shoes|parasol|sypose|sadel)\.webp$/.test(basename(path))) {
           const paving = /^(?:setts|rounded)(?:-n)?\.webp$/.test(basename(path))
+          // Keep the full grid of packed slopes and stone heights. The
+          // shader samples these at a specific mip level even at a distance.
+          const relief = /^(beds|soil)\.webp$/.test(basename(path))
           const size = paving ? 1024 : 384
-          const preview = await sharp(bytes).resize(size, size, {fit:'inside', withoutEnlargement:true})
-            .webp({quality:paving ? 88 : 82, effort:3}).toBuffer()
+          const preview = relief
+            ? await sharp(bytes).webp({quality:95, alphaQuality:95, effort:3}).toBuffer()
+            : await sharp(bytes).resize(size, size, {fit:'inside', withoutEnlargement:true})
+              .webp({quality:paving ? 88 : 82, effort:3}).toBuffer()
           if (preview.length < bytes.length * .75) previews[url] = emit(preview, '.webp')
         }
         return urlModule(url)
@@ -82,9 +90,13 @@ export async function buildWeb(options, template, views, licenses) {
     ',__ADDITIONS__=' + JSON.stringify(additions, Object.keys(additions).sort()) +
     ',__STREET_DETAILS__=' + JSON.stringify(details.sort()) + ';\n' + result.outputFiles[0].text
   const bundle = emit(Buffer.from(js), '.js')
-  // Three needs the sky before it can light the first scene. Start it
-  // with the script so it doesn't wait behind the paving and wall maps.
-  let page = template.replace('</head>', '<link rel="preload" as="image" crossorigin href="' + sky + '" />\n  </head>')
+  // These are the first kits that block construction. Start with the
+  // script so the scene can take shape while street assets arrive.
+  const early = [
+    '<link rel="preload" as="image" crossorigin href="' + sky + '" />',
+    ...planting.sort().map(url => '<link rel="preload" as="fetch" crossorigin href="' + url + '" />')
+  ]
+  let page = template.replace('</head>', early.join('\n  ') + '\n  </head>')
   page = page.replace(/<script>\s*\/\* BUNDLE \*\/\s*<\/script>/,
     '<script src="' + bundle + '" defer onerror="document.getElementById(\'arrival-progress\').hidden=true;document.getElementById(\'arrival-stage\').textContent=\'Connection lost.\';document.getElementById(\'retry\').hidden=false"></script>')
   for (const [name, jpg] of views) page = page.replaceAll(name + '.jpg', emit(jpg, '.jpg'))
