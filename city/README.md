@@ -85,6 +85,10 @@ Click the scene to resume mouse look after Escape. The map, newspapers and field
 
 Press **M** to browse the 104 walks. Choose the photograph of a route to see where it leads. Select **Start walk** or open the stop list to jump to a particular scene. The new walks pause briefly to look around. Shift skips those pauses. Select **Places** for the closest viewpoints or type a name, trade or object to search the field notes. The distance shown for a place is a straight line. Walk lengths follow the streets. These are suggested itineraries for exploring the reconstruction.
 
+**Bookmark a view.** The address changes when you start a listed walk, jump to a stop or select a named place on the map. Copy the address or save it in your browser. The link opens at that destination with the player standing still. Use **G** to start a walk. Walking around leaves the link alone. **R**, a jump to an unnamed street or a route planned from your current position clears the bookmark from the address.
+
+For example, append `#place=udsigten-fra-hotel-royal` for the camera upstairs, `#walk=three-notices` for the newspaper office or `#walk=three-notices/5` for the White Swan. The same fragments work on a local copy. Keep the file in place for a local bookmark to work.
+
 Select **Walk** beside a place to plot a route from your current position. This works on foot. The planner uses the street walls, stoops, projecting windows, railings, trees, water and ground levels. **Start walk** follows the route. Try **Rundetaarn · Observatoriet** to follow the spiral ramp, or **Over St. Nicolai** to climb the watchtower. The guide slows on steps and tracks your floor when you rejoin with **G**. Moving carts and pedestrians can still block a route. Choose the destination name or **Jump there** for direct access.
 
 **Unvisited only** hides viewpoints already reached on foot. Within approximately five metres of a viewpoint the guide checks for an intervening wall and a difference in elevation. It remembers just the visited names in browser storage, or for the current session when storage is unavailable.

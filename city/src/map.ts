@@ -1,5 +1,5 @@
 import {posts} from './mounted/plan'
-import {stages} from './hyre/stages'
+import {hyre,stages} from './hyre/stages'
 import {drawPlan,paper} from './cartography'
 import {record} from './journal'
 import {entries,indexOfCity, type Go, type Pin, type SelectWalk} from './atlas'
@@ -358,12 +358,12 @@ export function bindMap(go:Go, current:()=>Walk, select:SelectWalk,location:()=>
     e.preventDefault()
     scale(Math.exp(-e.deltaY * 0.0015), [e.offsetX, e.offsetY])
   }
-  const ports:Pin[]=stages.map(s=>({name:s.place+' · Færgebaad',pos:s.berth,pick:()=>{
-    go(s.pos,s.angle,.122)
+  const ports:Pin[]=stages.map((s,i)=>({name:hyre.visits[i].name,pos:s.berth,pick:()=>{
+    go(hyre.visits[i])
     close()
   }}))
   for(const {visit,origin} of posts)ports.push({name:visit.name,pos:origin,pick:()=>{
-    go(visit.pos,visit.angle,visit.pitch)
+    go(visit)
     close()
   }})
   let down:P|undefined,origin:P
@@ -415,7 +415,7 @@ export function bindMap(go:Go, current:()=>Walk, select:SelectWalk,location:()=>
     const q=pixel(loc),pin=hit(q)
     if(pin){pin.pick();return}
     if(open(q)){
-      go(q,heading)
+      go({pos:q,angle:heading})
       close()
     }else{
       el('message').textContent='Choose a clear street inside the mapped city.'

@@ -8,7 +8,7 @@ import {metres, walks, type Walk} from './walks'
 import plates from '../assets/walks.webp'
 
 export type Pin = {name:string; pos:P; pick:()=>void; step?:number; start?:boolean; visited?:boolean}
-export type Go = (p:P, angle:number, pitch?:number, height?:number)=>void
+export type Go = (place:Omit<Visit,'detail'|'name'> & {name?:string})=>void
 export type SelectWalk = (w:Walk, index?:number)=>void
 export type Chart = {
   focus:(points:P[])=>void
@@ -34,6 +34,34 @@ export const entries:Visit[]=[...viewpoints, ...stalls.map(([name,pos,angle])=>(
 const simplify=(s:string)=>s.toLowerCase().replaceAll('æ','ae').replaceAll('ø','o')
   .replaceAll('å','aa').replaceAll('oe','o').replaceAll('aa','a')
   .normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim()
+
+// Bookmark surveyed stops, never arbitrary coordinates or a player's movements.
+const slug=(name:string)=>simplify(name).replaceAll(' ','-')
+export const placeLink=(name:string)=>'#place='+slug(name)
+export const walkLink=(w:Walk,index?:number)=>'#walk='+slug(w.name)+(index===undefined?'':'/'+(index+1))
+
+export function destination(hash:string){
+  if(hash.startsWith('#place=')){
+    const place=entries.find(v=>placeLink(v.name)===hash)
+    if(place)return {place}
+  }
+  if(!hash.startsWith('#walk='))return
+  const root=hash.split('/',1)[0]
+  const walk=walks.find(w=>walkLink(w)===root)
+  if(!walk)return
+  if(root===hash)return {walk,index:undefined}
+  // A walk can visit the same house twice, on different legs.
+  const index=walk.stops.findIndex((_,i)=>walkLink(walk,i)===hash)
+  if(index!==-1)return {walk,index}
+}
+
+export function bookmark(hash:string){
+  if(location.hash===hash)return
+  try{
+    history.replaceState(history.state,'',location.href.split('#')[0]+hash)
+  }catch{ /* Some local-file viewers prevent rewriting the address. */ }
+}
+
 const places=entries.map(v=>({...v,title:simplify(v.name),description:simplify(v.detail)}))
 const words=walks.map(w=>simplify(w.name+' '+w.stops.map(s=>s.name).join(' ')))
 
@@ -84,7 +112,7 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
   }
   function visit(place:typeof places[number]):Pin{
     return {name:place.name,pos:place.pos,visited:seen(place),pick:()=>{
-      go(place.pos,place.angle,place.pitch,place.height)
+      go(place)
       chart.close()
     }}
   }
@@ -224,7 +252,8 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
     log.hidden=walking
     unseen.setAttribute('aria-pressed',String(onlyNew))
     log.querySelector('span')!.textContent=places.filter(seen).length+' visited'
-    hint.textContent=walking?'Choose a stop or click an open street to visit.':onFoot?'Select a name to jump there, or Walk to see the route.':'Step ashore or dismount to plan a walk.'
+    if(walking)hint.textContent=shown&&!text?'Start the walk or jump to a stop, then bookmark the address to return.':'Choose a stop or click an open street to visit.'
+    else hint.textContent=onFoot?'Select a name to jump there, or Walk to see the route.':'Step ashore or dismount to plan a walk.'
     const rank=(p:typeof places[number])=>p.title===text?0:p.title.startsWith(text)?1:p.title.includes(text)?2:3
     matches.sort((a,b)=>rank(a)-rank(b)||range(a.pos)-range(b.pos))
     trails.querySelector('span')!.textContent=String(found.length)

@@ -6,6 +6,8 @@ It is Wednesday morning. Walk from the bookshop and butchers’ booths on Ulfeld
 
 Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 104 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
 
+Choose a place, start a walk or jump to one of its stops on the map. Bookmark the address to return to that view. A shared walk opens at rest. Press **G** to set out.
+
 Visit [**The morning edition**](city/src/ostergade/REFERENCE.md) at Østergade No. 63. Press **E** by the counter to read [all six pages of Wednesday’s paper](city/assets/papers/README.md). For a view across the lake, take [**The bleaching grounds**](city/src/blegdamme/REFERENCE.md) and watch the workers snap a long sheet out over the grass.
 
 Turn to the supplement with **←** from page 1. **For sale** opens three consecutive advertisements. See the [one-horse wagon](city/src/silkegade/REFERENCE.md) in the yard, follow the painted swan to [the inn](city/src/hvidesvane/REFERENCE.md), and go through Vesterport to see the [chestnut mare](city/src/rodhoppe/REFERENCE.md). Choose **Walk all three together** to follow the route from the newspaper office.

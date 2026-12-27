@@ -1,3 +1,4 @@
+import {destination,entries,placeLink,walkLink} from '../src/atlas'
 import {silkegade} from '../src/silkegade/plan'
 import {hvidesvane} from '../src/hvidesvane/plan'
 import {rodhoppe} from '../src/rodhoppe/plan'
@@ -76,12 +77,20 @@ for (const { name, pos, height } of [...stops, ...visits]) {
   labels.add(name)
   if (!height && !open(pos)) throw new Error('Inaccessible stop at ' + name)
 }
+for(const place of entries){
+  if(destination(placeLink(place.name))?.place!==place)throw new Error('Ambiguous place link at '+place.name)
+}
 for(const v of [...notices.visits.slice(0,3),sypose.visits[0],sadel.visits[0],
   ostergade.visits[3],silkegade.visits[0],hvidesvane.visits[2],rodhoppe.visits[3]]){
   if(!noticeAt(v.pos))throw new Error('Paper out of reach at '+v.name)
 }
 for (let d = 0; d < length; d += 0.25) traverse(onWalk(d), onWalk(d + 0.25))
 for (const walk of walks) {
+  if(destination(walkLink(walk))?.walk!==walk)throw new Error('Ambiguous walk link at '+walk.name)
+  for(const [i,stop] of walk.stops.entries()){
+    const link=destination(walkLink(walk,i))
+    if(link?.walk!==walk||link.index!==i)throw new Error('Wrong stop link at '+stop.name)
+  }
   if (walk === morning) continue
   let previous = -1
   for (const stop of walk.stops) {

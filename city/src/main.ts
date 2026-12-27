@@ -180,7 +180,9 @@ import {makeCostumes,finishCostumes,refreshPortraits} from './costume'
 import {detour,directions, join, morning, walks, type Walk} from './walks'
 import {printPlan} from './cartography'
 import { bindMap, el, updateMini } from './map'
+import {bookmark,destination,placeLink,walkLink,type Go} from './atlas'
 import { bindLook } from './look'
+import {introduce,showPictures} from './fieldNotes'
 import {
   boom,
   footing,
@@ -194,6 +196,7 @@ import {
 
 const canvas = el('world') as HTMLCanvasElement
 const loading = el('load')
+introduce(destination(location.hash))
 async function start(texture:T.Texture) {
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
   renderer.shadowMap.enabled = true
@@ -571,14 +574,7 @@ async function start(texture:T.Texture) {
     if (el('place').textContent !== title) el('place').textContent = title
     if (el('copy').textContent !== text) {
       el('copy').textContent = text
-      el('faber').hidden = title !== 'Ulfeldts Plads' && title !== 'Paa første Sal' && title !== 'Cameraet paa Torvet' && title !== 'Ved Skamstøtten'
-      el('kyhn').hidden = title !== 'Bag Haverne'
-      el('juel').hidden = title !== 'Gyngen ved Reberbanerne'
-      el('koebke').hidden = title !== 'Udsigt mod Kjøbenhavn'
-      el('holm').hidden = title !== 'Vimmelskaftet' && title !== 'Tuteins Gaard'
-      el('henriques').hidden = title !== 'Højbro Plads'
-      el('petersen').hidden = title !== 'Gammel Strand' && title !== 'Fiskegangen'
-      el('neubourg').hidden = title !== 'Højbro' && title !== 'Udsigten fra Hotel Royal' && title !== 'Galeaserne ved Højbro'
+      showPictures(title)
       el('note').scrollTop = 0
     }
   }
@@ -656,11 +652,18 @@ async function start(texture:T.Texture) {
       walk()
     }
   }
-  const toggleMap = bindMap((p,a,t,h)=>{
+  const visit:Go=({pos:p,angle,pitch,height})=>{
     trail=walks.find(w=>w.stops.some(s=>dist(s.pos,p)<.15)) ?? (trail.direct?morning:trail)
     progress=0
-    go(p,a,t,h)
-  },()=>trail,selectWalk,()=>({p:pos,y:player.root.position.y,foot:!stable.horse&&!boat.aboard}))
+    go(p,angle,pitch,height)
+  }
+  const toggleMap = bindMap(place=>{
+    visit(place)
+    bookmark(place.name?placeLink(place.name):'')
+  },()=>trail,(w,index)=>{
+    selectWalk(w,index)
+    bookmark(w.direct?'':walkLink(w,index))
+  },()=>({p:pos,y:player.root.position.y,foot:!stable.horse&&!boat.aboard}))
   function walk() {
     scope.close()
     if(stable.horse){
@@ -864,7 +867,10 @@ async function start(texture:T.Texture) {
     if (e.code === 'KeyV') toggleView()
     if (e.code === 'KeyB') bird(!overhead)
     if (e.code === 'KeyG') walk()
-    if (e.code === 'KeyR') selectWalk(morning,0)
+    if (e.code === 'KeyR') {
+      selectWalk(morning,0)
+      bookmark('')
+    }
     if (e.code === 'KeyI') note()
     if (e.code === 'KeyH') hide()
     if (e.code === 'Escape') {
@@ -878,6 +884,7 @@ async function start(texture:T.Texture) {
         trail=morning
         progress=0
         go(s.pos,s.angle)
+        bookmark(placeLink(s.name))
       }
     }
   })
@@ -1230,13 +1237,25 @@ async function start(texture:T.Texture) {
     const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
     if (fence) pending.push(fence)
   }
-  await stage('Lighting Ulfeldts Plads',95)
+  function arrive(link:ReturnType<typeof destination>){
+    if(!link)return
+    if(paper.dialog.open)paper.dialog.close()
+    if(!el('atlas').hidden)toggleMap()
+    el('note').hidden=true
+    // Open a shared walk at rest, even when the link opens in a background tab.
+    if(link.walk)selectWalk(link.walk,link.index??0)
+    else visit(link.place)
+  }
+  const openingLink=destination(location.hash)
+  arrive(openingLink)
+  addEventListener('hashchange',()=>arrive(destination(location.hash)))
+  await stage(openingLink?'Lighting the streets':'Lighting Ulfeldts Plads',95)
   update(0.001)
   await Promise.all([view.prepare(relight.attach),bodies])
   // Bind the walking-distance costumes before drawing the opening frame.
   update(0.001)
   view.render()
-  await stage('Opening the square',99)
+  await stage(openingLink?'Preparing the view':'Opening the square',99)
   // The first complete shadow map enables the cube of reflected streets.
   // Keep the six initial faces and their one-off uploads out of walking time.
   update(0.001)

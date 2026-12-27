@@ -52,6 +52,7 @@ def check(page):
 
     # The optical view still steers the camera. The map and paper need a cursor.
     visit("Kikkerten i Silkegade")
+    assert page.url.endswith("#place=kikkerten-i-silkegade")
     page.locator("#boat", has_text="Look through telescope").wait_for()
     press("e")
     page.locator("#lens").wait_for()
@@ -130,7 +131,9 @@ def check(page):
     page.locator("#all-sales").click()
     captured(False)
     assert page.locator("#list .selected").get_attribute("aria-label") == "Three notices"
-    page.locator("#close").click()
+    page.get_by_role("button", name="Hvide Svane", exact=True).first.click()
+    assert page.url.endswith("#walk=three-notices/5")
+    page.wait_for_function("document.querySelector('#place').innerText === 'Hvide Svane'")
     captured(True)
 
     visit("Adresseavisen")
