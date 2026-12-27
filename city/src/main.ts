@@ -1,4 +1,8 @@
-import {noticeAt} from './notices/plan'
+import {smallRoomAt} from './indoorLight'
+import {buildKobbertryk} from './kobbertryk/build'
+import {buildParyk} from './paryk/build'
+import {buildSvane} from './svane/build'
+import {noticeAt,notices} from './notices/plan'
 import {bindPaper} from './notices/read'
 import {buildSophiegade} from './sophiegade/build'
 import {buildBookshop} from './wahl/build'
@@ -161,7 +165,7 @@ async function start(texture:T.Texture) {
   const sun = new T.DirectionalLight(0xffe0b1, 9.83)
   const relight = reflectedLight(renderer,scene,sun,daylight)
   const view = streetView(renderer, scene, camera, relight.uniforms)
-  const tide=canals(renderer,scene,camera)
+  const tide=canals(renderer,scene,camera,view.visibility)
   const detail=graphics(el('graphics'),el('setting'),view.resize)
   function resize() {
     renderer.setPixelRatio(Math.min(1.65, devicePixelRatio, 2144 / Math.max(1, innerWidth)))
@@ -299,6 +303,9 @@ async function start(texture:T.Texture) {
   buildTavern(areas)
   const bindBooks=buildBookshop(areas)
   buildSophiegade(areas)
+  const printProofs=buildKobbertryk(areas)
+  buildParyk(areas)
+  buildSvane(areas)
   await stage('Setting out the market',91)
   const updateStock = arrangeStock(scene)
   const player = createPerson(10, 0)
@@ -335,7 +342,7 @@ async function start(texture:T.Texture) {
   const defaultPitch = -.037
   let firstPerson = false
   let focus = 1
-  let onSteps = 0, downhill = 0
+  let onSteps = 0, downhill = 0, indoors = 0
   let trail = morning, nextMark = 1, looking = 0
   let snag=0,around:ReturnType<typeof detour>
   let pos: P = route[0],
@@ -359,21 +366,27 @@ async function start(texture:T.Texture) {
   const stick: P = [0, 0]
   const turn = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
   const fieldNotes=new Map(viewpoints.map(s=>[s.name,s.detail]))
+  // Don't give the street the name of a workbench on the far side of
+  // a wall. Inside, let the individual views take over from the plot.
+  const stations=viewpoints.map(place=>({place,room:smallRoomAt(place.pos,place.height??0)}))
+  const papers=new Set(notices.visits.slice(0,3))
   function label() {
+    const interior=smallRoomAt(pos,player.root.position.y)
     let title = 'København',
       distance = Infinity
     let text =
       'This reconstruction uses the 1806 property map, checked against Sterm’s 1839–41 plans. Street fronts, courtyards, people and weather are interpretations. Open the map to choose a stop.'
-    for (const l of namedSites) {
+    if(!interior)for (const l of namedSites) {
       const d = dist([l.x, l.z], pos)
       if (d < 95 && d < distance) {
         title = l.name
         distance = d
       }
     }
-    for (const s of viewpoints) {
+    for (const {place:s,room} of stations) {
+      if(room!==interior)continue
       const d = Math.hypot(dist(s.pos, pos), s.height===undefined?0:s.height-player.root.position.y)
-      if (d < 60 && d < distance) {
+      if (d < 60 && d < distance && (!papers.has(s)||d<5)) {
         title = s.name
         distance = d
       }
@@ -510,6 +523,7 @@ async function start(texture:T.Texture) {
     player.root.position.y = footing(p,height)
     range = arm = defaultRange
     onSteps = downhill = 0
+    indoors=Number(!!smallRoomAt(pos,player.root.position.y))
     vx = vz = 0
     player.root.rotation.y = Math.PI - yaw
     guiding(false)
@@ -888,6 +902,7 @@ async function start(texture:T.Texture) {
     const fall=tread?Math.max(0,-tread.dx*dx-tread.dz*dz)*weight:0
     onSteps+=(weight-onSteps)*(1-Math.exp(-dt*11))
     downhill+=(fall-downhill)*(1-Math.exp(-dt*12))
+    indoors+=(Number(!saddle&&!ride&&!!smallRoomAt(pos,ground))-indoors)*(1-Math.exp(-dt*9))
     // Keep the walker casting a shadow in first person and tight passages.
     player.actor.layers.enable(0)
     if (overhead) {
@@ -918,15 +933,19 @@ async function start(texture:T.Texture) {
     } else {
       // Keep pitching up after the boom reaches street level. A tall
       // facade stays in view when changing from shoulder to eye height.
+      // In the small street rooms look past the right shoulder at
+      // counter distance. Keep the wide framing out in the square.
+      const close=indoors*(1-onSteps)
       const reach=range+onSteps*(Math.min(2.773,range)-range)
+        +close*(2.316+.374*(range-defaultRange)-range)
       const tilt=pitch+downhill*Math.max(0,.576-pitch)*clamp(1+pitch*1.617,0,1)
       const back=reach*Math.cos(Math.max(-.57,tilt))
-      const shoulder=Math.min(.806,back*.186)*(1-.442*onSteps)
+      const shoulder=Math.min(.806,back*(.186+.168*close))*(1-.442*onSteps)
       const length = Math.hypot(back, shoulder)
       const ax = (dx * back + dz * shoulder) / length
       const az = (dz * back - dx * shoulder) / length
       const slope=Math.max(-.62,reach*Math.sin(tilt))/length
-      const base=saddle?1.937:1.298
+      const base=saddle?1.937:1.298+.243*close
       arm = Math.min(horses.arm(pos,ax,az,boom(pos,ax,az,length,slope,ground,base),slope),arm+dt*9)
       if (arm <= (saddle?1.18:1.425)){
         player.actor.layers.disable(0)
@@ -938,7 +957,7 @@ async function start(texture:T.Texture) {
         eye + slope*arm,
         pos[1] + az * arm
       )
-      const shift = (shoulder * arm) / length
+      const shift = shoulder * arm / length * (1-.336*close)
       const aim = camera.position.y - Math.tan(tilt)*back*arm/length
       camera.lookAt(pos[0] + dz * shift, aim, pos[1] - dx * shift)
     }
@@ -946,6 +965,7 @@ async function start(texture:T.Texture) {
       if(!overhead)audio.play(p,false,v)
     },audio.splash,audio.hear,stable.body)
     animateNyhavn(clock,pos)
+    printProofs(clock,pos)
     turnMills(clock)
     turnCitadel(clock)
     updateGammelholm(clock)

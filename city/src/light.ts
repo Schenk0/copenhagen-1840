@@ -438,6 +438,7 @@ export function streetView(
     return ready
   }
   return {
+    visibility,
     prime(root:T.Object3D,focus:T.Vector3,attach:(material:T.Material)=>void){
       root.updateMatrixWorld()
       compile(root,focus,attach,false)

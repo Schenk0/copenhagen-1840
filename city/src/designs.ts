@@ -93,7 +93,7 @@ export const designs=houses.map(([key,p,seed])=>{
     const commerce = face.x > -145 && face.x < 96 && face.z > -294 && face.z < 32
     const hasBay = lane?!!lane.bay:!survey&&(commerce && seed % 3 === 0 && w > 6 && bw > 2.14) || key === 'Frimands:118'
     const shutter=lane?!!lane.shutter:address?[108,109,118].includes(address.lot):!survey&&seed%5===1
-    const entry=openShops.get(seed)?.entry??throughHouse(seed,entrance(bw,bays,bayDoor,seed,base+y,base,address?.lot,lane?.gate))
+    const entry=openShops.get(seed)?.entry??throughHouse(seed,entrance(bw,bays,key==='Købmager:70'?bw*.5:bayDoor,seed,base+y,base,address?.lot,lane?.gate))
     const door=entry?.x??-1
     const narrow = key==='Nyboder'||key==='Kastellet'||key==='Holmen'
     const display=threshold(seed)

@@ -1,3 +1,6 @@
+import {kobbertryk} from './kobbertryk/plan'
+import {paryk} from './paryk/plan'
+import {svane} from './svane/plan'
 import {sophiegade} from './sophiegade/plan'
 import {bookshop} from './wahl/plan'
 import {tavern} from './vaertshuus/plan'
@@ -46,6 +49,9 @@ export function approaches(){
   paths.set(bar.name,aisle)
   paths.set(window.name,aisle.slice(0,-1))
 
+  paths.set(svane.visits[1].name,svane.passages[0])
+  paths.set(paryk.visits[1].name,paryk.passages[0])
+  kobbertryk.visits.slice(1).forEach(({name},i)=>paths.set(name,kobbertryk.passages[i]))
   paths.set(sophiegade.visits[1].name,sophiegade.passages[0])
   bookshop.visits.forEach(({name},i)=>paths.set(name,bookshop.passages[i]))
 

@@ -65,35 +65,48 @@ async function refineLarge(renderer:T.WebGLRenderer, map:T.Texture, image:ImageB
   }
 }
 
+async function decode({src,maps}:typeof queue[number]){
+  try {
+    const file = await fetch(src, {priority:'low'})
+    if(file.ok)return await createImageBitmap(await file.blob(), {
+      imageOrientation:maps[0].flipY?'flipY':undefined, premultiplyAlpha:'none', colorSpaceConversion:'none'
+    })
+  } catch {
+    // The preview stays usable if the connection drops.
+  }
+}
+
 async function refine() {
   if (streaming) return
   streaming = true
   const renderer=await playing
-  while (queue.length) {
-    const {maps,src} = queue.shift()!
-    try {
-      const file = await fetch(src, {priority:'low'})
-      if(!file.ok) continue
-      const bitmap = await createImageBitmap(await file.blob(), {
-        imageOrientation:maps[0].flipY?'flipY':undefined, premultiplyAlpha:'none', colorSpaceConversion:'none'
-      })
+  let next:ReturnType<typeof decode>|undefined
+  try {
+    while(queue.length){
+      const job=queue.shift()!
+      const bitmap=await (next??decode(job))
+      // Decode just one ahead while the previous scan crosses to the GPU.
+      next=queue.length ? decode(queue[0]) : undefined
+      if(!bitmap)continue
+      const {maps}=job
       await new Promise(requestAnimationFrame)
-      if(maps.length===1 && bitmap.width*bitmap.height>=2048*2048){
+      if(maps.length===1 && bitmap.width*bitmap.height>=896*896){
         await refineLarge(renderer,maps[0],bitmap)
         continue
       }
-      // WebGL storage is immutable. Release the smaller allocation before
-      // handing the renderer the full-size, already decoded pixels.
+      // WebGL storage is immutable. Replace each shared source and finish
+      // the upload here. Deferring it to the next draw can bring an entire
+      // block of upgraded materials into view in the same frame.
       for (const map of maps) map.dispose()
       for (const map of maps) {
         map.image = bitmap
         map.needsUpdate = true
       }
-    } catch {
-      // The preview stays usable if the connection drops.
+      for (const map of maps) renderer.initTexture(map)
     }
+  } finally {
+    streaming = false
   }
-  streaming = false
 }
 
 // Colour maps are stored in sRGB. Normals, wear, and heights are linear data.

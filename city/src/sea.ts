@@ -1,3 +1,4 @@
+import type {streetVisibility} from './visibility'
 import {waterTime} from './materials'
 import {wakeShader,wakeUniforms} from './nyhavn/wake'
 import * as T from 'three'
@@ -98,7 +99,7 @@ function waterSurface(mirror:T.WebGLRenderTarget){
 
 /** A mirrored camera shared by all canals. Its oblique near plane removes
  * underwater faces before they can obscure the reflected buildings. */
-export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveCamera){
+export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveCamera,visibility:ReturnType<typeof streetVisibility>){
   const mirror=new T.WebGLRenderTarget(1,1,{
     type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,
     generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter
@@ -122,6 +123,10 @@ export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveC
     camera.fov=Math.min(122,eye.fov*1.178)
     camera.far=eye.far
     camera.updateProjectionMatrix()
+    // The oblique water clip below tilts the far plane too, admitting
+    // whole districts beyond the camera's range on the first glimpse of
+    // a canal. Mask with the mirror's original frustum before tilting it.
+    visibility.mask(scene,camera,eye.position)
     camera.updateMatrixWorld()
     const projection=camera.projectionMatrix,P=projection.elements
     clip.set(above,-waterline+.034).applyMatrix4(camera.matrixWorldInverse)
@@ -136,6 +141,7 @@ export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveC
     renderer.shadowMap.autoUpdate=false
     renderer.setRenderTarget(mirror)
     renderer.render(scene,camera)
+    visibility.restore()
     renderer.shadowMap.autoUpdate=auto
     mesh.visible=true
   }

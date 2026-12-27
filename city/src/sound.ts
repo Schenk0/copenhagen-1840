@@ -1,3 +1,8 @@
+import {combStroke} from './paryk/coiffure'
+import {bristles} from './soundscape/bristles'
+import {rollerMotion} from './kobbertryk/turner'
+import {point as inPrintshop,press as copperplate} from './kobbertryk/plan'
+import {mortarPeriod,taps} from './svane/grind'
 import {centre as press,pressCycle} from './wahl/press'
 import {penStroke} from './ledger'
 import {quill} from './soundscape/quill'
@@ -73,12 +78,12 @@ async function prepare(ctx:AudioContext){
   const drum=ropeDrum(ctx)
   const pen=quill(ctx)
   await new Promise(requestAnimationFrame)
-  const wings=flutter(ctx)
-  return {shore,lawn,rng,reverb,drum,pen,wings}
+  const wings=flutter(ctx),hair=bristles(ctx)
+  return {shore,lawn,rng,reverb,drum,pen,wings,hair}
 }
 
 function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awaited<ReturnType<typeof prepare>>){
-  const {shore,lawn,rng,reverb,drum,pen,wings}=roomSound
+  const {shore,lawn,rng,reverb,drum,pen,wings,hair}=roomSound
   const output=ctx.createGain(),dry=ctx.createGain()
   output.gain.value=.858
   dry.connect(output)
@@ -180,11 +185,13 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const babble=loop('distant',.936), voices=loop('market',.974)
   const lap=loop('lap',.943),swell=loop('lap',.754)
   const square=loop('market',1.034)
+  const contact=inPrintshop(copperplate.x,copperplate.d)
+  const rollers=loop('rumble',.683,.338)
   const carts=new Map<number,{rumble:ReturnType<typeof loop>;last:number;creak:number;heel:number}>()
   let tick=0,due=-1,heel=0,lastPress=-1
   let tweet=1.53,cry=0,dog=24,rig=0,horse=0,swirl=-1
   let caught=-1
-  let lastDraw=-1,pigeon=0,reply=0,shift=0,lastSmith=-1,lastRam=-1,lastKnead=-1
+  let lastDraw=-1,pigeon=0,reply=0,shift=0,lastSmith=-1,lastRam=-1,lastKnead=-1,lastMortar=-1
   let weight=0,leftRight=0,room:ReturnType<typeof chamber>
   let lastEar:P|undefined
   let gathered=false
@@ -195,7 +202,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const drill=hearDrill(hit,steps.push(drum)-1,near,bearing)
   const sounds=work(hit,rng,near,bearing)
   const acts=theatre(hit,near,bearing)
-  const scratch=steps.push(pen)-1
+  const scratch=steps.push(pen)-1,comb=steps.push(hair)-1
   const lastStroke=new WeakMap<P,number>()
   const feather=steps.push(wings)-1
   function flush(q:P,to:P,delay:number){
@@ -221,6 +228,23 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       if(mark===undefined||mark===lastStroke.get(q))return
       lastStroke.set(q,mark)
       hit(scratch,near(q,5.2)*(.103+rng()*.062),bearing(q),.811+rng()*.417,0,q)
+      return
+    }
+    if(action==='coif'){
+      const mark=combStroke(localTime)
+      if(mark===undefined||mark===lastStroke.get(q)||dist(q,pos)>5.6)return
+      lastStroke.set(q,mark)
+      hit(comb,near(q,5.6)*.081,bearing(q),.968+rng()*.078,0,q)
+      return
+    }
+    if(action==='grind'){
+      const phase=localTime%mortarPeriod
+      if(lastMortar>=0&&phase-lastMortar<.22&&dist(pos,q)<8&&taps.some(t=>lastMortar<t&&phase>=t)){
+        const power=near(q,8),pan=bearing(q)
+        hit('board',power*(.137+rng()*.048),pan,1.33+rng()*.121,0,q)
+        hit('tap',power*.061,pan,1.225+rng()*.116,.009,q)
+      }
+      lastMortar=phase
       return
     }
     if(action==='knead'){
@@ -284,6 +308,16 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       }
       if(cross(3.13)||cross(11.51))hit('board',near(press,7)*.247,bearing(press),.747+rng()*.143,0,press)
     }
+    // The plate and blanket are pulled between the two cylinders in
+    // four pushes. The sound follows the pressure on the star's handle.
+    if(dist(p,contact)<9){
+      const {effort,direction,local,index}=rollerMotion(clock)
+      const power=near(contact,9),pan=bearing(contact)
+      rollers(power*effort*.312,pan,.577+.067*direction+.227*effort)
+      if(local>=.857&&local-(clock-lastPress)<.857&&clock-lastPress<.19){
+        hit('board',power*(index===3?.133:.076),pan,.695+.061*direction,.016,contact)
+      }
+    }else rollers(0,0)
     lastPress=clock
     if(tick<due&&tick>due-.18)return
     due=tick+.127

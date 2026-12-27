@@ -1,3 +1,6 @@
+import kobbertrykSample from '../assets/interiors/kobbertryk.bin'
+import parykSample from '../assets/interiors/paryk.bin'
+import svaneSample from '../assets/interiors/svane.bin'
 import sophieSamples from '../assets/interiors/sophiegade.bin'
 import bookshopSamples from '../assets/interiors/wahl.bin'
 import tavernSamples from '../assets/interiors/vaertshuus.bin'
@@ -32,7 +35,7 @@ import domhusSamples from '../assets/interiors/domhus.bin'
 import northSamples from '../assets/interiors/north.bin'
 import {watch,loft} from './nikolaj/site'
 import * as T from 'three'
-import {clamp} from './geometry'
+import {clamp,type P} from './geometry'
 import {hall,palace,flight} from './palace/castlePlan'
 import {volumes,type Volume} from './lightSurvey'
 import exchangeSamples from '../assets/interiors/irradiance.bin'
@@ -127,6 +130,9 @@ const arsenal=grid(arsenalSamples,volumes.arsenal,true)
 const holms=grid(holmsSamples,volumes.holms,true)
 const spring=grid(springSamples,volumes.spring,true)
 const garnison=grid(garnisonSamples,volumes.garnison,true)
+const svane=grid(svaneSample,volumes.svane,true)
+const paryk=grid(parykSample,volumes.paryk,true)
+const kobbertryk=grid(kobbertrykSample,volumes.kobbertryk,true)
 const sophie=grid(sophieSamples,volumes.sophiegade,true)
 const bookshop=grid(bookshopSamples,volumes.wahl,true)
 const tavern=grid(tavernSamples,volumes.vaertshuus,true)
@@ -138,7 +144,17 @@ const kunst=grid(kunstSamples,volumes.kunst,true)
 const drill=grid(drillSamples,volumes.drill,true)
 const magasin=grid(magasinSamples,volumes.magasin,true)
 const theatre=grid(theatreSamples,volumes.theatre,true)
-const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study,holm,cottages,garrison,west,east,arsenal,theatre,magasin,drill,spring,holms,garnison,kunst,ward,society,enghave,bager,tavern,bookshop,sophie]
+const smallRooms=[bager,tavern,bookshop,svane,paryk,kobbertryk,sophie]
+
+// Use the actual door and wall outlines. A street-level glance through
+// the glass should keep the wide street camera.
+export function smallRoomAt([x,z]:P,ground:number){
+  for(const area of smallRooms){
+    const {u,n,distance}=area.locate(x,z)
+    if(!distance && (area!==svane||ground>.26) && area.volume.contains(u,n,ground+.12))return area.volume
+  }
+}
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study,holm,cottages,garrison,west,east,arsenal,theatre,magasin,drill,spring,holms,garnison,kunst,ward,society,enghave,...smallRooms]
 // Every fragment in a view uses the same room. Choose its colour response
 // here so adding interiors doesn't grow every plaster and cloth shader.
 const response=new Map<typeof market,{base:T.Vector3;gain:T.Vector3}>()
@@ -154,7 +170,7 @@ lightFor([spring,drill,magasin,theatre,garrison,arsenal],[.015,.014,.013],[1.621
 lightFor([school,academy,study,holm],[.014,.013,.012],[1.534,1.683,1.745])
 lightFor([frelsers,christians],[.015,.014,.013],[1.562,1.683,1.728])
 lightFor([tower],[.009,.009,.01],[1.34,1.412,1.484])
-lightFor([bager,tavern,bookshop,sophie],[.027,.022,.018],[2.178,2.106,1.979])
+lightFor(smallRooms,[.027,.022,.018],[2.178,2.106,1.979])
 lightFor([enghave,society,ward,kunst,garnison,petri,chapel,spirit,domhus,hospital,lodging],[.013,.012,.011],[1.476,1.581,1.641])
 // The pale walls keep exchanging light beyond the six calculated bounces.
 lightFor([church],[.033,.029,.024],[2.06,2.2,2.28])
@@ -364,7 +380,7 @@ export function metering(camera:T.PerspectiveCamera){
       const cover=clamp(Math.min(u-7.823,21.291-u)*.628,0,1)
       return 1+cover*clamp(1.321*(.026+ambient/weight)**-.709-1,0,13.71)
     }
-    if(area===bager||area===tavern||area===bookshop||area===sophie){
+    if(smallRooms.includes(area)){
       const {dx,dz}=area.volume.frame
       camera.getWorldDirection(look)
       const facing=T.MathUtils.smoothstep(look.x*dz-look.z*dx,.223,.88)

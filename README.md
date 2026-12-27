@@ -4,7 +4,9 @@ It is Wednesday morning. Walk from the bookshop and butchers’ booths on Ulfeld
 
 **[Download the latest playable build](https://github.com/Schenk0/copenhagen-1840/releases/latest)**. Save `Copenhagen-1840.html` and open it in a browser with WebGL 2 and hardware acceleration. All models, textures, sounds and field notes are included. The file works offline.
 
-Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 62 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 66 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+
+Try **The colouring table** for a walk from the bookseller’s to a working copperplate press. Keep going past the wheel to see a colourist at the window. Or find **Adresseavisen** in **M → Places** and press **E** to follow a real lost-property notice across the harbour.
 
 Press **2** to visit Løvstræde. Look for **BRØDBAGER** and walk up the steps into the shop. Watch the baker through the arch behind the counter. For a change of pace, find **Under Sejl paa Sortedamssøen** in **M → Places** or walk out to **Fortøjningen ved Østerbro**.
 

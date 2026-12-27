@@ -102,7 +102,7 @@ export function streetVisibility() {
   const sphere = new T.Sphere()
   const clipped = new Map<T.InstancedMesh, number>()
   // A single batch can cover several streets. Partition its matrices and
-  // tints in place, keeping the complete batch for reflections and shadows.
+  // tints in place, restoring the full batch between passes.
   function instances(mesh: T.InstancedMesh) {
     const geometry = mesh.geometry
     if (!geometry.boundingSphere) geometry.computeBoundingSphere()

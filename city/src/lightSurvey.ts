@@ -1,3 +1,6 @@
+import {kobbertrykVolume} from './kobbertryk/probes'
+import {parykVolume} from './paryk/probes'
+import {svaneVolume} from './svane/probes'
 import {sophieVolume} from './sophiegade/probes'
 import {faber,vaertshuus,wahl,type Shop} from './shopfront'
 import {lodge,half as clubWidth,depth as clubDepth} from './enghave/site'
@@ -72,6 +75,9 @@ export const volumes={
   kunst:kunstVolume,
   ward:wardVolume,
   society:societyVolume,
+  svane:svaneVolume,
+  paryk:parykVolume,
+  kobbertryk:kobbertrykVolume,
   sophiegade:sophieVolume,
   wahl:shop(wahl,[29,21,11]),
   bager:shop(faber,[21,20,10]),

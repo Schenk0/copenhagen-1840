@@ -11,6 +11,9 @@ import {buildSalon} from './src/broend/salon'
 import {buildDrill} from './src/broend/drill'
 import {buildChurch} from './src/garnison/church'
 import {buildSociety} from './src/kalleboder/society'
+import {house as svaneHouse} from './src/svane/house'
+import {house as parykHouse} from './src/paryk/house'
+import {house as kobbertrykHouse} from './src/kobbertryk/house'
 import {house as sophieHouse} from './src/sophiegade/house'
 import {bookRoom} from './src/wahl/room'
 import {tavernRoom} from './src/vaertshuus/room'
@@ -88,6 +91,22 @@ if(name==='bager'){
   quad([1.37,-7.725,1.55],[1.37,-7.725,1.733],[2.43,-7.725,1.733],[2.43,-7.725,1.55],[-2.65,-.639,-.104])
   quad([-19,7.88,0],[-19,7.88,10.43],[29,7.88,10.43],[29,7.88,0],[.44,.326,.187])
   quad([2.142,0,3.98],[2.142,1.38,3.01],[7.04,1.38,3.01],[7.04,0,3.98],[.54,.487,.374])
+}else if(name==='svane'){
+  svaneHouse(elements)
+  paving(-12,23,-12,14)
+  // Across Østergade the opposite cornice sits just above the dormer sightline.
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  quad([-19,11.04,0],[-19,11.04,12.23],[29,11.04,12.23],[29,11.04,0],[.489,.358,.243])
+}else if(name==='paryk'){
+  parykHouse(elements)
+  paving(-14,28,-10,18)
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  quad([-16,15.2,0],[-16,15.2,12.11],[27,15.2,12.11],[27,15.2,0],[.438,.411,.351])
+}else if(name==='kobbertryk'){
+  kobbertrykHouse(elements)
+  paving(-11,20,-29,12)
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  quad([-13,8.05,0],[-13,8.05,11.8],[24,8.05,11.8],[24,8.05,0],[.463,.382,.317])
 }else if(name==='sophiegade'){
   sophieHouse(elements)
   paving(-11,18,-15,12)

@@ -1,3 +1,6 @@
+import {kobbertryk} from '../src/kobbertryk/plan'
+import {paryk} from '../src/paryk/plan'
+import {svane} from '../src/svane/plan'
 import {noticeAt,notices} from '../src/notices/plan'
 import {sophiegade} from '../src/sophiegade/plan'
 import {bookshop} from '../src/wahl/plan'
@@ -76,6 +79,9 @@ for (const walk of walks) {
 for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]],
   [stops[0],bakery.visits[0]],[bakery.visits[1],tavern.visits[0]],
   [tavern.visits[1],bookshop.visits[0]],[bookshop.visits[1],stops[0]],
+  [svane.visits[0],svane.visits[1]],[svane.visits[1],svane.visits[0]],
+  [paryk.visits[0],paryk.visits[1]],[paryk.visits[1],paryk.visits[0]],
+  [kobbertryk.visits[0],kobbertryk.visits[1]],[kobbertryk.visits[1],kobbertryk.visits[0]],
   [sophiegade.visits[0],sophiegade.visits[1]],[sophiegade.visits[1],sophiegade.visits[0]]]){
   const trail=await footpath(start.pos,footing(start.pos,start.height),finish,()=>false)
   if(!trail||dist(trail.at(0),start.pos)>.01||dist(trail.at(trail.length),finish.pos)>.01)

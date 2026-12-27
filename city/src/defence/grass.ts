@@ -52,8 +52,13 @@ function tracks({columns,lines,offsetU,offsetN,scale,paths,yards,rows,toLocal}:L
     const i=4*(Math.floor((u+offsetU)*scale)+columns*Math.floor((n+offsetN)*scale))
     return pixels[i]<72&&pixels[i+2]<182
   }
-  const texture=new T.CanvasTexture(sheet)
-  texture.flipY=false
+  // Grass placement already reads the path mask. Reuse those pixels so
+  // a glimpse of a distant rampart doesn't copy a 4K canvas on demand.
+  const texture=new T.DataTexture(new Uint8Array(pixels.buffer),columns,lines)
+  texture.magFilter=T.LinearFilter
+  texture.minFilter=T.LinearMipMapLinearFilter
+  texture.generateMipmaps=true
+  texture.needsUpdate=true
   texture.anisotropy=4
   return {texture,grass}
 }
