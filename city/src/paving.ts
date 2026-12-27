@@ -155,8 +155,18 @@ surface.onBeforeCompile=(shader)=>{
       float damp=smoothstep(.028,.185,moisture+.124*(grain-.56));
       float waterline=moisture-.226*(relief-.41)+.034*(grain-.568);
       float wet=smoothstep(.262,.298,waterline);
-      vec3 a=textureGrad(rocks,sampleA,large(dx),large(dy)).rgb*vec3(.419,.552,.807);
-      vec3 b=textureGrad(stones,sampleB,small(dx),small(dy)).rgb*vec3(2.54,3.172,4.19);
+      // In an unmixed patch of road only one set of stones can be seen.
+      // Keep the gradients from before the branch for stable mip selection.
+      vec3 a=vec3(0.),b=vec3(0.);
+      vec2 n1=vec2(0.),n2=vec2(0.);
+      if(f<1.){
+        a=textureGrad(rocks,sampleA,large(dx),large(dy)).rgb*vec3(.419,.552,.807);
+        n1=mat2(.869,.494,-.494,.869)*tilt(rocksN,sampleA,large(dx),large(dy));
+      }
+      if(f>0.){
+        b=textureGrad(stones,sampleB,small(dx),small(dy)).rgb*vec3(2.54,3.172,4.19);
+        n2=mat2(.84,-.543,.543,.84)*tilt(stonesN,sampleB,small(dx),small(dy));
+      }
       vec3 cobble=mix(a,b,f);
       cobble=mix(vec3(dot(cobble,vec3(.31,.56,.13))),cobble,.571);
       float ao=mix(texture2D(deep,sampleA).b,.577+.402*crown,f);
@@ -178,8 +188,6 @@ surface.onBeforeCompile=(shader)=>{
       float roughnessFactor=mix(clamp(.908-.449*polish-.118*grain+.168*mud,.34,.96),.132,wet);
     `)
     .replace('#include <normal_fragment_maps>',`
-      vec2 n1=mat2(.869,.494,-.494,.869)*tilt(rocksN,sampleA,large(dx),large(dy));
-      vec2 n2=mat2(.84,-.543,.543,.84)*tilt(stonesN,sampleB,small(dx),small(dy));
       vec2 slope=mix(mix(n1*1.344,n2*1.056,f),(soilData.rg*2.-1.)*.895,mud*.81);
       slope*=.706+.294*nearby;
       slope=mix(slope,(soilData.xy-.5)*.069,wet);

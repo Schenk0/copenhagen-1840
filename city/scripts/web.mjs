@@ -7,6 +7,20 @@ import sharp from 'sharp'
 import { meshPack, packResidents } from './art/pack_residents.mjs'
 import { packPortable, packStreet } from './art/pack_street.mjs'
 
+// These goods first appear well beyond the square. Only stage static
+// batches, never props cloned directly by the drivers or traders.
+const distant = {
+  'wheels.glb': ['kuglepost'],
+  'market.glb': ['cheese', 'herring', 'plaice'],
+  'morning.glb': ['barrelBasket'],
+  'classic.glb': ['acanthus', 'ionic', 'urn'],
+  'pier.glb': ['nested', 'roundwood', 'utensils', 'washTub'],
+  'salon.glb': ['bell', 'biscuits', 'bolts', 'calf', 'ink', 'lampChimney', 'oranges', 'tableLinen', 'volumes'],
+  'stores.glb': ['bornholm', 'saucers', 'standur'],
+  'shores.glb': ['oilskin', 'sheet', 'towel'],
+  'fish.glb': ['cod', 'eel', 'smoked'],
+}
+
 // A release still has a self-contained HTML edition. Browsers visiting the
 // server can cache art independently of the code and load it as it is needed.
 export async function buildWeb(options, template, views, licenses) {
@@ -56,8 +70,8 @@ export async function buildWeb(options, template, views, licenses) {
           return urlModule(split(pack(immediate), close))
         }
         if (name === 'portable.glb') return urlModule(emit(await packPortable(bytes, emit), '.glb'))
-        if (['boats.glb', 'bourse.glb', 'royal.glb', 'petzold.glb'].includes(name)) {
-          const kit = await packStreet(bytes)
+        if (distant[name] || ['boats.glb', 'bourse.glb', 'royal.glb', 'petzold.glb'].includes(name)) {
+          const kit = await packStreet(bytes, distant[name])
           details.push(...kit.close.map(chunk => emit(chunk, '.glb')))
           return urlModule(emit(kit.starter, '.glb'))
         }

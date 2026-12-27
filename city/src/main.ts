@@ -1,3 +1,6 @@
+import {buildStorkene} from './storkene/build'
+import {buildKalvebodsti} from './kalvebodsti/build'
+import {buildParkvej} from './parkvej/build'
 import {buildSundsti} from './sundsti/build'
 import {overgadeActivity} from './overgade/activity'
 import {buildOvergade} from './overgade/build'
@@ -154,7 +157,7 @@ import {buildNikolaj} from './nikolaj/build'
 import {buildHolmen} from './holmen/build'
 import {makeHorses} from './draught'
 import {neighbours} from './crowd'
-import {makeCostumes,finishCostumes} from './costume'
+import {makeCostumes,finishCostumes,refreshPortraits} from './costume'
 import {detour,directions, join, morning, walks, type Walk} from './walks'
 import {printPlan} from './cartography'
 import { bindMap, el, updateMini } from './map'
@@ -189,6 +192,7 @@ async function start(texture:T.Texture) {
   const detail=graphics(el('graphics'),el('setting'),view.resize)
   function cut(){
     detail.transition()
+    refreshPortraits()
     view.cut()
   }
   function resize() {
@@ -328,6 +332,7 @@ async function start(texture:T.Texture) {
   buildTavern(areas)
   const bindBooks=buildBookshop(areas)
   buildSophiegade(areas)
+  const shoeWheel=buildParkvej(areas)
   buildOvergade(areas)
   const castMaking=buildOesterbroegade(areas)
   const playTheatre=buildFrimand(areas)
@@ -345,6 +350,8 @@ async function start(texture:T.Texture) {
   const dredge=buildArsenalstrand(areas)
   buildPeblinge(areas)
   const morningGames=buildSundsti(areas)
+  const swing=buildKalvebodsti(areas)
+  const waders=buildStorkene(areas)
   buildReformert(areas)
   const lesson=buildLier(areas)
   const groom=buildHjorter(areas)
@@ -518,6 +525,7 @@ async function start(texture:T.Texture) {
     if (el('copy').textContent !== text) {
       el('copy').textContent = text
       el('faber').hidden = title !== 'Ulfeldts Plads' && title !== 'Paa første Sal'
+      el('juel').hidden = title !== 'Gyngen ved Reberbanerne'
       el('koebke').hidden = title !== 'Udsigt mod Kjøbenhavn'
       el('holm').hidden = title !== 'Vimmelskaftet' && title !== 'Tuteins Gaard'
       el('henriques').hidden = title !== 'Højbro Plads'
@@ -919,7 +927,11 @@ async function start(texture:T.Texture) {
         const view=looking>0 ? trail.stops[nextMark-1] : undefined
         const heading=view?.angle ?? directions(trail,progress)
         yaw+=turn(yaw,heading)*(1-Math.exp(-dt*(view?2.36:4.7)))
-        if(trail!==morning) pitch+=((view?.pitch ?? levelPitch())-pitch)*(1-Math.exp(-dt*2.35))
+        if(trail!==morning){
+          const gaze=firstPerson&&!view?waders.gaze(pos,previousHeight,heading):undefined
+          const speed=gaze===undefined?2.35:6.42
+          pitch+=((view?.pitch??gaze??levelPitch())-pitch)*(1-Math.exp(-dt*speed))
+        }
       }
       if (progress >= trail.length && dist(pos,centre)<.68) {
         guiding(false)
@@ -1041,6 +1053,7 @@ async function start(texture:T.Texture) {
       if(!overhead)audio.play(p,false,v)
     },audio.splash,audio.hear,stable.body)
     animateNyhavn(clock,pos)
+    shoeWheel(clock,pos)
     castMaking(clock,pos)
     playTheatre(clock,pos)
     turnDisk(clock,pos)
@@ -1049,6 +1062,8 @@ async function start(texture:T.Texture) {
     workAtHome(clock,pos)
     planeBoard(clock,pos)
     morningGames(clock,pos)
+    swing(clock,pos)
+    waders.update(clock,dt,pos,audio.wingBeat)
     sew(clock,pos)
     printProofs(clock,pos)
     turnMills(clock)

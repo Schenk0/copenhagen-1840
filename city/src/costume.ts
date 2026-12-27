@@ -193,6 +193,10 @@ function tailor(g:T.BufferGeometry,close=true){
 
 const pieces=new Map<string,T.BufferGeometry>()
 const material=textiles()
+// A map jump can skip the moment a resident leaves close range. At a
+// camera cut it is safe to show a portrait delivered during the last visit.
+let cameraView=0
+export function refreshPortraits(){cameraView++}
 function collect(source:T.Object3D){
   source.traverse(o=>{
     if(o instanceof T.Mesh)pieces.set(o.name,o.geometry)
@@ -306,13 +310,17 @@ export function dressed(id:number,variant=0){
   shade.castShadow=true
   actor.add(shade)
   actor.receiveShadow=true
+  actor.userData.depthFirst=true
   actor.boundingSphere=new T.Sphere(new T.Vector3(0,.965,0),1.25)
   shade.boundingSphere=actor.boundingSphere
   // Share the skeleton and layer mask, including eye-level views. Only
   // nearby faces carry morph targets. Never duplicate them for new dyes.
   const portraitName='expression'+(id===25?12:id)
   const closeName='person'+(id===25?12:id)+'_close'
-  const face=new T.SkinnedMesh(pieces.get(portraitName)??pieces.get(portraitName+'_close'),material)
+  // Bind all four expression channels before a specialist's close kit
+  // arrives. Only that resident's own face can become visible below.
+  const template=pieces.get(portraitName)??pieces.get(portraitName+'_close')??pieces.get('expression0')
+  const face=new T.SkinnedMesh(template,material)
   face.layers=actor.layers
   face.visible=false
   face.name='Portrait'
@@ -335,10 +343,14 @@ export function dressed(id:number,variant=0){
     }
   }
   fingers(false)
-  let current='_far',near=false,within=false
+  let current='_far',near=false,within=false,view=cameraView
   function detail(distance:number){
     shade.visible=distance<37
     if(waitingForBodies)return
+    if(view!==cameraView){
+      view=cameraView
+      near=within=false
+    }
     // Choose a portrait on approach. A late download must never replace a
     // face mid-conversation. Both close tiers share the same expressions.
     const finest=distance<3.19&&(near?current==='':pieces.has(portraitName))

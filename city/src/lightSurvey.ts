@@ -1,3 +1,4 @@
+import {parkvejVolume} from './parkvej/probes'
 import {overgadeVolume} from './overgade/probes'
 import {oesterbroegadeVolume,littleVolume} from './oesterbroegade/probes'
 import {frimandVolume} from './frimand/probes'
@@ -99,6 +100,7 @@ export const volumes={
   oesterbroegade:oesterbroegadeVolume,
   little:littleVolume,
   overgade:overgadeVolume,
+  parkvej:parkvejVolume,
   sophiegade:sophieVolume,
   wahl:shop(wahl,[29,21,11]),
   bager:shop(faber,[21,20,10]),

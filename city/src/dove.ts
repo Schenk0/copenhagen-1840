@@ -192,7 +192,7 @@ function feathers(){
   return m
 }
 
-const paintFeathers=feathers()
+export const paintFeathers=feathers()
 const shade=new T.MeshBasicMaterial({
   transparent:true,depthWrite:false,opacity:.76,map:paint(64,64,c=>{
     const tint=c.createRadialGradient(32,32,1,32,32,31)

@@ -270,8 +270,9 @@ export function ulfeldtsMarket(parent: T.Group) {
       )
   }
   flowers()
-  wood.mesh(parent, plankMaterial())
-  details.mesh(parent, aged)
+  for(const shell of [wood.mesh(parent,plankMaterial()),details.mesh(parent,aged)]){
+    if(shell)shell.userData.depthFirst=true
+  }
   fittings.mesh(parent,metal)
   cloth.mesh(parent)
   shadeCounters(parent,counters)

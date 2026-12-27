@@ -368,6 +368,27 @@ export function streetView(
   }))
   const accumulate=quad(resolve), scatter=quad(glare), adjust=quad(adaptEye), finish=quad(film)
   const visibility=streetVisibility()
+  // The sides of a booth and the layers of a coat can cover each other
+  // several times. Reject hidden fragments before sampling their materials.
+  // Leave one depth unit for rounding between the two position shaders.
+  const solidDepth=new T.MeshDepthMaterial({
+    side:T.DoubleSide,colorWrite:false,polygonOffset:true,polygonOffsetUnits:1
+  })
+  const clothDepth=solidDepth.clone()
+  clothDepth.onBeforeCompile=shader=>{
+    // Textiles fade in the first 31 cm. Let the colour pass handle that
+    // region alone so the depth buffer never fills a gap in the weave.
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+      'if(gl_FragCoord.w>1./.35)discard;')
+  }
+  const whole={start:0,count:Infinity,materialIndex:0}
+  const cover:T.Material['onBeforeRender']=function(this:T.Material,r,s,c,geometry,object,group){
+    if(c!==camera||camera.position.y>9||group||r.getRenderTarget()!==target)return
+    if(!this.userData.depthFirst&&!object.userData.depthFirst)return
+    if(object instanceof T.InstancedMesh||geometry.morphAttributes.position)return
+    const depth=object instanceof T.SkinnedMesh?clothDepth:solidDepth
+    r.renderBufferDirect(c,s,geometry,depth,object,whole)
+  }
   let frame=0
   const eye=new T.Vector3(Infinity,0,0)
   let adapt=1, elapsed=-1
@@ -383,6 +404,7 @@ export function streetView(
       if(!(mesh instanceof T.Mesh)||!mesh.layers.test(camera.layers))return
       const material=mesh.material
       if(Array.isArray(material))return
+      if(material.userData.depthFirst||mesh.userData.depthFirst)material.onBeforeRender=cover
       const variant=mesh instanceof T.InstancedMesh?mesh.instanceColor?2:4:mesh instanceof T.SkinnedMesh?8:1
       const prior=seen.get(material)??0
       if(variant&prior)return
@@ -437,6 +459,7 @@ export function streetView(
       shadows.add(new T.Mesh(plane,depth),new T.SkinnedMesh(plane,depth),new T.InstancedMesh(plane,hull,1))
       for(const child of scene.children)if(child instanceof T.Light)shadows.children.push(child)
       renderer.compile(shadows,camera)
+      nearby.children.push(new T.Mesh(plane,solidDepth),new T.SkinnedMesh(plane,clothDepth))
       ready=renderer.compileAsync(nearby,camera,scene)
     }
     else renderer.compile(nearby,camera,scene)

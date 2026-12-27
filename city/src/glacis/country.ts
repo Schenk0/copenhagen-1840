@@ -1,3 +1,5 @@
+import {storkeneGround} from '../storkene/meadow'
+import {kalvebodstiGround} from '../kalvebodsti/ground'
 import {sundstiGround} from '../sundsti/ground'
 import {peblingeGround} from '../peblinge/ground'
 import {farimagsGround} from '../farimags/ground'
@@ -169,6 +171,8 @@ export function country(parent:T.Group){
   farimagsGround(g,countryTrees,plants)
   peblingeGround(g,plants)
   sundstiGround(g,countryTrees,plants)
+  kalvebodstiGround(g,countryTrees,plants)
+  storkeneGround(g,countryTrees,plants)
   read()
   function pasture([x,z]:P){
     return extraPastures.some(([u,v,r])=>(x-u)**2+(z-v)**2<(r+2)**2)

@@ -34,6 +34,7 @@ export const masonry=new T.MeshStandardMaterial({
   vertexColors:true,side:T.DoubleSide,map:texture(lime,true),normalMap:texture(linen),roughness:.89
 })
 masonry.userData.outdoors=true
+masonry.userData.depthFirst=true
 masonry.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{
     wash:{value:texture(rain,true)},pits:{value:texture(relief)},

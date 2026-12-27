@@ -1,3 +1,6 @@
+import {forge,steam} from './soundscape/forge'
+import {swing} from './kalvebodsti/site'
+import {turns as swingTurns,period as swingPeriod} from './kalvebodsti/rhythm'
 import {churn,game,span} from './sundsti/site'
 import {churnTurns,flight,hoop} from './sundsti/rhythm'
 import {desk,point as inWorkshop} from './overgade/plan'
@@ -93,12 +96,13 @@ async function prepare(ctx:AudioContext){
   const pen=quill(ctx),hide=leather(ctx)
   await new Promise(requestAnimationFrame)
   const wings=flutter(ctx),hair=bristles(ctx)
-  const shaving=planing(ctx)
-  return {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving}
+  await new Promise(requestAnimationFrame)
+  const shaving=planing(ctx),hiss=steam(ctx)
+  return {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss}
 }
 
 function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awaited<ReturnType<typeof prepare>>){
-  const {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving}=roomSound
+  const {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss}=roomSound
   const output=ctx.createGain(),dry=ctx.createGain()
   output.gain.value=.858
   dry.connect(output)
@@ -205,6 +209,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const scrape=loop(shaving,1,0,.026)
   const dairy=churn.point(0,-.478)
   const field=game.point(0,0)
+  const ropes=swing.point(0,0)
   const treadle=seat.point(spindle.x,-spindle.z)
   const crank=inShop(handle.x,handle.d)
   const contact=inPrintshop(copperplate.x,copperplate.d)
@@ -225,9 +230,21 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const sounds=work(hit,rng,near,bearing)
   const acts=theatre(hit,near,bearing)
   const mill=dredging(hit,near,bearing)
+  const iron=forge(hit,steps.push(hiss)-1,near,bearing)
   const scratch=steps.push(pen)-1,comb=steps.push(hair)-1
   const lastStroke=new WeakMap<P,number>()
   const feather=steps.push(wings)-1,stitch=steps.push(hide)-1
+  // Stretch just the first downstroke of the pigeon flutter. Each
+  // impulse follows the larger bird's own wing, including on landing.
+  function wingBeat(q:P,power:number){
+    const gain=near(q,24)*power
+    if(gain<.012)return
+    const v=voice(steps[feather])
+    v.level.value=.427*gain
+    v.pan.value=bearing(q)
+    v.src.playbackRate.value=.397+.061*rng()
+    v.src.start(ctx.currentTime,0,.142)
+  }
   function flush(q:P,to:P,delay:number){
     const power=near(q,20)
     if(power<.018)return
@@ -323,11 +340,21 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     gathered=false
     acts(clock,p)
     mill(clock,lastPress,p)
+    iron(clock,lastPress,p)
     if(dist(p,bench)<9){
       const cut=planeStroke(clock)
       scrape(near(bench,9)*.488*cut,bearing(bench),.584+.625*cut)
     }else scrape(0)
     if(lastPress>=0&&clock-lastPress<.19){
+      if(dist(p,ropes)<12){
+        const half=(t:number)=>Math.floor(swingTurns(t)*2)
+        const top=half(clock)
+        if(top!==half(lastPress)){
+          const pan=bearing(ropes),gain=near(ropes,12)
+          hit('squeal',gain*.106,pan,top%2?1.115:1.381,0,ropes)
+          hit('sail',gain*.185,pan,1.176,swingPeriod*.25-.53,ropes)
+        }
+      }
       if(dist(p,field)<17){
         const {turn,age,side}=hoop(clock)
         const launch=turn!==hoop(lastPress).turn
@@ -597,7 +624,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   function splash(q:P){
     hit('swirl',.142*near(q,7),bearing(q),1.346+rng()*.23)
   }
-  return {step,wheel,update,splash,hear,call,hoof,millStep,flush}
+  return {step,wheel,update,splash,hear,call,hoof,millStep,flush,wingBeat}
 }
 
 // Decode only after a gesture. Suspend the whole graph while hidden or
@@ -654,6 +681,9 @@ export function footsteps(button:HTMLElement){
     },
     hoof(left:boolean,trot:number,soft:boolean){
       if(enabled)sound?.hoof(left,trot,soft)
+    },
+    wingBeat(p:P,power:number){
+      if(enabled)sound?.wingBeat(p,power)
     },
     flush(p:P,to:P,delay:number){
       if(enabled)sound?.flush(p,to,delay)

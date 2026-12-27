@@ -99,31 +99,28 @@ export async function meshPack(bytes) {
   return { source, pack }
 }
 
-// Construction needs the player, resident silhouettes and expression
-// targets to bind each skeleton. Fetch the walking-distance bodies while
-// the city is built. Keep the final high-detail pairs separate for the
-// incremental portrait decoder after the first frame.
+// Keep every walking-distance body ready, even after a jump across town.
+// At arm's length the player, hired rider, and opening market also need
+// their individual hands and expressions before the first frame.
 export async function packResidents(bytes) {
   const { source, pack } = await meshPack(bytes)
-  const starter = [], street = [], specialists = [], portraits = new Map()
+  const starter = [], street = [], specialists = new Map(), portraits = new Map()
   for (const node of source.nodes) {
-    const id = /^(?:expression|person)([1-9]\d*)$/.exec(node.name)?.[1]
-    if (!id) {
-      // The player's body is always the full mesh, with a mid-distance
-      // shadow. It never uses the intermediate close-up.
-      if (/^(?:person|expression)0_close$/.test(node.name)) continue
-      // Keep every mid tier, the whole market and the hired rider in
-      // the opening kit. These close uniforms belong to other districts.
-      if (/^person(?:12|13|2[1-4])_close$/.test(node.name)) specialists.push(pack([node]))
-      else if (/^person[1-9]\d*_(?:mid|close)$/.test(node.name)) street.push(node)
-      else starter.push(node)
-      continue
-    }
-    if (!portraits.has(id)) portraits.set(id, [])
-    portraits.get(id).push(node)
+    // The full player uses a mid-distance shadow and never the close tier.
+    if (/^(?:person|expression)0_close$/.test(node.name)) continue
+    const specialist = /^(?:person|expression)(12|13|15|17|2[1-4])_close$/.exec(node.name)
+    const portrait = /^(?:person|expression)([1-9]\d*)$/.exec(node.name)
+    const id = (specialist ?? portrait)?.[1]
+    if (id) {
+      // A face and its matching outfit become available together.
+      const groups = specialist ? specialists : portraits
+      if (!groups.has(id)) groups.set(id, [])
+      groups.get(id).push(node)
+    } else if (/^person[1-9]\d*_(?:mid|close)$/.test(node.name)) street.push(node)
+    else starter.push(node)
   }
   return {
     starter: pack(starter), street: pack(street),
-    full: [...specialists, ...Array.from(portraits.values(), nodes => pack(nodes))]
+    full: [...specialists.values(), ...portraits.values()].map(nodes => pack(nodes))
   }
 }

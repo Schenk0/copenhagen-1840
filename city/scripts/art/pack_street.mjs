@@ -3,14 +3,15 @@ import { meshPack, readGLB } from './pack_residents.mjs'
 
 // Keep both tiers of the moving rowboats. The moored ships and stone
 // carvings are instanced and can pick up finer geometry between visits.
-export async function packStreet(bytes) {
+export async function packStreet(bytes, deferred) {
   const { source, pack } = await meshPack(bytes)
   const now = [], later = []
   for (const node of source.nodes) {
     if (Object.keys(node).length !== 2 || !node.name || source.meshes[node.mesh].primitives.length !== 1)
       throw new Error('Expected single meshes in world units')
-    if (node.name.endsWith('_far') || node.name === 'jolle') now.push(node)
-    else later.push(node)
+    const fine = deferred ? deferred.includes(node.name) : !node.name.endsWith('_far') && node.name !== 'jolle'
+    if (fine) later.push(node)
+    else now.push(node)
   }
   // Limit each decode to a few hulls so it fits between rendered frames.
   const close = []
