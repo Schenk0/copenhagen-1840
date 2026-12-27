@@ -9,7 +9,7 @@ export async function read(source: Bytes | string): Promise<Bytes> {
   return new Uint8Array(await response.arrayBuffer())
 }
 
-let models = 0, ready = 0
+let models = 0, ready = 0, building = false
 function show(step: string, value: number) {
   const meter = document.getElementById('arrival-progress') as HTMLProgressElement
   if (meter.hidden) return
@@ -21,13 +21,14 @@ export async function fetchModel(source: string) {
   models++
   const bytes = await read(source)
   ready++
-  show('Loading models · ' + ready + ' of ' + models, 42 * ready / models)
+  if (!building) show('Loading models · ' + ready + ' of ' + models, 42 * ready / models)
   return bytes
 }
 
 // Give the browser a chance to paint the actual stage and finish pending
 // decodes, even when the next part of the town takes a while to generate.
 export function stage(label: string, value: number) {
+  building = true
   show(label, value)
   if (document.hidden) return
   return new Promise<void>(resolve => setTimeout(resolve, 0))

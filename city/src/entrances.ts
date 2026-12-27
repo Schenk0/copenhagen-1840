@@ -20,7 +20,7 @@ export function entrance(bay:number,bays:number,door:number,seed:number,head:num
   const steps=gate?0:Math.ceil(bottom/.196)
   return {x,half,width,bottom,top,depth,rise,single,steps,gate}
 }
-export type Entry=NonNullable<ReturnType<typeof entrance>> & {passage?:boolean}
+export type Entry=NonNullable<ReturnType<typeof entrance>> & {passage?:boolean;walkIn?:boolean}
 
 export function hasEntry(entry:Entry|undefined,u:number){
   return !!entry && Math.abs(entry.x-u)<entry.width
@@ -70,25 +70,27 @@ export function surround(wood:Batch,stone:Batch,{face,entry,join,edge,seed}:Open
     wood.box(join,face,x,spring,.041-depth,2*half,.092,.121)
     return
   }
-  const leaf=rail-bottom
-  wood.box(dark,face,x,(rail+bottom)/2,-depth-.039,half*2,leaf,.1)
-  const panels=single?1:2
-  const span=(half*2-.116)/panels
-  for(let i=0;i<panels;i++){
-    const u=x+(i-(panels-1)/2)*span
-    wood.box(join,face,u,bottom+leaf*.5,.014-depth,span-.009,leaf,.062)
-    if(gate){
-      for(let j=0;j<7;j++){
-        wood.box(join,face,u+(j-3)*span/7,bottom+leaf*.5,.049-depth,span/7-.009,leaf-.02,.02)
-      }
-    }else{
-      const pattern=seed%3===0?[.072,.313,.526,.952]:[.073,.414,.949]
-      for(let j=1;j<pattern.length;j++){
-        const low=pattern[j-1],high=pattern[j]
-        const centre=bottom+leaf*(low+high)*.5
-        const height=leaf*(high-low)-.091
-        wood.box(dark,face,u,centre,.047-depth,span-.134,height,.012)
-        wood.box(join,face,u,centre,.058-depth,span-.151,height-.019,.023)
+  if(!entry.walkIn){
+    const leaf=rail-bottom
+    wood.box(dark,face,x,(rail+bottom)/2,-depth-.039,half*2,leaf,.1)
+    const panels=single?1:2
+    const span=(half*2-.116)/panels
+    for(let i=0;i<panels;i++){
+      const u=x+(i-(panels-1)/2)*span
+      wood.box(join,face,u,bottom+leaf*.5,.014-depth,span-.009,leaf,.062)
+      if(gate){
+        for(let j=0;j<7;j++){
+          wood.box(join,face,u+(j-3)*span/7,bottom+leaf*.5,.049-depth,span/7-.009,leaf-.02,.02)
+        }
+      }else{
+        const pattern=seed%3===0?[.072,.313,.526,.952]:[.073,.414,.949]
+        for(let j=1;j<pattern.length;j++){
+          const low=pattern[j-1],high=pattern[j]
+          const centre=bottom+leaf*(low+high)*.5
+          const height=leaf*(high-low)-.091
+          wood.box(dark,face,u,centre,.047-depth,span-.134,height,.012)
+          wood.box(join,face,u,centre,.058-depth,span-.151,height-.019,.023)
+        }
       }
     }
   }
@@ -143,7 +145,7 @@ export function joinery(wood:Batch,stone:Batch,iron:Batch,{face,entry,join,edge,
       rod(wood,join,pos(seed%2===0?x:u,rail,.034-depth),pos(u,top,.034-depth),.016,4)
     }
   }
-  if(gate)return
+  if(gate||entry.walkIn)return
   const panels=single?1:2
   const span=(half*2-.116)/panels
   const pattern=seed%3===0?[.072,.313,.526,.952]:[.073,.414,.949]

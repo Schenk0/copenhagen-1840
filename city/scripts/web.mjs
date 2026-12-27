@@ -26,7 +26,8 @@ export async function buildWeb(options, template, views, licenses) {
     }
     return url
   }
-  const { starter, full } = await packResidents(await readFile('assets/cast/residents.glb'))
+  const { starter, street, full } = await packResidents(await readFile('assets/cast/residents.glb'))
+  const streetBodies = emit(street, '.glb')
   const portraits = emit(full, '.glb')
   const urlModule = url => ({ contents: 'export default ' + JSON.stringify(url), loader: 'js' })
   const previews = {}
@@ -57,7 +58,7 @@ export async function buildWeb(options, template, views, licenses) {
       })
     },
   }
-  const result = await build({ ...options, plugins: [webAssets], define: { ...options.define, __RESIDENTS__: JSON.stringify(portraits) } })
+  const result = await build({ ...options, plugins: [webAssets], define: { ...options.define, __STREET_BODIES__: JSON.stringify(streetBodies), __RESIDENTS__: JSON.stringify(portraits) } })
   const js = 'const __PREVIEWS__=' + JSON.stringify(previews, Object.keys(previews).sort()) +
     ',__STREET_DETAILS__=' + JSON.stringify(details.sort()) + ';\n' + result.outputFiles[0].text
   const bundle = emit(Buffer.from(js), '.js')

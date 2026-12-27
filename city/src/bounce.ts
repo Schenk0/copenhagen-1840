@@ -204,6 +204,9 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
                 vec3 r=reflect(normalize(streetPoint-cameraPosition),streetNormal);
                 vec3 local=textureLod(streetEnv,r,1.+material.roughness*6.9).rgb;
                 float mixAmount=1.-smoothstep(.59,.84,material.roughness);
+                // The outdoor reflection cube sees through party walls.
+                // Keep its sky out of sheltered floors and polished stock.
+                ${indoor?'local*=mix(vec3(1.),min(bounced*1.73+vec3(.256*material.metalness),vec3(1.)),inRoom);':''}
                 radiance=mix(radiance,local*.81,mixAmount);
               }
             #endif

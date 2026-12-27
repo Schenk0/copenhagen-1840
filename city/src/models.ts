@@ -108,11 +108,15 @@ function airing(){
 }
 
 export async function loadStock(){
-  const scene=await Promise.all([loadModel(stock),loadModel(fittings),loadModel(market),loadModel(wheels),loadModel(classic),loadModel(bourse),loadModel(pier),loadModel(salon),loadModel(shops),loadModel(spring),loadModel(fruit),loadModel(shores),loadModel(fish),loadModel(royal),loadModel(pediments)])
+  // The barrel slings in Nyhavn need the portable kit during construction.
+  installStock(await Promise.all([loadModel(stock),loadModel(fittings)]))
+}
+
+export async function finishStock(){
+  const scene=await Promise.all([loadModel(market),loadModel(wheels),loadModel(classic),loadModel(bourse),loadModel(pier),loadModel(salon),loadModel(shops),loadModel(spring),loadModel(fruit),loadModel(shores),loadModel(fish),loadModel(royal),loadModel(pediments)])
   const goods=wares(),book=wares(daybook()),cloth=airing()
-  const scans=new Map<T.Texture['source'],Set<T.Texture>>()
   const cod=swimming(false),eel=swimming(true)
-  for(const kit of scene.slice(2))kit.traverse(o=>{
+  for(const kit of scene)kit.traverse(o=>{
     if(!(o instanceof T.Mesh))return
     if(o.name.startsWith('ledger'))o.material=book
     else if(/^(sheet|towel)/.test(o.name))o.material=cloth
@@ -120,12 +124,19 @@ export async function loadStock(){
     else if(o.name.startsWith('eel'))o.material=eel
     else o.material=goods
   })
+  installStock(scene,[cod,eel])
+  for(const name in dimensions)if(!source.has(name)) throw new Error('Missing model '+name)
+  void streetDetails()
+}
+
+function installStock(scene:T.Group[],shoal:T.Material[]=[]){
+  const scans=new Map<T.Texture['source'],Set<T.Texture>>()
   for(const item of scene.flatMap(object=>object.children)){
     item.updateWorldMatrix(true,true)
     item.traverse(o=>{
       if(!(o instanceof T.Mesh))return
       o.receiveShadow=true
-      o.castShadow=o.material!==cod&&o.material!==eel
+      o.castShadow=!shoal.includes(o.material)
       if(o.material instanceof T.MeshStandardMaterial){
         const m=o.material
         if(typeof stock==='string')for(const map of [m.map,m.normalMap,m.metalnessMap,m.roughnessMap,m.emissiveMap]){
@@ -151,12 +162,10 @@ export async function loadStock(){
     if(source.has(item.name))throw new Error('Duplicate model '+item.name)
     source.set(item.name,item)
   }
-  for(const name in dimensions)if(!source.has(name)) throw new Error('Missing model '+name)
   for(const users of scans.values()){
     const maps=[...users]
     refineOnUse(maps,maps[0].name)
   }
-  void streetDetails()
 }
 export function propModel(name:Model,far=false){
   return (source.get(far?name+'_far':name)??source.get(name)!).clone()

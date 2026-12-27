@@ -15,7 +15,6 @@ export function standingHorse(location:()=>Obstacle){
   resting.push(location)
 }
 
-const scale=2,side=blockSize*scale
 const {floor,ceil,min,max,abs}=Math
 type Space={
   x:number; z:number; w:number; h:number; p:P
@@ -24,7 +23,8 @@ type Space={
 type Block=(Space|undefined)[]
 type Choice={space:Space; rank:number}
 
-function block(col:number,row:number,avoid:P[],radius:number):Block{
+function block(col:number,row:number,avoid:P[],radius:number,scale:number):Block{
+  const side=blockSize*scale
   const west=col*side,north=row*side
   const stop=new Uint8Array(side*side)
   const edges=blockEdges(col,row)
@@ -46,8 +46,8 @@ function block(col:number,row:number,avoid:P[],radius:number):Block{
   }
   for(const [x,z] of avoid){
     const u=floor(x*scale)-west,v=floor(z*scale)-north
-    for(let j=max(0,v-2);j<=min(side-1,v+2);j++)
-      for(let i=max(0,u-2);i<=min(side-1,u+2);i++)stop[j*side+i]=1
+    for(let j=max(0,v-scale);j<=min(side-1,v+scale);j++)
+      for(let i=max(0,u-scale);i<=min(side-1,u+scale);i++)stop[j*side+i]=1
   }
   const spans:Block=new Array(side*side)
   for(let j=0;j<side;j++){
@@ -103,14 +103,15 @@ function queue(){
 
 // A* joins adjacent rectangles through the middle of the shared opening.
 // Keep the full set of crossings until the path has been straightened.
-function* search(from:P,to:P,avoid:P[],radius:number){
+function* search(from:P,to:P,avoid:P[],radius:number,scale:number){
+  const side=blockSize*scale
   const blocks=new Map<number,Block>()
   function lookup(x:number,z:number){
     const i=floor(x/side),j=floor(z/side)
     const key=j*1024+i
     let squares=blocks.get(key)
     if(!squares){
-      squares=block(i,j,avoid,radius)
+      squares=block(i,j,avoid,radius,scale)
       blocks.set(key,squares)
     }
     return squares[(z-j*side)*side+x-i*side]
@@ -223,18 +224,20 @@ export async function footpath(from:P,height:number,place:Visit,cancelled:()=>bo
     const {x,z,dx,dz}=location()
     for(const k of [-1,0,1])avoid.push([x+dx*k,z+dz*k])
   }
-  let radius=.61
+  let radius=.61,scale=2
   for(let trial=0;trial<5;trial++){
     const reverse=trial%2===0||radius<.5
-    const planner=reverse?search(to,from,avoid,radius):search(from,to,avoid,radius)
+    const planner=reverse?search(to,from,avoid,radius,scale):search(from,to,avoid,radius,scale)
     let result=planner.next()
     while(!result.done){
       if(performance.now()>until&&await pause())return
       result=planner.next()
     }
     if(!result.value){
-      if(radius<.5)return
-      // A doorway can admit the 38 cm player radius but miss the wide grid.
+      // Even at walking clearance an oblique doorway can fall between
+      // adjoining half-metre cells. Refine only after both coarse searches.
+      if(scale===4)return
+      if(radius<.5)scale=4
       radius=.465
       continue
     }

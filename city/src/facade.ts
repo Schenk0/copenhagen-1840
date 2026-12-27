@@ -127,7 +127,7 @@ export function elevation(
         stucco.quad(0x978c77, da, ll, lr, dd)
         left = b
       }
-      glass(panes, paint, seed * 43 + i * 7 + j, ll, ul, ur, lr,j===0?room:-1,seed%5===3,door!==undefined && door>=0?opened(seed,i,j):0)
+      if(j!==0||!entry?.walkIn)glass(panes, paint, seed * 43 + i * 7 + j, ll, ul, ur, lr,j===0?room:-1,seed%5===3,door!==undefined && door>=0?opened(seed,i,j):0)
     }
     if (deep) panel(left, y, width, h)
     bottom = h

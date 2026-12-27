@@ -1,3 +1,4 @@
+import {buildBakery} from './bager/build'
 import {continueDownloads,stage} from './delivery'
 import {buildGadeliv} from './gadeliv/build'
 import {buildFarimags} from './farimags/build'
@@ -89,7 +90,7 @@ import {landing,waterline} from './landing'
 import {canals} from './sea'
 import { fishmarket } from './fishmarket'
 import { quayside } from './quayside'
-import { loadStock,arrangeStock } from './models'
+import { loadStock,finishStock,arrangeStock } from './models'
 import { moveGround } from './paving'
 import {buildGarden} from './trees'
 import { terrain } from './terrain'
@@ -124,7 +125,7 @@ import {buildNikolaj} from './nikolaj/build'
 import {buildHolmen} from './holmen/build'
 import {makeHorses} from './draught'
 import {neighbours} from './crowd'
-import {makeCostumes} from './costume'
+import {makeCostumes,finishCostumes} from './costume'
 import {detour,directions, join, morning, walks, type Walk} from './walks'
 import {printPlan} from './cartography'
 import { bindMap, el, updateMini } from './map'
@@ -211,6 +212,7 @@ async function start(texture:T.Texture) {
   buildKalleboder(areas)
   buildBorgergade(areas)
   buildHospital(areas)
+  view.prime(areas,opening,relight.attach)
   await stage('Fitting out the harbour',65)
   landings(areas)
   buildFladen(areas)
@@ -220,6 +222,7 @@ async function start(texture:T.Texture) {
   const updateLakebank=buildLakebank(areas)
   const updateGadeliv=buildGadeliv(areas)
   const updateFarimags=buildFarimags(areas)
+  await wagonModels
   const updateStrandvej=buildStrandvej(areas)
   const updateRanden=buildRanden(areas)
   const updateCommon=buildFaelled(areas)
@@ -236,6 +239,7 @@ async function start(texture:T.Texture) {
   buildFrelsers(areas)
   buildGates(areas)
   buildNyboder(areas)
+  await laterModels
   buildAmalienborg(areas)
   buildQuintus(areas)
   buildKalvebod(areas)
@@ -258,6 +262,7 @@ async function start(texture:T.Texture) {
   buildRasphus(areas)
   buildWilders(areas)
   buildChristians(areas)
+  view.prime(areas,opening,relight.attach)
   await stage('Finishing the streets',86)
   buildKongens(areas)
   buildNikolaj(areas)
@@ -272,6 +277,7 @@ async function start(texture:T.Texture) {
   scene.add(areas)
   fittings()
   neighboursAtWork(designs)
+  buildBakery(areas)
   await stage('Setting out the market',91)
   const updateStock = arrangeStock(scene)
   const player = createPerson(10, 0)
@@ -455,6 +461,7 @@ async function start(texture:T.Texture) {
     el('walk').title=trail.name
   }
   function bird(active: boolean) {
+    if(overhead!==active)view.cut()
     focus = 1
     overhead = active
     el('bird').innerHTML = active ? '<b>B</b> Street' : '<b>B</b> Above'
@@ -465,6 +472,7 @@ async function start(texture:T.Texture) {
     bird(false)
     const atRest = pitch === levelPitch()
     firstPerson = !firstPerson
+    view.cut()
     if (atRest) pitch = levelPitch()
     el('view').innerHTML = firstPerson ? '<b>V</b> Third person' : '<b>V</b> Eye level'
   }
@@ -474,6 +482,7 @@ async function start(texture:T.Texture) {
     player.root.visible=true
     bird(false)
     pos = [...p]
+    view.cut()
     yaw = a
     pitch = tilt ?? levelPitch()
     player.root.position.y = footing(p,height)
@@ -878,11 +887,11 @@ async function start(texture:T.Texture) {
       const slope=Math.max(-.62,reach*Math.sin(tilt))/length
       const base=saddle?1.937:1.298
       arm = Math.min(horses.arm(pos,ax,az,boom(pos,ax,az,length,slope,ground,base),slope),arm+dt*9)
-      if (arm <= 1.18){
+      if (arm <= (saddle?1.18:1.425)){
         player.actor.layers.disable(0)
         stable.hideRider()
       }
-      const eye = ground + base
+      const eye = ground + base + (saddle?0:.32*(1-T.MathUtils.smoothstep(arm,.245,1.58)))
       camera.position.set(
         pos[0] + ax * arm,
         eye + slope*arm,
@@ -1015,8 +1024,13 @@ const movableType=Promise.all([new FontFace('Maguntia',fraktur),new FontFace('Mu
 // Start the ground and market shaders while the rest of the cast,
 // carriage teams and harbour models are still coming over the wire.
 const landscape=Promise.all([morningSky,buildGarden(),collectPlants(),collectBorder(),movableType])
-const streetModels=Promise.all([movableType.then(loadStock),makeCostumes(),makeHorses(),makeHound(),buildBoats(),collectLions(),loadCasts(),loadMonument(),loadSaly(),loadGrazers()])
-Promise.all([landscape.then(([sky])=>start(sky)),streetModels]).catch((e) => {
+const streetModels=Promise.all([movableType.then(loadStock),makeCostumes(),makeHorses(),buildBoats(),collectLions(),loadCasts()])
+// Give the first districts priority on a slow connection. Download the
+// wagon kits and remaining models while the main thread builds the city.
+// Both groups finish before their first use, including on a map jump.
+const wagonModels=streetModels.then(finishStock)
+const laterModels=streetModels.then(()=>Promise.all([loadSaly(),loadMonument(),loadGrazers(),makeHound(),finishCostumes()]))
+Promise.all([landscape.then(([sky])=>start(sky)),wagonModels,laterModels]).catch((e) => {
   el('arrival-progress').hidden=true
   el('arrival-stage').textContent=canvas.getContext('webgl2')
     ? 'Could not load the city. Check the connection and try again.'

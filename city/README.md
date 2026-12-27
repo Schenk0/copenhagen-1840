@@ -4,6 +4,10 @@
 
 Start at the south end of Ulfeldts Plads. Press **2** to try a narrow street, **V** for eye level, **F** for footfalls, and **H** for an unobstructed view. Press **I** to see Faber’s summer view alongside the square. **G** follows the walk to the advertised nine o’clock textile auction. Move at any time to take over. **B** lifts the camera above the roofs for a close look at the layout. Use **M** and **Whole city** for the complete plan.
 
+On Løvstræde, follow the hanging kringle to [J. D. Faber’s bread shop](src/bager/REFERENCE.md). Walk up the three steps under the fanlight. Press **V** at the counter, then head through the arch to watch the baker work. **M → Places** can guide you there from the market. Look for **Ved Bagerovnen**.
+
+At the lakes, try **Under Sejl paa Sortedamssøen**, **Fortøjningen ved Østerbro** and **Kvæget ved Sankt Jørgens Sø**. The [lake views](src/stadsgrav/REFERENCE.md) and [warships at anchor off Nyholm](src/orlog/REFERENCE.md) use the same morning light as the city.
+
 | Input | Effect |
 | --- | --- |
 | W A S D | Walk relative to the camera |

@@ -1,3 +1,4 @@
+import {bakery} from '../src/bager/plan'
 import {footpath} from '../src/footpaths'
 import {posts} from '../src/mounted/plan'
 import {ridingHorse} from '../src/mounted/bridle'
@@ -53,8 +54,9 @@ for (const walk of walks) {
   for (let i=1; i<walk.path.length; i++) traverse(walk.path[i-1], walk.path[i])
 }
 // A custom walk starts at the player, crosses the canal and ends at the
-// selected view. Test both ways since the start can be up on the ramp.
-for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]]]){
+// selected view. Include the bakery’s oblique entrance from both sides.
+for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]],
+  [stops[0],bakery.visits[0]],[bakery.visits[1],stops[0]]]){
   const trail=await footpath(start.pos,footing(start.pos),finish,()=>false)
   if(!trail||dist(trail.at(0),start.pos)>.01||dist(trail.at(trail.length),finish.pos)>.01)
     throw new Error('No walking directions to '+finish.name)

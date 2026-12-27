@@ -59,6 +59,8 @@ export const orlog:District={
       'Walk through the side door and take the timber stairs up to the open deck. The walls shelter an independent wooden structure that carries the load of the crane.'),
     look('Over Flaadens Leie',crane.point(-3.651,3.717),crane.point(-53.473,21.132),10.137,
       'Look down from the mast crane towards the naval anchorage. The open stair and access to this deck are interpretations. The crane head was lashed with rope.',deck),
+    look('Orlogsskibene ved Nyholm',[1615,-1083],[1560,-1077.74],12.522,
+      'Follow the gunports along the hull. The ships lie at different stages of fitting out. Eckersberg’s views of the navy inform their colours and rigging. The individual vessels and their berths are conjectural.'),
     look('Landgangen',brow.point(-2.436,-.727),ship.point(43,-4),4.576,
       'Take the gangway aboard. The ship of the line Christian VIII was launched on 22 May. The berth, the work in progress and the invitation to walk the deck are imagined.'),
     look('Christian VIII',ship.point(49,2.619),ship.point(19,0),height+3.33,

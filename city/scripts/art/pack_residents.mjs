@@ -99,20 +99,22 @@ export async function meshPack(bytes) {
   return { source, pack }
 }
 
-// Keep every distance tier for the player, and all but the nearest for
-// passers-by. Pack each remaining body and face into its own GLB so the
-// browser can spread the decode over several frames after a single fetch.
+// Construction needs the player, resident silhouettes and expression
+// targets to bind each skeleton. Fetch the walking-distance bodies while
+// the city is built. Keep the final high-detail pairs separate for the
+// incremental portrait decoder after the first frame.
 export async function packResidents(bytes) {
   const { source, pack } = await meshPack(bytes)
-  const starter = [], portraits = new Map()
+  const starter = [], street = [], portraits = new Map()
   for (const node of source.nodes) {
     const id = /^(?:expression|person)([1-9]\d*)$/.exec(node.name)?.[1]
     if (!id) {
-      starter.push(node)
+      if (/^person[1-9]\d*_(?:mid|close)$/.test(node.name)) street.push(node)
+      else starter.push(node)
       continue
     }
     if (!portraits.has(id)) portraits.set(id, [])
     portraits.get(id).push(node)
   }
-  return { starter: pack(starter), full: Buffer.concat([...portraits.values()].map(nodes => pack(nodes))) }
+  return { starter: pack(starter), street: pack(street), full: Buffer.concat([...portraits.values()].map(nodes => pack(nodes))) }
 }

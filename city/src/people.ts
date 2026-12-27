@@ -1,3 +1,4 @@
+import {kneading} from './bager/knead'
 import {playing,stature} from './garden/play'
 import {shoeing} from './rasphus/school/shoeing'
 import {motion as gait,landing,carryingArms,drape} from './stride'
@@ -20,7 +21,7 @@ const tau=2*PI
 const thigh=hypot(.429,.035),shin=hypot(.415,.036)
 const upperRest=atan2(-.035,.429),lowerRest=atan2(.036,.415)
 
-export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'paint'|'draw'|'forge'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'
+export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'paint'|'draw'|'forge'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'knead'
 
 export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const player=id===0
@@ -42,7 +43,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const carry=id===7||id===11
   const trade=activity==='browse'||activity==='stoop'
   const easel=activity==='paint'
-  const matched=playingBall||activity==='forge'||activity==='ram'||activity==='demonstrate'||easel||boy||trade||player||sitting||watch||activity==='brew'||seated||activity==='write'||activity==='pump'
+  const matched=playingBall||activity==='knead'||activity==='forge'||activity==='ram'||activity==='demonstrate'||easel||boy||trade||player||sitting||watch||activity==='brew'||seated||activity==='write'||activity==='pump'
   const scale=playingBall?stature[participant]:boy?(atCart?.756:.697+.112*rand()):matched?1:(.937+(rand()-.5)*.084+(dress?-.018:.026))
   const {actor,pose,detail,face}=dressed(id,player||atCart||watch||seed%3===0?0:1+seed%5)
   root.add(actor)
@@ -51,6 +52,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const selling=sitting&&!casting&&!sketch?sell(root,pose,activity==='flowers',seed):null
   const pump=activity==='pump'?fetchWater(root,pose):null
   const work=easel?painting(root,pose):sketch?draughtsman(root,pose):
+    activity==='knead'?kneading(root,pose):
     activity==='forge'?shoeing(root,pose):
     activity==='ram'?pavingStones(root,pose):
     activity==='demonstrate'?demonstrate(pose):

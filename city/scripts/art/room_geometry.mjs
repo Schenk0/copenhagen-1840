@@ -11,6 +11,7 @@ import {buildSalon} from './src/broend/salon'
 import {buildDrill} from './src/broend/drill'
 import {buildChurch} from './src/garnison/church'
 import {buildSociety} from './src/kalleboder/society'
+import {bakeryRoom} from './src/bager/shop'
 import {assemblyRoom} from './src/enghave/hall'
 import {buildWard} from './src/hospital/ward'
 import {buildMuseum} from './src/garnison/museum'
@@ -75,7 +76,16 @@ function paving(left,right,back,front){
   triangles.push(left,back,-.016,right,back,-.016,left,front,-.016,...c,
     left,front,-.016,right,back,-.016,right,front,-.016,...c)
 }
-if(name==='society'||name==='enghave'){
+if(name==='bager'){
+  bakeryRoom(elements)
+  paving(-12,23,-11,11)
+  // Reflected light from the box of coals, the opposite limewashed
+  // houses and the canvas over the display. Coordinates are shop-local.
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  quad([1.37,-7.725,1.55],[1.37,-7.725,1.733],[2.43,-7.725,1.733],[2.43,-7.725,1.55],[-2.65,-.639,-.104])
+  quad([-19,7.88,0],[-19,7.88,10.43],[29,7.88,10.43],[29,7.88,0],[.44,.326,.187])
+  quad([2.142,0,3.98],[2.142,1.38,3.01],[7.04,1.38,3.01],[7.04,0,3.98],[.54,.487,.374])
+}else if(name==='society'||name==='enghave'){
   if(name==='society')buildSociety(elements)
   else assemblyRoom(elements)
   paving(u0-10,u0+nx*.5+10,n0-10,n0+nn*.5+10)

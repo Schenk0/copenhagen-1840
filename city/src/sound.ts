@@ -1,3 +1,4 @@
+import {stroke} from './bager/knead'
 import {read} from './delivery'
 import {theatre} from './soundscape/theatre'
 import {flutter} from './soundscape/feathers'
@@ -165,7 +166,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
   let tick=0,due=-1,heel=0
   let tweet=1.53,cry=0,dog=24,rig=0,horse=0,swirl=-1
   let caught=-1
-  let lastDraw=-1,pigeon=0,reply=0,shift=0,lastSmith=-1,lastRam=-1
+  let lastDraw=-1,pigeon=0,reply=0,shift=0,lastSmith=-1,lastRam=-1,lastKnead=-1
   let weight=0,leftRight=0,room:ReturnType<typeof chamber>
   let lastEar:P|undefined
   let gathered=false
@@ -194,6 +195,16 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
   // the city population. Use the same gesture time as the figure's rig.
   function hear(q:P,ground:number,action:Activity,localTime=tick){
     if(Math.abs(height-ground)>4.1)return
+    if(action==='knead'){
+      const phase=localTime%stroke
+      if(lastKnead>=0&&phase-lastKnead<.18&&lastKnead<stroke*.425&&phase>=stroke*.425&&dist(q,pos)<10){
+        const power=near(q,10)
+        hit('hand1',power*.194,bearing(q),.58+rng()*.088,0,q)
+        hit('board',power*.053,bearing(q),.753+rng()*.153,.031,q)
+      }
+      lastKnead=phase
+      return
+    }
     if(action==='forge'||action==='ram'){
       const forge=action==='forge'
       const period=forge?7.814:5.172

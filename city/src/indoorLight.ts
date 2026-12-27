@@ -1,3 +1,4 @@
+import bagerSamples from '../assets/interiors/bager.bin'
 import {read,type Bytes} from './delivery'
 import enghaveSamples from '../assets/interiors/enghave.bin'
 import societySamples from '../assets/interiors/society.bin'
@@ -123,6 +124,7 @@ const arsenal=grid(arsenalSamples,volumes.arsenal,true)
 const holms=grid(holmsSamples,volumes.holms,true)
 const spring=grid(springSamples,volumes.spring,true)
 const garnison=grid(garnisonSamples,volumes.garnison,true)
+const bager=grid(bagerSamples,volumes.bager,true)
 const enghave=grid(enghaveSamples,volumes.enghave,true)
 const society=grid(societySamples,volumes.society,true)
 const ward=grid(wardSamples,volumes.ward,true)
@@ -130,7 +132,7 @@ const kunst=grid(kunstSamples,volumes.kunst,true)
 const drill=grid(drillSamples,volumes.drill,true)
 const magasin=grid(magasinSamples,volumes.magasin,true)
 const theatre=grid(theatreSamples,volumes.theatre,true)
-const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study,holm,cottages,garrison,west,east,arsenal,theatre,magasin,drill,spring,holms,garnison,kunst,ward,society,enghave]
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study,holm,cottages,garrison,west,east,arsenal,theatre,magasin,drill,spring,holms,garnison,kunst,ward,society,enghave,bager]
 // A jump to a new district may outrun the download. Use daylight until the
 // correct room is ready, without carrying the last interior into this one.
 const unlit=new T.Data3DTexture(new Uint8Array(8),1,1,2)
@@ -201,6 +203,7 @@ export const interiorLight=`
     if(roomType==${rooms.indexOf(school)}||roomType==${rooms.indexOf(academy)}||roomType==${rooms.indexOf(study)}||roomType==${rooms.indexOf(holm)})return vec3(.014,.013,.012)+fill*vec3(1.534,1.683,1.745);
     if(roomType==${rooms.indexOf(frelsers)}||roomType==${rooms.indexOf(christians)})return vec3(.015,.014,.013)+fill*vec3(1.562,1.683,1.728);
     if(roomType==${rooms.indexOf(tower)})return vec3(.009,.009,.01)+fill*vec3(1.34,1.412,1.484);
+    if(roomType==${rooms.indexOf(bager)})return vec3(.027,.022,.018)+fill*vec3(2.178,2.106,1.979);
     if(roomType==${rooms.indexOf(enghave)}||roomType==${rooms.indexOf(society)}||roomType==${rooms.indexOf(ward)}||roomType==${rooms.indexOf(kunst)}||roomType==${rooms.indexOf(garnison)}||roomType==${rooms.indexOf(petri)}||roomType==${rooms.indexOf(chapel)}||roomType==${rooms.indexOf(spirit)}||roomType==${rooms.indexOf(domhus)}||roomType==${rooms.indexOf(hospital)}||roomType==${rooms.indexOf(lodging)})return vec3(.013,.012,.011)+fill*vec3(1.476,1.581,1.641);
     if(roomType==${rooms.indexOf(church)})return vec3(.033,.029,.024)+fill*vec3(2.06,2.2,2.28);
     if(roomType==${rooms.indexOf(riding)}){
@@ -340,6 +343,14 @@ export function metering(camera:T.PerspectiveCamera){
     if(area===holm){
       const cover=clamp(Math.min(u-7.823,21.291-u)*.628,0,1)
       return 1+cover*clamp(1.321*(.026+ambient/weight)**-.709-1,0,13.71)
+    }
+    if(area===bager){
+      const {dx,dz}=area.volume.frame
+      camera.getWorldDirection(look)
+      const facing=T.MathUtils.smoothstep(look.x*dz-look.z*dx,.223,.88)
+      const windows=1-T.MathUtils.smoothstep(-n,.94,4.31)
+      const cover=T.MathUtils.smoothstep(-n,.043,1.39)*(1-.766*facing*windows)
+      return 1+cover*clamp(.922*(.018+ambient/weight)**-.756-1,0,13.43)
     }
     if(area===enghave||area===society||area===ward||area===kunst||area===garnison||area===petri||area===chapel||area===spirit||area===domhus||area===hospital)return 1+clamp(.918*(.026+ambient/weight)**-.709-1,0,9.742)
     if(area===lodging){

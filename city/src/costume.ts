@@ -219,6 +219,14 @@ async function portraits(){
   }
 }
 
+declare const __STREET_BODIES__: string | undefined
+let waitingForBodies=typeof __STREET_BODIES__!=='undefined'
+export async function finishCostumes(){
+  if(typeof __STREET_BODIES__==='undefined')return
+  collect(await loadModel(__STREET_BODIES__))
+  waitingForBodies=false
+}
+
 export async function makeCostumes(){
   collect(await loadModel(assets))
   portraits().catch(error=>console.warn('Using street models for the remaining residents',error))
@@ -349,6 +357,7 @@ export function dressed(id:number,variant=0){
   let current='_far',near=false
   function detail(distance:number){
     shade.visible=distance<37
+    if(waitingForBodies)return
     // Choose a portrait on approach. A late download must never replace a
     // face mid-conversation. Both close tiers share the same expressions.
     const finest=distance<3.19&&(near?current==='':pieces.has(portraitName))

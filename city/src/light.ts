@@ -364,8 +364,9 @@ export function streetView(
   let frame=0
   const eye=new T.Vector3(Infinity,0,0)
   let adapt=1, elapsed=-1
-  // Start linking the first street's materials as soon as the square exists.
-  // The GPU can do this while the CPU is still building the rest of the city.
+  // Water can reflect a distant district even on the first frame after a
+  // visit. Link its programs during construction, but reserve actual texture
+  // uploads for the opening district and the shared cast.
   const seen=new WeakMap<T.Material,number>()
   const maps=new Set<T.Texture>()
   const sphere=new T.Sphere()
@@ -378,17 +379,19 @@ export function streetView(
       const variant=mesh instanceof T.InstancedMesh?mesh.instanceColor?2:4:mesh instanceof T.SkinnedMesh?8:1
       const prior=seen.get(material)??0
       if(variant&prior)return
+      let local=true
       if(mesh instanceof T.InstancedMesh){
         if(!mesh.count)return
       }else if(mesh.parent!==handTools&&!material.userData.preload&&!material.userData.actor){
         const geom=mesh.geometry
         if(!geom.boundingSphere)geom.computeBoundingSphere()
         sphere.copy(geom.boundingSphere!).applyMatrix4(mesh.matrixWorld)
-        if(sphere.distanceToPoint(focus)>222)return
+        local=sphere.distanceToPoint(focus)<=222
       }
       seen.set(material,prior|variant)
       attach(material)
       nearby.children.push(mesh)
+      if(!local)return
       if(material instanceof T.MeshStandardMaterial||material instanceof T.MeshBasicMaterial){
         if(material.map)maps.add(material.map)
         if(material instanceof T.MeshStandardMaterial){
@@ -397,7 +400,7 @@ export function streetView(
         }
       }
     }
-    root.traverseVisible(prepareMesh)
+    root.traverse(prepareMesh)
     if(wait){
       handTools.traverse(prepareMesh)
       // A flock can be standing still in an invisible yard. Both plain
@@ -436,6 +439,12 @@ export function streetView(
       bloom.setSize(Math.max(1,Math.floor(size.x/4)),Math.max(1,Math.floor(size.y/4)))
       uniforms.pixel.value.set(1/size.x,1/size.y)
       frame=0
+    },
+    // A cut changes which surfaces are visible even when the feet stay
+    // put. The previous player silhouette must not bleed into eye level.
+    cut(){
+      frame=0
+      eye.set(Infinity,0,Infinity)
     },
     adapt(dt:number){
       const target=metering(camera)

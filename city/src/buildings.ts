@@ -153,14 +153,16 @@ function build(block: Block, details: boolean) {
           if (!registeredFronts.has(seed)) {
             prop([face.point(l, 0), face.point(l + 0.17, d), face.point(r - 0.17, d), face.point(r, 0)])
           }
-          const a = pos(l + 0.17, height, d),
-            b = pos(l + 0.17, head, d),
-            c = pos(r - 0.17, head, d),
-            e = pos(r - 0.17, height, d)
-          const display=room===-1?4:room
-          glass(panes, join, seed + i * 7, a, b, c, e, display)
-          glass(panes, join, seed + i * 7 + 1, pos(l, height, 0), pos(l, head, 0), b, a, display)
-          glass(panes, join, seed + i * 7 + 2, e, c, pos(r, head, 0), pos(r, height, 0), display)
+          if(!entry?.walkIn){
+            const a = pos(l + 0.17, height, d),
+              b = pos(l + 0.17, head, d),
+              c = pos(r - 0.17, head, d),
+              e = pos(r - 0.17, height, d)
+            const display=room===-1?4:room
+            glass(panes, join, seed + i * 7, a, b, c, e, display)
+            glass(panes, join, seed + i * 7 + 1, pos(l, height, 0), pos(l, head, 0), b, a, display)
+            glass(panes, join, seed + i * 7 + 2, e, c, pos(r, head, 0), pos(r, height, 0), display)
+          }
           for (const s of [-1, 1])
             box(join, u + s * (half - 0.17), (height + head) / 2, d, 0.072, head - height, 0.061)
           box(join, u, sill, 0.14, half * 2 + 0.14, 0.19, 0.44)
@@ -236,7 +238,7 @@ function build(block: Block, details: boolean) {
     if(entry){
       const {x,width,steps}=entry
       surround(joinery,trim,front)
-      if(steps&&!registeredFronts.has(seed)){
+      if(steps&&!entry.walkIn&&!registeredFronts.has(seed)){
         const {point}=face
         const reach=.31+.258*(steps-1)
         prop([point(x-width,0),point(x+width,0),point(x+width,reach),point(x-width,reach)])

@@ -10,23 +10,20 @@ import {arcadeLevel} from './bankPlan'
 import {rampLevel,hallLevel,exchangeAxis} from './boursePlan'
 import {landing,walkSides} from './landing'
 import {custom,precincts} from './courts'
-import plots from '../data/plots.json'
+import {numberedHouses,propertyLines} from './properties'
+import {openShops} from './shopfront'
 import sites from '../data/landmarks.json'
 import land from '../data/waters.json'
 export {inside} from './geometry'
 import { type P, clamp, dist, inside } from './geometry'
 
-// Number the original houses first so a new site never repaints unrelated streets.
-const omit = new Set(sites.flatMap((s) => s.omit))
-const propertyLines = plots as [string, P[]][]
 export const cornerStreets = new Map(returns.map(([id,...sides]) => [propertyLines[id][1],sides]))
-export const houses = propertyLines.filter(([id]) => !omit.has(id))
-  .map(([key,p],seed)=>[key,p,seed] as const)
+export const houses = numberedHouses
   .filter(([id])=>!custom.has(id)&&!replaced.has(id))
 
 // Carriage gates divide the ground floor in two. Upper storeys still
 // use the original footprint and the same numbering as the street.
-export const streetSolids=houses.flatMap(([,p,id])=>frontage(id,p))
+export const streetSolids=houses.flatMap(([,p,id])=>openShops.get(id)?.walls??frontage(id,p))
 for(const [p] of ranges)streetSolids.push(p)
 
 export const civic = sites as Site[]

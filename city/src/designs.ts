@@ -1,3 +1,4 @@
+import {openShops} from './shopfront'
 import {throughHouse} from './backyards/layout'
 import {threshold} from './thresholds'
 import {laneHouse} from './loevstraede'
@@ -92,7 +93,7 @@ export const designs=houses.map(([key,p,seed])=>{
     const commerce = face.x > -145 && face.x < 96 && face.z > -294 && face.z < 32
     const hasBay = lane?!!lane.bay:!survey&&(commerce && seed % 3 === 0 && w > 6 && bw > 2.14) || key === 'Frimands:118'
     const shutter=lane?!!lane.shutter:address?[108,109,118].includes(address.lot):!survey&&seed%5===1
-    const entry=throughHouse(seed,entrance(bw,bays,bayDoor,seed,base+y,base,address?.lot,lane?.gate))
+    const entry=openShops.get(seed)?.entry??throughHouse(seed,entrance(bw,bays,bayDoor,seed,base+y,base,address?.lot,lane?.gate))
     const door=entry?.x??-1
     const narrow = key==='Nyboder'||key==='Kastellet'||key==='Holmen'
     const display=threshold(seed)
@@ -116,8 +117,8 @@ export function fittings(){
     if(!entry||entry.passage)continue
     const {depth,half,width,bottom,gate,single}=entry
     const set=dress(face)
-    set('latch',door+(single?half-.164:.082),bottom+1,.072-depth)
-    if(seed%4!==1) set('knocker',door-(single?0:half*.48),bottom+1.49,.095-depth,0,.92)
+    if(!entry.walkIn)set('latch',door+(single?half-.164:.082),bottom+1,.072-depth)
+    if(!entry.walkIn&&seed%4!==1)set('knocker',door-(single?0:half*.48),bottom+1.49,.095-depth,0,.92)
     if(w>3&&seed%3&&!gate) {
       const side=door>w*.5?-1:1
       set('scraper',door+(width+.259)*side,.006,.596,side*.12)

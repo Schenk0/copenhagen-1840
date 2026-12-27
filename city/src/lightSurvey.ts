@@ -1,3 +1,4 @@
+import {faber} from './shopfront'
 import {lodge,half as clubWidth,depth as clubDepth} from './enghave/site'
 import {societyVolume} from './kalleboder/probes'
 import {wardVolume} from './hospital/probes'
@@ -62,6 +63,10 @@ export const volumes={
   kunst:kunstVolume,
   ward:wardVolume,
   society:societyVolume,
+  bager:{
+    frame:faber.f,origin:[-.5,-9],size:[21,20,10],
+    contains:(u,n,h)=>u>.034&&u<faber.w-.04&&n> -faber.depth&&n<.124&&h>faber.floor-.191&&h<faber.ceiling
+  },
   enghave:{
     frame:lodge,origin:[-15.5,-6],size:[63,25,12],
     contains:(u,n,h)=>Math.abs(u)<clubWidth-.146&&h<5.14&&
