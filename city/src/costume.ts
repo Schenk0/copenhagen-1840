@@ -1,6 +1,5 @@
 import * as T from 'three'
-import {download} from './delivery'
-import {loadModel} from './models'
+import {additionalModels,loadModel} from './models'
 import {clamp} from './geometry'
 import {textiles} from './textiles'
 import assets from '../assets/cast/residents.glb'
@@ -200,25 +199,6 @@ function collect(source:T.Object3D){
   })
 }
 
-// On the web, the remaining close-ups arrive as concatenated GLBs. Decode
-// one resident at a time between frames, using the length in each header.
-async function portraits(){
-  const bytes=await download('residents')
-  if(!bytes)return
-  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
-  let start=0
-  while(start<bytes.length){
-    const length=view.getUint32(start+8,true)
-    if(length<28||start+length>bytes.length)throw new Error('Invalid resident length')
-    await new Promise<void>(resume=>{
-      if(typeof requestIdleCallback==='function')requestIdleCallback(()=>resume(),{timeout:150})
-      else setTimeout(resume,16)
-    })
-    collect(await loadModel(bytes.slice(start,start+length)))
-    start+=length
-  }
-}
-
 declare const __STREET_BODIES__: string | undefined
 let waitingForBodies=typeof __STREET_BODIES__!=='undefined'
 export async function finishCostumes(){
@@ -229,7 +209,7 @@ export async function finishCostumes(){
 
 export async function makeCostumes(){
   collect(await loadModel(assets))
-  portraits().catch(error=>console.warn('Using street models for the remaining residents',error))
+  additionalModels(assets,collect)
 }
 
 // Give different households their own combinations of wool and cotton.
@@ -331,6 +311,7 @@ export function dressed(id:number,variant=0){
   // Share the skeleton and layer mask, including eye-level views. Only
   // nearby faces carry morph targets. Never duplicate them for new dyes.
   const portraitName='expression'+(id===25?12:id)
+  const closeName='person'+(id===25?12:id)+'_close'
   const face=new T.SkinnedMesh(pieces.get(portraitName)??pieces.get(portraitName+'_close'),material)
   face.layers=actor.layers
   face.visible=false
@@ -354,7 +335,7 @@ export function dressed(id:number,variant=0){
     }
   }
   fingers(false)
-  let current='_far',near=false
+  let current='_far',near=false,within=false
   function detail(distance:number){
     shade.visible=distance<37
     if(waitingForBodies)return
@@ -362,7 +343,9 @@ export function dressed(id:number,variant=0){
     // face mid-conversation. Both close tiers share the same expressions.
     const finest=distance<3.19&&(near?current==='':pieces.has(portraitName))
     near=distance<3.19
-    const level=finest?'':distance<7.5?'_close':distance<20?'_mid':'_far'
+    const close=distance<7.5&&(within?current==='_close'||current==='':pieces.has(closeName))
+    within=distance<7.5
+    const level=finest?'':close?'_close':distance<20?'_mid':'_far'
     if(level!==current){
       actor.geometry=garment(id,level,variant)
       shade.geometry=garment(id,level===''?'_mid':'_far',0)

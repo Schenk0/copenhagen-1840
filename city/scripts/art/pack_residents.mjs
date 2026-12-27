@@ -105,16 +105,25 @@ export async function meshPack(bytes) {
 // incremental portrait decoder after the first frame.
 export async function packResidents(bytes) {
   const { source, pack } = await meshPack(bytes)
-  const starter = [], street = [], portraits = new Map()
+  const starter = [], street = [], specialists = [], portraits = new Map()
   for (const node of source.nodes) {
     const id = /^(?:expression|person)([1-9]\d*)$/.exec(node.name)?.[1]
     if (!id) {
-      if (/^person[1-9]\d*_(?:mid|close)$/.test(node.name)) street.push(node)
+      // The player's body is always the full mesh, with a mid-distance
+      // shadow. It never uses the intermediate close-up.
+      if (/^(?:person|expression)0_close$/.test(node.name)) continue
+      // Keep every mid tier, the whole market and the hired rider in
+      // the opening kit. These close uniforms belong to other districts.
+      if (/^person(?:12|13|2[1-4])_close$/.test(node.name)) specialists.push(pack([node]))
+      else if (/^person[1-9]\d*_(?:mid|close)$/.test(node.name)) street.push(node)
       else starter.push(node)
       continue
     }
     if (!portraits.has(id)) portraits.set(id, [])
     portraits.get(id).push(node)
   }
-  return { starter: pack(starter), street: pack(street), full: Buffer.concat([...portraits.values()].map(nodes => pack(nodes))) }
+  return {
+    starter: pack(starter), street: pack(street),
+    full: [...specialists, ...Array.from(portraits.values(), nodes => pack(nodes))]
+  }
 }

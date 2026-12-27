@@ -220,7 +220,7 @@ pnpm build
 pnpm play
 ```
 
-Open [localhost on port 1840](http://127.0.0.1:1840/) for the web edition. Its `dist/web` directory can be served as static files. Keep the relative paths intact. Cache the hashed assets and revalidate the index. The included server also negotiates precompressed files. The browser starts with the paving, nearby models and reduced versions of large materials. Fine textures, costumes, ship hulls and carvings stream during play. A ship or statue already in view keeps its current model until you move away. Rooms load their lighting as you approach, and **F** fetches audio. Use `dist/Copenhagen-1840.html` for offline play.
+Open [localhost on port 1840](http://127.0.0.1:1840/) for the web edition. Its `dist/web` directory can be served as static files. Keep the relative paths intact. Cache the hashed assets and revalidate the index. The included server also negotiates precompressed files. The browser starts with the paving, nearby models and reduced versions of large materials. Each portrait downloads separately. Fine textures, dress uniforms, livestock, ship hulls and carvings stream during play. If you jump across the city immediately you may see a simpler model on first arrival. A ship or statue already in view keeps its current model until you move away. Rooms load their lighting as you approach, and **F** fetches audio. Use `dist/Copenhagen-1840.html` for offline play.
 
 Run `node scripts/build.mjs --web` or `node scripts/build.mjs --offline` to rebuild just one edition.
 

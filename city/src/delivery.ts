@@ -1,5 +1,4 @@
 // The downloadable edition embeds every asset and needs no network.
-declare const __RESIDENTS__: string | undefined
 export type Bytes = Uint8Array<ArrayBuffer>
 
 export async function read(source: Bytes | string, priority: RequestPriority = 'auto'): Promise<Bytes> {
@@ -39,14 +38,4 @@ let begin: () => void
 export const playing = new Promise<void>(resolve => { begin = resolve })
 export function continueDownloads() {
   begin()
-}
-export async function download(_name: 'residents'): Promise<Bytes | undefined> {
-  if (typeof __RESIDENTS__ === 'undefined') return
-  await playing
-  try {
-    return await read(__RESIDENTS__)
-  } catch {
-    // All residents already have their street models.
-    return undefined
-  }
 }

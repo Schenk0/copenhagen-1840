@@ -111,9 +111,17 @@ export function prepare(scene:T.Object3D){
       if(!(m instanceof T.Mesh))throw Error('Missing grazer '+species+suffix)
       return bind(m.geometry,template)
     }
-    return {near:get(''),mid:get('_mid'),far:get('_far')}
+    const mid=get('_mid')
+    return {near:scene.getObjectByName(species)?get(''):mid,mid,far:get('_far')}
   }
-  return {ewe:gather('ewe'),lamb:gather('lamb'),cow:gather('cow')}
+  const herd={ewe:gather('ewe'),lamb:gather('lamb'),cow:gather('cow')}
+  function refine(detail:T.Group){
+    for(const name of ['ewe','lamb','cow'] as const){
+      const m=detail.getObjectByName(name)
+      if(m instanceof T.Mesh)herd[name].near=bind(m.geometry,template)
+    }
+  }
+  return {...herd,refine}
 }
 
 export function strideLength(trot:number){return .653+.271*trot}
@@ -180,11 +188,14 @@ export function makeRig(meshes:ReturnType<typeof prepare>,material:T.Material){
   skin.castShadow=skin.receiveShadow=true
   skin.boundingSphere=new T.Sphere(new T.Vector3(.175,.467,0),1.016)
   root.add(skin)
+  // Do not change the outline of an animal the walker is looking at.
+  let close:Species|undefined
   function pose(species:Species,range:number,time:number,phase:number,walk:number,trot:number,
     graze:number,look:number,alert:number){
     const cow=species==='cow',lamb=species==='lamb'
     const levels=meshes[species]
-    skin.geometry=range<6.57?levels.near:range<19.22?levels.mid:levels.far
+    if(range>=6.57||close!==species)skin.geometry=range<6.57?levels.near:range<19.22?levels.mid:levels.far
+    close=range<6.57?species:undefined
     const beat=sin(phase*tau)*walk
     const canter=cos(phase*tau*2+.21)*walk
     const breath=sin(time*(cow?1.616:lamb?3.022:2.213))

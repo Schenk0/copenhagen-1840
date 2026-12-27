@@ -4,7 +4,7 @@ import { basename, extname, join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import sharp from 'sharp'
-import { packResidents } from './art/pack_residents.mjs'
+import { meshPack, packResidents } from './art/pack_residents.mjs'
 import { packPortable, packStreet } from './art/pack_street.mjs'
 
 // A release still has a self-contained HTML edition. Browsers visiting the
@@ -28,7 +28,12 @@ export async function buildWeb(options, template, views, licenses) {
   }
   const { starter, street, full } = await packResidents(await readFile('assets/cast/residents.glb'))
   const streetBodies = emit(street, '.glb')
-  const portraits = emit(full, '.glb')
+  const additions = {}
+  function split(base, fine) {
+    const url = emit(base, '.glb')
+    additions[url] = fine.map(chunk => emit(chunk, '.glb'))
+    return url
+  }
   const urlModule = url => ({ contents: 'export default ' + JSON.stringify(url), loader: 'js' })
   const previews = {}
   const details = []
@@ -38,7 +43,17 @@ export async function buildWeb(options, template, views, licenses) {
     setup(ctx) {
       ctx.onLoad({ filter: /\.(glb|mp3)$|[/\\]interiors[/\\].+\.bin$/ }, async ({path}) => {
         const name = basename(path)
-        const bytes = name === 'residents.glb' ? starter : await readFile(path)
+        if (name === 'residents.glb') return urlModule(split(starter, full))
+        const bytes = await readFile(path)
+        if (name === 'flock.glb' || name === 'saddle.glb') {
+          const { source, pack } = await meshPack(bytes)
+          const immediate = [], close = []
+          for (const node of source.nodes) {
+            if (/^(?:cow|ewe|lamb|sidesaddle)$/.test(node.name)) close.push(pack([node]))
+            else immediate.push(node)
+          }
+          return urlModule(split(pack(immediate), close))
+        }
         if (name === 'portable.glb') return urlModule(emit(await packPortable(bytes, emit), '.glb'))
         if (['boats.glb', 'bourse.glb', 'royal.glb', 'petzold.glb'].includes(name)) {
           const kit = await packStreet(bytes)
@@ -60,8 +75,9 @@ export async function buildWeb(options, template, views, licenses) {
       })
     },
   }
-  const result = await build({ ...options, plugins: [webAssets], define: { ...options.define, __STREET_BODIES__: JSON.stringify(streetBodies), __RESIDENTS__: JSON.stringify(portraits) } })
+  const result = await build({ ...options, plugins: [webAssets], define: { ...options.define, __STREET_BODIES__: JSON.stringify(streetBodies) } })
   const js = 'const __PREVIEWS__=' + JSON.stringify(previews, Object.keys(previews).sort()) +
+    ',__ADDITIONS__=' + JSON.stringify(additions, Object.keys(additions).sort()) +
     ',__STREET_DETAILS__=' + JSON.stringify(details.sort()) + ';\n' + result.outputFiles[0].text
   const bundle = emit(Buffer.from(js), '.js')
   // Three needs the sky before it can light the first scene. Start it

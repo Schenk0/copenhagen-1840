@@ -1,4 +1,4 @@
-import {fetchModel, playing, type Bytes} from './delivery'
+import {fetchModel, playing, read, type Bytes} from './delivery'
 import {refineOnUse} from './surfaces'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -54,20 +54,30 @@ const source=new Map<string,T.Object3D>()
 
 declare const __STREET_DETAILS__: string[] | undefined
 const details=new Map<string,T.BufferGeometry>()
-async function streetDetails(){
-  if(typeof __STREET_DETAILS__==='undefined')return
+declare const __ADDITIONS__: Record<string,string[]> | undefined
+
+// Each additional GLB is independently cached and small enough to decode
+// in a break between frames. Failed downloads keep the walking-distance mesh.
+async function detailsAfterOpening(urls:string[],install:(group:T.Group)=>void){
   await playing
-  for(const url of __STREET_DETAILS__){
+  for(const url of urls){
     try{
-      const file=await fetch(url,{priority:'low'})
-      if(!file.ok)continue
-      const bytes=new Uint8Array(await file.arrayBuffer())
-      await new Promise(requestAnimationFrame)
-      const group=await loadModel(bytes)
-      for(const piece of group.children)if(piece instanceof T.Mesh)details.set(piece.name,piece.geometry)
-    }catch{
-      // The distant mesh remains available at every distance.
+      const data=await read(url,'low')
+      await new Promise<void>(resume=>{
+        if(typeof requestIdleCallback==='function')requestIdleCallback(()=>resume(),{timeout:150})
+        else setTimeout(resume,16)
+      })
+      install(await loadModel(data))
+    }catch(error){
+      console.warn('Using street detail for '+url,error)
     }
+  }
+}
+
+export function additionalModels(kit:Bytes|string,install:(group:T.Group)=>void){
+  if(typeof kit==='string'&&typeof __ADDITIONS__!=='undefined'){
+    const urls=__ADDITIONS__[kit]
+    if(urls)void detailsAfterOpening(urls,install)
   }
 }
 
@@ -126,7 +136,9 @@ export async function finishStock(){
   })
   installStock(scene,[cod,eel])
   for(const name in dimensions)if(!source.has(name)) throw new Error('Missing model '+name)
-  void streetDetails()
+  if(typeof __STREET_DETAILS__!=='undefined')void detailsAfterOpening(__STREET_DETAILS__,group=>{
+    for(const piece of group.children)if(piece instanceof T.Mesh)details.set(piece.name,piece.geometry)
+  })
 }
 
 function installStock(scene:T.Group[],shoal:T.Material[]=[]){

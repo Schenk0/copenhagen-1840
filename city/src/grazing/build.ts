@@ -4,7 +4,7 @@ import {resident} from '../crowd'
 import {dist,type P} from '../geometry'
 import {elevation,grade,pastures} from '../glacis/site'
 import {ease} from '../hoof'
-import {loadModel} from '../models'
+import {loadModel,additionalModels} from '../models'
 import {under} from '../wain'
 import livestock from '../../assets/grazing/flock.glb'
 import {baseColour,coat} from './coat'
@@ -14,6 +14,7 @@ import {makeRig,prepare,type Species} from './rig'
 let meshes:ReturnType<typeof prepare>
 export async function loadGrazers(){
   meshes=prepare(await loadModel(livestock))
+  additionalModels(livestock,meshes.refine)
 }
 
 // Freeze a low silhouette in the same stance the rigs ease into at range.

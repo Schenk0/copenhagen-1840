@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {loadModel} from './models'
+import {additionalModels,loadModel} from './models'
 import {clamp} from './geometry'
 import {horsecoat} from './horsecoat'
 import {ease,strideLength,legPose,limbs,type Gait} from './hoof'
@@ -100,14 +100,19 @@ function bind(geometry:T.BufferGeometry){
   geometry.setAttribute('skinWeight',new T.BufferAttribute(weights,4))
 }
 
-export async function makeHorses(){
-  const parts=await Promise.all([loadModel(animals),loadModel(saddles)])
-  for(const items of parts)items.traverse(o=>{
+function collect(items:T.Group){
+  items.traverse(o=>{
     if(o instanceof T.Mesh){
       bind(o.geometry)
       pieces.set(o.name,o.geometry)
     }
   })
+}
+
+export async function makeHorses(){
+  const parts=await Promise.all([loadModel(animals),loadModel(saddles)])
+  parts.forEach(collect)
+  additionalModels(saddles,collect)
 }
 
 export function draught(variant:number,tack:boolean|'saddle'|'sidesaddle'=true,gait:Gait='road'){
@@ -148,7 +153,7 @@ export function draught(variant:number,tack:boolean|'saddle'|'sidesaddle'=true,g
     const lod=distance<9.5?'':distance<29?'_mid':'_far'
     if(lod!==prev){
       skin.geometry=pieces.get('roan'+lod)!
-      if(harness)harness.geometry=pieces.get(type+lod)!
+      if(harness)harness.geometry=pieces.get(type+lod)??pieces.get(type+'_mid')!
       silhouette.geometry=pieces.get('roan'+(lod===''?'_mid':'_far'))!
       prev=lod
     }
