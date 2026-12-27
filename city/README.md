@@ -4,6 +4,10 @@
 
 Start at the south end of Ulfeldts Plads. Press **2** to try a narrow street, **V** for eye level, **F** for footfalls, and **H** for an unobstructed view. Press **I** to see Faber’s summer view alongside the square. **G** follows the walk to the advertised nine o’clock textile auction. Move at any time to take over. **B** lifts the camera above the roofs for a close look at the layout. Use **M** and **Whole city** for the complete plan.
 
+Try [**The silver plate**](src/kongens/REFERENCE.md#gjethuset-and-the-camera) or choose **Daguerreotypiet** in **M → Places**. Press **E** to use the school’s camera. Move the mouse to frame the upside-down image on the ground glass. Press **Space** to expose the plate. The game condenses an exposure of several minutes into five seconds. A couple who stop to talk leave a clearer impression than a passing cart. Tilt the plate with the mouse or the left and right arrows, then press **P** to save a 1280 × 960 PNG of that angle. The image stays on your device. **Space** starts a fresh plate. **E** steps away.
+
+In [**To Slangerup**](src/kladebo/REFERENCE.md), walk through the inn gate on Rosengaarden and take the door to the guest room. Watch for a handkerchief in the yard. [**Under glass**](src/vestersoe/REFERENCE.md) starts among the camellias and ends at Sankt Jørgens Sø. Press **I** at **Bag Haverne** to see Vilhelm Kyhn’s view from 1852.
+
 Try **M → Places → Kikkerten i Silkegade**. Press **E** to look through [the brass telescope](src/optik/REFERENCE.md). St. Nicolai’s clock is 154 metres away across the roofs and courtyards. Move the mouse to aim, scroll to zoom, then press **E** again to step back. To see the clock from both ends of the sightline, start **The glass and the clock** at the top of the fire watch.
 
 On [**A ship in the yard**](src/nyboder/REFERENCE.md), follow the thread from a hemp spinner’s hands to her wheel and step through the shared kitchen into the garden. [**The horse mill**](src/arsenalstrand/REFERENCE.md) takes you to the ships at Arsenaløen. Follow the sound of hooves to a dredger and watch the lighterman rake the fresh mud out of the way.
@@ -45,7 +49,8 @@ At the lakes, try **Under Sejl paa Sortedamssøen**, **Fortøjningen ved Østerb
 | Arrow keys | Move forwards or back and turn |
 | G | Join the selected route within 3 m, otherwise restart that walk |
 | Q | Cycle the graphics setting through Auto, Full and Performance |
-| E | Use the telescope, read a posted newspaper, mount a horse or board a boat when prompted |
+| E | Use the camera or telescope, read a posted newspaper, mount a horse or board a boat when prompted |
+| Space, P | At the camera, expose or reset the plate and save a PNG |
 | I | Toggle local notes and available historical views |
 | M | Open or close the map, which pauses the walk |
 | 1 to 5 | Go to a stop on the original market walk |
@@ -59,7 +64,7 @@ Click the scene to resume mouse look after Escape. The map, newspapers and field
 
 **Auto** measures the first few seconds of play and chooses a scene resolution for the current window size. If frame times stay high, Auto can step down once more when you change views or pause to read. **Full** restores the original detail. **Performance** lowers the scene resolution immediately. These settings preserve the resolution of the text and map. You can also change the setting in **I**. The browser remembers it if local storage is available.
 
-Press **M** to browse the 86 walks. Choose the photograph of a route to see where it leads. Select **Start walk** or open the stop list to jump to a particular scene. The new walks pause briefly to look around. Shift skips those pauses. Select **Places** for the closest viewpoints or type a name, trade or object to search the field notes. The distance shown for a place is a straight line. Walk lengths follow the streets. These are suggested itineraries for exploring the reconstruction.
+Press **M** to browse the 89 walks. Choose the photograph of a route to see where it leads. Select **Start walk** or open the stop list to jump to a particular scene. The new walks pause briefly to look around. Shift skips those pauses. Select **Places** for the closest viewpoints or type a name, trade or object to search the field notes. The distance shown for a place is a straight line. Walk lengths follow the streets. These are suggested itineraries for exploring the reconstruction.
 
 Select **Walk** beside a place to plot a route from your current position. This works on foot. The planner uses the street walls, stoops, projecting windows, railings, trees, water and ground levels. **Start walk** follows the route. Try **Rundetaarn · Observatoriet** to follow the spiral ramp, or **Over St. Nicolai** to climb the watchtower. The guide slows on steps and tracks your floor when you rejoin with **G**. Moving carts and pedestrians can still block a route. Choose the destination name or **Jump there** for direct access.
 
@@ -85,7 +90,7 @@ On a touchscreen, use the lower left stick and drag the scene with another finge
 
 The original walk is a proposed route, including a 16 m approach to the first viewing point. The newspaper advertised the sale for this morning. It does not establish that the sale took place. The hour, weather, crowd, clothing, goods, shop signs and mooring positions are staged. The lighting stays fixed.
 
-The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,269 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 31 bridge crossings. The 674 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
+The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,265 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 31 bridge crossings. The 682 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
 
 The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand and Børsen. Use **M** to visit the flower sellers, the pump, the live fish tubs or the landing steps. The [back lots](src/backyards/REFERENCE.md) include 288 open passages, 1,121 rear wings and 376 places to see trades and domestic life. The yard layouts and their occupants are conjectural. Roofs, facade colours, quay heights, outer earthworks and the edges of the city are approximate. You can explore the interior of Børsen, including the bookshop and auction hall. Most other doors are closed. Christian VIII has a walkable gangway and deck. Larger ships elsewhere remain scenery. Small props and passers-by may overlap you. The simplified camera may move very close to the character on narrow streets.
 

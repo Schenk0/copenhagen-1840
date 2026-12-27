@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { basename, extname, join } from 'node:path'
+import { basename, dirname, extname, join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import sharp from 'sharp'
@@ -20,6 +20,17 @@ const distant = {
   'shores.glb': ['oilskin', 'sheet', 'towel'],
   'fish.glb': ['cod', 'eel', 'smoked'],
 }
+
+// The gardens, riding schools and harbour only appear farther along the
+// walk. Keep their colour and normal pairs at the same initial size.
+const grounds = new Set([
+  'nyhavn/border0', 'nyhavn/border1', 'nyhavn/fern_02', 'nyhavn/periwinkle_plant',
+  'nyhavn/flower_gazania', 'nyhavn/flower_ursinia',
+  'rosenborg/hedgerow0', 'rosenborg/hedgerow1', 'rosenborg/shrub_02',
+  'rosenborg/grass_medium_01', 'rosenborg/dandelion_01',
+  'details/dense_sand', 'details/raked_dirt', 'details/marble_rock_01', 'details/roof_slates_03',
+  'defence/thatch', 'holmen/grass', 'havn/gravelly_sand',
+])
 
 // A release still has a self-contained HTML edition. Browsers visiting the
 // server can cache art independently of the code and load it as it is needed.
@@ -88,7 +99,8 @@ export async function buildWeb(options, template, views, licenses) {
           // Keep the full grid of packed slopes and stone heights. The
           // shader samples these at a specific mip level even at a distance.
           const relief = /^(beds|soil)\.webp$/.test(basename(path))
-          const size = paving ? 1024 : 384
+          const surface = basename(dirname(path)) + '/' + basename(path, extname(path)).replace(/-n$/, '')
+          const size = paving ? 1024 : grounds.has(surface) ? 192 : 384
           const preview = relief
             ? await sharp(bytes).webp({quality:95, alphaQuality:95, effort:3}).toBuffer()
             : await sharp(bytes).resize(size, size, {fit:'inside', withoutEnlargement:true})

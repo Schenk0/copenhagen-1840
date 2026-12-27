@@ -329,8 +329,10 @@ const samples=[
 
 export function streetView(
   renderer:T.WebGLRenderer, scene:T.Scene, camera:T.PerspectiveCamera,
-  light:ReturnType<typeof reflectedLight>['uniforms']
+  light:ReturnType<typeof reflectedLight>['uniforms'],
+  develop:(source:T.Texture,dt:number)=>boolean
 ) {
+  let delta=0
   const hdr = renderer.extensions.has('EXT_color_buffer_float')
   const type=hdr ? T.HalfFloatType : T.UnsignedByteType
   const target=new T.WebGLRenderTarget(1,1,{type,depthTexture:new T.DepthTexture(1,1)})
@@ -506,6 +508,7 @@ export function streetView(
       eye.set(Infinity,0,Infinity)
     },
     adapt(dt:number,focus:P,attention:number){
+      delta=dt
       const target=metering(camera,focus,attention)
       if(camera.position.distanceToSquared(eye)>25){
         adapt=target
@@ -554,7 +557,8 @@ export function streetView(
       meterIn=meterOut
       meterOut=meter
       renderer.setRenderTarget(null)
-      finish.render(renderer)
+      if(!develop(next.texture,delta))finish.render(renderer)
+      delta=0
       const temp=last
       last=next
       next=temp

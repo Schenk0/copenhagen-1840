@@ -63,6 +63,28 @@ def check(page):
     page.locator("#close").click()
     captured(True)
 
+    visit("Daguerreotypiet")
+    page.locator("#boat", has_text="Use the camera").wait_for()
+    press("e")
+    captured(True)
+    page.locator("#darkcloth[data-step=glass]").wait_for()
+    press("Space")
+    page.locator("#darkcloth[data-step=exposing]").wait_for()
+    page.locator("#darkcloth[data-step=silver]").wait_for(timeout=20000)
+    with page.expect_download() as save:
+        press("p")
+    assert save.value.suggested_filename == "Kongens-Nytorv-1840.png"
+    assert save.value.failure() is None
+    page.locator("#darkcloth[data-step=silver]").wait_for()
+    press("e")
+    page.locator("#lens").wait_for(state="hidden")
+    # The download panel can take focus in Opera, even when the page
+    # still reports hasFocus(). Return to the game tab before the click.
+    if not page.evaluate("!!document.pointerLockElement"):
+        page.bring_to_front()
+        page.locator("#world").click(position={"x": 580, "y": 400})
+    captured(True)
+
     visit("Adresseavisen")
     page.locator("#boat", has_text="Read the paper").wait_for()
     press("e")

@@ -1,4 +1,7 @@
+import {daguerreotype} from './silver/plate'
+import {buildKladebo} from './kladebo/build'
 import {buildStorkene} from './storkene/build'
+import {buildVestersoe} from './vestersoe/build'
 import {buildKalvebodsti} from './kalvebodsti/build'
 import {buildParkvej} from './parkvej/build'
 import {buildSundsti} from './sundsti/build'
@@ -186,8 +189,10 @@ async function start(texture:T.Texture) {
   const dome = sky(scene,renderer,texture)
   const sun = new T.DirectionalLight(0xffe0b1, 9.83)
   const relight = reflectedLight(renderer,scene,sun,daylight)
-  const view = streetView(renderer, scene, camera, relight.uniforms)
-  const scope=eyepiece(camera,el('lens'),cut)
+  const audio=footsteps(el('sound'))
+  const plate=daguerreotype(camera,renderer,el,audio.slide)
+  const view=streetView(renderer,scene,camera,relight.uniforms,plate.render)
+  const scope=eyepiece(camera,el('lens'),cut,plate)
   const tide=canals(renderer,scene,camera,view.visibility)
   const detail=graphics(el('graphics'),el('setting'),view.resize)
   function cut(){
@@ -203,6 +208,7 @@ async function start(texture:T.Texture) {
     camera.fov = clamp(T.MathUtils.radToDeg(2 * Math.atan(Math.tan(Math.PI * .1833333) / camera.aspect)), 38, 66)
     camera.updateProjectionMatrix()
     detail.fit(canvas.width,canvas.height)
+    plate.resize()
   }
   resize()
   addEventListener('resize', resize)
@@ -332,6 +338,7 @@ async function start(texture:T.Texture) {
   buildTavern(areas)
   const bindBooks=buildBookshop(areas)
   buildSophiegade(areas)
+  const goodbye=buildKladebo(areas)
   const shoeWheel=buildParkvej(areas)
   buildOvergade(areas)
   const castMaking=buildOesterbroegade(areas)
@@ -351,6 +358,7 @@ async function start(texture:T.Texture) {
   buildPeblinge(areas)
   const morningGames=buildSundsti(areas)
   const swing=buildKalvebodsti(areas)
+  const garden=buildVestersoe(areas)
   const waders=buildStorkene(areas)
   buildReformert(areas)
   const lesson=buildLier(areas)
@@ -382,7 +390,6 @@ async function start(texture:T.Texture) {
     scene.add(root)
   }
   addPerson(player.root)
-  const audio = footsteps(el('sound'))
   const horses=teams(scene)
   const stable=ridingSchool(scene,areas,horses)
   const crowd = neighbours(addPerson,horses,camera.position)
@@ -525,6 +532,7 @@ async function start(texture:T.Texture) {
     if (el('copy').textContent !== text) {
       el('copy').textContent = text
       el('faber').hidden = title !== 'Ulfeldts Plads' && title !== 'Paa første Sal'
+      el('kyhn').hidden = title !== 'Bag Haverne'
       el('juel').hidden = title !== 'Gyngen ved Reberbanerne'
       el('koebke').hidden = title !== 'Udsigt mod Kjøbenhavn'
       el('holm').hidden = title !== 'Vimmelskaftet' && title !== 'Tuteins Gaard'
@@ -654,7 +662,8 @@ async function start(texture:T.Texture) {
   const posting=()=>!boat.aboard&&!stable.horse&&!overhead&&player.root.position.y<1.1?noticeAt(pos):undefined
   const atLens=()=>!overhead&&!boat.aboard&&!stable.horse&&scope.ready(pos,player.root.position.y)
   function embark(){
-    if(scope.using()||atLens()){
+    const glass=atLens()
+    if(scope.using()||glass){
       if(scope.using())scope.close()
       else{
         guiding(false)
@@ -662,7 +671,7 @@ async function start(texture:T.Texture) {
         resetStick()
         vx=vz=0
         el('note').hidden=true
-        scope.open()
+        scope.open(glass==='camera')
       }
       travelPrompt(false)
       return
@@ -738,7 +747,7 @@ async function start(texture:T.Texture) {
     const b=el('boat')
     const offer=posting()
     const glass=atLens()
-    const action=scope.using()?'Step back':glass?'Look through telescope':offer?'Read the paper':waiting?'Ride horse':boat.aboard ? 'Land at '+landing?.place:'Hire a boat'
+    const action=scope.using()?'Step back':glass==='camera'?'Use the camera':glass?'Look through telescope':offer?'Read the paper':waiting?'Ride horse':boat.aboard ? 'Land at '+landing?.place:'Hire a boat'
     b.hidden=mounted||(!glass&&!offer&&!waiting&&!landing)
     if(!b.hidden&&b.dataset.label!==action){
       b.dataset.label=action
@@ -764,6 +773,7 @@ async function start(texture:T.Texture) {
   el('dismount').onclick=embark
   el('return').onclick=returnToStart
   el('boat').onclick=embark
+  el('stepback').onclick=embark
   el('walk').onclick = walk
   el('info').onclick = note
   el('hide').onclick = hide
@@ -774,7 +784,9 @@ async function start(texture:T.Texture) {
     else pitch = clamp(pitch + dy / camera.zoom, -1.35, 1.25)
     pan = 2.2
   }, () => {
-    scope.close()
+    // Opera releases pointer lock for a download. Leave the finished
+    // plate on screen until the player steps away.
+    if(!plate.developed())scope.close()
     keys.clear()
     resetStick()
   })
@@ -795,6 +807,10 @@ async function start(texture:T.Texture) {
       return
     }
     if (!el('atlas').hidden) return
+    if(plate.key(e.code)){
+      e.preventDefault()
+      return
+    }
     if(e.code==='Escape'){
       scope.close()
       if(look.release())return
@@ -1053,6 +1069,7 @@ async function start(texture:T.Texture) {
       if(!overhead)audio.play(p,false,v)
     },audio.splash,audio.hear,stable.body)
     animateNyhavn(clock,pos)
+    goodbye(clock,pos)
     shoeWheel(clock,pos)
     castMaking(clock,pos)
     playTheatre(clock,pos)
@@ -1063,6 +1080,7 @@ async function start(texture:T.Texture) {
     planeBoard(clock,pos)
     morningGames(clock,pos)
     swing(clock,pos)
+    garden(clock,pos)
     waders.update(clock,dt,pos,audio.wingBeat)
     sew(clock,pos)
     printProofs(clock,pos)

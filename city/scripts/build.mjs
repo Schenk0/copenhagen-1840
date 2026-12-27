@@ -21,7 +21,7 @@ licenses.push(await file('assets/workshop/MESHOPT-LICENSE.md'),await file('asset
 const credits = '\n<!--\n' + licenses.join('\n') + '\n-->'
 const template = await file('index.html')
 const views = new Map()
-for (const name of ['1840-Faber', '1844-Henriques', '1839-Petersen', '1840-Neubourg', '1840-Holm', '1836-Koebke', '1800-Juel']) {
+for (const name of ['1840-Faber', '1844-Henriques', '1839-Petersen', '1840-Neubourg', '1840-Holm', '1836-Koebke', '1800-Juel', '1852-Kyhn']) {
   views.set(name, await readFile('../research/views/' + name + '.jpg'))
 }
 await mkdir('dist', { recursive: true })

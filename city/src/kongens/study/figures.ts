@@ -1,3 +1,4 @@
+import {crossing} from './crossing'
 import {resident} from '../../crowd'
 import type {Activity} from '../../people'
 import {floor,instrument,point as p} from './site'
@@ -8,6 +9,7 @@ function visitor(x:number,d:number,u:number,v:number,id:number,action:Activity='
 }
 
 export function observers(){
+  crossing()
   const {x,d}=instrument
   visitor(x+.977,d+.574,x,d+.574,23,'demonstrate')
   visitor(53.943,2.968,53.114,1.389,24)

@@ -1,3 +1,4 @@
+import {kladebo} from '../src/kladebo/plan'
 import {parkvej} from '../src/parkvej/plan'
 import {overgade} from '../src/overgade/plan'
 import {oesterbroegade} from '../src/oesterbroegade/plan'
@@ -113,6 +114,7 @@ for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]],
   [overgade.visits[0],overgade.visits[2]],[overgade.visits[2],overgade.visits[0]],
   [overgade.visits[1],overgade.visits[2]],[overgade.visits[2],overgade.visits[1]],
   [parkvej.visits[0],parkvej.visits[1]],[parkvej.visits[2],parkvej.visits[0]],
+  [kladebo.visits[0],kladebo.visits[2]],[kladebo.visits[2],kladebo.visits[3]],
   [sophiegade.visits[0],sophiegade.visits[1]],[sophiegade.visits[1],sophiegade.visits[0]]]){
   const trail=await footpath(start.pos,footing(start.pos,start.height),finish,()=>false)
   if(!trail||dist(trail.at(0),start.pos)>.01||dist(trail.at(trail.length),finish.pos)>.01)

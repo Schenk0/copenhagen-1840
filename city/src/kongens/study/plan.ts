@@ -56,7 +56,7 @@ export const study:District={
   sites:[{name:'Den kongelige militaire Høiskole',x,z,omit:['Øster:268'],footprints:[...walls,...yardWings,...rails,gate,...furniture]}],
   visits:[
     {...stop('Daguerreotypiet',p(52.613,2.682),p(53.629,1.207),1.49,
-      'Press V for eye level. Look for an upside-down image of the square on the camera’s ground glass. Two views made from the military school around 1840 survive in later copies. The school owned a Lerebours camera. This room and the June demonstration are imagined.'),height:floor}
+      'Press E at the school’s Lerebours camera. Space starts a five-second exposure. Early plates could take minutes. Tilt the silver and press P to save it. Two views from the school survive in later copies. This June lesson is imagined.'),height:floor}
   ],
   passages:[
     [p(middle,-8.207),p(middle,2.024),p(entrance.opening,6.517),p(entrance.opening,10.22),

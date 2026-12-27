@@ -1,3 +1,5 @@
+import {interval as farewell,parentAt} from './kladebo/plan'
+import {sprayAt,spray} from './vestersoe/rhythm'
 import {forge,steam} from './soundscape/forge'
 import {swing} from './kalvebodsti/site'
 import {turns as swingTurns,period as swingPeriod} from './kalvebodsti/rhythm'
@@ -200,6 +202,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     }
   }
   const breeze=loop('breeze',1.045),trees=loop('leaves',.876)
+  const drench=loop('water',1.41,.349,.067)
   const pour=loop('water',.927),spouts=loop('water',.721)
   const roofs=loop('roofs',.994),docks=loop('mooring',.952)
   const babble=loop('distant',.936), voices=loop('market',.974)
@@ -346,6 +349,10 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       scrape(near(bench,9)*.488*cut,bearing(bench),.584+.625*cut)
     }else scrape(0)
     if(lastPress>=0&&clock-lastPress<.19){
+      if(dist(p,parentAt)<6){
+        const lift=(t:number)=>Math.floor((clock-t)/farewell)!==Math.floor((lastPress-t)/farewell)
+        if(lift(.57)||lift(7.68))hit('cloth',near(parentAt,6)*.164,bearing(parentAt),1.142,0,parentAt)
+      }
       if(dist(p,ropes)<12){
         const half=(t:number)=>Math.floor(swingTurns(t)*2)
         const top=half(clock)
@@ -529,6 +536,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     if(draw!==lastDraw&&draw>=0&&pumping)hit(pumps[draw%pumps.length],.274*power,pan,.839+.103*rng())
     lastDraw=draw
     pour(.462*flow*power,pan)
+    drench(.215*spray(tick)*near(sprayAt,11),bearing(sprayAt))
     for(const [id,c] of carts)if(clock-c.last>.32||clock<c.last){
       c.rumble(0)
       carts.delete(id)
@@ -624,7 +632,11 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   function splash(q:P){
     hit('swirl',.142*near(q,7),bearing(q),1.346+rng()*.23)
   }
-  return {step,wheel,update,splash,hear,call,hoof,millStep,flush,wingBeat}
+  function slide(open:boolean){
+    hit('board',open?.213:.157,-.216,open?.967:1.174)
+    hit('buckle',.084,.159,open?1.216:.964,.082)
+  }
+  return {step,wheel,update,splash,hear,call,hoof,millStep,flush,wingBeat,slide}
 }
 
 // Decode only after a gesture. Suspend the whole graph while hidden or
@@ -670,6 +682,9 @@ export function footsteps(button:HTMLElement){
   panels.observe(paper,{attributes:true,attributeFilter:['open']})
   return {
     toggle,
+    slide(open:boolean){
+      if(enabled)sound?.slide(open)
+    },
     update(clock:number,p:P,yaw:number,overhead:boolean,height=0){
       if(enabled)sound?.update(clock,p,yaw,overhead,height)
     },

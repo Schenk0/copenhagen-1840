@@ -75,6 +75,64 @@
           transparent 57%, #180e051e 78%, #160e0960 84%, #100c09e0 86.8%,
           #0b0908 87.6%, #98784d 88%, #392c1f 88.5%, #191411 89.2%, #090807 92%);
       }
+      #lens.photographic {background: none}
+      #lens.photographic:not([hidden]) + #hud #boat {display: none}
+      #darkcloth {
+        position: absolute;
+        inset: 0;
+        text-align: center;
+        --margin: clamp(75px, 11vh, 118px);
+      }
+      #fullplate {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: min(91vw, (100vh - var(--margin) * 2) * 4 / 3);
+        aspect-ratio: 4 / 3;
+        box-shadow: 0 0 0 1px #352a1a, 0 0 0 2px #ad9161,
+          0 0 0 6px #372719, 0 0 0 7px #796040, 0 0 0 100vmax #110f0d;
+      }
+      #exposure {
+        position: absolute;
+        width: 100%;
+        height: 3px;
+        bottom: -5px;
+        transform-origin: left center;
+        background: var(--gold);
+      }
+      #cameraName, #plateActions {
+        position: absolute;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: clamp(12px, 3vw, 38px);
+      }
+      #cameraName {
+        top: calc(var(--margin) * .5);
+        transform: translateY(-50%);
+        color: var(--gold);
+        font: 500 clamp(20px, 3.2vh, 33px) Georgia, serif;
+      }
+      #plateActions {
+        bottom: calc(var(--margin) * .43);
+        transform: translateY(50%);
+        flex-wrap: wrap;
+        row-gap: 3px;
+        font-size: clamp(13px, 1.72vh, 17px);
+      }
+      #caption {width: 100%; color: #d3b88f; font-family: Georgia, serif; font-style: italic}
+      #plateActions button {pointer-events: auto; padding: 4px 0}
+      #plateActions b {color: var(--gold); margin-right: 4px; font-size: .88em}
+      @media (max-height: 480px) {
+        #darkcloth {--margin: 51px}
+        #caption {display: none}
+        #cameraName {font-size: 18px}
+      }
+      @media (max-width: 430px) {
+        #plateActions b {display: none}
+      }
       #lens:not([hidden]) + #hud {
         background: none;
       }
@@ -859,7 +917,18 @@
   <body>
     <canvas id="world" aria-label="Three-dimensional walk through Copenhagen"></canvas>
     <div id="veil"></div>
-    <div id="lens" hidden></div>
+    <div id="lens" hidden>
+      <section id="darkcloth" hidden aria-labelledby="cameraName">
+        <div id="fullplate"><div id="exposure" hidden></div></div>
+        <h2 id="cameraName">Kongens Nytorv, 1840</h2>
+        <div id="plateActions">
+          <p id="caption" role="status"></p>
+          <button type="button" id="operate" aria-keyshortcuts="Space"></button>
+          <button type="button" id="print" aria-keyshortcuts="P" hidden><b>P</b> Save PNG</button>
+          <button type="button" id="stepback" aria-keyshortcuts="E"><b>E</b> Step back</button>
+        </div>
+      </section>
+    </div>
     <div id="hud">
       <div id="title">
         <div class="date">København<i></i>10 June 1840<i></i>08.45</div>
@@ -870,6 +939,10 @@
         <figure id="faber" hidden>
           <img alt="Shop fronts, stalls and the stone pillar in Faber’s photograph" src="1840-Faber.jpg" />
           <figcaption>Ulfeldts Plads, summer 1840. Attributed to Peter Faber.</figcaption>
+        </figure>
+        <figure id="kyhn" hidden>
+          <img loading="lazy" alt="A shady path past a timber fence towards a white horse grazing by the lake" src="1852-Kyhn.jpg" />
+          <figcaption>Bag kunstnerens have på Farimagsvej ved St. Jørgens Sø. Vilhelm Kyhn, 1852. SMK, KMS3320. The lakeside twelve years later.</figcaption>
         </figure>
         <figure id="juel" hidden>
           <img loading="lazy" alt="A summer gathering beneath tall trees with a woman on a swing and a companion guiding the rope" src="1800-Juel.jpg" />

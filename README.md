@@ -4,7 +4,11 @@ It is Wednesday morning. Walk from the bookshop and butchers’ booths on Ulfeld
 
 **[Download the latest playable build](https://github.com/Schenk0/copenhagen-1840/releases/latest)**. Save `Copenhagen-1840.html` and open it in a browser with WebGL 2 and hardware acceleration. All models, textures, sounds and field notes are included. The file works offline.
 
-Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 86 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 89 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+
+Take **The silver plate** to the military school on Kongens Nytorv, or find **Daguerreotypiet** in **M → Places**. Press **E** to look through the camera. Aim on the upside-down glass and press **Space**. Watch what happens to people who stand still during the five seconds. Move sideways with the mouse or arrow keys to tilt the plate, press **P** for a PNG, then **E** to step back.
+
+**Under glass** leads from camellias to the shore of Sankt Jørgens Sø. Press **I** at **Bag Haverne** to see Vilhelm Kyhn’s later view. On **To Slangerup**, try the door under the inn gate before you follow the passage to the waiting wagon.
 
 Start **The smith’s wheel** on Gothersgade and listen for the hammer behind the arch. On **The long swing**, press **I** to see a garden party painted by Jens Juel. On **Flight over the meadows**, walk towards the storks and follow them across Amager.
 

@@ -28,7 +28,10 @@ export async function packPortable(bytes, emit) {
     const view = source.bufferViews[image.bufferView]
     if (view.byteLength < 18000) return
     const data = bin.subarray(view.byteOffset, view.byteOffset + view.byteLength)
-    const small = await sharp(data).resize(320, 320, { fit:'inside', withoutEnlargement:true })
+    // The ships, workshops and canal-side yards refine on approach.
+    const remote = /^(dutch_ship_medium|spinning_wheel_01|brass_candleholders_01|wooden_bucket_02|ceramic_pot|street_rat|food_apple_01)_/.test(image.name)
+    const size = remote ? 192 : 320
+    const small = await sharp(data).resize(size, size, { fit:'inside', withoutEnlargement:true })
       .webp({quality:82, effort:3}).toBuffer()
     if (small.length >= data.length * .7) return
     image.name = emit(data, '.webp')
