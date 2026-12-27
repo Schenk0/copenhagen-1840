@@ -112,7 +112,7 @@ export const designs=houses.map(([key,p,seed])=>{
 })
 
 export function fittings(){
-  for(const {face,seed,y,base,bw,w,door,entry,fitting,madeByHand} of designs){
+  for(const {key,face,seed,y,base,bw,w,door,entry,fitting,madeByHand} of designs){
     if(madeByHand)continue
     if(!entry||entry.passage)continue
     const {depth,half,width,bottom,gate,single}=entry
@@ -138,7 +138,8 @@ export function fittings(){
     const direction=door>w*.5?-1:1
     const x=door+direction*Math.max(bw*.5,width+.013)
     const h=base+y-.14
-    if(fitting)set(fitting,x,h,.078,0,fitting==='oil'?.92:1)
+    if(key==='Frimands:118')set('oil',door-bw*.5,h-.969,.134,0,.865)
+    else if(fitting)set(fitting,x,h,.078,0,fitting==='oil'?.92:1)
   }
 }
 

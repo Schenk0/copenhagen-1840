@@ -11,6 +11,7 @@ import {buildSalon} from './src/broend/salon'
 import {buildDrill} from './src/broend/drill'
 import {buildChurch} from './src/garnison/church'
 import {buildSociety} from './src/kalleboder/society'
+import {bookRoom} from './src/wahl/room'
 import {tavernRoom} from './src/vaertshuus/room'
 import {bakeryRoom} from './src/bager/shop'
 import {assemblyRoom} from './src/enghave/hall'
@@ -86,6 +87,13 @@ if(name==='bager'){
   quad([1.37,-7.725,1.55],[1.37,-7.725,1.733],[2.43,-7.725,1.733],[2.43,-7.725,1.55],[-2.65,-.639,-.104])
   quad([-19,7.88,0],[-19,7.88,10.43],[29,7.88,10.43],[29,7.88,0],[.44,.326,.187])
   quad([2.142,0,3.98],[2.142,1.38,3.01],[7.04,1.38,3.01],[7.04,0,3.98],[.54,.487,.374])
+}else if(name==='wahl'){
+  bookRoom(elements)
+  paving(-11,24,-11,31)
+  // Faces the open square, without a canopy. Model reflected light
+  // from the booth fronts beyond the row of sash windows.
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  quad([-12,9.24,0],[-12,9.24,2.98],[25,9.24,2.98],[25,9.24,0],[.314,.185,.092])
 }else if(name==='vaertshuus'){
   tavernRoom(elements)
   paving(-10,16,-11,11)

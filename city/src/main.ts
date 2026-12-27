@@ -1,3 +1,4 @@
+import {buildBookshop} from './wahl/build'
 import {buildTavern} from './vaertshuus/build'
 import {buildBakery} from './bager/build'
 import {continueDownloads,stage} from './delivery'
@@ -284,6 +285,7 @@ async function start(texture:T.Texture) {
   neighboursAtWork(designs)
   buildBakery(areas)
   buildTavern(areas)
+  const bindBooks=buildBookshop(areas)
   await stage('Setting out the market',91)
   const updateStock = arrangeStock(scene)
   const player = createPerson(10, 0)
@@ -840,6 +842,7 @@ async function start(texture:T.Texture) {
     const gait = player.update(clock, speed, dt)
     if (gait.step && !overhead&&!ride&&!saddle) audio.play(pos,true,speed)
     updateCraft(pos)
+    bindBooks(clock,pos)
     land.update(pos)
     bors.enter(!overhead&&hallLevel(pos)!==undefined)
     updateStock(pos)

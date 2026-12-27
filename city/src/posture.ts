@@ -43,10 +43,10 @@ export function footingPose({pelvis,sides}:Rig){
 
 /** Free hands turn over a purchase. The vendors below the awnings have
  * their baskets at knee level, the shoppers have counters at waist level. */
-export function marketPose(pose:Rig,stoop:boolean,seed:number){
+export function marketPose(pose:Rig,stoop:boolean,seed:number,carrying:boolean){
   const aim=reaching(pose)
   const {head,chest,spine,pelvis}=pose
-  const side=seed%2
+  const side=carrying?0:seed%2
   const turn=new T.Quaternion(),hand=new T.Vector3(),wrist=new T.Euler()
   const tempo=.113+.006*(seed%5)
   return function trade(t:number){
@@ -67,6 +67,8 @@ export function marketPose(pose:Rig,stoop:boolean,seed:number){
       pelvis.bone.position.y=.824-.041*lean
     }
     for(const [i,arm] of pose.sides.entries()){
+      // Only the free hand can reach across the counter.
+      if(carrying&&i===1)continue
       const {s}=arm
       const handling=side===i
       const brace=s*.21

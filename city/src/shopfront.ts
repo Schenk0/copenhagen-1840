@@ -74,5 +74,6 @@ function shop(key:string,depth:number,thickness:number){
 
 export const faber=shop('Frimands:124',8.18,.236)
 export const vaertshuus=shop('Frimands:121',8.62,.26)
-export const openShops=new Map([faber,vaertshuus].map(h=>[h.seed,h]))
+export const wahl=shop('Frimands:118',8.48,.326)
+export const openShops=new Map([faber,vaertshuus,wahl].map(h=>[h.seed,h]))
 export type Shop=ReturnType<typeof shop>

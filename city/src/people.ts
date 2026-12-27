@@ -61,7 +61,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   root.scale.set(scale*(matched?1:.95+rand()*.138),scale,scale)
   const driver=seated?driveTeam(pose):null
   const hold=id===10&&!trade?foldedHands(pose):null
-  const vendor=trade?marketPose(pose,activity==='stoop',seed):null
+  const vendor=trade?marketPose(pose,activity==='stoop',seed,carry):null
   const plant=footingPose(pose)
   const adjust=player?sling(pose):null
   const encounter=player?passerBy(pose,root):null
@@ -288,9 +288,9 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       }
       brush?.(i)
     }
-    basket?.(t,a,walk,bank,dt)
     hold?.(t,exchange)
     vendor?.(t)
+    basket?.(t,a,walk,bank,dt)
     welcome?.(t,dt,hound)
     if(rest>0){
       for(const [i,limb] of limbs.entries()){

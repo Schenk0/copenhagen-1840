@@ -126,12 +126,14 @@ export function notice(g:T.Group,front:Pick<Front,'key'|'face'|'door'|'w'>,wood:
   const {key,face,w,door}=front
   const paper=key==='Frimands:123'?1:key==='Frimands:118'?2:key==='Strand:16'?0:-1
   if(paper<0)return
-  const x=offset??door+(door>w*.5?-1:1)*1.186
+  // At Wahl’s the sheet hangs on the solid plinth of the shop window.
+  const x=offset??(paper===2?door+w/8:door+(door>w*.5?-1:1)*1.186)
+  const n=paper===2?.32:0,y=paper===2?-.178:0
   const {pos}=face
   const sheet=new Batch()
-  const at=(s:number,t:number)=>pos(x+(.5-s)*.458,1.197+t*.649+.011*s,
-    .066+.0036*Math.sin(s*22+t*6)+.041*(1-t)**9+.008*(s*t)**4)
-  wood.box(0x66442b,face,x,1.524,.022,.517,.729,.064)
+  const at=(s:number,t:number)=>pos(x+(.5-s)*.458,y+1.197+t*.649+.011*s,
+    n+.066+.0036*Math.sin(s*22+t*6)+.041*(1-t)**9+.008*(s*t)**4)
+  wood.box(0x66442b,face,x,y+1.524,n+.022,.517,.729,.064)
   for(let i=0;i<16;i++){
     for(let j=0;j<20;j++){
       const l=i/16,r=(i+1)/16,b=j/20,t=(j+1)/20
@@ -139,7 +141,7 @@ export function notice(g:T.Group,front:Pick<Front,'key'|'face'|'door'|'w'>,wood:
       sheet.tri(0xffffff,at(l,b),at(r,t),at(r,b),[l,b],[r,t],[r,b])
     }
   }
-  for(const s of [-1,1])iron.box(0x3c3933,face,x+.205*s,1.824,.074,.021,.022,.008)
+  for(const s of [-1,1])iron.box(0x3c3933,face,x+.205*s,y+1.824,n+.074,.021,.022,.008)
   sheet.mesh(g,printers[paper])
 }
 

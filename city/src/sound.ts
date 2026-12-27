@@ -1,3 +1,4 @@
+import {centre as press,pressCycle} from './wahl/press'
 import {penStroke} from './ledger'
 import {quill} from './soundscape/quill'
 import {stroke} from './bager/knead'
@@ -165,7 +166,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
   const lap=loop('lap',.943),swell=loop('lap',.754)
   const square=loop('market',1.034)
   const carts=new Map<number,{rumble:ReturnType<typeof loop>;last:number;creak:number;heel:number}>()
-  let tick=0,due=-1,heel=0
+  let tick=0,due=-1,heel=0,lastPress=-1
   let tweet=1.53,cry=0,dog=24,rig=0,horse=0,swirl=-1
   let caught=-1
   let lastDraw=-1,pigeon=0,reply=0,shift=0,lastSmith=-1,lastRam=-1,lastKnead=-1
@@ -259,6 +260,16 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
     dz=Math.sin(yaw)
     gathered=false
     acts(clock,p)
+    // Let the timbers strain on each turn, then the loose bar knock
+    // against the spindle when the binder changes grip.
+    if(dist(p,press)<8&&clock-lastPress<.19){
+      const cross=(t:number)=>Math.floor((clock-t)/pressCycle)!==Math.floor((lastPress-t)/pressCycle)
+      if(cross(.76)||cross(4.5)||cross(9.365)||cross(12.69)){
+        hit('squeal',near(press,8)*.119,bearing(press),.948+rng()*.213,0,press)
+      }
+      if(cross(3.13)||cross(11.51))hit('board',near(press,7)*.247,bearing(press),.747+rng()*.143,0,press)
+    }
+    lastPress=clock
     if(tick<due&&tick>due-.18)return
     due=tick+.127
     gathered=true
