@@ -35,39 +35,176 @@ export function along(a: P, b: P) {
   return frame(a, (b[0] - a[0]) / d, (b[1] - a[1]) / d)
 }
 
-// All generated faces use unshared vertices. Avoid re-reading the same
-// normal three times and repeating the sRGB conversion for every corner.
+// Share a scratch pool across builders to avoid repeated JS array growth.
+// Keep doubles until the last coordinate edits.
+const pageSize = 256
+class Page {
+  count = 0
+  xyz = new Float64Array(pageSize * 9)
+  uv = new Float64Array(pageSize * 6)
+  dye = new Uint32Array(pageSize)
+}
+const spare: Page[] = []
 const linear = Float32Array.from({ length: 256 }, (_, value) => new T.Color(value).b)
-function faceNormals(p: Float32Array) {
-  const values = new Float32Array(p.length)
-  for (let i = 0; i < p.length; i += 9) {
-    const x = p[i + 6] - p[i + 3], y = p[i + 7] - p[i + 4], z = p[i + 8] - p[i + 5]
-    const u = p[i] - p[i + 3], v = p[i + 1] - p[i + 4], w = p[i + 2] - p[i + 5]
-    const a = Math.fround(y * w - z * v)
-    const b = Math.fround(z * u - x * w)
-    const c = Math.fround(x * v - y * u)
-    const scale = 1 / (Math.sqrt(a * a + b * b + c * c) || 1)
-    for (let j = i; j < i + 9; j += 3) {
-      values[j] = a * scale
-      values[j + 1] = b * scale
-      values[j + 2] = c * scale
+const pigment = Uint16Array.from(linear, value => Math.round(value * 65535))
+const origin: P = [0, 0], top: P = [0, 1], corner: P = [1, 1], base: P = [1, 0]
+type Editable = { xyz: number[]; uv: number[]; rgb: number[] }
+
+function paint({rgb}: Editable, c: number) {
+  const r = linear[(c >> 16) & 255], g = linear[(c >> 8) & 255], b = linear[c & 255]
+  rgb.push(r, g, b, r, g, b, r, g, b)
+}
+
+// The fourth word keeps each triple on an 8-byte stride. Expose RGB as
+// three components so Three does not enable per-vertex alpha.
+function triple(data: Int16Array | Uint16Array, count: number) {
+  const used = count * 4
+  const buffer = new T.InterleavedBuffer(data.length === used ? data : data.slice(0, used), 4)
+  return new T.InterleavedBufferAttribute(buffer, 3, 0, true)
+}
+
+function pack(pages: Page[], count: number, unitUV: boolean, raw?: Editable, cornerNormals?: number[]) {
+  const positions = new Float32Array(count * 3)
+  const normals = new Int16Array(count * 4)
+  const colors = new Uint16Array(count * 4)
+  const coords = unitUV ? new Uint16Array(count * 2) : new Float32Array(count * 2)
+  const scale = unitUV ? 65535 : 1
+  const index = count > 65535 ? new Uint32Array(count) : new Uint16Array(count)
+  let used = 0, first = 0
+  function write(p: Float64Array | number[], uv: Float64Array | number[], size: number, dye?: Uint32Array) {
+    for (let face = 0; face < size; face++, first += 3) {
+      // Work from the very same float positions used by the GPU. Thin
+      // objects far from the origin may lose a few bits on conversion.
+      const j = face * 9, t = face * 6
+      const ax = Math.fround(p[j]), ay = Math.fround(p[j + 1]), az = Math.fround(p[j + 2])
+      const bx = Math.fround(p[j + 3]), by = Math.fround(p[j + 4]), bz = Math.fround(p[j + 5])
+      const x = Math.fround(p[j + 6]) - bx, y = Math.fround(p[j + 7]) - by, z = Math.fround(p[j + 8]) - bz
+      const u = ax - bx, v = ay - by, w = az - bz
+      const a = Math.fround(y * w - z * v)
+      const b = Math.fround(z * u - x * w)
+      const c = Math.fround(x * v - y * u)
+      const norm = 32767 / (Math.sqrt(a * a + b * b + c * c) || 1)
+      const nx = Math.round(a * norm), ny = Math.round(b * norm), nz = Math.round(c * norm)
+      const shade = dye ? dye[face] : 0
+      const r = pigment[(shade >> 16) & 255], g = pigment[(shade >> 8) & 255], blue = pigment[shade & 255]
+
+      // Consecutive triangles often form a quad. Reuse its diagonal only
+      // when the second face really has the same normal, tint and mapping.
+      const last = used * 4 - 4
+      let start = 0
+      if (face && dye && !cornerNormals && shade === dye[face - 1] &&
+          p[j] === p[j - 9] && p[j + 1] === p[j - 8] && p[j + 2] === p[j - 7] &&
+          p[j + 3] === p[j - 3] && p[j + 4] === p[j - 2] && p[j + 5] === p[j - 1] &&
+          uv[t] === uv[t - 6] && uv[t + 1] === uv[t - 5] && uv[t + 2] === uv[t - 2] && uv[t + 3] === uv[t - 1] &&
+          nx === normals[last] && ny === normals[last + 1] && nz === normals[last + 2]) {
+        index[first] = index[first - 3]
+        index[first + 1] = index[first - 1]
+        start = 2
+      }
+      for (let k = start; k < 3; k++, used++) {
+        const src = face * 3 + k
+        index[first + k] = used
+        positions[used * 3] = p[src * 3]
+        positions[used * 3 + 1] = p[src * 3 + 1]
+        positions[used * 3 + 2] = p[src * 3 + 2]
+        normals[used * 4] = nx
+        normals[used * 4 + 1] = ny
+        normals[used * 4 + 2] = nz
+        colors[used * 4] = r
+        colors[used * 4 + 1] = g
+        colors[used * 4 + 2] = blue
+        coords[used * 2] = uv[src * 2] * scale
+        coords[used * 2 + 1] = uv[src * 2 + 1] * scale
+      }
     }
   }
-  return new T.BufferAttribute(values, 3)
+  if (raw) write(raw.xyz, raw.uv, count / 3)
+  else for (const page of pages) write(page.xyz, page.uv, page.count, page.dye)
+
+  const geom = new T.BufferGeometry()
+  const indexed = used !== count
+  if (indexed) {
+    const compact = used <= 65535 && count > 65535 ? new Uint16Array(index) : index
+    geom.setIndex(new T.BufferAttribute(compact, 1))
+  }
+  geom.setAttribute('position', new T.BufferAttribute(indexed ? positions.slice(0, used * 3) : positions, 3))
+  geom.setAttribute('normal', cornerNormals ? new T.Float32BufferAttribute(cornerNormals, 3) : triple(normals, used))
+  geom.setAttribute('color', raw ? new T.Float32BufferAttribute(raw.rgb, 3) : triple(colors, used))
+  geom.setAttribute('uv', new T.BufferAttribute(indexed ? coords.slice(0, used * 2) : coords, 2, unitUV))
+  return geom
 }
+
 export class Batch {
-  xyz: number[] = []
-  rgb: number[] = []
-  uv: number[] = []
-  tri(c: number, a: V, b: V, d: V, uv1: P = [0, 0], uv2: P = [0, 1], uv3: P = [1, 1]) {
-    this.xyz.push(a[0], a[1], a[2], b[0], b[1], b[2], d[0], d[1], d[2])
-    const r = linear[(c >> 16) & 255], g = linear[(c >> 8) & 255], blue = linear[c & 255]
-    this.rgb.push(r, g, blue, r, g, blue, r, g, blue)
-    this.uv.push(uv1[0], uv1[1], uv2[0], uv2[1], uv3[0], uv3[1])
+  private pages: Page[] = []
+  private last?: Page
+  private raw?: Editable
+  private unitUV = true
+  private release() {
+    // At most eight MB remain between builders.
+    for (const page of this.pages) if (spare.length < 256) spare.push(page)
+    this.pages.length = 0
+    this.last = undefined
+  }
+
+  // A few builders raise a finished wall or paint individual vertices
+  // (including values above one). Keep those edits fully addressable.
+  private editable() {
+    if (!this.raw) {
+      const raw: Editable = { xyz: [], uv: [], rgb: [] }
+      for (const {count, xyz, uv, dye} of this.pages) {
+        for (let i = 0; i < 9 * count; i++) raw.xyz.push(xyz[i])
+        for (let i = 0; i < 6 * count; i++) raw.uv.push(uv[i])
+        for (let i = 0; i < count; i++) paint(raw, dye[i])
+      }
+      this.release()
+      this.raw = raw
+    }
+    return this.raw
+  }
+  get xyz() { return this.editable().xyz }
+  get rgb() { return this.editable().rgb }
+  get uv() { return this.editable().uv }
+
+  tri(c: number, a: V, b: V, d: V, uv1: P = origin, uv2: P = top, uv3: P = corner) {
+    if (this.raw) {
+      this.raw.xyz.push(a[0], a[1], a[2], b[0], b[1], b[2], d[0], d[1], d[2])
+      this.raw.uv.push(uv1[0], uv1[1], uv2[0], uv2[1], uv3[0], uv3[1])
+      paint(this.raw, c)
+      return
+    }
+    if (!this.last || this.last.count === pageSize) {
+      this.last = spare.pop() ?? new Page()
+      this.last.count = 0
+      this.pages.push(this.last)
+    }
+    const {xyz, uv, dye} = this.last
+    const face = this.last.count++, p = face * 9, t = face * 6
+    xyz[p] = a[0]
+    xyz[p + 1] = a[1]
+    xyz[p + 2] = a[2]
+    xyz[p + 3] = b[0]
+    xyz[p + 4] = b[1]
+    xyz[p + 5] = b[2]
+    xyz[p + 6] = d[0]
+    xyz[p + 7] = d[1]
+    xyz[p + 8] = d[2]
+    uv[t] = uv1[0]
+    uv[t + 1] = uv1[1]
+    uv[t + 2] = uv2[0]
+    uv[t + 3] = uv2[1]
+    uv[t + 4] = uv3[0]
+    uv[t + 5] = uv3[1]
+    dye[face] = c
+    if (uv1 !== origin || (uv2 !== top && uv2 !== corner) || (uv3 !== corner && uv3 !== base)) this.unitUV = false
   }
   quad(c: number, a: V, b: V, d: V, e: V, u = 1, v = 1) {
-    this.tri(c, a, b, d, [0, 0], [0, v], [u, v])
-    this.tri(c, a, d, e, [0, 0], [u, v], [u, 0])
+    if (u === 1 && v === 1) {
+      this.tri(c, a, b, d)
+      this.tri(c, a, d, e, origin, corner, base)
+    } else {
+      this.tri(c, a, b, d, origin, [0, v], [u, v])
+      this.tri(c, a, d, e, origin, [u, v], [u, 0])
+    }
   }
   surface(c: number, p: P[], height: (p: P) => number, uv: (p: P) => P = ([x, z]) => [x / 5, z / 5]) {
     const idx = earcut(p.flat())
@@ -114,21 +251,19 @@ export class Batch {
       if (end > 0) this.tri(c, a, [x, top, z], b)
     }
   }
-  mesh(parent: T.Object3D, material: T.Material, cast = true) {
-    if (!this.xyz.length) return
-    const g = new T.BufferGeometry()
-    const positions = new Float32Array(this.xyz)
-    g.setAttribute('position', new T.BufferAttribute(positions, 3))
-    g.setAttribute('color', new T.Float32BufferAttribute(this.rgb, 3))
-    g.setAttribute('uv', new T.Float32BufferAttribute(this.uv, 2))
-    g.setAttribute('normal', faceNormals(positions))
+  // Sculpted surfaces supply their own normals, one per original corner.
+  mesh(parent: T.Object3D, material: T.Material, cast = true, cornerNormals?: number[]) {
+    const count = this.raw ? this.raw.xyz.length / 3 :
+      this.last ? 3 * ((this.pages.length - 1) * pageSize + this.last.count) : 0
+    if (!count) return
+    const g = pack(this.pages, count, this.unitUV && !this.raw, this.raw, cornerNormals)
     const m = new T.Mesh(g, material)
     m.castShadow = cast
     m.receiveShadow = true
     parent.add(m)
-    this.xyz = []
-    this.rgb = []
-    this.uv = []
+    this.release()
+    this.raw = undefined
+    this.unitUV = true
     return m
   }
 }

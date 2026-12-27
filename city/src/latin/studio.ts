@@ -1,4 +1,4 @@
-import {BufferAttribute,Color} from 'three'
+import {Color} from 'three'
 import {Batch,type Frame,type V} from '../geometry'
 import type {Work} from '../mason'
 import {honed} from '../siding'
@@ -31,11 +31,8 @@ export class Studio {
       const tint=new Color(tone).toArray()
       for(const b of [this.surface,this.raw])for(let i=0;i<b.rgb.length;i++)b.rgb[i]*=tint[i%3]
     }
-    const skin=this.surface.mesh(work.group,honed)
-    if(skin){
-      skin.name=name
-      skin.geometry.setAttribute('normal',new BufferAttribute(new Float32Array(this.normals),3))
-    }
+    const skin=this.surface.mesh(work.group,honed,true,this.normals)
+    if(skin)skin.name=name
     const cut=this.raw.mesh(work.group,honed)
     if(cut)cut.name=name+' · attributter'
   }

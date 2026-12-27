@@ -271,7 +271,7 @@ elements.traverse(obj=>{
     if((name==='west'||name==='east')&&(Math.min(p[0],p[3],p[6])>41||Math.max(p[0],p[3],p[6])< -41))continue
     if(name==="vestibule"&&(Math.max(p[1],p[4],p[7])< -43||Math.min(p[0],p[3],p[6])>41||Math.max(p[0],p[3],p[6])< -31))continue
     if(Math.max(p[2],p[5],p[8])<-.1)continue
-    for(let c=0;c<3;c++)p.push(light?-light:g.color.array[i+c]*gain[c])
+    for(let c=0;c<3;c++)p.push(light?-light:g.color.getComponent(i/3,c)*gain[c])
     triangles.push(...p)
   }
 })

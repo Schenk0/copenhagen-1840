@@ -121,13 +121,16 @@ brickRoad.onBeforeCompile=shader=>{
 export function continuous(mesh:T.Mesh|undefined){
   if(!mesh)return
   const {normal,position}=mesh.geometry.attributes
+  const {index}=mesh.geometry
   const joins=new Map<number,T.Vector3>()
   const key=(i:number)=>{
     const x=Math.round((position.getX(i)-centre[0])*1000)+8192
     const z=Math.round((position.getZ(i)-centre[1])*1000)+8192
     return (x*16384+z)*65536+Math.round(position.getY(i)*1000)
   }
-  for(let i=0;i<position.count;i++){
+  // Both triangles on a shared diagonal contribute to the average.
+  for(let corner=0;corner<(index??position).count;corner++){
+    const i=index?index.getX(corner):corner
     const k=key(i)
     const n=joins.get(k)??new T.Vector3()
     n.x+=normal.getX(i)
