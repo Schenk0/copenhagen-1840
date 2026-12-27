@@ -1,3 +1,4 @@
+import {openingNotices} from './shop'
 import {finishSurfaces} from './surfaces'
 import {handTools} from './handwork'
 import {atmosphere} from './airlight'
@@ -422,6 +423,7 @@ export function streetView(
     async prepare(attach:(material:T.Material)=>void){
       await compile(scene,camera.position,attach,true)
       await finishSurfaces()
+      for(const map of openingNotices)maps.add(map)
       for(const map of maps)if(map.image&&!map.isRenderTargetTexture)renderer.initTexture(map)
       maps.clear()
     },

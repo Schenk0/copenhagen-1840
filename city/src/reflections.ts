@@ -53,13 +53,13 @@ export function probes(renderer:T.WebGLRenderer,scene:T.Scene){
   }
   let at:P|undefined,face=0,cooldown=0
   const exclude:T.Object3D[]=[]
-  function update(p:P,time:number,ground:number){
+  function update(p:P,time:number,ground:number,shadowPass:boolean){
     const eye=ground+1.834
     const first=!at || dist(at,p)>21 || Math.abs(origin.y-eye)>2.689
     if(!first){
       uniforms.fadeEnv.value=Math.min(1,uniforms.fadeEnv.value+time*2.7)
       cooldown-=time
-      if(cooldown>0)return
+      if(shadowPass||cooldown>0)return
       if(!face && (dist(at!,p)<(eye>3.1?2.871:8.6) || uniforms.fadeEnv.value<1))return
     }else face=0
     if(!face){

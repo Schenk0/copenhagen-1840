@@ -117,6 +117,10 @@ const printers=[fifth,ninth,tenth].map(src=>{
   return new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.94,color:0xfff1d5})
 })
 
+// The gate and shop in Løvstræde carry large, closely printed sheets.
+// Pay for their first GPU upload before the sprint down the street.
+export const openingNotices=printers.slice(1).map(m=>m.map!)
+
 // Stage a copy of the dated issue at the place it concerns.
 export function notice(g:T.Group,front:Pick<Front,'key'|'face'|'door'|'w'>,wood:Batch,iron:Batch,offset?:number){
   const {key,face,w,door}=front

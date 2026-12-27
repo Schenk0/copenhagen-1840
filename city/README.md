@@ -214,9 +214,11 @@ pnpm build
 pnpm play
 ```
 
-Open [localhost on port 1840](http://127.0.0.1:1840/) for the web edition. Its `dist/web` directory can be served as static files. Keep the relative paths intact. Cache the hashed assets and revalidate the index. The included server also negotiates precompressed files. The browser starts with the paving, nearby models and reduced versions of large materials. Fine textures and costumes stream during play. Rooms load their lighting as you approach, and **F** fetches audio. Use `dist/Copenhagen-1840.html` for offline play.
+Open [localhost on port 1840](http://127.0.0.1:1840/) for the web edition. Its `dist/web` directory can be served as static files. Keep the relative paths intact. Cache the hashed assets and revalidate the index. The included server also negotiates precompressed files. The browser starts with the paving, nearby models and reduced versions of large materials. Fine textures, costumes, ship hulls and carvings stream during play. A ship or statue already in view keeps its current model until you move away. Rooms load their lighting as you approach, and **F** fetches audio. Use `dist/Copenhagen-1840.html` for offline play.
 
 Run `node scripts/build.mjs --web` or `node scripts/build.mjs --offline` to rebuild just one edition.
+
+While walking, a background worker paints the next patch of wheel tracks, gutter wear and contact shadows. Teleports draw it immediately. Browsers without worker canvas support use the same drawing code on the main thread.
 
 With Bun installed, `bun scripts/check.ts` compares the landmark geometry with its saved outlines and tests the walk, six starting points, interior paths, the Round Tower and St. Nicolai stairs in both directions and every bridge centre line against the base collision map. Run `bun scripts/check-streets.ts` to sample the interpolated pedestrian paths and the extra space required by pairs of walkers.
 

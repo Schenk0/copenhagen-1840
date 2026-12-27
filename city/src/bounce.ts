@@ -216,41 +216,40 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
   const hidden:T.Object3D[]=[]
   const cutouts=new Map<T.Mesh,T.Material>()
   const moored:T.Mesh[]=[]
-  let high=false
+  let high=false, streetsPending=false
   function update([x,z]:P,time:number,height:number){
     common.weatherTime.value=time
     phase.value=(phase.value+.618034)%1
     const ix=anchor(x,neighbourhood.x),iz=anchor(z,neighbourhood.y)
     const outside=height>15
-    const refresh=ix!==neighbourhood.x||iz!==neighbourhood.y||outside!==high
+    const moved=!laneCentre.equals(sun.target.position)
+    // Keep the roof plan paired with its own centre and the street shadows
+    // with their own projection. At walking speed either remains accurate
+    // for the next frame, so give each capture a separate turn on the GPU.
+    const arrival=outside!==high||Math.abs(x-neighbourhood.x)>cell*1.5||Math.abs(z-neighbourhood.y)>cell*1.5
+    const roofsDue=arrival||(!moved&&(ix!==neighbourhood.x||iz!==neighbourhood.y))
+    const streetsDue=arrival||(!moved&&streetsPending&&!roofsDue)
+    const busy=moved||roofsDue||streetsDue
     if(high!==outside){
       high=outside
       const extent=high?467:149
       Object.assign(wide,{left:-extent,right:extent,bottom:-extent,top:extent,far:high?1574:518})
       wide.updateProjectionMatrix()
     }
-    const moved=!laneCentre.equals(sun.target.position)
     scene.traverseVisible(obj=>{
       if(obj instanceof T.Mesh){
         if(moved&&obj.userData.moored)moored.push(obj)
         if(Array.isArray(obj.material))obj.material.forEach(attach)
         else {
           attach(obj.material)
-          if((refresh||moved)&&obj.material.userData.silhouette)cutouts.set(obj,obj.material)
+          if(busy&&obj.material.userData.silhouette)cutouts.set(obj,obj.material)
         }
       }
-      if((refresh||moved) && (obj.userData.moving || (obj instanceof T.Mesh&&!obj.castShadow)))hidden.push(obj)
+      if(busy && (obj.userData.moving || (obj instanceof T.Mesh&&!obj.castShadow)))hidden.push(obj)
     })
-    if(!refresh)field.step(renderer)
-    if(!refresh&&!moved)return
-    if(refresh){
-    neighbourhood.set(ix,iz)
-    overhead.position.set(ix,71,iz)
-    overhead.lookAt(ix,0,iz)
-    wide.position.set(ix,0,iz).addScaledVector(direction,high?6.532:2.079)
-    wide.lookAt(ix,0,iz)
-    wide.updateMatrixWorld()
-    sunSpace.multiplyMatrices(wide.projectionMatrix,wide.matrixWorldInverse)
+    if(!busy){
+      field.step(renderer)
+      return false
     }
     const before=renderer.getRenderTarget()
     const prior=renderer.shadowMap.autoUpdate
@@ -273,14 +272,27 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
       moored.length=0
       for(const mesh of cutouts.keys())mesh.visible=true
     }
-    if(refresh){
-    for(const [mesh,material] of cutouts)mesh.material=material.userData.silhouette
-    renderer.setRenderTarget(roofs)
-    renderer.render(scene,overhead)
-    renderer.setRenderTarget(streets)
-    renderer.render(scene,wide)
-    for(const [mesh,material] of cutouts)mesh.material=material
-    field.refresh(renderer,neighbourhood)
+    if(roofsDue||streetsDue){
+      for(const [mesh,material] of cutouts)mesh.material=material.userData.silhouette
+      if(roofsDue){
+        neighbourhood.set(ix,iz)
+        overhead.position.set(ix,71,iz)
+        overhead.lookAt(ix,0,iz)
+        renderer.setRenderTarget(roofs)
+        renderer.render(scene,overhead)
+        streetsPending=true
+      }
+      if(streetsDue){
+        wide.position.set(ix,0,iz).addScaledVector(direction,high?6.532:2.079)
+        wide.lookAt(ix,0,iz)
+        wide.updateMatrixWorld()
+        sunSpace.multiplyMatrices(wide.projectionMatrix,wide.matrixWorldInverse)
+        renderer.setRenderTarget(streets)
+        renderer.render(scene,wide)
+        field.refresh(renderer,neighbourhood)
+        streetsPending=false
+      }
+      for(const [mesh,material] of cutouts)mesh.material=material
     }
     renderer.setRenderTarget(before)
     for(const obj of hidden)obj.visible=true
@@ -288,6 +300,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
     cutouts.clear()
     scene.overrideMaterial=null
     renderer.shadowMap.autoUpdate=prior
+    return true
   }
   return {update,attach,uniforms:common,reflect:reflections.update}
 }

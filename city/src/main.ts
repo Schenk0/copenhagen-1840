@@ -727,6 +727,9 @@ async function start(texture:T.Texture) {
       } else node.updateMatrixWorld(true)
     }
   }
+  // A short overlap keeps the cached sun depth from switching back and
+  // forth when the player sidesteps near the edge of a four-metre cell.
+  const centre=(x:number,prior:number)=>Math.abs(x-prior)<2.57?prior:Math.round(x/4)*4
   const key = (name: string) => Number(keys.has(name))
   function update(dt: number) {
     const roll = key('ArrowRight') - key('ArrowLeft')
@@ -940,13 +943,12 @@ async function start(texture:T.Texture) {
     view.adapt(dt)
     dome.time.value=clock
     dome.position.copy(camera.position)
-    const sx = Math.round(pos[0] / 4) * 4,
-      sz = Math.round(pos[1] / 4) * 4
+    const sx=centre(pos[0],sun.target.position.x),sz=centre(pos[1],sun.target.position.z)
     sun.position.set(sx, 0, sz).add(daylight)
     sun.target.position.set(sx, 0, sz)
     pose(scene)
-    relight.update(pos,clock,camera.position.y)
-    if(sun.shadow.map && !overhead)relight.reflect(pos,dt,ground)
+    const casting=relight.update(pos,clock,camera.position.y)
+    if(sun.shadow.map && !overhead)relight.reflect(pos,dt,ground,casting)
     tide(pos,clock,overhead)
     if (clock - miniAt > 0.1) {
       label()
