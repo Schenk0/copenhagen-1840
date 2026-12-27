@@ -148,6 +148,9 @@ function installStock(scene:T.Group[],shoal:T.Material[]=[]){
     item.traverse(o=>{
       if(!(o instanceof T.Mesh))return
       o.receiveShadow=true
+      // Their full scans replace the distant shapes on the first corner
+      // into Løvstræde. Warm the colour, normals and packed surface data.
+      if(item.name==='pail'||item.name==='cask')o.material.userData.preload=true
       o.castShadow=!shoal.includes(o.material)
       if(o.material instanceof T.MeshStandardMaterial){
         const m=o.material

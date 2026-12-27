@@ -382,7 +382,7 @@ export function streetView(
       if(variant&prior)return
       let local=true
       if(mesh instanceof T.InstancedMesh){
-        if(!mesh.count)return
+        if(!mesh.count&&!material.userData.preload)return
       }else if(mesh.parent!==handTools&&!material.userData.preload&&!material.userData.actor){
         const geom=mesh.geometry
         if(!geom.boundingSphere)geom.computeBoundingSphere()
