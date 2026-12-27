@@ -186,6 +186,7 @@ function bin(d:Docks,bank:T.Group,f:Frame,x:number,n:number,length:number,width:
   geo.setIndex(triangles)
   geo.computeVertexNormals()
   const pile=new T.Mesh(geo,sandstone)
+  pile.userData.fixedWorld=pile.userData.groundDetail=true
   pile.castShadow=pile.receiveShadow=true
   bank.add(pile)
 }

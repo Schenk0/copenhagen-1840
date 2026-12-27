@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {download} from './delivery'
 import {loadModel} from './models'
 import {clamp} from './geometry'
 import {textiles} from './textiles'
@@ -69,26 +70,27 @@ function tailor(g:T.BufferGeometry,close=true){
   const code=g.getAttribute('uv1')
   const indices=new Uint8Array(pos.count*4)
   const influence=new Float32Array(pos.count*4)
+  let k=0
+  function add(joint:Joint,weight:number){
+    if(weight<=0)return
+    indices[k]=joint.index
+    influence[k++]=weight
+  }
+  function pair(a:Joint,b:Joint,t:number){
+    add(a,1-t)
+    add(b,t)
+  }
+  function body(y:number){
+    if(y<1.126)pair(pelvis,spine,ramp(y,1.011,1.157))
+    else pair(spine,chest,ramp(y,1.123,1.328))
+  }
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
     const side=sides[Number(x>=0)]
     const {elbow,hand,hip,knee,shoulder,shoe,parcel}=side
     const tag=Math.floor(code.getX(i)*32)
     const part=!close&&tag>=19?4:tag
-    let k=i*4
-    function add(joint:Joint,weight:number){
-      if(weight<=0)return
-      indices[k]=joint.index
-      influence[k++]=weight
-    }
-    function pair(a:Joint,b:Joint,t:number){
-      add(a,1-t)
-      add(b,t)
-    }
-    function body(){
-      if(y<1.126)pair(pelvis,spine,ramp(y,1.011,1.157))
-      else pair(spine,chest,ramp(y,1.123,1.328))
-    }
+    k=i*4
     switch(part){
       case 1:add(head,1);break
       case 13:add(side.eye,1);break
@@ -161,7 +163,7 @@ function tailor(g:T.BufferGeometry,close=true){
       case 16:
       case 8:{
         const edge=part===8?ramp(y,.966,.715):ramp(y,.993,.72)
-        if(!edge){body();break}
+        if(!edge){body(y);break}
         const right=ramp(x,-.108,.108)
         const front=ramp(z,-.158,-.03)
         add(pelvis,1-edge)
@@ -178,11 +180,11 @@ function tailor(g:T.BufferGeometry,close=true){
       case 9:add(chest,1);break
       case 10:{
         if(y<1.077)pair(bag,pelvis,ramp(y,.982,1.077))
-        else body()
+        else body(y)
         break
       }
       case 11:add(parcel,1);break
-      default:body()
+      default:body(y)
     }
   }
   g.setAttribute('skinIndex',new T.BufferAttribute(indices,4))
@@ -192,11 +194,34 @@ function tailor(g:T.BufferGeometry,close=true){
 
 const pieces=new Map<string,T.BufferGeometry>()
 const material=textiles()
-export async function makeCostumes(){
-  const source=await loadModel(assets)
+function collect(source:T.Object3D){
   source.traverse(o=>{
     if(o instanceof T.Mesh)pieces.set(o.name,o.geometry)
   })
+}
+
+// On the web, the remaining close-ups arrive as concatenated GLBs. Decode
+// one resident at a time between frames, using the length in each header.
+async function portraits(){
+  const bytes=await download('residents')
+  if(!bytes)return
+  const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
+  let start=0
+  while(start<bytes.length){
+    const length=view.getUint32(start+8,true)
+    if(length<28||start+length>bytes.length)throw new Error('Invalid resident length')
+    await new Promise<void>(resume=>{
+      if(typeof requestIdleCallback==='function')requestIdleCallback(()=>resume(),{timeout:150})
+      else setTimeout(resume,16)
+    })
+    collect(await loadModel(bytes.slice(start,start+length)))
+    start+=length
+  }
+}
+
+export async function makeCostumes(){
+  collect(await loadModel(assets))
+  portraits().catch(error=>console.warn('Using street models for the remaining residents',error))
 }
 
 // Give different households their own combinations of wool and cotton.
@@ -289,7 +314,7 @@ export function dressed(id:number,variant=0){
   // Share the skeleton and layer mask, including eye-level views. Only
   // nearby faces carry morph targets. Never duplicate them for new dyes.
   const portraitName='expression'+(id===25?12:id)
-  const face=new T.SkinnedMesh(pieces.get(portraitName),material)
+  const face=new T.SkinnedMesh(pieces.get(portraitName)??pieces.get(portraitName+'_close'),material)
   face.layers=actor.layers
   face.visible=false
   face.name='Portrait'
@@ -301,10 +326,14 @@ export function dressed(id:number,variant=0){
   // on approach, so use the extent of the whole moving figure here.
   const extent=actor.boundingSphere.getBoundingBox(new T.Box3())
   actor.boundingBox=shade.boundingBox=face.boundingBox=extent
-  let current='_far'
+  let current='_far',near=false
   function detail(distance:number){
     shade.visible=distance<37
-    const level=distance<3.19?'':distance<7.5?'_close':distance<20?'_mid':'_far'
+    // Choose a portrait on approach. A late download must never replace a
+    // face mid-conversation. Both close tiers share the same expressions.
+    const finest=distance<3.19&&(near?current==='':pieces.has(portraitName))
+    near=distance<3.19
+    const level=finest?'':distance<7.5?'_close':distance<20?'_mid':'_far'
     if(level!==current){
       actor.geometry=garment(id,level,variant)
       shade.geometry=garment(id,level===''?'_mid':'_far',0)

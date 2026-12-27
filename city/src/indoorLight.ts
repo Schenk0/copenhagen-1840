@@ -1,3 +1,4 @@
+import {read,type Bytes} from './delivery'
 import enghaveSamples from '../assets/interiors/enghave.bin'
 import societySamples from '../assets/interiors/society.bin'
 import wardSamples from '../assets/interiors/ward.bin'
@@ -43,7 +44,7 @@ import petriSamples from '../assets/interiors/petri.bin'
 import churchSamples from '../assets/interiors/vorFrue.bin'
 
 // The sparse files omit the open air between separated rooms. Restore
-// the two layers in texture order once, before the first render.
+// the two layers in texture order when their building comes into range.
 function expand(data:Uint8Array<ArrayBuffer>){
   const header=new DataView(data.buffer,data.byteOffset,data.byteLength)
   if(header.getUint32(0)!==0x564f4c31)throw new Error('Unrecognised lighting volume')
@@ -64,13 +65,27 @@ function expand(data:Uint8Array<ArrayBuffer>){
 
 // Two half-metre grids per room, incident energy and dominant direction.
 // Keep a single active volume so extra interiors cost no new texture units.
-function grid(samples:Uint8Array<ArrayBuffer>,volume:Volume){
+function grid(source:Bytes|string,volume:Volume,sparse=false){
   const {frame:f,origin:[u0,n0],size:[nx,nn,ny]}=volume
-  if(samples.byteLength!==nx*nn*ny*8)throw new Error('Rebake the interior lighting after resizing the volume.')
-  const texture=new T.Data3DTexture(samples,nx,nn,ny*2)
-  texture.format=T.RGBAFormat
-  texture.magFilter=texture.minFilter=T.LinearFilter
-  texture.needsUpdate=true
+  let light:ReturnType<typeof install>|undefined
+  let retry=0
+  function install(data:Bytes){
+    const samples=sparse?expand(data):data
+    if(samples.byteLength!==nx*nn*ny*8)throw new Error('Rebake the interior lighting after resizing the volume.')
+    const texture=new T.Data3DTexture(samples,nx,nn,ny*2)
+    texture.format=T.RGBAFormat
+    texture.magFilter=texture.minFilter=T.LinearFilter
+    texture.needsUpdate=true
+    return {texture,samples}
+  }
+  if(typeof source!=='string')light=install(source)
+  function lightAt(distance:number){
+    if(!light && distance<112*112 && performance.now()>=retry){
+      retry=Infinity
+      read(source).then(data=>{light=install(data)}).catch(()=>{retry=performance.now()+8000})
+    }
+    return light
+  }
   const transform=new T.Vector4(f.x,f.z,f.dx,f.dz)
   const offset=new T.Vector3(.5-2*u0,.5-2*n0,.20)
   const u1=u0+(nx-1)*.5,n1=n0+(nn-1)*.5
@@ -79,45 +94,49 @@ function grid(samples:Uint8Array<ArrayBuffer>,volume:Volume){
     const distance=(u-clamp(u,u0,u1))**2+(n-clamp(n,n0,n1))**2
     return {u,n,distance}
   }
-  return {samples,nx,nn,ny,texture,transform,offset,locate,volume}
+  return {lightAt,nx,nn,ny,transform,offset,locate,volume}
 }
 const market=grid(exchangeSamples,volumes.exchange)
 const gallery=grid(courtSamples,volumes.vestibule)
 const church=grid(churchSamples,volumes.vorFrue)
 const petri=grid(petriSamples,volumes.petri)
 const chapel=grid(chapelSamples,volumes.kapel)
-const riding=grid(expand(stableSamples),volumes.stables)
-const tower=grid(expand(towerSamples),volumes.nikolaj)
-const lodging=grid(expand(lodgingSamples),volumes.lodging)
-const hospital=grid(expand(hospitalSamples),volumes.hospital)
-const spirit=grid(expand(spiritSamples),volumes.spirit)
-const christians=grid(expand(christiansSamples),volumes.christians)
-const frelsers=grid(expand(frelsersSamples),volumes.frelsers)
-const holm=grid(expand(holmSamples),volumes.holm)
-const study=grid(expand(studySamples),volumes.study)
-const academy=grid(expand(academySamples),volumes.academy)
-const amager=grid(expand(amagerSamples),volumes.amager)
-const school=grid(expand(schoolSamples),volumes.school)
-const north=grid(expand(northSamples),volumes.north)
-const domhus=grid(expand(domhusSamples),volumes.domhus)
-const cottages=grid(expand(cottageSamples),volumes.cottages)
-const garrison=grid(expand(garrisonSamples),volumes.garrison)
-const west=grid(expand(westSamples),volumes.west)
-const east=grid(expand(eastSamples),volumes.east)
-const arsenal=grid(expand(arsenalSamples),volumes.arsenal)
-const holms=grid(expand(holmsSamples),volumes.holms)
-const spring=grid(expand(springSamples),volumes.spring)
-const garnison=grid(expand(garnisonSamples),volumes.garnison)
-const enghave=grid(expand(enghaveSamples),volumes.enghave)
-const society=grid(expand(societySamples),volumes.society)
-const ward=grid(expand(wardSamples),volumes.ward)
-const kunst=grid(expand(kunstSamples),volumes.kunst)
-const drill=grid(expand(drillSamples),volumes.drill)
-const magasin=grid(expand(magasinSamples),volumes.magasin)
-const theatre=grid(expand(theatreSamples),volumes.theatre)
+const riding=grid(stableSamples,volumes.stables,true)
+const tower=grid(towerSamples,volumes.nikolaj,true)
+const lodging=grid(lodgingSamples,volumes.lodging,true)
+const hospital=grid(hospitalSamples,volumes.hospital,true)
+const spirit=grid(spiritSamples,volumes.spirit,true)
+const christians=grid(christiansSamples,volumes.christians,true)
+const frelsers=grid(frelsersSamples,volumes.frelsers,true)
+const holm=grid(holmSamples,volumes.holm,true)
+const study=grid(studySamples,volumes.study,true)
+const academy=grid(academySamples,volumes.academy,true)
+const amager=grid(amagerSamples,volumes.amager,true)
+const school=grid(schoolSamples,volumes.school,true)
+const north=grid(northSamples,volumes.north,true)
+const domhus=grid(domhusSamples,volumes.domhus,true)
+const cottages=grid(cottageSamples,volumes.cottages,true)
+const garrison=grid(garrisonSamples,volumes.garrison,true)
+const west=grid(westSamples,volumes.west,true)
+const east=grid(eastSamples,volumes.east,true)
+const arsenal=grid(arsenalSamples,volumes.arsenal,true)
+const holms=grid(holmsSamples,volumes.holms,true)
+const spring=grid(springSamples,volumes.spring,true)
+const garnison=grid(garnisonSamples,volumes.garnison,true)
+const enghave=grid(enghaveSamples,volumes.enghave,true)
+const society=grid(societySamples,volumes.society,true)
+const ward=grid(wardSamples,volumes.ward,true)
+const kunst=grid(kunstSamples,volumes.kunst,true)
+const drill=grid(drillSamples,volumes.drill,true)
+const magasin=grid(magasinSamples,volumes.magasin,true)
+const theatre=grid(theatreSamples,volumes.theatre,true)
 const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study,holm,cottages,garrison,west,east,arsenal,theatre,magasin,drill,spring,holms,garnison,kunst,ward,society,enghave]
+// A jump to a new district may outrun the download. Use daylight until the
+// correct room is ready, without carrying the last interior into this one.
+const unlit=new T.Data3DTexture(new Uint8Array(8),1,1,2)
+unlit.needsUpdate=true
 export const roomUniforms={
-  roomLight:{value:market.texture},roomFrame:{value:market.transform},
+  roomLight:{value:unlit},roomFrame:{value:market.transform},
   probeOffset:{value:market.offset},roomType:{value:0}
 }
 
@@ -131,6 +150,7 @@ export const interiorLight=`
     return vec3(dot(d,roomFrame.zw),dot(d,vec2(roomFrame.w,-roomFrame.z)),p.y);
   }
   float shelter(vec3 q){
+    if(roomType<0)return 0.;
     float wall;
     if(roomType>1){
       // A chamber can narrow to an arch, split or rise into a cupola.
@@ -206,7 +226,14 @@ export function metering(camera:T.PerspectiveCamera){
       where=at
     }
   }
-  const {samples,nx,nn,ny,texture,transform,offset}=area
+  const {nx,nn,ny,transform,offset}=area
+  const light=area.lightAt(where.distance)
+  if(!light){
+    roomUniforms.roomType.value=-1
+    roomUniforms.roomLight.value=unlit
+    return 1
+  }
+  const {texture,samples}=light
   roomUniforms.roomLight.value=texture
   roomUniforms.roomType.value=rooms.indexOf(area)
   roomUniforms.roomFrame.value=transform

@@ -1,3 +1,4 @@
+import {read} from './delivery'
 import {theatre} from './soundscape/theatre'
 import {flutter} from './soundscape/feathers'
 import {hearDrill,ropeDrum} from './soundscape/parade'
@@ -448,7 +449,8 @@ export function footsteps(button:HTMLElement){
     else void context.suspend()
   }
   async function setup(ctx:AudioContext){
-    const [bank,...steps]=await Promise.all([street,stone,left,right,leaves].map(b=>ctx.decodeAudioData(b.slice().buffer)))
+    const [bank,...steps]=await Promise.all([street,stone,left,right,leaves].map(async b=>
+      ctx.decodeAudioData(typeof b==='string'?(await read(b)).buffer:b.slice().buffer)))
     sound=mix(ctx,bank,steps)
   }
   async function toggle(){

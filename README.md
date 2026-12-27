@@ -58,7 +58,7 @@ pnpm build
 pnpm play
 ```
 
-Open [localhost on port 1840](http://127.0.0.1:1840/) or copy `city/dist/Copenhagen-1840.html` anywhere. The build uses the checked-in assets. Blender and Python are optional tools for making changes to the art and historical map data. Run `bun scripts/check.ts` from the city folder to test the route, entrances and bridges.
+Open [localhost on port 1840](http://127.0.0.1:1840/) to play the streaming edition. The browser caches individual files, adds fine textures as you walk and fetches recordings when you enable sound. Copy `city/dist/Copenhagen-1840.html` anywhere for the complete offline edition. The build uses the checked-in assets. Blender and Python are optional tools for making changes to the art and historical map data. Run `bun scripts/check.ts` from the city folder to test the route, entrances and bridges.
 
 ## Explore the project
 

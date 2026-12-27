@@ -1,3 +1,4 @@
+import {texture} from './surfaces'
 import * as T from 'three'
 import turf from '../assets/trees/leafy_grass_diff_1k.jpg'
 import { random } from './geometry'
@@ -34,10 +35,7 @@ export function matte(map: T.Texture | null = null) {
 }
 export const solid = matte()
 
-const blades = new T.TextureLoader().load(turf)
-blades.colorSpace = T.SRGBColorSpace
-blades.wrapS = blades.wrapT = T.RepeatWrapping
-blades.anisotropy = 4
+const blades = texture(turf,true)
 export const grass = matte(blades)
 grass.onBeforeCompile = (shader) => {
   shader.vertexShader = shader.vertexShader.replace(

@@ -191,7 +191,7 @@ Kraks Vejviser lists [J. D. Faber, baker, at 124](https://user-9y8ca5x.cld.bz/Kr
 
 The eye height of 1.62 m, ordinary walking speed of 1.4 m/s and approximately 66° horizontal field of view on common landscape screens are viewing choices. The fixed morning sun assumes local solar time. The high dynamic range sky is a modern lighting reference. The game uses local surface scans, reflections on the glass, contact shading and directional shadows. The sky, figures, ground and building details remain approximations. The more distant streets have less detail, and most houses use variants of the same façade system.
 
-All new assets are bundled in the HTML. See the CC0 credits for [people and clothes](assets/cast/README.md), [surface scans](assets/details/README.md), [walls, roofs and wood](assets/fronts/README.md), [paving](assets/paving/README.md), [market](assets/market/README.md), [vegetation](assets/trees/README.md), [sky](assets/sky/README.md) and [footsteps](assets/sound/README.md). Footfalls follow the gait cycle and change with the surface. The audio setting starts off each time the file opens.
+All assets are bundled in the downloadable HTML. See the CC0 credits for [people and clothes](assets/cast/README.md), [surface scans](assets/details/README.md), [walls, roofs and wood](assets/fronts/README.md), [paving](assets/paving/README.md), [market](assets/market/README.md), [vegetation](assets/trees/README.md), [sky](assets/sky/README.md) and [footsteps](assets/sound/README.md). Footfalls follow the gait cycle and change with the surface. The audio setting starts off each time the file opens.
 
 ### Sources
 
@@ -205,7 +205,7 @@ The [illustrated research guide](https://7lwcnzl5tlgn.rune.page/) and [source re
 
 ## Building and extending
 
-The project uses TypeScript, Three.js, earcut and esbuild. From the city folder run the following commands. The generated geography in data is already included.
+The project uses TypeScript, Three.js and earcut. The build uses esbuild, meshoptimizer and sharp. From the city folder run the following commands. The generated geography in data is already included.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -213,6 +213,10 @@ pnpm typecheck
 pnpm build
 pnpm play
 ```
+
+Open [localhost on port 1840](http://127.0.0.1:1840/) for the web edition. Its `dist/web` directory can be served as static files. Keep the relative paths intact. Cache the hashed assets and revalidate the index. The included server also negotiates precompressed files. The browser starts with the paving, nearby models and reduced versions of large materials. Fine textures and costumes stream during play. Rooms load their lighting as you approach, and **F** fetches audio. Use `dist/Copenhagen-1840.html` for offline play.
+
+Run `node scripts/build.mjs --web` or `node scripts/build.mjs --offline` to rebuild just one edition.
 
 With Bun installed, `bun scripts/check.ts` compares the landmark geometry with its saved outlines and tests the walk, six starting points, interior paths, the Round Tower and St. Nicolai stairs in both directions and every bridge centre line against the base collision map. Run `bun scripts/check-streets.ts` to sample the interpolated pedestrian paths and the extra space required by pairs of walkers.
 

@@ -83,6 +83,7 @@ export function sandCourse(parent:T.Group){
   geo.computeVertexNormals()
   const mesh=new T.Mesh(geo,going())
   mesh.receiveShadow=true
+  mesh.userData.fixedWorld=mesh.userData.groundDetail=true
   mesh.name='Riding ground'
   parent.add(mesh)
 }

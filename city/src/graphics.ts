@@ -11,7 +11,7 @@ export function graphics(button:HTMLElement,notice:HTMLElement,resize:(ratio:num
     const choice=localStorage.getItem(setting)
     profile=profiles.find(p=>p===choice)??'Auto'
   }catch{ /* Local HTML files may not have a persistent origin. */ }
-  let minimum=1,scale=1,skip=0
+  let minimum=1,initial=1,scale=1,skip=0
   let sampling=false
   const samples:number[]=[]
   let timer:number|undefined
@@ -24,13 +24,15 @@ export function graphics(button:HTMLElement,notice:HTMLElement,resize:(ratio:num
   }
   function fit(width:number,height:number){
     minimum=Math.min(1,Math.sqrt(960*540/(width*height)))
+    // Avoid beginning the first turn with an untested full-size framebuffer.
+    initial=Math.min(1,Math.sqrt(1440*810/(width*height)))
     calibrate()
   }
   function calibrate(){
     skip=11
     samples.length=0
     sampling=profile==='Auto'&&minimum<.99
-    set(profile==='Performance'?.6:1)
+    set(profile==='Performance'?.6:profile==='Auto'?initial:1)
   }
   function choose(){
     profile=profiles[(profiles.indexOf(profile)+1)%profiles.length]
@@ -49,9 +51,8 @@ export function graphics(button:HTMLElement,notice:HTMLElement,resize:(ratio:num
     sampling=false
     samples.sort((a,b)=>a-b)
     const duration=samples.slice(9,42).reduce((a,b)=>a+b)/33
-    if(duration<35.6)return
-    const ratio=Math.max(.612,Math.min(.89,Math.sqrt(26/duration)))
-    if(scale-Math.max(minimum,ratio)>.055)set(ratio)
+    const ratio=duration<21?1:Math.max(.612, Math.min(1,scale*Math.sqrt(27/duration)))
+    if(Math.abs(scale-Math.max(minimum,ratio))>.055)set(ratio)
   }
   button.onclick=choose
   return {fit,measure,choose}

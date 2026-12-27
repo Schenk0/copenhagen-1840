@@ -6,6 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
     />
+    <link rel="icon" href="data:," />
     <title>København · 10 June 1840</title>
     <style>
       * {
@@ -475,14 +476,105 @@
       #load {
         position: absolute;
         inset: 0;
-        background: #191e1d;
+        overflow: auto;
+        touch-action: pan-y;
+        background: #19201f;
         display: grid;
-        place-items: center;
-        padding: 34px;
-        font:
-          26px Georgia,
-          serif;
-        text-align: center;
+        padding: 6vh 7vw;
+        grid-template-rows: 1fr auto;
+        gap: 5vh;
+      }
+      #arrival {
+        display: grid;
+        grid-template-columns: 1fr 1.08fr;
+        align-items: center;
+        gap: 4vw;
+        width: min(100%, 1440px);
+        margin: auto;
+      }
+      #arrival time {
+        font-size: clamp(11px, .95vw, 15px);
+        letter-spacing: .16em;
+        font-weight: 650;
+        color: var(--gold);
+        text-transform: uppercase;
+      }
+      #arrival h2 {
+        font: clamp(42px, 7.5vw, 130px)/1 Georgia, serif;
+        margin: .14em 0 .45em;
+        letter-spacing: -.05em;
+      }
+      #arrival h3 {
+        font: italic clamp(23px, 2.4vw, 42px) Georgia, serif;
+        margin: 0 0 .38em;
+      }
+      #arrival p {
+        font-size: clamp(15px, 1.17vw, 20px);
+        max-width: 39ch;
+        line-height: 1.55;
+        color: #e5dfce;
+      }
+      #arrival figure {margin: 0; text-align: right}
+      #arrival img {
+        display: block;
+        width: 100%;
+        max-height: 59vh;
+        object-fit: contain;
+        object-position: right;
+        filter: sepia(.24);
+      }
+      #arrival figcaption {
+        font: italic clamp(14px, 1.16vw, 18px) Georgia, serif;
+        color: #e9e1d1;
+        margin-top: 12px;
+      }
+      #arrival-foot {
+        width: min(100%, 1440px);
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin: auto;
+        font-weight: 530;
+        font-size: clamp(14px, 1.12vw, 19px);
+      }
+      #arrival-foot progress {
+        width: 100%;
+        height: 2px;
+        margin: 0 0 6px;
+        border: 0;
+        appearance: none;
+        background: #ffffff33;
+        accent-color: var(--gold);
+      }
+      #arrival-foot progress::-webkit-progress-bar {background: transparent}
+      #arrival-foot progress::-webkit-progress-value {background: var(--gold)}
+      #arrival-foot progress::-moz-progress-bar {background: var(--gold)}
+      #arrival-foot b, #arrival p b {font-weight: 620; color: var(--gold)}
+      #arrival-foot [hidden] {display: none}
+      #retry {text-decoration: underline; text-underline-offset: 4px; color: var(--gold)}
+      #load .touch {display: none}
+      @media (pointer: coarse) {
+        #load .touch {display: inline}
+        #load .keys {display: none}
+      }
+      @media (max-aspect-ratio: 1/1) {
+        #load {gap: 4vh; padding: 5vh 7vw}
+        #arrival {grid-template-columns: 1fr; gap: 3vh; max-width: 530px}
+        #arrival h2 {font-size: min(15vw,91px)}
+        #arrival img {max-height: 36vh; object-position: left}
+        #arrival figcaption {text-align: left}
+        #arrival-foot {max-width: 530px; flex-direction: column}
+      }
+      @media (max-aspect-ratio: 1/1) and (max-height: 580px) {
+        #load {padding: 4vh 6vw; gap: 2vh}
+        #arrival {gap: 2vh}
+        #arrival img {max-height: 27vh}
+        #arrival h2 {font-size: 41px; margin-bottom: .28em}
+        #arrival p, #arrival-foot {font-size: 13px}
+        #arrival figcaption {margin-top: 6px}
+        #arrival-foot {gap: 5px}
       }
       #pad {
         display: none;
@@ -627,15 +719,15 @@
           <figcaption>Ulfeldts Plads, summer 1840. Attributed to Peter Faber.</figcaption>
         </figure>
         <figure id="henriques" hidden>
-          <img alt="The market on Højbro Plads" src="1844-Henriques.jpg" />
+          <img loading="lazy" alt="The market on Højbro Plads" src="1844-Henriques.jpg" />
           <figcaption>Højbro Plads, Sally Henriques, 1844. SMK, KMS502.</figcaption>
         </figure>
         <figure id="neubourg" hidden>
-          <img alt="Højbro and the Gammel Strand waterfront from Ved Stranden" src="1840-Neubourg.jpg" />
+          <img loading="lazy" alt="Højbro and the Gammel Strand waterfront from Ved Stranden" src="1840-Neubourg.jpg" />
           <figcaption>From Hotel Royal, A. C. T. Neubourg, summer 1840. Københavns Museum.</figcaption>
         </figure>
         <figure id="petersen" hidden>
-          <img alt="Fish trade and Højbro seen from Gammel Strand" src="1839-Petersen.jpg" />
+          <img loading="lazy" alt="Fish trade and Højbro seen from Gammel Strand" src="1839-Petersen.jpg" />
           <figcaption>Højbro from Gammel Strand, Vilhelm Petersen, 1839.</figcaption>
         </figure>
         <button id="graphics" type="button" aria-keyshortcuts="Q"></button>
@@ -698,7 +790,27 @@
         <div id="message" role="status" hidden></div>
       </div>
     </section>
-    <div id="load">Preparing København, 1840…</div>
+    <div id="load">
+      <div id="arrival">
+        <div>
+          <time datetime="1840-06-10T08:45">Wednesday · 10 June 1840</time>
+          <h2>København</h2>
+          <h3>Ulfeldts Plads</h3>
+          <p>Look for the stone pillar among the market stalls. <span class="keys">Press <b>I</b> in the square to compare your view with this photograph.</span><span class="touch">Tap Field notes in the square to see this photograph again.</span></p>
+        </div>
+        <figure>
+          <img alt="The market stalls and stone pillar on Ulfeldts Plads" src="1840-Faber.jpg" />
+          <figcaption>Summer 1840 · Attributed to Peter Faber</figcaption>
+        </figure>
+      </div>
+      <div id="arrival-foot">
+        <progress id="arrival-progress" max="100" value="0" aria-label="Preparing Copenhagen"></progress>
+        <span id="arrival-stage" role="status">Loading the city…</span>
+        <button id="retry" type="button" onclick="location.reload()" hidden>Reload</button>
+        <span class="keys"><b>WASD</b> to walk　·　<b>Esc</b> to release the mouse</span>
+        <span class="touch">Use the stick to walk and swipe to look around.</span>
+      </div>
+    </div>
     <script>
       /* BUNDLE */
     </script>

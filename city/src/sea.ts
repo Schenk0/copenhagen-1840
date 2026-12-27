@@ -142,6 +142,7 @@ export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveC
   const size=new T.Vector2()
   function update(p:P,time:number,overhead:boolean){
     mesh.position.set(Math.round(p[0]),waterline,Math.round(p[1]))
+    mesh.updateMatrixWorld()
     uniforms.seconds.value=time
     if(dist(p,last)>2.1){
       range=98

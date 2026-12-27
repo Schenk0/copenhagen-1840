@@ -53,15 +53,18 @@ const shape=`
     return clamp(bed+max(bump,-.029-rut*.007),-.057,.012);
   }`
 
-surface.userData.outdoors=true
-surface.onBeforeCompile=(shader)=>{
-  Object.assign(shader.uniforms,{
+// The depth, normals and two paving sizes are one material. Start them
+// together and keep them available for the first shadow and reflection.
+const stonesInPlace={
     ...traffic.uniforms,tides,
     deep:{value:texture(stoneBed)},
     rocks:{value:texture(stones,true)},rocksN:{value:texture(stoneNormal)},
     stones:{value:texture(pebbles,true)},stonesN:{value:texture(pebbleNormal)},
     earth:{value:texture(soil)},
-  })
+}
+surface.userData.outdoors=true
+surface.onBeforeCompile=(shader)=>{
+  Object.assign(shader.uniforms,stonesInPlace)
   shader.vertexShader=shape+'\n'+shader.vertexShader.replace('#include <begin_vertex>',`
     #include <begin_vertex>
     ground=(modelMatrix*vec4(position,1.)).xz;

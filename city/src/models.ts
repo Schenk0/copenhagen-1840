@@ -1,3 +1,4 @@
+import {fetchModel, type Bytes} from './delivery'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
@@ -41,7 +42,10 @@ import { type Frame,type P, type V, clamp } from './geometry'
 
 export const dimensions={...stockSizes,...fittingSizes,...marketSizes,...wheelSizes,...stoneSizes,...festoons,...royalSizes,...bourseSizes,...pierSizes,...salonSizes,...shopSizes,...springSizes,...fruitSizes,...shoreSizes,...fishSizes}
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
-export const loadModel=async (bytes:Uint8Array<ArrayBuffer>)=>(await loader.parseAsync(bytes.buffer,'')).scene
+export async function loadModel(source:Bytes|string){
+  const bytes=typeof source==='string'?await fetchModel(source):source
+  return (await loader.parseAsync(bytes.buffer,'')).scene
+}
 export type Model=keyof typeof dimensions
 type Instance={ transform:T.Matrix4;colour:T.Color; radius:number }
 const registered=new Map<Model,Instance[]>()

@@ -1,0 +1,98 @@
+import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'
+
+const extension = 'EXT_meshopt_compression'
+
+// Keep every distance tier for the player, and all but the nearest for
+// passers-by. Pack each remaining body and face into its own GLB so the
+// browser can spread the decode over several frames after a single fetch.
+export async function packResidents(bytes) {
+  await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready])
+  const end = 20 + bytes.readUInt32LE(12)
+  const source = JSON.parse(bytes.toString('utf8', 20, end))
+  const bin = bytes.subarray(end + 8)
+
+  // The cast is a flat list of indexed meshes, including expression targets.
+  // Work on encoded values before applying the octahedral and exponential
+  // filters. A second quantization would move vertices and change normals.
+  const streams = source.bufferViews.map(view => {
+    const { count, byteStride, byteOffset, byteLength, mode } = view.extensions[extension]
+    const raw = Buffer.alloc(view.byteLength)
+    MeshoptDecoder.decodeGltfBuffer(raw, count, byteStride, bin.subarray(byteOffset, byteOffset + byteLength), mode)
+    return raw
+  })
+
+  function pack(nodes) {
+    const accessors = [], bufferViews = [], meshes = []
+    const slices = new Map()
+    function take(id) {
+      const attr = source.accessors[id]
+      const key = attr.bufferView
+      const length = attr.count * source.bufferViews[key].extensions[extension].byteStride
+      if (!slices.has(key)) slices.set(key, { index: slices.size, parts: [], size: 0 })
+      const slice = slices.get(key)
+      accessors.push({ ...attr, bufferView: slice.index, byteOffset: slice.size })
+      slice.parts.push(streams[key].subarray(attr.byteOffset, attr.byteOffset + length))
+      slice.size += length
+      return accessors.length - 1
+    }
+
+    for (const node of nodes) {
+      const mesh = structuredClone(source.meshes[node.mesh])
+      for (const prim of mesh.primitives) {
+        for (const attrs of [prim.attributes, ...(prim.targets ?? [])]) {
+          for (const key of Object.keys(attrs)) attrs[key] = take(attrs[key])
+        }
+        prim.indices = take(prim.indices)
+      }
+      meshes.push(mesh)
+    }
+
+    let plain = 0, packed = 0
+    const chunks = []
+    for (const [key, { parts, size }] of slices) {
+      const view = source.bufferViews[key]
+      const spec = view.extensions[extension]
+      const count = size / spec.byteStride
+      const raw = Buffer.concat(parts)
+      const compressed = MeshoptEncoder.encodeGltfBuffer(raw, count, spec.byteStride, spec.mode)
+      const check = Buffer.alloc(size)
+      MeshoptDecoder.decodeGltfBuffer(check, count, spec.byteStride, compressed, spec.mode)
+      if (!raw.equals(check)) throw new Error('Resident mesh changed during packing')
+
+      const pad = -compressed.length & 3
+      chunks.push(compressed, Buffer.alloc(pad))
+      const transform = { ...spec, count, byteOffset: packed, byteLength: compressed.length }
+      bufferViews.push({ ...view, byteOffset: plain, byteLength: size, extensions: { [extension]: transform } })
+      plain += size
+      packed += compressed.length + pad
+    }
+
+    const doc = {
+      ...source, accessors, meshes, bufferViews,
+      nodes: nodes.map((node, mesh) => ({ ...node, mesh })),
+      scenes: [{ nodes: nodes.map((_, id) => id) }],
+      buffers: [{ byteLength: packed }, { ...source.buffers[1], byteLength: plain }],
+    }
+    // Reuse the GLB and BIN headers, aligning both chunks to four bytes.
+    const text = Buffer.from(JSON.stringify(doc))
+    const pad = -text.length & 3
+    const head = Buffer.from(bytes.subarray(0, 20))
+    head.writeUInt32LE(28 + text.length + pad + packed, 8)
+    head.writeUInt32LE(text.length + pad, 12)
+    const chunk = Buffer.from(bytes.subarray(end, end + 8))
+    chunk.writeUInt32LE(packed)
+    return Buffer.concat([head, text, Buffer.alloc(pad, 32), chunk, ...chunks])
+  }
+
+  const starter = [], portraits = new Map()
+  for (const node of source.nodes) {
+    const id = /^(?:expression|person)([1-9]\d*)$/.exec(node.name)?.[1]
+    if (!id) {
+      starter.push(node)
+      continue
+    }
+    if (!portraits.has(id)) portraits.set(id, [])
+    portraits.get(id).push(node)
+  }
+  return { starter: pack(starter), full: Buffer.concat([...portraits.values()].map(pack)) }
+}

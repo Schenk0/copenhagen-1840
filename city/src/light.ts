@@ -1,3 +1,4 @@
+import {finishSurfaces} from './surfaces'
 import {handTools} from './handwork'
 import {atmosphere} from './airlight'
 import {streetVisibility} from './visibility'
@@ -362,49 +363,67 @@ export function streetView(
   let frame=0
   const eye=new T.Vector3(Infinity,0,0)
   let adapt=1, elapsed=-1
-  return {
-    // A turn in a new district can expose dozens of materials at once.
-    // Compile the town's shader variants together while the map is loading,
-    // but upload textures near the opening square first.
-    async prepare(attach:(material:T.Material)=>void){
-      const nearby=new T.Group()
-      const seen=new Map<T.Material,number>()
-      const maps=new Set<T.Texture>()
-      const sphere=new T.Sphere()
-      function prepareMesh(mesh:T.Object3D){
-        if(!(mesh instanceof T.Mesh)||!mesh.layers.test(camera.layers))return
-        const material=mesh.material
-        if(Array.isArray(material))return
-        const variant=mesh instanceof T.InstancedMesh?mesh.instanceColor?2:4:mesh instanceof T.SkinnedMesh?8:1
-        const prior=seen.get(material)??0
-        if(variant&prior)return
-        seen.set(material,prior|variant)
-        attach(material)
-        nearby.children.push(mesh)
-        if(mesh instanceof T.InstancedMesh){
-          if(!mesh.visible)return
-        }else if(mesh.parent!==handTools&&!material.userData.preload){
-          const geom=mesh.geometry
-          if(!geom.boundingSphere)geom.computeBoundingSphere()
-          sphere.copy(geom.boundingSphere!).applyMatrix4(mesh.matrixWorld)
-          if(sphere.distanceToPoint(camera.position)>195)return
-        }
-        if(material instanceof T.MeshStandardMaterial||material instanceof T.MeshBasicMaterial){
-          if(material.map)maps.add(material.map)
-          if(material instanceof T.MeshStandardMaterial){
-            if(material.normalMap)maps.add(material.normalMap)
-            if(material.roughnessMap)maps.add(material.roughnessMap)
-          }
+  // Start linking the first street's materials as soon as the square exists.
+  // The GPU can do this while the CPU is still building the rest of the city.
+  const seen=new WeakMap<T.Material,number>()
+  const maps=new Set<T.Texture>()
+  const sphere=new T.Sphere()
+  function compile(root:T.Object3D,focus:T.Vector3,attach:(material:T.Material)=>void,wait:boolean){
+    const nearby=new T.Group()
+    function prepareMesh(mesh:T.Object3D){
+      if(!(mesh instanceof T.Mesh)||!mesh.layers.test(camera.layers))return
+      const material=mesh.material
+      if(Array.isArray(material))return
+      const variant=mesh instanceof T.InstancedMesh?mesh.instanceColor?2:4:mesh instanceof T.SkinnedMesh?8:1
+      const prior=seen.get(material)??0
+      if(variant&prior)return
+      if(mesh instanceof T.InstancedMesh){
+        if(!mesh.count)return
+      }else if(mesh.parent!==handTools&&!material.userData.preload&&!material.userData.actor){
+        const geom=mesh.geometry
+        if(!geom.boundingSphere)geom.computeBoundingSphere()
+        sphere.copy(geom.boundingSphere!).applyMatrix4(mesh.matrixWorld)
+        if(sphere.distanceToPoint(focus)>222)return
+      }
+      seen.set(material,prior|variant)
+      attach(material)
+      nearby.children.push(mesh)
+      if(material instanceof T.MeshStandardMaterial||material instanceof T.MeshBasicMaterial){
+        if(material.map)maps.add(material.map)
+        if(material instanceof T.MeshStandardMaterial){
+          if(material.normalMap)maps.add(material.normalMap)
+          if(material.roughnessMap)maps.add(material.roughnessMap)
         }
       }
-      scene.traverse(prepareMesh)
+    }
+    root.traverseVisible(prepareMesh)
+    if(wait){
       handTools.traverse(prepareMesh)
-      const before=renderer.getRenderTarget()
-      renderer.setRenderTarget(target)
-      const ready=renderer.compileAsync(nearby,camera,scene)
-      renderer.setRenderTarget(before)
-      await ready
+      // A flock can be standing still in an invisible yard. Both plain
+      // and individually tinted instances need a program on approach.
+      root.traverse(node=>{
+        if(node instanceof T.InstancedMesh&&!node.frustumCulled)prepareMesh(node)
+      })
+    }
+    const before=renderer.getRenderTarget()
+    renderer.setRenderTarget(target)
+    let ready:Promise<T.Object3D>|undefined
+    if(wait)ready=renderer.compileAsync(nearby,camera,scene)
+    else renderer.compile(nearby,camera,scene)
+    renderer.setRenderTarget(before)
+    renderer.getContext().flush()
+    return ready
+  }
+  return {
+    prime(root:T.Object3D,focus:T.Vector3,attach:(material:T.Material)=>void){
+      root.updateMatrixWorld()
+      compile(root,focus,attach,false)
+    },
+    async prepare(attach:(material:T.Material)=>void){
+      await compile(scene,camera.position,attach,true)
+      await finishSurfaces()
       for(const map of maps)if(map.image&&!map.isRenderTargetTexture)renderer.initTexture(map)
+      maps.clear()
     },
     resize(ratio=1){
       // Resolve subpixel samples on the scene grid and draw the final

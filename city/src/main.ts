@@ -1,3 +1,4 @@
+import {continueDownloads,stage} from './delivery'
 import {buildGadeliv} from './gadeliv/build'
 import {buildFarimags} from './farimags/build'
 import {buildFladerne} from './fladerne/build'
@@ -179,6 +180,10 @@ async function start(texture:T.Texture) {
   printPlan(land.avenues)
   const bors=exchange()
   scene.add(land.group, square(), quayside(), fishmarket(), streetWork(), backGates(),postOffice(),breweryYard(),weighYard(),canalHouses(),bors.group,nationalBank(),watchhouse(),portTrade(),createLandmarks())
+  const opening=new T.Vector3(route[0][0],1.7,route[0][1])
+  view.prime(scene,opening,relight.attach)
+  await streetModels
+  await stage('Building the royal quarter',44)
   const ships=harbour(scene)
   const boat=hireBoat(scene)
   const areas = new T.Group()
@@ -188,9 +193,12 @@ async function start(texture:T.Texture) {
   buildRidebane(areas)
   buildVogngaard(areas)
   liveHorses(areas)
+  await stage('Building the old town',49)
   buildTrinity(areas)
   buildHolmen(areas)
   buildNyhavn(areas)
+  view.prime(areas,opening,relight.attach)
+  await stage('Planting the gardens',54)
   buildRosenborg(areas)
   buildBroend(areas)
   const gardenGame=buildKingsGarden(areas)
@@ -198,10 +206,12 @@ async function start(texture:T.Texture) {
   buildLangelinie(areas)
   buildStrandgade(areas)
   buildGarnison(areas)
+  await stage('Opening the courtyards',59)
   buildBackyards(areas)
   buildKalleboder(areas)
   buildBorgergade(areas)
   buildHospital(areas)
+  await stage('Fitting out the harbour',65)
   landings(areas)
   buildFladen(areas)
   buildPatrouille(areas)
@@ -217,6 +227,7 @@ async function start(texture:T.Texture) {
   const updateFladerne=buildFladerne(areas)
   const updateDitch=buildStadsgrav(areas)
   const crossCanal=buildKrudtloeb(areas)
+  await stage('Building the ramparts',71)
   buildBatteri(areas)
   const turnMills=buildDefence(areas)
   const turnCitadel=buildKastellet(areas)
@@ -232,6 +243,7 @@ async function start(texture:T.Texture) {
   buildVestre(areas)
   buildOestervold(areas)
   const grind=buildVestervold(areas)
+  await stage('Building the dockyards',76)
   buildToejhus(areas)
   buildToldbod(areas)
   buildExercise(areas)
@@ -239,12 +251,14 @@ async function start(texture:T.Texture) {
   buildPorte(areas)
   buildFrederiksstad(areas)
   buildOrlog(areas)
+  await stage('Building Christianshavn',81)
   buildChristianshavn(areas)
   const pump=buildDock(areas)
   buildAsiatic(areas)
   buildRasphus(areas)
   buildWilders(areas)
   buildChristians(areas)
+  await stage('Finishing the streets',86)
   buildKongens(areas)
   buildNikolaj(areas)
   buildSpirit(areas)
@@ -258,6 +272,7 @@ async function start(texture:T.Texture) {
   scene.add(areas)
   fittings()
   neighboursAtWork(designs)
+  await stage('Setting out the market',91)
   const updateStock = arrangeStock(scene)
   const player = createPerson(10, 0)
   const shadowMat = new T.MeshBasicMaterial({
@@ -634,7 +649,7 @@ async function start(texture:T.Texture) {
     resetStick()
   })
   addEventListener('keydown', (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+    if (!loading.hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
     if (e.target instanceof HTMLInputElement && e.code !== 'Escape') return
     if (e.code === 'Escape' && look.release()) return
     if (e.code === 'KeyM' || (e.code === 'Escape' && !el('atlas').hidden)) {
@@ -643,7 +658,7 @@ async function start(texture:T.Texture) {
       return
     }
     if (!el('atlas').hidden) return
-    if (loading.hidden && ['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) look.walk()
+    if (['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) look.walk()
     keys.add(e.code)
     if (e.code === 'KeyQ') detail.choose()
     if (e.code === 'KeyE') embark()
@@ -699,6 +714,19 @@ async function start(texture:T.Texture) {
     if (pad.hasPointerCapture(e.pointerId)) joystick(e)
   }
   pad.onlostpointercapture = resetStick
+  // Update the visible part of the town once per simulation step. The
+  // sun, each reflection face and the street camera share the same pose.
+  // Keep the normal Three.js traversal inside each articulated model.
+  scene.matrixWorldAutoUpdate=false
+  function pose(group:T.Object3D) {
+    for(const node of group.children) {
+      if(!node.visible)continue
+      if(node instanceof T.Group) {
+        node.updateWorldMatrix(false,false,true)
+        pose(node)
+      } else node.updateMatrixWorld(true)
+    }
+  }
   const key = (name: string) => Number(keys.has(name))
   function update(dt: number) {
     const roll = key('ArrowRight') - key('ArrowLeft')
@@ -916,6 +944,7 @@ async function start(texture:T.Texture) {
       sz = Math.round(pos[1] / 4) * 4
     sun.position.set(sx, 0, sz).add(daylight)
     sun.target.position.set(sx, 0, sz)
+    pose(scene)
     relight.update(pos,clock,camera.position.y)
     if(sun.shadow.map && !overhead)relight.reflect(pos,dt,ground)
     tide(pos,clock,overhead)
@@ -954,17 +983,42 @@ async function start(texture:T.Texture) {
     const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
     if (fence) pending.push(fence)
   }
+  await stage('Lighting Ulfeldts Plads',95)
+  update(0.001)
+  await view.prepare(relight.attach)
+  view.render()
+  await stage('Opening the square',99)
+  // The first complete shadow map enables the cube of reflected streets.
+  // Keep the six initial faces and their one-off uploads out of walking time.
   update(0.001)
   view.render()
-  await view.prepare(relight.attach)
+  // Do not hand input to the player behind several seconds of queued
+  // uploads on a cold driver. Poll so the loading screen stays responsive.
+  const ready=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+  if(ready){
+    gl.flush()
+    const deadline=performance.now()+2400
+    while(performance.now()<deadline&&!gl.isContextLost()&&gl.clientWaitSync(ready,0,0)===gl.TIMEOUT_EXPIRED)
+      await new Promise(resolve=>setTimeout(resolve,12))
+    gl.deleteSync(ready)
+  }
+  previous=performance.now()
   loading.hidden = true
+  continueDownloads()
   requestAnimationFrame(frame)
 }
 
 const movableType=Promise.all([new FontFace('Maguntia',fraktur),new FontFace('Muellerhoff',script)]
   .map(font=>font.load().then(face=>document.fonts.add(face)).catch(()=>undefined)))
-Promise.all([morningSky,movableType.then(loadStock),makeCostumes(),makeHorses(),makeHound(),buildBoats(),buildGarden(),collectPlants(),collectBorder(),collectLions(),loadCasts(),loadMonument(),loadSaly(),loadGrazers()]).then(([sky])=>start(sky)).catch((e) => {
-  loading.textContent =
-    'The 3D view could not start. Open this file in a browser with WebGL 2 and hardware acceleration enabled.'
-  throw e
+// Start the ground and market shaders while the rest of the cast,
+// carriage teams and harbour models are still coming over the wire.
+const landscape=Promise.all([morningSky,buildGarden(),collectPlants(),collectBorder(),movableType])
+const streetModels=Promise.all([movableType.then(loadStock),makeCostumes(),makeHorses(),makeHound(),buildBoats(),collectLions(),loadCasts(),loadMonument(),loadSaly(),loadGrazers()])
+Promise.all([landscape.then(([sky])=>start(sky)),streetModels]).catch((e) => {
+  el('arrival-progress').hidden=true
+  el('arrival-stage').textContent=canvas.getContext('webgl2')
+    ? 'Could not load the city. Check the connection and try again.'
+    : 'Open the walk with WebGL 2 and hardware acceleration enabled.'
+  el('retry').hidden=false
+  console.error(e)
 })

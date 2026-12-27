@@ -15,7 +15,7 @@ declare module '*.hdr' {
   export default data
 }
 declare module '*.mp3' {
-  const data: Uint8Array<ArrayBuffer>
+  const data: string | Uint8Array<ArrayBuffer>
   export default data
 }
 declare module '*.wav' {
@@ -23,11 +23,15 @@ declare module '*.wav' {
   export default data
 }
 declare module '*.glb' {
+  const data: string | Uint8Array<ArrayBuffer>
+  export default data
+}
+declare module '*reliefs.bin' {
   const data: Uint8Array<ArrayBuffer>
   export default data
 }
 declare module '*.bin' {
-  const data: Uint8Array<ArrayBuffer>
+  const data: string | Uint8Array<ArrayBuffer>
   export default data
 }
 declare module '*.ttf' {

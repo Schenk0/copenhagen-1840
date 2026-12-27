@@ -2,6 +2,7 @@
 hardware WebGL 2, Playwright and its Chromium browser installed. A software GPU
 is not representative. Compare the same route, resolution and device.
 """
+import sys
 from pathlib import Path
 from statistics import median, quantiles
 from playwright.sync_api import sync_playwright
@@ -33,13 +34,16 @@ async () => {
 """
 
 
-def measure(page):
-    page.keyboard.press("r")
-    page.keyboard.press("g")
-    page.keyboard.down("Shift")
-    times = page.evaluate(sprint)
-    page.keyboard.up("Shift")
-    assert len(times) == 325, "The renderer did not finish the sprint."
+def measure(page, turn=False):
+    if not turn:
+        page.keyboard.press("r")
+        page.keyboard.press("g")
+    key = "ArrowRight" if turn else "Shift"
+    page.keyboard.down(key)
+    # Include the first turn and any initial uploads before the two sprints.
+    times = page.evaluate(sprint.replace("slice(25)", "slice(1)") if turn else sprint)
+    page.keyboard.up(key)
+    assert len(times) == (349 if turn else 325), "The renderer did not finish."
     frames = [b - a for a, b in zip(times, times[1:])]
     p = quantiles(frames, n=100, method="inclusive")
     # Flag long, irregular pauses separately from a low but steady frame rate.
@@ -55,10 +59,13 @@ if __name__ == "__main__":
             "--enable-gpu", "--ignore-gpu-blocklist", "--use-gl=angle",
             "--use-angle=gl-egl", "--ozone-platform=headless",
         ])
-        page = browser.new_page(viewport={"width": 960, "height": 540}, offline=True)
-        page.goto(Path("dist/Copenhagen-1840.html").resolve().as_uri(), timeout=120000)
+        url = sys.argv[1] if len(sys.argv) > 1 else Path("dist/Copenhagen-1840.html").resolve().as_uri()
+        page = browser.new_page(viewport={"width": 960, "height": 540}, offline=url.startswith("file:"))
+        page.goto(url, timeout=120000)
         page.locator("#load").wait_for(state="hidden", timeout=90000)
+        print("First turn, then two market sprints")
+        turn = measure(page, turn=True)
         results = [measure(page) for _ in range(2)]
         browser.close()
-        if min(results) > 4:
+        if turn > 4 or min(results) > 4:
             raise SystemExit("Repeated stalls while crossing the market.")

@@ -1,43 +1,83 @@
 import { createServer } from 'node:http'
-import { open } from 'node:fs/promises'
-import { join } from 'node:path'
+import { open, readdir } from 'node:fs/promises'
+import { extname, join } from 'node:path'
 import { pipeline } from 'node:stream/promises'
 
-// The player is self-contained. Only serve a complete, explicitly named build.
 const host = process.env.HOST || '127.0.0.1'
 const root = process.env.BUILDS || 'dist'
+const port = Number(process.env.PORT || 1840)
+const html = 'Copenhagen-1840.html'
+const types = {
+  '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8',
+  '.glb':'model/gltf-binary', '.bin':'application/octet-stream',
+  '.mp3':'audio/mpeg', '.jpg':'image/jpeg', '.webp':'image/webp', '.png':'image/png',
+}
+const release = /^v\d+\.\d+\.\d+$/
+async function find(file, gzip) {
+  try {
+    return { source:await open(file), gzip }
+  } catch (error) {
+    if (error.code !== 'ENOENT') throw error
+  }
+}
+
+async function serve(directory, name, gzip) {
+  const file = name === html ? join(directory, html) : join(directory, 'web', name)
+  if (gzip && /\.(glb|js|bin|html)$/.test(name)) {
+    const compressed = await find(file + '.gz', true)
+    if (compressed) return compressed
+  }
+  return find(file, false)
+}
+
+// Only the named player and content-addressed assets are reachable. Old
+// single-file releases remain playable at their original versioned URLs.
 const server = createServer(async (req, res) => {
   const path = req.url.split('?')[0]
-  const version = /^\/(v\d+\.\d+\.\d+)\/?$/.exec(path)?.[1]
-  if (!['GET', 'HEAD'].includes(req.method) || (!version && path !== '/' && path !== '/Copenhagen-1840.html')) {
+  const match = /^\/(?:(v\d+\.\d+\.\d+)(?:\/|$))?(Copenhagen-1840\.html|index\.html|assets\/[0-9a-f]{24}\.(?:js|glb|bin|mp3|jpg|webp|png))?$/.exec(path)
+  if (!match || !['GET', 'HEAD'].includes(req.method)) {
     res.writeHead(404).end()
     return
   }
-  const file = join(version || root, 'Copenhagen-1840.html')
+  const [, version, name = 'index.html'] = match
+  const asset = name.startsWith('assets/')
   const gzip = /\bgzip\b/.test(req.headers['accept-encoding'] || '')
   let source
   try {
-    if (gzip) source = await open(file + '.gz').catch(() => undefined)
-    const compressed = Boolean(source)
-    source ??= await open(file)
+    const directory = version || root
+    let response = await serve(directory, name, gzip)
+    if (!response && name === 'index.html') response = await serve(directory, html, gzip)
+    // An open tab may still be fetching details when the live build changes.
+    if (!response && asset && !version && process.env.BUILDS) {
+      for (const dir of await readdir('.')) {
+        if (!release.test(dir)) continue
+        response = await serve(dir, name, gzip)
+        if (response) break
+      }
+    }
+    if (!response) {
+      res.writeHead(404).end()
+      return
+    }
+    source = response.source
     const { size, mtimeMs } = await source.stat()
     const tag = '"' + size + '-' + Math.floor(mtimeMs) + '"'
-    res.setHeader('Cache-Control', 'private, no-cache')
+    res.setHeader('Cache-Control', asset ? 'private, max-age=31536000, immutable' : 'private, no-cache')
     res.setHeader('Vary', 'Accept-Encoding')
     res.setHeader('ETag', tag)
     if (req.headers['if-none-match'] === tag) {
       res.writeHead(304).end()
       return
     }
-    res.setHeader('Content-Type', 'text/html; charset=utf-8')
+    res.setHeader('Content-Type', types[extname(name)])
     res.setHeader('Content-Length', size)
-    if (compressed) res.setHeader('Content-Encoding', 'gzip')
+    if (response.gzip) res.setHeader('Content-Encoding', 'gzip')
     if (req.method === 'HEAD') res.end()
     else await pipeline(source.createReadStream(), res)
-  } catch (error) {
-    if (!res.headersSent && !res.destroyed) res.writeHead(error.code === 'ENOENT' ? 404 : 500).end()
+  } catch {
+    if (!res.headersSent && !res.destroyed) res.writeHead(500).end()
   } finally {
     await source?.close()
   }
 })
-server.listen(1840, host, () => console.log('Playing at http://' + host + ':1840/'))
+server.listen(port, host, () => console.log('Playing at http://' + host + ':' + port + '/'))
