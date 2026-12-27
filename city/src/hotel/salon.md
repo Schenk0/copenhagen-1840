@@ -1,0 +1,7 @@
+# A letter at breakfast
+
+Look for the broken seal on the letter. The traveller lifts the sheet towards the high windows, glances up at the street, then finds his place again. Across the room a scarf trails over the lip of an open trunk. The guest, letter, breakfast and furnishings are imagined for this room at [Hotel Royal](https://lex.dk/Hotel_Royal).
+
+The settee and the choice to put a reader beside the light come from [Emilius Bærentzen’s family interior of 1828, fig. 1](https://arkivet.thorvaldsensmuseum.dk/artikler/genrernes-forvandling-i-1-halvdel-af-det-19-aarhundrede). Compare the [Met’s account of the light, green walls and salmon curtains](https://resources.metmuseum.org/resources/metpublications/pdf/Rooms_With_a_View_The_Open_Window_in_the_19th_Century.pdf#page=59). [Eckersberg’s *The Nathanson Family*, 1818](https://connect.smk.dk/vaerker/16-kms-1241) offers a second Copenhagen interior to compare the scale and spacing of the furniture.
+
+Two framed views take you outside the walls. Over the sofa is [Christen Købke’s view from the Citadel towards Trekroner, 1831–34](https://open.smk.dk/artwork/image/KMS3481). Over the writing surface is his [morning scene in Østerbro, 1836](https://open.smk.dk/artwork/image/KMS844). They reuse the public-domain reproductions credited in [Langelinie](../langelinie/REFERENCE.md) and [Østerbro](../strandvej/REFERENCE.md). Their presence here is conjectural.

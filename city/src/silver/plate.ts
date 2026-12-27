@@ -132,5 +132,5 @@ export function daguerreotype(camera:PerspectiveCamera,renderer:WebGLRenderer,el
     image.draw(renderer,source,stage==='glass',weight,comparison.hidden?angle:0)
     return true
   }
-  return {using:()=>!!image,developed:()=>!!image&&stage==='silver',open,close,zoom,aim,look,key,resize,render}
+  return {using:()=>!!image,crowdAt:()=>image?site.crowdAt:undefined,developed:()=>!!image&&stage==='silver',open,close,zoom,aim,look,key,resize,render}
 }

@@ -1,3 +1,7 @@
+import {buildStrandfront} from './strandfront/build'
+import {buildKultorv} from './kultorv/build'
+import {interior as hotelInterior} from './hotel/house'
+import {hotelGuest} from './hotel/salon-guest'
 import {sleeper} from './silver/sleeper'
 import {buildBlegedam} from './blegedam/build'
 import {buildBredgade} from './bredgade/build'
@@ -369,6 +373,10 @@ async function start(texture:T.Texture) {
   const swing=buildKalvebodsti(areas)
   const garden=buildVestersoe(areas)
   marketCamera(areas)
+  const fuelMarket=buildKultorv(areas)
+  buildStrandfront(areas)
+  hotelInterior(areas)
+  const traveller=hotelGuest(areas)
   const sleepingMan=sleeper(areas)
   const dancers=buildBlegedam(areas)
   const waders=buildStorkene(areas)
@@ -550,7 +558,7 @@ async function start(texture:T.Texture) {
       el('holm').hidden = title !== 'Vimmelskaftet' && title !== 'Tuteins Gaard'
       el('henriques').hidden = title !== 'Højbro Plads'
       el('petersen').hidden = title !== 'Gammel Strand' && title !== 'Fiskegangen'
-      el('neubourg').hidden = title !== 'Højbro'
+      el('neubourg').hidden = title !== 'Højbro' && title !== 'Udsigten fra Hotel Royal' && title !== 'Galeaserne ved Højbro'
       el('note').scrollTop = 0
     }
   }
@@ -1079,7 +1087,7 @@ async function start(texture:T.Texture) {
     }
     crowd.update(clock,dt,pos,(p,v)=>{
       if(!overhead)audio.play(p,false,v)
-    },audio.splash,audio.hear,stable.body)
+    },audio.splash,audio.hear,stable.body,plate.crowdAt())
     animateNyhavn(clock,pos)
     goodbye(clock,pos)
     shoeWheel(clock,pos)
@@ -1094,6 +1102,8 @@ async function start(texture:T.Texture) {
     swing(clock,pos)
     garden(clock,pos)
     dancers(clock,pos)
+    fuelMarket(clock,pos)
+    traveller(clock,pos)
     sleepingMan(clock,pos)
     waders.update(clock,dt,pos,audio.wingBeat)
     sew(clock,pos)
@@ -1131,10 +1141,10 @@ async function start(texture:T.Texture) {
     const aboveRoofs=T.MathUtils.smoothstep(camera.position.y,8.5,50)
     const reach=Math.max(aboveRoofs,harbourView(pos))
     updateHouses(scene,pos,camera.position.y,reach)
-    ships(clock,pos,reach)
     const rangeLimit=681+1512*reach
     const zoom=scope.using()?scope.zoom():overhead||!firstPerson?1:Math.abs(camera.zoom-focus)<.001?focus:
       T.MathUtils.lerp(camera.zoom,focus,1-Math.exp(-dt*12))
+    ships(clock,pos,reach,plate.using()?Math.min(3,zoom):1)
     if(camera.far!==rangeLimit||camera.zoom!==zoom){
       camera.zoom=zoom
       camera.far=rangeLimit

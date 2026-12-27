@@ -1,3 +1,6 @@
+import {charcoal,hearMeasure} from './soundscape/charcoal'
+import {reader as guest} from './hotel/salon-plan'
+import {point as hotelAt,floor as hotelFloor} from './hotel/site'
 import {clapAt,clapCycle,claps,danceAt,stepTime} from './blegedam/rhythm'
 import {interval as farewell,parentAt} from './kladebo/plan'
 import {sprayAt,spray} from './vestersoe/rhythm'
@@ -61,6 +64,7 @@ import {centre as well} from './nytorv/well'
 import {dokken} from './dokken/plan'
 import {court,brewery} from './courts'
 
+const letter=hotelAt(guest.x,guest.d)
 const swan=svane.point(0,0)
 
 const chatter:Clip[]=['talk0','talk1','talk2','talk3']
@@ -69,7 +73,7 @@ const paving=[.899,2.052,3.205]
 const hooves:Clip[]=['hoof0','hoof1','hoof2','hoof3','hoof4','hoof5','hoof6','hoof7']
 const pumps:Clip[]=['pump0','pump1','pump2']
 const heels:Clip[]=['heel0','heel1','heel2','heel3','heel4','heel5']
-const markets:P[]=[[-199,-236],[-204,-224],[-182,-248],[21,-147],[69,-113],[68,-85],
+const markets:P[]=[[-317,-526],[-199,-236],[-204,-224],[-182,-248],[21,-147],[69,-113],[68,-85],
   [81,-49],[93,-38],[60,-51],[37,-22],[5,-6],[-24,6],[-71,26],
   [268,177],[317,177],[348,186],[393,206],[465,231],[611,-364],[659,-345],[407,-441],[-397,-48],[-485,-53],[220,-102],[811,540],[736,291],[835,-311],[935,-221]]
 const byre=court(16.37,48.139)
@@ -101,11 +105,13 @@ async function prepare(ctx:AudioContext){
   const wings=flutter(ctx),hair=bristles(ctx)
   await new Promise(requestAnimationFrame)
   const shaving=planing(ctx),hiss=steam(ctx)
-  return {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss}
+  await new Promise(requestAnimationFrame)
+  const pieces=charcoal(ctx)
+  return {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss,pieces}
 }
 
 function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awaited<ReturnType<typeof prepare>>){
-  const {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss}=roomSound
+  const {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss,pieces}=roomSound
   const output=ctx.createGain(),dry=ctx.createGain()
   output.gain.value=.858
   dry.connect(output)
@@ -234,6 +240,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const sounds=work(hit,rng,near,bearing)
   const acts=theatre(hit,near,bearing)
   const mill=dredging(hit,near,bearing)
+  const measure=hearMeasure(hit,steps.push(pieces)-1,near,bearing)
   const iron=forge(hit,steps.push(hiss)-1,near,bearing)
   const scratch=steps.push(pen)-1,comb=steps.push(hair)-1
   const lastStroke=new WeakMap<P,number>()
@@ -345,11 +352,16 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     acts(clock,p)
     mill(clock,lastPress,p)
     iron(clock,lastPress,p)
+    measure(clock,lastPress,p)
     if(dist(p,bench)<9){
       const cut=planeStroke(clock)
       scrape(near(bench,9)*.488*cut,bearing(bench),.584+.625*cut)
     }else scrape(0)
     if(lastPress>=0&&clock-lastPress<.19){
+      if(Math.abs(y-hotelFloor)<.19&&dist(p,letter)<8){
+        const lift=(t:number)=>Math.floor((clock-t)/13.517)!==Math.floor((lastPress-t)/13.517)
+        if(lift(4.12)||lift(7.08))hit('cloth',.148*(1-dist(letter,p)/8),bearing(letter),1.332,0,letter)
+      }
       if(dist(p,danceAt)<19){
         const cue=(cycle:number,t=0)=>Math.floor((clock-t)/cycle)!==Math.floor((lastPress-t)/cycle)
         if(cue(stepTime)){

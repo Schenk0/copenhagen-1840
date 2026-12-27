@@ -41,7 +41,7 @@ function build(fronts:Front[]){
     if(door>=0){
       paintFront(front,letters,wood)
       notice(group,front.key,wood,iron)
-      shade(front,cloth,iron)
+      if(!front.survey)shade(front,cloth,iron)
     }
     if(!laneDrain(front))gutter(wood,ashlar,stream,bits,face,w,door,seed)
   }

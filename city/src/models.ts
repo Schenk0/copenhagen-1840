@@ -45,7 +45,21 @@ export const dimensions={...stockSizes,...fittingSizes,...marketSizes,...wheelSi
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 export async function loadModel(source:Bytes|string){
   const bytes=typeof source==='string'?await fetchModel(source):source
-  return (await loader.parseAsync(bytes.buffer,'')).scene
+  const {scene}=await loader.parseAsync(bytes.buffer,'')
+  if(typeof source==='string')scene.traverse(node=>{
+    if(!(node instanceof T.Mesh)||!node.geometry.userData.predictColour)return
+    // Restore the exact RGBA bytes from the web packer before skinning
+    // or dyeing. A distant prop and its alias can share this geometry.
+    delete node.geometry.userData.predictColour
+    const rgb=node.geometry.getAttribute('color').array
+    for(let i=4;i<rgb.length;i+=4){
+      const g=rgb[i+1],prev=rgb[i-3]
+      if(!prev)continue
+      rgb[i]+=Math.round(g*rgb[i-4]/prev)
+      rgb[i+2]+=Math.round(g*rgb[i-2]/prev)
+    }
+  })
+  return scene
 }
 export type Model=keyof typeof dimensions
 type Instance={ transform:T.Matrix4;colour:T.Color; radius:number }

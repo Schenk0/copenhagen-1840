@@ -140,12 +140,6 @@ function build(block: Block, details: boolean) {
         // individual fittings, even on the more formal houses.
         if(front.lane?.blind && primary && (i===1||i===2||i===5) && j===1)
           blind(linen,joinery,face,u,half*2+.224,head+.091,1.16+.136*(i%3),seed+i)
-        if(front.survey && primary && (
-          (key==='Strand:11'&&i<2&&(j===2||j===3))||
-          (key==='Strand:9'&&i===1&&(j===1||j===2))||
-          (key==='Strand:4'&&i===4&&j===3)||
-          (key==='Strand:7'&&i===4&&j===2)
-        ))blind(linen,joinery,face,u,half*2+.286,head+.091,1.37+.124*((seed+i+j)%3),seed+i+j)
         const sill = height - 0.072
         const outset = inset - 0.092
         const projection = j===0&&projecting(front,i)

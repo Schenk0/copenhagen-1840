@@ -60,7 +60,7 @@ type Berth={
   range:number
   fromEye:number
 }
-type Setting={reverse?:boolean; gap?:number; angle?:number; low?:boolean; rafts?:Berth}
+type Setting={sheltered?:boolean;reverse?:boolean; gap?:number; angle?:number; low?:boolean; rafts?:Berth}
 const paint=[0xc9a162,0x76513a,0xd7d1b3,0x586e66,0x924936,0x424e5b,0x926f48,0xb3924f]
 
 function berths(scene:T.Scene){
@@ -86,7 +86,7 @@ function berths(scene:T.Scene){
       parts,origin:quay.point(u,-out),yaw,trim:new T.Color(paint[ink]),
       scale:new T.Vector3(ratio,large?ratio**.879:ratio,span),
       motion:new T.Matrix4(),phase:rand()*Math.PI*2,
-      mass:(large?1.72:small?1:.663)*Math.sqrt(ratio),lines:[],
+      mass:(large?1.72:small?1:.663)*Math.sqrt(ratio)*(settings.sheltered?2.45:1),lines:[],
       near:large?19+length*.97:small?18.4:10.4,
       range:large?329:small?162:71,fromEye:0
     }
@@ -146,9 +146,9 @@ function berths(scene:T.Scene){
   // From Hotel Royal, Neubourg's photograph shows a cluster of masts and
   // diagonal spars on the near side of the bridge. Positions are inferred.
   const bank=along([66.19,-26.25],[101.4,-14.2])
-  const first=tie(bank,8.493,'ketch',13.223,1,{gap:3.156,angle:-.005,reverse:true})
-  tie(bank,9.444,'laid',11.292,4,{gap:7.811,angle:.022,reverse:true,rafts:first})
-  tie(bank,22.314,'lighter',11.22,0,{gap:2.937,angle:.027})
+  const first=tie(bank,8.493,'ketch',13.223,1,{sheltered:true,gap:3.156,angle:-.005,reverse:true})
+  tie(bank,9.444,'laid',11.292,4,{sheltered:true,gap:7.811,angle:.022,reverse:true,rafts:first})
+  tie(bank,22.314,'ketch',11.838,0,{sheltered:true,gap:3.104,angle:.017})
   tie(bank,32.807,'dipping',7.61,2,{reverse:true,angle:-.01})
   const east=along([101.4,-14.2],[135.39,4.22])
   tie(east,7.88,'laid',12.22,6,{reverse:true,angle:.009})
@@ -259,7 +259,7 @@ export function harbour(scene:T.Scene){
   const pos=new T.Vector3()
   const rotation=new T.Euler(0,0,0,'YXZ')
   const dir=new T.Quaternion()
-  return (time:number,eye:P,reach:number)=>{
+  return (time:number,eye:P,reach:number,magnification=1)=>{
     t.value=time
     for(const pair of sets.values())for(const batch of pair)batch.count=0
     for(const s of ships){
@@ -268,11 +268,12 @@ export function harbour(scene:T.Scene){
       const {mass:m,origin:[x,z],yaw,phase}=s
       const heave=time*1.515/Math.sqrt(m)+.71*phase
       const wind=time*.743/m+phase
-      pos.set(x+.063*Math.sin(wind),waterline+(.017*Math.sin(heave)+.011*Math.cos(.64*time-z*.5))/m,
-        z+.038*Math.cos(wind*.82))
+      const sway=1/Math.max(1,m*.618)
+      pos.set(x+.063*sway*Math.sin(wind),waterline+(.017*Math.sin(heave)+.011*Math.cos(.64*time-z*.5))/m,
+        z+.038*sway*Math.cos(wind*.82))
       rotation.set(.028*Math.sin(heave*.945)/m,yaw+.011*Math.sin(wind)/m,.009*Math.cos(heave*.823)/m)
       s.motion.compose(pos,dir.setFromEuler(rotation),s.scale)
-      const lod=s.fromEye<s.near?0:1
+      const lod=s.fromEye<s.near*magnification?0:1
       for(const p of s.parts){
         // The small moving shadow pass needs a continuous silhouette,
         // including the rigging, but never the planking or deck fittings.
@@ -284,7 +285,7 @@ export function harbour(scene:T.Scene){
         mesh.setColorAt(mesh.count++,s.trim)
       }
     }
-    for(const s of ships)if(s.fromEye<67)for(const m of s.lines)lines.add(m,s.motion)
+    for(const s of ships)if(s.fromEye<67*magnification)for(const m of s.lines)lines.add(m,s.motion)
     lines.finish()
     for(const pair of sets.values())for(const mesh of pair){
       refineBatch(mesh)

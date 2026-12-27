@@ -1,6 +1,7 @@
+import {plot as royalPlot} from './hotel/site'
 import * as T from 'three'
 import {Batch,along,type P,dist} from './geometry'
-import {Work,wall} from './mason'
+import {shifted,Work,wall} from './mason'
 import {dormer} from './pitched'
 import {hip} from './hip'
 import {type Frontage,type Elevation,townhouse} from './palazzi'
@@ -16,7 +17,6 @@ import {course,rod} from './moulding'
 function footprint(n:number){
   const [a,b]=houses.filter(([key,p])=>key==='Øster:'+n && atVedStranden(key,p[0])).map(([,p])=>p)
   if(n===47)return [...a.slice(0,3),...b.slice(1,3),a[4],...a.slice(5)]
-  if(n===152)return [a[0],a[1],a[2],b[1],b[2],b[3],b[4],b[5],a[4]]
   return a
 }
 
@@ -26,7 +26,7 @@ const ploug:Frontage={
 }
 const royal:Frontage={
   id:152,pigment:0xe0ce9f,base:0xd8c092,trim:0xe2d5b9,sash:0x5d5b4b,
-  levels:[[1.484,3.589],[5.019,7.816],[9.229,11.771]],roof:13.448,tile:0x55514b
+  levels:[[1.484,3.589],[5.019,7.521],[8.783,11.636]],roof:13.448,tile:0x55514b
 }
 const hansen:Frontage={
   id:153,pigment:0xd6ac7d,base:0xc39b75,trim:0xe5d3b3,sash:0x736047,
@@ -50,7 +50,11 @@ function rear(work:Elevation,p:P[],h:Frontage,from:number,lights:number[]){
     const a=p[i],b=p[(i+1)%p.length]
     const w=dist(a,b),f=along(a,b)
     if(lights.includes(i)){
-      front(work,f,w,h.roof,{family:'render',colour:h.pigment,rows:h.levels,bays:Math.round(w/2.453)},h.id*13+i)
+      const count=Math.round(w/2.453)
+      // The stair at the Royal has its own windows between storeys.
+      const offset=h===royal&&i===7?w/count:0
+      const bays=offset?count-1:count
+      front(work,offset?shifted(f,offset,0):f,w-offset,h.roof,{family:'render',colour:h.pigment,rows:h.levels,bays},h.id*13+i+(offset?4:0))
     }else{
       wall(work.body.get('render'),h.pigment,f,.0,w,-.092,h.roof,-.011)
       work.body.wood.box(0x714735,f,w/2,h.roof-.077,.063,w,.164,.338)
@@ -75,9 +79,9 @@ function merchant(work:Elevation){
 }
 
 function hotel(work:Elevation){
-  const p=footprint(152),[a,b,c,d]=p
+  const p=royalPlot,[a,b,c,d]=p
   const {body,trim}=work
-  const canal=townhouse(work,a,b,royal,{bays:9,style:'hotel',gate:7,lamp:22.3})
+  const canal=townhouse(work,a,b,royal,{bays:9,style:'hotel',gate:7,lamp:22.3,openGate:true,openUpper:[2,3,4]})
   const corner=townhouse(work,b,c,royal,{bays:1,corner:true,style:'hotel'})
   const lane=townhouse(work,c,d,royal,{bays:9,style:'hotel',gate:6,flat:true,lamp:4.03})
   const h=royal.roof

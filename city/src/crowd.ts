@@ -91,7 +91,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
   let frame=0
 
   function update(clock:number,dt:number,eye:P,footstep:(p:P,v:number)=>void,splash:(p:P)=>void,
-    hear:(p:P,ground:number,action:Activity,localTime:number)=>void,mount?:P[]){
+    hear:(p:P,ground:number,action:Activity,localTime:number)=>void,mount?:P[],focus=eye){
     frame++
     nearby.length=standing.length=meeting.length=0
     if(hound&&dist(hound,eye)<4.2)meeting.push({p:hound,id:-1,eye:.754,ground:footing(hound)})
@@ -99,9 +99,11 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
     pairs.clear()
     if(mount)for(const at of mount){nearby.push(at);pairs.add(at)}
     function show(i:number,p:P,a:number,costume:number,action:Activity,speed=0,exchange=0,elevation?:number){
-      if(Math.abs(p[0]-eye[0])>64||Math.abs(p[1]-eye[1])>64)return
+      // A plate taken across the canal sees people on the opposite quay.
+      // Anchor their visibility there but keep attention and audio at the player.
+      const dx=p[0]-focus[0],dz=p[1]-focus[1]
+      if(dx*dx+dz*dz>64*64)return
       const distance=dist(p,eye)
-      if(distance>64)return
       // Adding a resident in a far district must not change the market
       // couple's wardrobe, timing, or which of them greets the player.
       const seed=i>=firstGroup?727+i-firstGroup:i+132
@@ -192,13 +194,13 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       if(motion.splash&&actor.stamp>1&&distance<7)splash(p)
     }
     for(const [i,{p,a,costume,action,elevation}] of cast.entries())show(i,p,a,costume,action,0,0,elevation)
-    company(clock,eye,firstGroup,show)
+    company(clock,focus,firstGroup,show)
     for(let i=0;i<moving;i++){
       const speed=1.006+(i%7)*.069
       const t=((i*length)/moving+(i%2?length:0)+clock*speed+15.94)%(2*length)
       const direction=t<length?1:-1
       const d=t<length?t:length*2-t
-      if(dist(eye,onWalk(d))>68)continue
+      if(dist(focus,onWalk(d))>68)continue
       const normal=direction*(1.07+(i%4)*.26)
       // The booths project into the return lane around the plinth.
       const offset=direction<0?T.MathUtils.lerp(normal,-.673,
@@ -208,7 +210,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       const heading=Math.atan2(ahead[0]-p[0],ahead[1]-p[1])
       show(cast.length+i,p,heading,i===0?5:walkers[i%walkers.length],'walk',speed)
     }
-    passersBy(clock,eye,cast.length+moving,show)
+    passersBy(clock,focus,cast.length+moving,show)
     // Retain a short overlap at the visibility boundary. Each person owns
     // one bone texture shared by their body, face and shadow. Clothes and
     // portraits are reused by the entire city and stay resident.

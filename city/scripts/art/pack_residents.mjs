@@ -35,17 +35,32 @@ export async function meshPack(bytes) {
     return raw
   })
 
-  function pack(nodes, aliases = []) {
+  function pack(nodes, { aliases = [], predict = false } = {}) {
     const accessors = [], bufferViews = [], meshes = []
     const slices = new Map()
-    function take(id) {
+    function take(id, colour = false) {
       const attr = source.accessors[id]
       const key = attr.bufferView
       const length = attr.count * source.bufferViews[key].extensions[extension].byteStride
       if (!slices.has(key)) slices.set(key, { index: slices.size, parts: [], size: 0 })
       const slice = slices.get(key)
       accessors.push({ ...attr, bufferView: slice.index, byteOffset: slice.size })
-      slice.parts.push(streams[key].subarray(attr.byteOffset, attr.byteOffset + length))
+      let data = streams[key].subarray(attr.byteOffset, attr.byteOffset + length)
+      if (colour) {
+        if (attr.componentType !== 5121 || attr.type !== 'VEC4' || length !== 4 * attr.count)
+          throw new Error('Expected RGBA bytes')
+        // The baked shading varies faster than the underlying fabric dye.
+        // Predict red and blue from the previous vertex's colour ratios.
+        // Work backwards so both reference channels are still intact.
+        data = Buffer.from(data)
+        for (let i = length - 4; i >= 4; i -= 4) {
+          const g = data[i + 1], prev = data[i - 3]
+          if (!prev) continue
+          data[i] -= Math.round(g * data[i - 4] / prev)
+          data[i + 2] -= Math.round(g * data[i - 2] / prev)
+        }
+      }
+      slice.parts.push(data)
       slice.size += length
       return accessors.length - 1
     }
@@ -53,7 +68,12 @@ export async function meshPack(bytes) {
     for (const node of nodes) {
       const mesh = structuredClone(source.meshes[node.mesh])
       for (const prim of mesh.primitives) {
-        for (const attrs of [prim.attributes, ...(prim.targets ?? [])]) {
+        for (const key of Object.keys(prim.attributes)) {
+          const colour = predict && key === 'COLOR_0'
+          prim.attributes[key] = take(prim.attributes[key], colour)
+          if (colour) prim.extras = { ...prim.extras, predictColour:true }
+        }
+        for (const attrs of prim.targets ?? []) {
           for (const key of Object.keys(attrs)) attrs[key] = take(attrs[key])
         }
         prim.indices = take(prim.indices)
@@ -120,7 +140,7 @@ export async function packResidents(bytes) {
     else starter.push(node)
   }
   return {
-    starter: pack(starter), street: pack(street),
+    starter: pack(starter, { predict:true }), street: pack(street, { predict:true }),
     full: [...specialists.values(), ...portraits.values()].map(nodes => pack(nodes))
   }
 }

@@ -16,7 +16,7 @@ export async function packStreet(bytes, deferred) {
   // Limit each decode to a few hulls so it fits between rendered frames.
   const close = []
   for (let i = 0; i < later.length; i += 4) close.push(pack(later.slice(i, i + 4)))
-  return { starter: pack(now, later), close }
+  return { starter: pack(now, { aliases:later, predict:true }), close }
 }
 
 // The portable goods kit carries its own WebP scans. Keep the starter

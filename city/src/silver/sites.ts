@@ -1,3 +1,4 @@
+import {cameraHeight,floor as salonFloor,point as roomPoint,tripod} from '../hotel/site'
 import {marketAxis} from '../ulfeldt'
 import type {District} from '../district'
 import {box} from '../faelled/site'
@@ -15,6 +16,7 @@ export type Location={
   lens:V
   target:V
   field:number
+  crowdAt?:P
 }
 
 const x=instrument.x+.301
@@ -39,7 +41,20 @@ export const market:Location={
   field:Math.tan(35.032*Math.PI/360)*.75
 }
 
-const cameras=[school,market]
+// Neubourg's view runs along the canal. The optical axis is oblique to
+// the window, so keep the edge of the opening clear of the brass tube.
+const bearing=4.6091
+export const canalGlass=frame(tripod,Math.cos(bearing),Math.sin(bearing))
+export const elevation=.002386
+export const canal:Location={
+  name:'Ved Stranden',file:'Hotel-Royal',reference:'neubourg',label:'Summer 1840 · A. C. T. Neubourg',
+  station:roomPoint(10.49,1.15),floor:salonFloor,
+  lens:canalGlass.pos(0,cameraHeight,0),
+  target:canalGlass.pos(0,cameraHeight+100*Math.tan(elevation),100),
+  crowdAt:[47,-17],field:.1843
+}
+
+const cameras=[school,market,canal]
 export function station(p:P,h:number){
   return cameras.find(c=>Math.abs(h-c.floor)<.13&&dist(p,c.station)<1.956)
 }

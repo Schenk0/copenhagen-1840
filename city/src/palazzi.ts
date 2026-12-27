@@ -24,6 +24,8 @@ type Side={
   style:Style
   bays:number
   gate?:number
+  openGate?:boolean
+  openUpper?:number[]
   flat?:boolean
   corner?:boolean
   blind?:number[]
@@ -35,7 +37,7 @@ export type Elevation=YardWork&{linen:Batch}
 const iron=0x433e37
 const zinc=0x655e51
 
-function carriage({body,trim}:Elevation,f:Frame,x:number,width:number,level:number,c:number,flat=false){
+function carriage({body,trim}:Elevation,f:Frame,x:number,width:number,level:number,c:number,flat=false,open=false){
   const p=f.pos
   const frame=0x554437
   const height=flat?level:level-.852
@@ -82,6 +84,7 @@ function carriage({body,trim}:Elevation,f:Frame,x:number,width:number,level:numb
   }
   const head=flat?height-.971:height-.057
   body.wood.box(frame,recess,x,head+.029,.025,width,.141,.174)
+  if(open)return
   body.wood.box(0x2b221e,f,x,head*.5,reveal-.11,width+.119,head+.038,.136)
   hang(trim,f,x,width,head,.396,-.021,frame)
   if(flat){
@@ -210,7 +213,7 @@ export function townhouse(work:Elevation,a:P,b:P,house:Frontage,side:Side){
         const height=hi+.057
         panel(facade,l,x-opening/2,low,height)
         panel(facade,x+opening/2,r,low,height)
-        carriage(work,facade,x,opening,height,c,flat)
+        carriage(work,facade,x,opening,height,c,flat,side.openGate)
         low=height
         continue
       }
@@ -230,7 +233,7 @@ export function townhouse(work:Elevation,a:P,b:P,house:Frontage,side:Side){
       panel(facade,x+width/2,r,y,top)
       const identifier=id*537+j+13*i
       const framed=style==='hansen'||style==='hotel'&&j===1||merchant&&!loggia&&j!==0
-      sash(body,trim,facade,{x,width,y,h:top-y,id:identifier,frame:house.sash,small:j===0,
+      if(j!==2||!side.openUpper?.includes(i))sash(body,trim,facade,{x,width,y,h:top-y,id:identifier,frame:house.sash,small:j===0,
         room:hall&&j===0?(i%2===0?5:7):-1,trim:framed?c:undefined})
       if(j===0){
         basement(work,f,x,Math.max(.942,lo-.46),width-.137,c)

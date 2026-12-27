@@ -4,7 +4,9 @@ It is Wednesday morning. Walk from the bookshop and butchers’ booths on Ulfeld
 
 **[Download the latest playable build](https://github.com/Schenk0/copenhagen-1840/releases/latest)**. Save `Copenhagen-1840.html` and open it in a browser with WebGL 2 and hardware acceleration. All models, textures, sounds and field notes are included. The file works offline.
 
-Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 92 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 95 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+
+Take [**The hotel window**](city/src/hotel/REFERENCE.md) from Højbro to the salon upstairs at Hotel Royal. Aim the camera along the canal and compare the result with Neubourg’s view later that summer. [**The charcoal carts**](city/src/kultorv/REFERENCE.md) leads to the fuel market inside Nørreport. Listen for charcoal falling into a sack.
 
 Try [**Faber’s view**](city/src/silver/REFERENCE.md). Follow the route from the man lying on the obelisk step to the market camera. Press **E**, then **Space**. After exposure press **C** and slide the divider across your photograph to compare it with the surviving view of the square. **C** again lets you tilt the plate.
 
