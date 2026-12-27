@@ -1,3 +1,5 @@
+import {penStroke} from './ledger'
+import {quill} from './soundscape/quill'
 import {stroke} from './bager/knead'
 import {read} from './delivery'
 import {theatre} from './soundscape/theatre'
@@ -177,6 +179,8 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
   const drill=hearDrill(hit,steps.push(ropeDrum(ctx))-1,near,bearing)
   const sounds=work(hit,rng,near,bearing)
   const acts=theatre(hit,near,bearing)
+  const scratch=steps.push(quill(ctx))-1
+  const lastStroke=new WeakMap<P,number>()
   const feather=steps.push(flutter(ctx))-1
   function flush(q:P,to:P,delay:number){
     const power=near(q,20)
@@ -195,6 +199,14 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[]){
   // the city population. Use the same gesture time as the figure's rig.
   function hear(q:P,ground:number,action:Activity,localTime=tick){
     if(Math.abs(height-ground)>4.1)return
+    if(action==='write'){
+      if(dist(q,pos)>5.2)return
+      const mark=penStroke(localTime)
+      if(mark===undefined||mark===lastStroke.get(q))return
+      lastStroke.set(q,mark)
+      hit(scratch,near(q,5.2)*(.103+rng()*.062),bearing(q),.811+rng()*.417,0,q)
+      return
+    }
     if(action==='knead'){
       const phase=localTime%stroke
       if(lastKnead>=0&&phase-lastKnead<.18&&lastKnead<stroke*.425&&phase>=stroke*.425&&dist(q,pos)<10){

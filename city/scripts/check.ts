@@ -1,3 +1,4 @@
+import {tavern} from '../src/vaertshuus/plan'
 import {bakery} from '../src/bager/plan'
 import {approaches} from '../src/approaches'
 import type {Visit} from '../src/district'
@@ -56,9 +57,10 @@ for (const walk of walks) {
   for (let i=1; i<walk.path.length; i++) traverse(walk.path[i-1], walk.path[i])
 }
 // A custom walk starts at the player, crosses the canal and ends at the
-// selected view. Include the bakery’s oblique entrance from both sides.
+// selected view. Try the shop steps and both sides of Løvstræde.
 for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]],
-  [stops[0],bakery.visits[0]],[bakery.visits[1],stops[0]]]){
+  [stops[0],bakery.visits[0]],[bakery.visits[1],tavern.visits[0]],
+  [tavern.visits[1],stops[0]]]){
   const trail=await footpath(start.pos,footing(start.pos),finish,()=>false)
   if(!trail||dist(trail.at(0),start.pos)>.01||dist(trail.at(trail.length),finish.pos)>.01)
     throw new Error('No walking directions to '+finish.name)

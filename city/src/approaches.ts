@@ -1,3 +1,5 @@
+import {tavern} from './vaertshuus/plan'
+import {bakery} from './bager/plan'
 import {clamp,type P} from './geometry'
 import {visits} from './survey'
 import {ring} from './trinity/site'
@@ -31,6 +33,17 @@ function add(name:string,path:P[]){
 
 export function approaches(){
   if(paths.size)return paths
+  // A diagonal shop door can disappear between two rows of street
+  // cells. Follow the measured line through the reveals and up the steps.
+  const [counter,oven]=bakery.visits
+  const steps=bakery.passages[0].slice(0,2)
+  add(counter.name,steps)
+  add(oven.name,steps)
+  const [bar,window]=tavern.visits
+  const aisle=tavern.passages[0]
+  paths.set(bar.name,aisle)
+  paths.set(window.name,aisle.slice(0,-1))
+
   const ramp=[ring(0,11),ring(0,4.1)]
   let turn=0
   function climb(to:number){

@@ -1,3 +1,4 @@
+import {openShops} from './shopfront'
 import type {Obstacle} from './teams'
 import type {Visit} from './district'
 import {approaches} from './approaches'
@@ -236,7 +237,10 @@ const profiles=new WeakMap<P[],number[]>()
 function* departure(p:P,height:number){
   // An upstairs room may extend beyond the landing. At ground level
   // stay close to the track so a passing pedestrian stays on the street.
-  const radius=abs(height-footing(p))>.2||height<0?12:1
+  let radius=abs(height-footing(p))>.2||height<0?12:1
+  // A walker can step away from a counter to explore the rest of the
+  // shop. Find a clear return to the same door from across the room.
+  for(const shop of openShops.values())if(shop.level(p)===shop.floor)radius=shop.w+shop.depth
   const nearby:{path:P[];i:number;q:P;d:number}[]=[]
   for(const path of approaches().values()){
     for(let i=1;i<path.length;i++){

@@ -1,3 +1,4 @@
+import {buildTavern} from './vaertshuus/build'
 import {buildBakery} from './bager/build'
 import {continueDownloads,stage} from './delivery'
 import {buildGadeliv} from './gadeliv/build'
@@ -282,6 +283,7 @@ async function start(texture:T.Texture) {
   fittings()
   neighboursAtWork(designs)
   buildBakery(areas)
+  buildTavern(areas)
   await stage('Setting out the market',91)
   const updateStock = arrangeStock(scene)
   const player = createPerson(10, 0)

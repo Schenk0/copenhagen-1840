@@ -21,6 +21,15 @@ export function writingDesk(f:Frame,front:ReturnType<typeof booth>['front']){
   return f.point(centre,feet)
 }
 
+const length=3.12,lines=length*3,period=lines+4.9
+const speed=42
+// No scratching when starting a new line or reaching for the inkpot.
+export function penStroke(t:number){
+  const time=t%period
+  if(time>lines-.68||time%length>length*.747)return
+  return Math.floor(t*speed/(2*PI))
+}
+
 export function accounts(root:T.Group,pose:ReturnType<typeof armature>){
   const nib=new T.Group()
   nib.add(propModel('quill'))
@@ -33,9 +42,6 @@ export function accounts(root:T.Group,pose:ReturnType<typeof armature>){
   const hold=new T.Quaternion(),tilt=new T.Euler()
   const palm=new T.Vector3(),axis=new T.Vector3()
   const pot=new T.Vector3(centre-bottle+.05,counter+.066,table+well-feet)
-  const length=3.12
-  const lines=length*3
-  const period=lines+4.9
   return function write(t:number){
     const time=t%period
     const row=Math.min(2,Math.floor(time/length))
@@ -56,7 +62,7 @@ export function accounts(root:T.Group,pose:ReturnType<typeof armature>){
     // Trace short groups of letters with a return above the page.
     const scratch=1-Math.max(wait,lift)
     const progress=stroke*(1-advance)
-    const u=.047+.151*progress+scratch*.0027*sin(42*t)
+    const u=.047+.151*progress+scratch*.0027*sin(speed*t)
     const v=(row+(row===2?-2:1)*advance)*.0196-.008
     const x=u/(.223*bookScale)
     const y=.013+.043*(1-Math.exp(-11*x))+.015*sin(PI*x)

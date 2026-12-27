@@ -276,6 +276,7 @@ export function headroom(p:P,height:number){
 }
 
 export function boom(p: P, dx: number, dz: number, len: number, slope=0, ground=footing(p),eye=1.28) {
+  for(const shop of openShops.values())len=Math.min(len,shop.shoulder(p,dx,dz))
   ray: for (let i = 0.18; i < len; i += 0.17) {
     const q: P = [p[0] + dx * i, p[1] + dz * i]
     const y=ground+eye+slope*i

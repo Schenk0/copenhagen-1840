@@ -1,4 +1,4 @@
-import {faber} from './shopfront'
+import {faber,vaertshuus,type Shop} from './shopfront'
 import {lodge,half as clubWidth,depth as clubDepth} from './enghave/site'
 import {societyVolume} from './kalleboder/probes'
 import {wardVolume} from './hospital/probes'
@@ -55,6 +55,14 @@ const offsetN=dx*first.dz-dz*first.dx
 function cottage(u:number,n:number,width:number){
   return n<=.126&&n>=-home.l.deep-.126&&u>=-.192*width&&u<=.808*width
 }
+// The last row of probes just outside the door lets the eye adapt at
+// the threshold. Keep the samples clear of the backs of the shutters.
+function shop({f,w,depth,floor,ceiling}:Shop,size:V):Volume{
+  return {
+    frame:f,origin:[-.5,1-size[1]*.5],size,
+    contains:(u,n,h)=>u>.034&&u<w-.04&&n> -depth&&n<.124&&h>floor-.191&&h<ceiling
+  }
+}
 export const volumes={
   arsenal:arsenalVolume,
   theatre:theatreVolume,
@@ -63,10 +71,8 @@ export const volumes={
   kunst:kunstVolume,
   ward:wardVolume,
   society:societyVolume,
-  bager:{
-    frame:faber.f,origin:[-.5,-9],size:[21,20,10],
-    contains:(u,n,h)=>u>.034&&u<faber.w-.04&&n> -faber.depth&&n<.124&&h>faber.floor-.191&&h<faber.ceiling
-  },
+  bager:shop(faber,[21,20,10]),
+  vaertshuus:shop(vaertshuus,[16,21,9]),
   enghave:{
     frame:lodge,origin:[-15.5,-6],size:[63,25,12],
     contains:(u,n,h)=>Math.abs(u)<clubWidth-.146&&h<5.14&&

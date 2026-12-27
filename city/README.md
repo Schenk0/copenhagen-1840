@@ -6,6 +6,8 @@ Start at the south end of Ulfeldts Plads. Press **2** to try a narrow street, **
 
 On Løvstræde, follow the hanging kringle to [J. D. Faber’s bread shop](src/bager/REFERENCE.md). Walk up the three steps under the fanlight. Press **V** at the counter, then head through the arch to watch the baker work. **M → Places** can guide you there from the market. Look for **Ved Bagerovnen**.
 
+Follow the lane to **P. R. Kochs Værtshuus**. Climb the steps, pass the table and listen for the scratch of the pen. Look back at **En Pibe ved Vinduet** to see how the two windows light the interior. [Two Danish paintings](src/vaertshuus/REFERENCE.md) informed the taproom and its furnishings.
+
 At the lakes, try **Under Sejl paa Sortedamssøen**, **Fortøjningen ved Østerbro** and **Kvæget ved Sankt Jørgens Sø**. The [lake views](src/stadsgrav/REFERENCE.md) and [warships at anchor off Nyholm](src/orlog/REFERENCE.md) use the same morning light as the city.
 
 | Input | Effect |
@@ -52,7 +54,7 @@ On a touchscreen, use the lower left stick and drag the scene with another finge
 
 The original walk is a proposed route, including a 16 m approach to the first viewing point. The newspaper advertised the sale for this morning. It does not establish that the sale took place. The hour, weather, crowd, clothing, goods, shop signs and mooring positions are staged. The lighting stays fixed.
 
-The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,294 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 31 bridge crossings. The 588 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
+The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,294 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 31 bridge crossings. The 590 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
 
 The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand and Børsen. Use **M** to visit the flower sellers, the pump, the live fish tubs or the landing steps. The [back lots](src/backyards/REFERENCE.md) include 288 open passages, 1,121 rear wings and 378 places to see trades and domestic life. The yard layouts and their occupants are conjectural. Roofs, facade colours, quay heights, outer earthworks and the edges of the city are approximate. You can explore the interior of Børsen, including the bookshop and auction hall. Most other doors are closed. Christian VIII has a walkable gangway and deck. Larger ships elsewhere remain scenery. Small props and passers-by may overlap you. The simplified camera may move very close to the character on narrow streets.
 

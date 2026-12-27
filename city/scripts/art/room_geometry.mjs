@@ -11,6 +11,7 @@ import {buildSalon} from './src/broend/salon'
 import {buildDrill} from './src/broend/drill'
 import {buildChurch} from './src/garnison/church'
 import {buildSociety} from './src/kalleboder/society'
+import {tavernRoom} from './src/vaertshuus/room'
 import {bakeryRoom} from './src/bager/shop'
 import {assemblyRoom} from './src/enghave/hall'
 import {buildWard} from './src/hospital/ward'
@@ -85,6 +86,12 @@ if(name==='bager'){
   quad([1.37,-7.725,1.55],[1.37,-7.725,1.733],[2.43,-7.725,1.733],[2.43,-7.725,1.55],[-2.65,-.639,-.104])
   quad([-19,7.88,0],[-19,7.88,10.43],[29,7.88,10.43],[29,7.88,0],[.44,.326,.187])
   quad([2.142,0,3.98],[2.142,1.38,3.01],[7.04,1.38,3.01],[7.04,0,3.98],[.54,.487,.374])
+}else if(name==='vaertshuus'){
+  tavernRoom(elements)
+  paving(-10,16,-11,11)
+  const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
+  quad([-19,7.94,0],[-19,7.94,11.06],[29,7.94,11.06],[29,7.94,0],[.44,.339,.251])
+  quad([.3,.083,3.49],[.3,1.53,2.46],[3.93,1.53,2.46],[3.93,.083,3.49],[.54,.487,.374])
 }else if(name==='society'||name==='enghave'){
   if(name==='society')buildSociety(elements)
   else assemblyRoom(elements)

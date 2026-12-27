@@ -58,9 +58,21 @@ function shop(key:string,depth:number,thickness:number){
     const q=local(p)
     if(q&&q[1]<.14&&y>(q[1]>-.47?top-rise-.142:ceiling-.16))return true
   }
-  return {key,seed,f,pt,w,centre,bay,bays,pitch,base,depth,thickness,ceiling,floor,entry,walls,rect,level,blocked,flight}
+  // Let the lens follow a walker over the sill. At full street range a
+  // narrow doorway would otherwise frame a nearly black room from outside.
+  function shoulder([px,pz]:P,dx:number,dz:number){
+    const out=dx*f.dz-dz*f.dx
+    if(out<=0||Math.abs(px-centre[0])>radius||Math.abs(pz-centre[1])>radius)return Infinity
+    const a=px-f.x,b=pz-f.z,u=a*f.dx+b*f.dz,n=a*f.dz-b*f.dx
+    if(u<0||u>w||n< -depth)return Infinity
+    if(n<-.16)return Math.max(.18,(-.99-n)/out)
+    const side=Math.max(0,Math.abs(u-x)-half+.3)
+    return .18+Math.hypot(n+.16,side*1.94)*2.22/out
+  }
+  return {key,seed,f,pt,w,centre,bay,bays,pitch,base,depth,thickness,ceiling,floor,entry,walls,rect,level,blocked,flight,shoulder}
 }
 
 export const faber=shop('Frimands:124',8.18,.236)
-export const openShops=new Map([faber].map(h=>[h.seed,h]))
+export const vaertshuus=shop('Frimands:121',8.62,.26)
+export const openShops=new Map([faber,vaertshuus].map(h=>[h.seed,h]))
 export type Shop=ReturnType<typeof shop>
