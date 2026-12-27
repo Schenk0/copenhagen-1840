@@ -13,6 +13,13 @@ const link = gl.linkProgram
 window.budgets = []
 gl.linkProgram = function (program) {
   link.call(this, program)
+  // The driver can reject a distant material before its district is drawn.
+  // Three normally reports this only on the first frame that uses it.
+  if (!this.getProgramParameter(program, this.LINK_STATUS)) {
+    const errors = this.getAttachedShaders(program).map(s => this.getShaderInfoLog(s))
+    console.error([this.getProgramInfoLog(program), ...errors].join('\\n').slice(0, 1200))
+    return
+  }
   const fragment = this.getAttachedShaders(program).find(s =>
     this.getShaderParameter(s, this.SHADER_TYPE) === this.FRAGMENT_SHADER)
   const source = this.getShaderSource(fragment)

@@ -146,8 +146,11 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
     const indoor=!material.userData.outdoors
     const functions=indoor?interiorLight:''
     material.customProgramCacheKey=()=>key+(actor?'-actor':'-skylight')+(indoor?'-interior':'')
-    material.onBeforeCompile=(shader,context)=>{
-      base.call(material,shader,context)
+    material.onBeforeCompile=function(shader,context){
+      base.call(this,shader,context)
+      // A variant such as the Round Tower plaster can borrow an already
+      // primed material's finish. Its own hook supplies the lighting once.
+      if(this!==material)return
       Object.assign(shader.uniforms,uniforms)
       shader.fragmentShader=reflectionShader+lightHelpers+functions+shader.fragmentShader
         .replace('#include <fog_fragment>',`
