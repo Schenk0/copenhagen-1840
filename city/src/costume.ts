@@ -241,29 +241,38 @@ const dyes=[
   [0x345454,0xa36f64,0x313336,0xd4c19b,0x694234],
 ]
 const dyed=new Map<string,T.BufferGeometry>()
+const peaks=new WeakMap<T.BufferGeometry,Float32Array>()
 function tint(source:T.BufferGeometry,palette:number[],court=false){
-  const col=source.getAttribute('color')
+  // The resident pack stores cloth colours as normalised RGBA bytes.
+  // Read them directly and keep the original RGB for undyed parts.
+  const {array:col,count,itemSize}=source.getAttribute('color')
   const ids=source.getAttribute('uv1')
   const g=new T.BufferGeometry()
-  const rgb=new Uint8Array(col.count*3)
+  const rgb=new Uint8Array(count*3)
   // The occlusion bake is a multiplier on the original fabric dye.
   // Normalise each material separately so replacing dark wool with linen
   // preserves both the sunlit crests and the depth of the sleeve folds.
-  const peak=new Float32Array(128)
-  for(let i=0;i<col.count;i++){
-    const code=Math.floor(ids.getY(i)*128)
-    peak[code]=Math.max(peak[code],col.getX(i)+col.getY(i)+col.getZ(i))
+  let peak=peaks.get(source)
+  if(!peak){
+    peak=new Float32Array(128)
+    for(let i=0,k=0;i<count;i++,k+=itemSize){
+      const code=Math.floor(ids.getY(i)*128)
+      peak[code]=Math.max(peak[code],col[k]/255+col[k+1]/255+col[k+2]/255)
+    }
+    peaks.set(source,peak)
   }
-  for(let i=0;i<col.count;i++){
+  const slots=new Uint32Array(10)
+  slots.set(palette,1)
+  for(let i=0,k=0;i<count;i++,k+=itemSize){
     const code=Math.floor(ids.getY(i)*128)
-    const r=col.getX(i),v=col.getY(i),b=col.getZ(i)
+    const r=col[k],v=col[k+1],b=col[k+2]
     // The short tails use plain wool, separately from the front panels.
     const dyeCode=court&&code===0&&Math.floor(ids.getX(i)*32)===8?1:code
-    const dye=palette[dyeCode%10-1]
-    const t=(r+v+b)/Math.max(.01,peak[dyeCode])
-    rgb[i*3]=dye?Math.min(255,(dye>>16)*t):r*255
-    rgb[i*3+1]=dye?Math.min(255,(dye>>8&255)*t):v*255
-    rgb[i*3+2]=dye?Math.min(255,(dye&255)*t):b*255
+    const dye=slots[dyeCode%10]
+    const t=(r/255+v/255+b/255)/Math.max(.01,peak[dyeCode])
+    rgb[i*3]=dye?Math.min(255,(dye>>16)*t):r
+    rgb[i*3+1]=dye?Math.min(255,(dye>>8&255)*t):v
+    rgb[i*3+2]=dye?Math.min(255,(dye&255)*t):b
   }
   g.setIndex(source.index)
   Object.assign(g.attributes,source.attributes)
@@ -326,6 +335,17 @@ export function dressed(id:number,variant=0){
   // on approach, so use the extent of the whole moving figure here.
   const extent=actor.boundingSphere.getBoundingBox(new T.Box3())
   actor.boundingBox=shade.boundingBox=face.boundingBox=extent
+  // Both street meshes use a shared knuckle and fingertip. Leave the 28
+  // separate finger bones out of the scene traversal until the close mesh
+  // uses them. Their skin indices and bind transforms never change.
+  function fingers(show:boolean){
+    for(const {hand,thumb,digits} of pose.sides){
+      const bones=[thumb.bone,...digits.map(d=>d.base.bone)]
+      if(show)hand.bone.add(...bones)
+      else hand.bone.remove(...bones)
+    }
+  }
+  fingers(false)
   let current='_far',near=false
   function detail(distance:number){
     shade.visible=distance<37
@@ -338,6 +358,7 @@ export function dressed(id:number,variant=0){
       actor.geometry=garment(id,level,variant)
       shade.geometry=garment(id,level===''?'_mid':'_far',0)
       const portrait=pieces.get(portraitName+level)
+      if(face.visible!==!!portrait)fingers(!!portrait)
       face.visible=!!portrait
       if(portrait){
         if(!portrait.hasAttribute('skinIndex'))tailor(portrait)

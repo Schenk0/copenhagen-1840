@@ -43,6 +43,9 @@ const {water:canals,bridges:crossings,green,ridges}=land as {
 export {green,ridges}
 export const water=[...canals,moat,pond]
 export const bridges=[...crossings,greenSpan,...plankSpans,...outerSpans,fladerneJetty]
+const decks=bridges.map(([x,z,u,v,width])=>({
+  x,z,dx:u-x,dz:v-z,length:Math.hypot(u-x,v-z),width,
+}))
 
 // Approximate centre line of the walk.geojson sketch in metres, with a
 // short approach from the south end of the square to the first stop.
@@ -177,11 +180,13 @@ export function nearest(p: P, a: P, b: P): P {
   return [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]
 }
 export function bridge([x, z]: P) {
-  return bridges.some(([a, b, u, v, w]) => {
-    const d = Math.hypot(u - a, v - b),
-      s = ((x - a) * (u - a) + (z - b) * (v - b)) / d
-    return s > -0.65 && s < d + 0.65 && Math.abs((x - a) * (v - b) - (z - b) * (u - a)) < d * (w / 2 - 0.14)
-  })
+  for(const deck of decks){
+    const {dx,dz,length,width}=deck
+    const a=x-deck.x,b=z-deck.z
+    const s=(a*dx+b*dz)/length
+    if(s>-.65&&s<length+.65&&Math.abs(a*dz-b*dx)<length*(width/2-.14))return true
+  }
+  return false
 }
 export function footing(p:P, previousHeight=0){
   for(const level of levels){
@@ -193,11 +198,12 @@ export function footing(p:P, previousHeight=0){
   const ramp=rampLevel(p)??hallLevel(p)??arcadeLevel(p)
   if(ramp!==undefined)return ramp
   const [x,z]=p
-  for(const [a,b,u,v,w] of bridges){
-    const l=Math.hypot(u-a,v-b)
-    const s=((x-a)*(u-a)+(z-b)*(v-b))/l
-    if(s<0||s>l||Math.abs((x-a)*(v-b)-(z-b)*(u-a))>l*w*.5)continue
-    return a===bridges[0][0]?highDeck(s,l):.109
+  for(const deck of decks){
+    const {dx,dz,length,width}=deck
+    const a=x-deck.x,b=z-deck.z
+    const s=(a*dx+b*dz)/length
+    if(s<0||s>length||Math.abs(a*dz-b*dx)>length*width*.5)continue
+    return deck.x===bridges[0][0]?highDeck(s,length):.109
   }
   return 0
 }
@@ -221,6 +227,7 @@ export function open(p: P) {
 }
 // Sweep in short steps so sprinting still respects thin quays and oblique walls.
 export function move(p: P, dx: number, dz: number, height?: number): P {
+  const radius = 0.38
   const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / 0.18))
   sweep: for (let j = 0; j < n; j++) {
     const q: P = [
@@ -228,23 +235,32 @@ export function move(p: P, dx: number, dz: number, height?: number): P {
       clamp(p[1] + dz / n, bounds.north, bounds.south),
     ]
     if (height!==undefined) for(const limit of limits){
-      const adjusted=limit(q,height,.38)
+      const adjusted=limit(q,height,radius)
       if(adjusted){
         p=adjusted
         height=footing(p,height)
         continue sweep
       }
     }
-    for (let i = 0; i < 2; i++)
+    // A busy cell has many stall edges. Project only within reach of
+    // the shoulder, and sweep again only if contact moved the point.
+    for (let i = 0; i < 2; i++) {
+      let contact = false
       for (const e of nearby(q)) {
+        const { a, b } = e
+        if (q[0] < Math.min(a[0], b[0]) - radius || q[0] > Math.max(a[0], b[0]) + radius ||
+            q[1] < Math.min(a[1], b[1]) - radius || q[1] > Math.max(a[1], b[1]) + radius) continue
         if (e.kind === 'shore' && (bridge(q)||landing(q))) continue
-        const b = nearest(q, e.a, e.b),
-          d = dist(q, b)
-        if (d < 0.38 && d > 0) {
-          q[0] = b[0] + ((q[0] - b[0]) * 0.38) / d
-          q[1] = b[1] + ((q[1] - b[1]) * 0.38) / d
+        const hit = nearest(q, a, b),
+          d = dist(q, hit)
+        if (d < radius && d > 0) {
+          q[0] = hit[0] + ((q[0] - hit[0]) * radius) / d
+          q[1] = hit[1] + ((q[1] - hit[1]) * radius) / d
+          contact = true
         }
       }
+      if (!contact) break
+    }
     p = q
   }
   return p
