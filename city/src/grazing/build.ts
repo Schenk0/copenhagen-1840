@@ -48,7 +48,7 @@ function distant(rig:ReturnType<typeof makeRig>,species:Species,count:number){
 
 export function grazing(parent:T.Group){
   const fields=[...pastures,...extraPastures].map((p,i)=>makeHerd(i,p))
-  for(const [index,u,v,id] of [[0,12,-7,19],[3,-12,8,3],[4,12,11,8],[6,9,13,19],[8,11,-8,3]]){
+  for(const [index,u,v,id] of [[0,12,-7,19],[3,-12,8,3],[4,12,11,8],[6,9,13,19],[8,11,-8,3],[15,8,7,19]]){
     const [x,z]=fields[index].centre
     const here:P=[x+u,z+v]
     resident(here,Math.atan2(-u,v),id,'watch',grade+elevation(...here))

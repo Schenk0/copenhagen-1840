@@ -2,7 +2,7 @@ import type {District} from '../district'
 import {look} from '../gates/site'
 import {along,dist,type Frame,type P} from '../geometry'
 import {box} from '../kastellet/plan'
-import {arch,ditch,gable,gates,ground,guard,keeper,laundry,memorial,net,redoubt,timber,toll} from './site'
+import {arch,ditch,gable,gates,ground,guard,inlet,keeper,laundry,memorial,net,redoubt,sound,timber,toll} from './site'
 
 function yard(name:string,f:Frame,footprints:P[][]){
   return {name,x:f.x,z:f.z,omit:[],footprints}
@@ -52,6 +52,12 @@ export const stadsgrav:District={
       'The navy had its own burial ground beyond the defences. Pass between the gateposts, walk along the avenue, then turn around the mound at the far end to find its inscription.'),
     glance('Mindehøjen paa Holmens Kirkegaard',memorial,[3.38,14.18],[0,.42],3.24,
       'Behind this stone lie defenders killed in the battle off Copenhagen on 2 April 1801. A grey obelisk rises above a niche of rough granite. Trees were planted around the common grave.'),
+    glance('Under Sejl paa Sortedamssøen',inlet,[164.47,-5.2],[167.1,26],.28,
+      'Look for a cream sail moving across the reflections. Christen Købke painted this stretch of water from the other bank. His views show how a few figures and a boat could give the lake its scale.'),
+    glance('Fortøjningen ved Østerbro',sound,[149,-1.36],[136.81,4.76],-.28,
+      'The skiff rocks between two stakes. Reeds and low boats break the long line of the bank in Købke’s views of the lake. The mooring and the pair on shore are imagined here.'),
+    look('Kvæget ved Sankt Jørgens Sø',[-1217,157],[-1223,137],ground([-1223,137])+1.13,
+      'Swifts turn over the meadow where a boy keeps an eye on four cows. This little herd is imagined. Walk west for a view of Sankt Jørgens Sø or north towards the riders.',ground([-1217,157])),
   ],
   passages:[
     [[106,-1657],[132,-1657],[162,-1657],[188,-1657],[188,-1642],[216,-1642],[216,-1657],[209.92,-1657]],

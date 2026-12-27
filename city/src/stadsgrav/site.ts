@@ -1,14 +1,18 @@
 import {along,frame,random,type P} from '../geometry'
+import land from '../../data/waters.json'
 import {countryTrees,elevation,grade} from '../glacis/site'
 import {pt} from '../rosenborg/site'
 import type {Bed} from '../rosenborg/thicket'
-import type {Grove} from '../rosenborg/walks'
+import {local,type Grove} from '../rosenborg/walks'
 
 export const ground=(p:P)=>grade+elevation(...p)
 export const keeper=frame([-1028,-313],0,1)
 export const landing=along([-1167,-345],[-870,-849])
 export const net=frame(landing.point(204,-7.2),landing.dx,landing.dz)
 export const inlet=along([-843,-887],[-568,-1184])
+export const sound=along([-267,-1574],[-127,-1804])
+export const lakes=(land.water as P[][]).filter(ring=>ring.some(([x,z])=>
+  x===inlet.x&&z===inlet.z || x===landing.x&&z===landing.z || x===-1370&&z===368))
 export const timber=frame(inlet.point(330,-9.5),inlet.dx,inlet.dz)
 export const gable=frame([-256,-1478],0,1)
 export const laundry=frame([-53,-1421],1,0)
@@ -52,7 +56,10 @@ export const tracks:P[][]=[
   [[-303,-1377],[-274,-1429],gable.point(21,8.67),gable.point(11,8.37),gable.point(0,8),gable.point(-14,8.08),gable.point(-20,8.41),[-242,-1529],[-245,-1554]],
   [[-179,-1434],[-166,-1476],[-204,-1509],gable.point(0,8)],
   [[-179,-1434],[-145,-1418],[-82,-1428],laundry.point(-9,6),laundry.point(8,6),[-30,-1466],[-35,-1532],[-72,-1596]],
-  [[-426,-1298],[-414,-1240],[-422,-1166],[-431,-1088]]
+  [[-426,-1298],[-414,-1240],[-422,-1166],[-431,-1088]],
+  [inlet.point(153,-11.5),inlet.point(158,-7),inlet.point(164,-3.51),inlet.point(168,-3.07),inlet.point(182,-11.4)],
+  [sound.point(119,-23),sound.point(130,-11.65),sound.point(134,-4.41),sound.point(140,-2.61),sound.point(152,-3.72),
+    sound.point(159,-7.42),sound.point(174,-24.62)]
 ]
 
 export const stadsgravTrees:Grove[]=[]
@@ -79,6 +86,25 @@ for(const s of [-1,1]){
   for(let i=0;i<4;i++)tree(memorial.point(s*(10+r()*2),5-i*4),1.027+r()*.138,1.008)
 }
 
+// Break the long straight avenues in silhouette with little groups
+// reaching out over the water. Leave gaps opposite the two boat views.
+const willows:Grove[]=[]
+for(const [f,u,k] of [
+  [inlet,159,1.63],[inlet,172,.91],[inlet,194,1.35],[inlet,242,1.24],
+  [sound,129,1.52],[sound,158,1.29],[sound,180,1.62],[sound,84,1.33],
+  [landing,178,1.31],[landing,232,1.42],[landing,282,1.17],[landing,417,1.63],
+  [along([-761,-1239],[-1007,-881]),111,1.53],[along([-761,-1239],[-1007,-881]),198,1.87],
+  [along([-147,-2145],[-346,-1797]),259,1.58],[along([-346,-1797],[-535,-1544]),45,1.7],
+  [along([-346,-1797],[-535,-1544]),89,1.24],[along([-1370,368],[-1270,-147]),196,1.52],
+  [along([-1370,368],[-1270,-147]),222,1.83],[along([-1370,368],[-1270,-147]),384,1.16],
+  [along([-565.21,-703.31],[-716.8,-695.95]),118,1.32]
+] as const){
+  const at=f.point(u,-1.45-r()*1.14)
+  willows.push({at,scale:k,height:k*(.744+.227*r())})
+  if(k>1.3)tree(f.point(u-3.98,-1.335),k*.619,.691)
+}
+stadsgravTrees.push(...willows)
+
 const clearings=[guard,keeper,net,ditch,redoubt,toll,timber,arch,gable,laundry].map(f=>f.point(0,0))
 export function stadsgravTracks(g:CanvasRenderingContext2D,plants:Bed[]){
   const keep=([x,z]:P)=>{
@@ -88,6 +114,13 @@ export function stadsgravTracks(g:CanvasRenderingContext2D,plants:Bed[]){
   }
   for(let i=countryTrees.length-1;i>=0;i--)if(!keep(countryTrees[i].at))countryTrees.splice(i,1)
   for(let i=plants.length-1;i>=0;i--)if(!keep(pt(plants[i].u,plants[i].n)))plants.splice(i,1)
+  const scrub=random(41840)
+  for(const {at,scale} of willows)for(let i=0;i<4;i++){
+    const a=2*scrub()*Math.PI,size=.641+scrub()*.727
+    const p:P=[at[0]+1.293*Math.cos(a),at[1]+1.269*Math.sin(a)]
+    const [u,n]=local(p)
+    plants.push({u,n,y:ground(p),w:size,h:size*scale*.682,angle:a,gain:.832,tone:0xc2cd88})
+  }
   function path(points:P[],width:number,tone:string){
     g.beginPath()
     for(const a of points)g.lineTo(...a)
@@ -95,6 +128,12 @@ export function stadsgravTracks(g:CanvasRenderingContext2D,plants:Bed[]){
     g.strokeStyle=tone
     g.stroke()
   }
+  // Keep the large meadow grass cards back from the drop. The short
+  // sedges on the lip and the reeds lower down follow the actual slope.
+  g.save()
+  g.globalCompositeOperation='lighten'
+  for(const ring of lakes)path([...ring,ring[0]],2.72,'#480005')
+  g.restore()
   const lines=[...tracks,...avenues]
   for(const [w,t] of [[2.55,'#2a0039'],[1.46,'#70003d'],[.83,'#b80027']] as const){
     for(const l of lines)path(l,w*(l===avenues[0]?2.79:avenues.includes(l)?1.544:1.324),t)
