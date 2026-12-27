@@ -412,7 +412,18 @@ export function streetView(
     const before=renderer.getRenderTarget()
     renderer.setRenderTarget(target)
     let ready:Promise<T.Object3D>|undefined
-    if(wait)ready=renderer.compileAsync(nearby,camera,scene)
+    if(wait){
+      // Three compiles the colour pass only. The first moving sun map
+      // brings untextured laundry fittings and skinned pigeons into view.
+      // Shadow passes inherit the lights, but render without scene fog.
+      const shadows=new T.Scene()
+      const plane=new T.PlaneGeometry()
+      const depth=new T.MeshDepthMaterial({side:T.DoubleSide})
+      shadows.add(new T.Mesh(plane,depth),new T.SkinnedMesh(plane,depth))
+      for(const child of scene.children)if(child instanceof T.Light)shadows.children.push(child)
+      renderer.compile(shadows,camera)
+      ready=renderer.compileAsync(nearby,camera,scene)
+    }
     else renderer.compile(nearby,camera,scene)
     renderer.setRenderTarget(before)
     renderer.getContext().flush()
