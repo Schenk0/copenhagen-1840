@@ -1,4 +1,5 @@
-import {fetchModel, type Bytes} from './delivery'
+import {fetchModel, playing, type Bytes} from './delivery'
+import {refineOnUse} from './surfaces'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
@@ -51,6 +52,35 @@ type Instance={ transform:T.Matrix4;colour:T.Color; radius:number }
 const registered=new Map<Model,Instance[]>()
 const source=new Map<string,T.Object3D>()
 
+declare const __STREET_DETAILS__: string[] | undefined
+const details=new Map<string,T.BufferGeometry>()
+async function streetDetails(){
+  if(typeof __STREET_DETAILS__==='undefined')return
+  await playing
+  for(const url of __STREET_DETAILS__){
+    try{
+      const file=await fetch(url,{priority:'low'})
+      if(!file.ok)continue
+      const bytes=new Uint8Array(await file.arrayBuffer())
+      await new Promise(requestAnimationFrame)
+      const group=await loadModel(bytes)
+      for(const piece of group.children)if(piece instanceof T.Mesh)details.set(piece.name,piece.geometry)
+    }catch{
+      // The distant mesh remains available at every distance.
+    }
+  }
+}
+
+// Keep a visible carving or ship unchanged until the player has moved
+// away. Each kit has one close batch per name, including its shadow.
+export function refineBatch(mesh:T.InstancedMesh){
+  if(mesh.visible||!details.size)return
+  const geometry=details.get(mesh.name)
+  if(!geometry)return
+  mesh.geometry=geometry
+  details.delete(mesh.name)
+}
+
 // The pins are fixed. Displace the baked folds from the clothesline
 // down, with the same gust reaching adjacent pieces at different times.
 function airing(){
@@ -80,6 +110,7 @@ function airing(){
 export async function loadStock(){
   const scene=await Promise.all([loadModel(stock),loadModel(fittings),loadModel(market),loadModel(wheels),loadModel(classic),loadModel(bourse),loadModel(pier),loadModel(salon),loadModel(shops),loadModel(spring),loadModel(fruit),loadModel(shores),loadModel(fish),loadModel(royal),loadModel(pediments)])
   const goods=wares(),book=wares(daybook()),cloth=airing()
+  const scans=new Map<T.Texture['source'],Set<T.Texture>>()
   const cod=swimming(false),eel=swimming(true)
   for(const kit of scene.slice(2))kit.traverse(o=>{
     if(!(o instanceof T.Mesh))return
@@ -97,6 +128,12 @@ export async function loadStock(){
       o.castShadow=o.material!==cod&&o.material!==eel
       if(o.material instanceof T.MeshStandardMaterial){
         const m=o.material
+        if(typeof stock==='string')for(const map of [m.map,m.normalMap,m.metalnessMap,m.roughnessMap,m.emissiveMap]){
+          if(!map?.name.startsWith('assets/'))continue
+          const users=scans.get(map.source)??new Set<T.Texture>()
+          users.add(map)
+          scans.set(map.source,users)
+        }
         if(item.name.startsWith('lampPost')&&m.name==='Distemper')o.material=turnedStone
         if(m.name==='Grey glass'){
           o.castShadow=false
@@ -115,6 +152,11 @@ export async function loadStock(){
     source.set(item.name,item)
   }
   for(const name in dimensions)if(!source.has(name)) throw new Error('Missing model '+name)
+  for(const users of scans.values()){
+    const maps=[...users]
+    refineOnUse(maps,maps[0].name)
+  }
+  void streetDetails()
 }
 export function propModel(name:Model,far=false){
   return (source.get(far?name+'_far':name)??source.get(name)!).clone()
@@ -174,6 +216,7 @@ export function arrangeStock(parent:T.Scene){
       },
       finish(){
         for(const {mesh} of parts){
+          refineBatch(mesh)
           mesh.count=index
           mesh.visible=index>0
           if(!mesh.visible) continue

@@ -5,6 +5,7 @@ import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import sharp from 'sharp'
 import { packResidents } from './art/pack_residents.mjs'
+import { packPortable, packStreet } from './art/pack_street.mjs'
 
 // A release still has a self-contained HTML edition. Browsers visiting the
 // server can cache art independently of the code and load it as it is needed.
@@ -29,11 +30,19 @@ export async function buildWeb(options, template, views, licenses) {
   const portraits = emit(full, '.glb')
   const urlModule = url => ({ contents: 'export default ' + JSON.stringify(url), loader: 'js' })
   const previews = {}
+  const details = []
   const webAssets = {
     name: 'city-assets',
     setup(ctx) {
       ctx.onLoad({ filter: /\.(glb|mp3)$|[/\\]interiors[/\\].+\.bin$/ }, async ({path}) => {
-        const bytes = basename(path) === 'residents.glb' ? starter : await readFile(path)
+        const name = basename(path)
+        const bytes = name === 'residents.glb' ? starter : await readFile(path)
+        if (name === 'portable.glb') return urlModule(emit(await packPortable(bytes, emit), '.glb'))
+        if (['boats.glb', 'bourse.glb', 'royal.glb', 'petzold.glb'].includes(name)) {
+          const kit = await packStreet(bytes)
+          details.push(...kit.close.map(chunk => emit(chunk, '.glb')))
+          return urlModule(emit(kit.starter, '.glb'))
+        }
         return urlModule(emit(bytes, extname(path)))
       })
       ctx.onLoad({ filter: /\.(jpg|webp|png)$/ }, async ({path}) => {
@@ -48,8 +57,9 @@ export async function buildWeb(options, template, views, licenses) {
       })
     },
   }
-  const result = await build({ ...options, plugins: [webAssets], define: { __RESIDENTS__: JSON.stringify(portraits) } })
-  const js = 'const __PREVIEWS__=' + JSON.stringify(previews) + ';\n' + result.outputFiles[0].text
+  const result = await build({ ...options, plugins: [webAssets], define: { ...options.define, __RESIDENTS__: JSON.stringify(portraits) } })
+  const js = 'const __PREVIEWS__=' + JSON.stringify(previews, Object.keys(previews).sort()) +
+    ',__STREET_DETAILS__=' + JSON.stringify(details.sort()) + ';\n' + result.outputFiles[0].text
   const bundle = emit(Buffer.from(js), '.js')
   let page = template.replace(/<script>\s*\/\* BUNDLE \*\/\s*<\/script>/,
     '<script src="' + bundle + '" defer onerror="document.getElementById(\'arrival-progress\').hidden=true;document.getElementById(\'arrival-stage\').textContent=\'Connection lost.\';document.getElementById(\'retry\').hidden=false"></script>')

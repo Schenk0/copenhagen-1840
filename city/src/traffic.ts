@@ -1,3 +1,4 @@
+import {printRoad, resolution, span} from './roadPrint'
 import {yardMarks} from './backyards/traces'
 import {kalleTracks} from './kalleboder/site'
 import {strandgadeTracks} from './strandgade/site'
@@ -10,7 +11,7 @@ import {wildersTracks} from './wilders/site'
 import { exchangeAxis } from './boursePlan'
 import { lanes } from './lanes'
 import * as T from 'three'
-import {along, type P} from './geometry'
+import {type P} from './geometry'
 import {court,yard,brew,post,precincts} from './courts'
 import {houses, route,cornerStreets} from './world'
 
@@ -34,7 +35,6 @@ const tracks:P[][]=[
   dockPath([21.078,-32.26],[33.359,-18.462],[42.05,-6.041],[44.462,3.519],[43.643,21.379]),
   ...wildersTracks,...orlogTracks,...quintusTracks,...kalvebodTracks,...batteriTracks,...strandgadeTracks,...kalleTracks
 ]
-const span=96
 const groundContacts:{x:number,z:number,angle:number,a:number,b:number,strength:number}[]=[]
 /** Elliptical area blocked from skylight by a crate, cask, or other street furniture. */
 export function groundContact([x,z]:P,angle:number,width:number,depth:number,strength=.72) {
@@ -46,27 +46,26 @@ export function runoff(path:P[]){
   runnels.push(path)
 }
 
-export function roadUse(){
+function roadPlan(){
   const yards=yardMarks()
-  const canvas=document.createElement('canvas')
-  canvas.width=canvas.height=1024
-  const ctx=canvas.getContext('2d')!
-  const map=new T.CanvasTexture(canvas)
-  map.flipY=false
-  const centre=new T.Vector2(Number.NaN,Number.NaN)
   const paths=tracks.map((points,i)=>{
     const road=new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,0,z)))
-    const paths=[new Path2D(),new Path2D()]
+    const wheels:number[][]=[[],[]]
+    let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity
     for(let d=0,l=road.getLength();d<l;d+=.75){
       const p=road.getPointAt(d/l)
+      x0=Math.min(x0,p.x);x1=Math.max(x1,p.x)
+      z0=Math.min(z0,p.z);z1=Math.max(z1,p.z)
       const dir=road.getTangentAt(d/l)
       const bend=.16*Math.sin(d*.27+i*8.342)+.34*Math.sin(d*.07+i*1.94)
       for(const wheel of [0,1]){
         const shift=(wheel-.5)*1.32+bend
-        paths[wheel].lineTo(p.x+dir.z*shift,p.z-dir.x*shift)
+        wheels[wheel].push(p.x+dir.z*shift,p.z-dir.x*shift)
       }
     }
-    return paths
+    // Include the axle offset, drift and the broadest stroke.
+    const margin=span/2+2.1
+    return {wheels,left:x0-margin,right:x1+margin,top:z0-margin,bottom:z1+margin}
   })
   const edges=houses.flatMap(([, p])=>[0,...(cornerStreets.get(p)??[])].map(i=>({a:p[i],b:p[(i+1)%p.length],gutter:true})))
   for(const s of [-1,1]){
@@ -79,82 +78,66 @@ export function roadUse(){
   }
   for(const {p:[a,b]} of [post.house,post.wing,post.stalls])edges.push({a,b,gutter:true})
   edges.push({a:brew.point(0,0),b:brew.point(12.38,0),gutter:true})
-  function update([x,z]:P) {
-    const cx=Math.round(x/32)*32,cz=Math.round(z/32)*32
-    if(centre.x===cx && centre.y===cz)return
-    centre.set(cx,cz)
-    const scale=canvas.width/span
-    ctx.setTransform(scale,0,0,scale,scale*(span/2-cx),scale*(span/2-cz))
-    ctx.globalCompositeOperation='source-over'
-    ctx.fillStyle='#000'
-    ctx.fillRect(cx-span/2,cz-span/2,span,span)
-    ctx.globalCompositeOperation='lighten'
-    ctx.lineCap='round'
-    yards(ctx,cx,cz)
-    for(const pair of paths){
-      for(const path of pair){
-        const sizes=[1.6,.79,.43,.27,.15,.07]
-        sizes.forEach((s,i)=>{
-          ctx.lineWidth=s
-          ctx.strokeStyle='rgb('+(28+37*i)+',0,0)'
-          ctx.stroke(path)
-        })
-      }
-    }
-    for(const {a,b,gutter} of edges){
-      if(Math.abs(a[0]-cx)>span || Math.abs(a[1]-cz)>span)continue
-      const {dz,dx}=along(a,b)
-      function ridge(offset:number,width:number,colour:string){
-        ctx.strokeStyle=colour
-        ctx.lineWidth=width
-        ctx.beginPath()
-        ctx.moveTo(a[0]+dz*offset,a[1]-dx*offset)
-        ctx.lineTo(b[0]+dz*offset,b[1]-dx*offset)
-        ctx.stroke()
-      }
-      ridge(0,2.52,'#005600')
-      ridge(0,1.35,'#00a000')
-      ridge(0,.52,'#00ff00')
-      if(!gutter)continue
-      ridge(1.39,1.35,'#00004c')
-      ridge(1.39,.94,'#000083')
-      ridge(1.39,.59,'#0000ff')
-    }
-    for(const points of runnels) {
-      if(Math.abs(points[0][0]-cx)>span||Math.abs(points[0][1]-cz)>span)continue
-      // The blue channel already holds the wetness in the gutters.
-      for(let j=1;j<points.length;j++){
-        const [x,z]=points[j-1]
-        const [u,v]=points[j]
-        for(let i=0;i<4;i++){
-          ctx.beginPath()
-          ctx.moveTo(x,z)
-          ctx.lineTo(u,v)
-          ctx.strokeStyle='rgb(0,0,'+(53+i*63)+')'
-          ctx.lineWidth=(2.65-i*.618)/j**.67
-          ctx.stroke()
-        }
-      }
-    }
-    // Keep wear, drips and wheel tracks in RGB. Attenuate alpha for the
-    // softer part of the contact shadows that falls outside the silhouette.
-    ctx.globalCompositeOperation='destination-out'
-    for(const {x,z,angle,a,b,strength} of groundContacts){
-      if(Math.abs(x-cx)>span/2+3||Math.abs(z-cz)>span/2+3)continue
-      ctx.save()
-      ctx.translate(x,z)
-      ctx.rotate(angle)
-      ctx.scale(a,b)
-      const ink=ctx.createRadialGradient(0,0,0,0,0,1)
-      ink.addColorStop(0,'rgba(0,0,0,'+strength+')')
-      ink.addColorStop(.37,'rgba(0,0,0,'+strength*.87+')')
-      ink.addColorStop(.68,'rgba(0,0,0,'+strength*.18+')')
-      ink.addColorStop(1,'#0000')
-      ctx.fillStyle=ink
-      ctx.fillRect(-1,-1,2,2)
-      ctx.restore()
-    }
+  return {yards,paths,edges,runnels,groundContacts}
+}
+
+export type RoadPlan=ReturnType<typeof roadPlan>
+declare const __ROAD_WORKER__:string|undefined
+type Patch={centre:P; pixels:ArrayBuffer}
+
+// The 96 m road texture overlaps its neighbour by 64 m. While the next
+// patch is drawn, keep the old one and its world coordinates together.
+export function roadUse(){
+  const plan=roadPlan()
+  const map=new T.DataTexture(null,resolution,resolution)
+  map.generateMipmaps=true
+  map.minFilter=T.LinearMipmapLinearFilter
+  map.magFilter=T.LinearFilter
+  const centre=new T.Vector2(NaN,NaN)
+  let requested:P|undefined, worker:Worker|undefined
+  let paint:ReturnType<typeof printRoad>|undefined
+  function apply({centre:[x,z],pixels}:Patch){
+    if(!requested||requested[0]!==x||requested[1]!==z)return
+    centre.set(x,z)
+    map.image.data=new Uint8Array(pixels)
     map.needsUpdate=true
+  }
+  function direct(){
+    if(!paint){
+      const canvas=document.createElement('canvas')
+      canvas.width=canvas.height=resolution
+      paint=printRoad(canvas.getContext('2d',{willReadFrequently:true})!,plan)
+    }
+    if(requested)apply({centre:requested,pixels:paint(...requested)})
+  }
+  function prepare(){
+    if(typeof __ROAD_WORKER__==='undefined'||typeof OffscreenCanvas==='undefined')return
+    const url=URL.createObjectURL(new Blob([__ROAD_WORKER__],{type:'text/javascript'}))
+    try{
+      worker=new Worker(url)
+      worker.onmessage=({data}:MessageEvent<Patch>)=>apply(data)
+      worker.onerror=event=>{
+        event.preventDefault()
+        worker?.terminate()
+        worker=undefined
+        direct()
+      }
+      // All of the street furniture is in place at the first ground update.
+      worker.postMessage(plan)
+    }catch{
+      worker?.terminate()
+      worker=undefined
+    }finally{
+      URL.revokeObjectURL(url)
+    }
+  }
+  function update([x,z]:P){
+    if(requested&&Math.abs(requested[0]-x)<18&&Math.abs(requested[1]-z)<18)return
+    if(!requested)prepare()
+    requested=[Math.round(x/32)*32,Math.round(z/32)*32]
+    // Map jumps and the opening frame need a complete patch immediately.
+    if(worker&&Math.abs(centre.x-x)<39&&Math.abs(centre.y-z)<39)worker.postMessage(requested)
+    else direct()
   }
   return {update,uniforms:{roadMask:{value:map},wearCentre:{value:centre},wearSpan:{value:span}}}
 }

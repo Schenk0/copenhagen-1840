@@ -2,16 +2,30 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'
 
 const extension = 'EXT_meshopt_compression'
 
-// Keep every distance tier for the player, and all but the nearest for
-// passers-by. Pack each remaining body and face into its own GLB so the
-// browser can spread the decode over several frames after a single fetch.
-export async function packResidents(bytes) {
-  await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready])
+// These gltfpack files have a JSON chunk and a four-byte-aligned BIN chunk.
+export function readGLB(bytes) {
   const end = 20 + bytes.readUInt32LE(12)
   const source = JSON.parse(bytes.toString('utf8', 20, end))
   const bin = bytes.subarray(end + 8)
+  function write(doc, chunks) {
+    const packed = doc.buffers[0].byteLength
+    const text = Buffer.from(JSON.stringify(doc))
+    const pad = -text.length & 3
+    const head = Buffer.from(bytes.subarray(0, 20))
+    head.writeUInt32LE(28 + text.length + pad + packed, 8)
+    head.writeUInt32LE(text.length + pad, 12)
+    const chunk = Buffer.from(bytes.subarray(end, end + 8))
+    chunk.writeUInt32LE(packed)
+    return Buffer.concat([head, text, Buffer.alloc(pad, 32), chunk, ...chunks])
+  }
+  return { source, bin, write }
+}
 
-  // The cast is a flat list of indexed meshes, including expression targets.
+export async function meshPack(bytes) {
+  await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready])
+  const { source, bin, write } = readGLB(bytes)
+
+  // The kits are flat lists of indexed meshes, including expression targets.
   // Work on encoded values before applying the octahedral and exponential
   // filters. A second quantization would move vertices and change normals.
   const streams = source.bufferViews.map(view => {
@@ -21,7 +35,7 @@ export async function packResidents(bytes) {
     return raw
   })
 
-  function pack(nodes) {
+  function pack(nodes, aliases = []) {
     const accessors = [], bufferViews = [], meshes = []
     const slices = new Map()
     function take(id) {
@@ -57,7 +71,7 @@ export async function packResidents(bytes) {
       const compressed = MeshoptEncoder.encodeGltfBuffer(raw, count, spec.byteStride, spec.mode)
       const check = Buffer.alloc(size)
       MeshoptDecoder.decodeGltfBuffer(check, count, spec.byteStride, compressed, spec.mode)
-      if (!raw.equals(check)) throw new Error('Resident mesh changed during packing')
+      if (!raw.equals(check)) throw new Error('Mesh changed during packing')
 
       const pad = -compressed.length & 3
       chunks.push(compressed, Buffer.alloc(pad))
@@ -73,17 +87,23 @@ export async function packResidents(bytes) {
       scenes: [{ nodes: nodes.map((_, id) => id) }],
       buffers: [{ byteLength: packed }, { ...source.buffers[1], byteLength: plain }],
     }
-    // Reuse the GLB and BIN headers, aligning both chunks to four bytes.
-    const text = Buffer.from(JSON.stringify(doc))
-    const pad = -text.length & 3
-    const head = Buffer.from(bytes.subarray(0, 20))
-    head.writeUInt32LE(28 + text.length + pad + packed, 8)
-    head.writeUInt32LE(text.length + pad, 12)
-    const chunk = Buffer.from(bytes.subarray(end, end + 8))
-    chunk.writeUInt32LE(packed)
-    return Buffer.concat([head, text, Buffer.alloc(pad, 32), chunk, ...chunks])
+    // The starter has both node names, backed by the same distant mesh.
+    for (const { name } of aliases) {
+      const mesh = nodes.findIndex(node => node.name === name + '_far')
+      if (mesh < 0) throw new Error('Missing street mesh for ' + name)
+      doc.scenes[0].nodes.push(doc.nodes.length)
+      doc.nodes.push({ name, mesh })
+    }
+    return write(doc, chunks)
   }
+  return { source, pack }
+}
 
+// Keep every distance tier for the player, and all but the nearest for
+// passers-by. Pack each remaining body and face into its own GLB so the
+// browser can spread the decode over several frames after a single fetch.
+export async function packResidents(bytes) {
+  const { source, pack } = await meshPack(bytes)
   const starter = [], portraits = new Map()
   for (const node of source.nodes) {
     const id = /^(?:expression|person)([1-9]\d*)$/.exec(node.name)?.[1]
@@ -94,5 +114,5 @@ export async function packResidents(bytes) {
     if (!portraits.has(id)) portraits.set(id, [])
     portraits.get(id).push(node)
   }
-  return { starter: pack(starter), full: Buffer.concat([...portraits.values()].map(pack)) }
+  return { starter: pack(starter), full: Buffer.concat([...portraits.values()].map(nodes => pack(nodes))) }
 }

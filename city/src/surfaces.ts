@@ -8,7 +8,7 @@ const cache=new Map<string,T.Texture>()
 // request full detail once a surface has actually reached the renderer.
 declare const __PREVIEWS__: Record<string,string> | undefined
 const previews = typeof __PREVIEWS__ === 'undefined' ? {} : __PREVIEWS__
-const queue: {map:T.Texture; src:string}[] = []
+const queue: {maps:T.Texture[]; src:string}[] = []
 let streaming = false
 const pending: Promise<void>[] = []
 let missing: string | undefined
@@ -17,24 +17,37 @@ export async function finishSurfaces() {
   if (missing) throw new Error('Could not load a surface map: ' + missing.slice(0, 100))
 }
 
+// A glTF scan can serve several texture transforms or material channels.
+// Refresh every user of the same pixels together, after the first use.
+export function refineOnUse(maps:T.Texture[], src:string) {
+  const schedule = () => {
+    for (const map of maps) map.onUpdate = null
+    queue.push({maps,src})
+    void refine()
+  }
+  for (const map of maps) map.onUpdate = schedule
+}
+
 async function refine() {
   if (streaming) return
   streaming = true
   await playing
   while (queue.length) {
-    const {map,src} = queue.shift()!
+    const {maps,src} = queue.shift()!
     try {
       const file = await fetch(src, {priority:'low'})
       if(!file.ok) continue
       const bitmap = await createImageBitmap(await file.blob(), {
-        imageOrientation:'flipY', premultiplyAlpha:'none', colorSpaceConversion:'none'
+        imageOrientation:maps[0].flipY?'flipY':undefined, premultiplyAlpha:'none', colorSpaceConversion:'none'
       })
       await new Promise(requestAnimationFrame)
       // WebGL storage is immutable. Release the smaller allocation before
       // handing the renderer the full-size, already decoded pixels.
-      map.dispose()
-      map.image = bitmap
-      map.needsUpdate = true
+      for (const map of maps) map.dispose()
+      for (const map of maps) {
+        map.image = bitmap
+        map.needsUpdate = true
+      }
     } catch {
       // The preview stays usable if the connection drops.
     }
@@ -59,11 +72,7 @@ export function texture(src:string,colour=false){
     t.needsUpdate=true
   }).catch(()=>{ missing=src })
   pending.push(ready)
-  if(preview) t.onUpdate=()=>{
-    t.onUpdate=null
-    queue.push({map:t,src})
-    void refine()
-  }
+  if(preview) refineOnUse([t],src)
   t.wrapS=t.wrapT=T.RepeatWrapping
   t.anisotropy=4
   if(colour) t.colorSpace=T.SRGBColorSpace

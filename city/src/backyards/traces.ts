@@ -6,17 +6,14 @@ import {courts,fruitTrees,gardens,ranges,stores} from './layout'
 // without asking for another texture unit on laptops.
 export function yardMarks(){
   const span=48
-  const cells=new Map<number,Path2D[]>()
+  const cells=new Map<number,number[][]>()
   const key=(x:number,z:number)=>Math.floor(x/span)+Math.floor(z/span)*128
   const ink=['#232600','#434900','#587b00','#539900','#8a4900','#da3700']
   function stamp([x,z]:P,angle:number,a:number,b:number,layer:number){
     const id=key(x,z)
     let set=cells.get(id)
-    if(!set){set=ink.map(()=>new Path2D());cells.set(id,set)}
-    const shape=set[layer]
-    shape.moveTo(x+a*Math.cos(angle),z+a*Math.sin(angle))
-    shape.ellipse(x,z,a,b,angle,0,Math.PI*2)
-    shape.closePath()
+    if(!set){set=ink.map(()=>[]);cells.set(id,set)}
+    set[layer].push(x,z,a,b,angle)
   }
   const r=random(728871)
   function bed(a:P,b:P,depth:number,planting:boolean){
@@ -48,15 +45,5 @@ export function yardMarks(){
       }
     }
   }
-  return (g:CanvasRenderingContext2D,x:number,z:number)=>{
-    const centre=key(x,z)
-    for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
-      const set=cells.get(centre+i+j*128)
-      if(!set)continue
-      for(let k=0;k<set.length;k++){
-        g.fillStyle=ink[k]
-        g.fill(set[k])
-      }
-    }
-  }
+  return {span,ink,cells}
 }

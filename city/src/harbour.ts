@@ -17,7 +17,7 @@ import {nyhavnBerths} from './nyhavn/berths'
 import * as T from 'three'
 import {along,dist,type Frame,type P,random,type V} from './geometry'
 import {waterline,strand,fishWalk,landingPosts} from './landing'
-import {loadModel} from './models'
+import {loadModel,refineBatch} from './models'
 import {type Mooring,moorings} from './mooring'
 import {Docks,beam} from './timbers'
 import {rod} from './moulding'
@@ -283,6 +283,7 @@ export function harbour(scene:T.Scene){
     for(const s of ships)if(s.fromEye<67)for(const m of s.lines)lines.add(m,s.motion)
     lines.finish()
     for(const pair of sets.values())for(const mesh of pair){
+      refineBatch(mesh)
       mesh.visible=mesh.count>0
       if(!mesh.visible)continue
       mesh.instanceMatrix.needsUpdate=true
