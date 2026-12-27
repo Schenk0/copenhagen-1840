@@ -55,23 +55,42 @@ function paint({rgb}: Editable, c: number) {
   rgb.push(r, g, b, r, g, b, r, g, b)
 }
 
+function prefix(data: Int16Array | Uint16Array | Float32Array, size: number) {
+  return data.length === size ? data : data.slice(0, size)
+}
+
 // The fourth word keeps each triple on an 8-byte stride. Expose RGB as
 // three components so Three does not enable per-vertex alpha.
 function triple(data: Int16Array | Uint16Array, count: number) {
-  const used = count * 4
-  const buffer = new T.InterleavedBuffer(data.length === used ? data : data.slice(0, used), 4)
+  const buffer = new T.InterleavedBuffer(prefix(data, count * 4), 4)
   return new T.InterleavedBufferAttribute(buffer, 3, 0, true)
 }
 
+// Pack common meshes in 4.5 MiB of reusable buffers. These arrays are
+// always longer than the result, so only the used prefix reaches Three.
+const capacity = 131072
+const scratch = {
+  positions: new Float32Array(3 * capacity),
+  normals: new Int16Array(4 * capacity),
+  colors: new Uint16Array(4 * capacity),
+  coords: new Float32Array(2 * capacity),
+}
+const unitCoords = new Uint16Array(scratch.coords.buffer)
+
 function pack(pages: Page[], count: number, unitUV: boolean, raw?: Editable, cornerNormals?: number[]) {
-  const positions = new Float32Array(count * 3)
-  const normals = new Int16Array(count * 4)
-  const colors = new Uint16Array(count * 4)
-  const coords = unitUV ? new Uint16Array(count * 2) : new Float32Array(count * 2)
+  const small = count < capacity
+  const positions = small ? scratch.positions : new Float32Array(count * 3)
+  const normals = small ? scratch.normals : new Int16Array(count * 4)
+  const colors = small ? scratch.colors : new Uint16Array(count * 4)
+  const coords = small ? (unitUV ? unitCoords : scratch.coords)
+    : (unitUV ? new Uint16Array(count * 2) : new Float32Array(count * 2))
   const scale = unitUV ? 65535 : 1
   const index = count > 65535 ? new Uint32Array(count) : new Uint16Array(count)
   let used = 0, first = 0
-  function write(p: Float64Array | number[], uv: Float64Array | number[], size: number, dye?: Uint32Array) {
+  const source = raw
+    ? [{xyz: raw.xyz, uv: raw.uv, count: count / 3, dye: undefined}]
+    : pages
+  for (const {xyz: p, uv, count: size, dye} of source) {
     for (let face = 0; face < size; face++, first += 3) {
       // Work from the very same float positions used by the GPU. Thin
       // objects far from the origin may lose a few bits on conversion.
@@ -118,8 +137,6 @@ function pack(pages: Page[], count: number, unitUV: boolean, raw?: Editable, cor
       }
     }
   }
-  if (raw) write(raw.xyz, raw.uv, count / 3)
-  else for (const page of pages) write(page.xyz, page.uv, page.count, page.dye)
 
   const geom = new T.BufferGeometry()
   const indexed = used !== count
@@ -127,10 +144,10 @@ function pack(pages: Page[], count: number, unitUV: boolean, raw?: Editable, cor
     const compact = used <= 65535 && count > 65535 ? new Uint16Array(index) : index
     geom.setIndex(new T.BufferAttribute(compact, 1))
   }
-  geom.setAttribute('position', new T.BufferAttribute(indexed ? positions.slice(0, used * 3) : positions, 3))
+  geom.setAttribute('position', new T.BufferAttribute(prefix(positions, used * 3), 3))
   geom.setAttribute('normal', cornerNormals ? new T.Float32BufferAttribute(cornerNormals, 3) : triple(normals, used))
   geom.setAttribute('color', raw ? new T.Float32BufferAttribute(raw.rgb, 3) : triple(colors, used))
-  geom.setAttribute('uv', new T.BufferAttribute(indexed ? coords.slice(0, used * 2) : coords, 2, unitUV))
+  geom.setAttribute('uv', new T.BufferAttribute(prefix(coords, used * 2), 2, unitUV))
   return geom
 }
 
