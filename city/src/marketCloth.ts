@@ -77,15 +77,25 @@ function linenMaterial(){
         if(trim.a>2.5) {
           dye=max(dye,max(thread(st.y-.077,.008),thread(st.y-.096,.002)));
         }
+        // The stall shades have a doubled woven border or a run of ticking.
+        if(trim.a>4.5) {
+          float band=max(thread(st.y-.068,.034),thread(st.y-.123,.006));
+          if(trim.a>5.5) {
+            float stripe=abs(fract((vMapUv.x+.003*streaks)/.524)-.5)*.524;
+            band=max(thread(stripe,.092),thread(stripe-.129,.011));
+          }
+          dye=max(band,thread(st.x-.092,.041));
+        }
         float wear=smoothstep(.156,.63,marks+.21*(streaks-.5)-.103*rim-.048*dye);
-        diffuseColor.rgb*=mix(vColor.rgb,trim.rgb,dye*(.748+.206*wear));
+        float uptake=trim.a>4.5?.904+.083*wear:.748+.206*wear;
+        diffuseColor.rgb*=mix(vColor.rgb,trim.rgb,dye*uptake);
         diffuseColor.rgb*=clamp(.24+1.317*fibres,.514,1.31)*mix(vec3(.682,.567,.449),vec3(1.04,1.03,1.),wear);
         diffuseColor.rgb*=1.-rim*.074-.12*stitch;
       `)
       .replace('#include <emissivemap_fragment>',`
         #if NUM_DIR_LIGHTS > 0
           float light=max(0.,-dot(normal,directionalLights[0].direction));
-          if(trim.a<3.5)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.482,.345,.216)*light*(1.-rim*.493);
+          if(trim.a<3.5||trim.a>4.5)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.482,.345,.216)*light*(1.-rim*.493);
         #endif
       `)
   }
@@ -94,7 +104,7 @@ function linenMaterial(){
 
 export type ClothPoint={p:V; grain:[number,number]; slack:number; hem:number}
 type Pattern={field:number; trim:number; braid:number}
-type Awning=Pattern & {depth:number;drop:number;fall:number;tilt:number}
+type Awning=Pattern & {depth:number;drop:number;fall:number;tilt:number;sag?:number;side?:-1|1}
 // IDs starting at 100 cover the short, gabled ends of the same booths.
 const covers:Partial<Record<number,Awning>>={
   0: {field:flax,trim:madder,braid:1,depth:1.04,drop:.121,fall:.058,tilt:.117},
@@ -111,9 +121,26 @@ const covers:Partial<Record<number,Awning>>={
   126:{field:flax,trim:indigo,braid:3,depth:1.127,drop:.206,fall:.056,tilt:-.168},
 }
 
+// Distinct lengths cut from ticking, sailcloth and dyed linen. The short
+// returns face the approach to the square. Shops elsewhere use the stock cuts.
+export const marketCovers:typeof covers={
+  ...covers,
+  0: {field:0xbb8954,trim:0x603329,braid:5,depth:1.04,drop:.165,fall:-.017,tilt:.097,sag:.092,side:-1},
+  9: {field:0xd9c899,trim:bottle,braid:5,depth:.994,drop:.151,fall:.062,tilt:-.14,sag:.111},
+  21:{field:0xb67743,trim:flax,braid:5,depth:.801,drop:.163,fall:-.038,tilt:.187,sag:.122},
+  23:{field:0x49677b,trim:flax,braid:5,depth:1.226,drop:.159,fall:.016,tilt:-.147,sag:.126,side:-1},
+  123:{field:0xddd0ad,trim:0x465b41,braid:1,depth:1.334,drop:.134,fall:.091,tilt:.136,sag:.061},
+  24:{field:0xb8a47a,trim:0x5c4932,braid:1,depth:.951,drop:.131,fall:.018,tilt:.08,sag:.059},
+  25:{field:0xead8b4,trim:0x87372c,braid:6,depth:1.184,drop:.212,fall:-.059,tilt:.181,sag:.142,side:1},
+  26:{field:0xdcd2b3,trim:0x28455d,braid:5,depth:1.129,drop:.161,fall:.038,tilt:.106,sag:.117},
+  126:{field:0x345670,trim:0xf0dfbb,braid:5,depth:1.228,drop:.209,fall:-.048,tilt:-.189,sag:.123,side:1},
+}
+
 // A shared indexed fabric mesh. Grain coordinates follow each piece through
 // all its folds, border coordinates measure distance to the cut edges.
 export class MarketCloth {
+  constructor(private readonly awnings=covers){}
+
   private xyz:number[]=[]
   private uv:number[]=[]
   private rgb:number[]=[]
@@ -143,9 +170,9 @@ export class MarketCloth {
   // A cloth stretched over two stays. The front is tied in the corners,
   // sagging between. Only the free edge and scalloped hem catch the gusts.
   awning(wood:Batch,iron:Batch,f:Frame,front:number,w:number,eaves:number,id:number){
-    const spec=covers[id]
+    const spec=this.awnings[id]
     if(!spec)return
-    const {depth,fall,drop,tilt}=spec
+    const {depth,fall,drop,tilt,sag=.069,side}=spec
     const width=w+.086
     const {pos}=f
     const h=eaves-.041
@@ -157,13 +184,33 @@ export class MarketCloth {
       const ripples=sin(26.9*u+3.1*id)+.38*sin(77.1*u+4.8*id-v)+.23*cos(126.9*u-v*2.1)
       const ribs=ripples*.029*slack
       const x=(u-.5)*width+.018*v*slack*sin(id)
-      const y=h-v*(fall+.069*slack+(u-.5)*tilt)+ribs*v-billow*slack-hem*(drop+.013*ripples)
-      const n=start+v*(depth+.016*slack)+hem*(.012+ripples*.056*slack)
+      // Tension runs diagonally from the stays. Near a tie the hem curls
+      // back on itself, with longer, loose bellies between the creases.
+      const gather=spec.sag ? sin(PI*u*Math.round(width/.72))**2 : 0
+      const curl=spec.sag ? .037*sin(PI*hem) : 0
+      const y=h-v*(fall+sag*slack+(u-.5)*tilt)+ribs*v-billow*slack-hem*(drop+.013*ripples+.041*gather)
+      const n=start+v*(depth+.016*slack)+hem*(.012+ripples*.056*slack)+curl
       return {p:pos(x,y,n),grain:[u*width,v*depth+hem*drop],hem:(1-v)*depth+(1-hem)*drop,
         slack:slack*(v*.334+.112*sin(PI*v)+.439*hem)}
     }
-    this.patch(76,11,width,spec,edge)
-    this.patch(76,4,width,spec,(u,t)=>edge(u,1,t))
+    const cols=spec.sag?Math.ceil(width*16):76
+    this.patch(cols,11,width,spec,edge)
+    this.patch(cols,4,width,spec,(u,t)=>edge(u,1,t))
+    // A folded side curtain is laced to the projecting stay on the
+    // exposed end. It tapers to the outer knot, clear of the counter.
+    if(side){
+      const x=side*width*.5
+      const cut={field:spec.field,trim:spec.trim,braid:1}
+      this.patch(20,8,depth,cut,(u,v)=>{
+        const draw=(1-u)*.544+.081
+        const fold=sin(u*19+.73*v)+.49*cos(u*34-2.1*v)
+        const bell=sin(PI*u)*v
+        const y=h-u*(fall+tilt*.5*side)-draw*v-.074*bell+.018*fold*bell
+        const n=start+u*depth-.037*v*(1-u)
+        return {p:pos(x+side*bell*(.073+.045*fold),y,n),grain:[u*depth,v*draw],
+          slack:bell*.248,hem:(1-v)*draw}
+      })
+    }
     const pin=(u:number,v:number)=>{
       const [x,y,z]=edge(u,v).p
       return [x,y-.025,z] as V
@@ -174,6 +221,11 @@ export class MarketCloth {
       const to=pin(a,1)
       rod(wood,0x77523c,pos(x,eaves-.71,front+.011),to,.027)
       rod(wood,0x84633e,to,pin(a,0),.023)
+      if(spec.sag){
+        const knot=pos(x,h-fall-(a-.5)*tilt-.086,start+depth+.039)
+        rod(wood,0xb19768,pin(a,.938),knot,.019,5)
+        rod(wood,0x93724d,knot,pos(x+.037,h-fall-(a-.5)*tilt-drop-.104,start+depth-.03),.009,4)
+      }
       iron.box(0x584638,f,x,eaves-.67,front+.059,.071,.191,.054)
       rod(iron,0x342e23,pos(x,eaves-.663,front+.031),pos(x,eaves-.663,front+.119),.015)
     }

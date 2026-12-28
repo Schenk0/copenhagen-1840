@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {along,dist,type Frame} from './geometry'
-import { arch, archFace, cornice, plankDoor, shutters, sides, wall, Work } from './mason'
+import { arch, archFace, cornice, legend, plankDoor, shutters, sides, wall, Work } from './mason'
 import { course, raised,rod } from './moulding'
 import { type Exterior, type YardWork, buildWing } from './wing'
 import {compound} from './quayPlan'
@@ -9,6 +9,7 @@ import {bargeOffice,inspectionYard} from './pram'
 import {dress} from './models'
 import {ring} from './timbers'
 import {resident} from './crowd'
+import {weighFront} from './weighFront'
 
 const render=0xdfd5bd
 const chalk=0xe7d9bb
@@ -149,6 +150,7 @@ function weighHouse(work:YardWork){
       body.stone.box(chalk,f,mid,high+rise+.311,.011,.448,.464,.452)
       body.roof.box(0x9d573c,f,mid,high+rise+.598,.028,.491,.174,.548)
       shutter(work,f,mid,.071,1.921,2.967,true)
+      if(i===1)legend(body,f,mid,3.345,.183,2.862,.378,['VEIERHUUS'])
       for(const y of [3.648,7.138,10.787,13.924])shutter(work,f,mid,y,1.531,2.279,true)
       anchors(trim,f,6.461,[.712,2.879,4.573,8.527,10.36,12.34])
       tackle(work,f,mid,13.654,2.158)
@@ -222,6 +224,7 @@ export function weighYard(){
   const g=new T.Group()
   const w={body:new Work(),trim:new Work()}
   bargeOffice(w)
+  weighFront(w)
   inspectionYard(w)
   weighHouse(w)
   engineHouse(w)

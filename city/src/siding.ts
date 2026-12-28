@@ -42,7 +42,12 @@ masonry.onBeforeCompile=shader=>{
     dark:{value:texture(brick,true)},darkN:{value:texture(joints)},
     marks:{value:texture(stain)}
   })
-  shader.vertexShader=coordinates+shader.vertexShader.replace('#include <uv_vertex>',projection)
+  // Split off the packed bay count before interpolation. At arm's length
+  // the large offset would quantise the derivatives used to locate sills.
+  shader.vertexShader=coordinates+shader.vertexShader.replace('#include <uv_vertex>',projection+`
+    vMapUv.x=floor(uv.x/256.);
+    plan.x=uv.x-vMapUv.x*256.;
+  `)
   shader.fragmentShader=coordinates+`
     uniform sampler2D wash,pits,pale,paleN,dark,darkN,marks;
   `+shader.fragmentShader
@@ -50,10 +55,9 @@ masonry.onBeforeCompile=shader=>{
     .replace('#include <color_fragment>',`
       #include <color_fragment>
       float height=place.z;
-      vec2 extent=floor(plan/vec2(256.,100.));
+      vec2 extent=vec2(vMapUv.x,floor(plan.y/100.));
       float kind=mod(floor(plan.y*.1),10.);
-      vec2 local=mod(plan,vec2(256.,10.));
-      vec2 bay=fract(local);
+      vec2 local=vec2(plan.x,mod(plan.y,10.));
       vec2 p=place.xy;
       float reveal=1.-step(.5,kind);
       float base=1.-step(1.5,kind);
@@ -66,58 +70,71 @@ masonry.onBeforeCompile=shader=>{
       float years=(.361+.593*age-.138*bands)*mix(.67,1.,step(.5,extent.x));
       // The lime binder bleaches in sun. Each application has a different
       // opacity, from fresh opaque paint to a thin veil over fired brick.
-      vec2 shift=vec2(1.161*sin(p.x*.31+.276*p.y),1.124*cos(p.x*.43-p.y*.243));
-      vec2 washUV=p*vec2(.193,.233)+.107*shift+
-        vec2(.124*cos(p.y*.711+p.x*.123),.163*sin(p.y*.392+p.x*.253))+vec2(.127,.211);
+      vec2 shift=vec2(sin(p.x*.31+.276*p.y),cos(p.x*.43-p.y*.243));
+      vec2 washUV=p*vec2(.193,.233)+.157*shift+vec2(.127,.211)+age*vec2(.42,.81);
       vec3 chalk=texture2D(map,p*.268+.083*shift).rgb;
       vec3 grime=texture2D(wash,washUV).rgb;
       float patches=texture2D(wash,p*vec2(-.071,.085)+shift*.026).r;
-      float leaks=texture2D(marks,p*vec2(.25,.073)).r;
+      float leaks=texture2D(marks,p*vec2(.25,.073)+age).r;
       float flaws=texture2D(marks,p*.58).r;
-      float streaks=texture2D(marks,p*vec2(1.57,.14)+.006*shift).r;
+      float streaks=texture2D(marks,p*vec2(1.57,.14)+.041*shift).r;
       float pitsAt=texture2D(wash,p*.614+.011*shift).r;
       float stain0=clamp(.706-grime.r,0.,1.);
       float oxides=smoothstep(.285,.657,stain0+.16*leaks);
       float damp=1.-smoothstep(.028,.356+leaks*.84+.137*flaws,height+.088*streaks);
-      float salt=1.-smoothstep(.09,.227,abs(height-.50-.338*leaks+.113*(pitsAt-streaks)));
+      float salt=(1.-smoothstep(.024,.135,abs(height-.34-.52*leaks+.18*(pitsAt-streaks))))*
+                 smoothstep(.34,.68,flaws+.45*(.64-pitsAt));
 
       // Water enters at a party wall, trails under sills and pools at
       // the foot of the wall. Keep the stone courses level throughout.
-      float drain=min(local.x,extent.x-local.x);
       // Modelled monuments use raw metre UVs. Only a house facade
       // carries a measured bay layout for gutter and sill stains.
       float wall=(1.-base)*step(.5,extent.x);
-      float pipe=1.-smoothstep(.025,.141+.098*leaks,drain-.046*streaks);
+      float spacing=clamp(fwidth(p.x)/max(fwidth(plan.x),.00001),1.,6.);
+      float drain=min(abs((local.x-.004)*spacing-.125),(extent.x+.004-local.x)*spacing+.082);
+      float pipe=1.-smoothstep(.052,.255+.198*leaks,drain-.073*streaks);
       float cornice=1.-smoothstep(.012,.148+.128*flaws,extent.y-local.y);
       float joint=wall*max(pipe*.77,cornice);
-      float dx=min(bay.x,1.-bay.x);
-      float lintel=mod(1.213-bay.y,1.);
-      float drips=1.-smoothstep(.02,.139+.42*flaws,lintel);
-      float run=(1.-smoothstep(.004,.056+.039*flaws,abs(dx-.205+.016*leaks)))*drips;
-      float under=(1.-smoothstep(.0,.126,lintel))*smoothstep(.14,.21,dx);
-      float film=(1.-smoothstep(.0,.067,1.-bay.y));
-      float darken=wall*(.35*run+.35*under+.15*film)+.428*joint;
-      darken*=.33+streaks*.89+.35*leaks;
+      // Match facade.windowWidth and lights, including the sill overhang.
+      float span=min(.756,min(.203+.227*spacing,.345*spacing));
+      float end=abs(fract(local.x)-.504)*spacing-span-.075;
+      float row=floor(local.y+.5);
+      float sill=mix(.224,.211,step(extent.y-1.,row));
+      float fall=row+mix(.207,sill,step(.5,row))+.001-local.y;
+      float below=wall*step(row+.5,extent.y)*step(0.,fall);
+      float drips=below*(1.-smoothstep(.024,.19+.42*leaks,fall));
+      float run=drips*(1.-smoothstep(.012,.067+.105*flaws,abs(end+.045*(streaks-.5))));
+      float under=below*(1.-smoothstep(.013,.126,fall))*(1.-smoothstep(-.05,.048,end));
+      float runoff=run*(.31+1.24*streaks)+joint*(.42+.76*streaks+.29*leaks);
+      float darken=min(.77,.37*runoff+under*(.199+.197*leaks));
+      // Successive coats leave islands of fresher lime. The previous wash
+      // and the brick bond read through at the thin, rain-scoured edges.
+      float coat=smoothstep(.53,.69,.4*patches+.33*leaks+.27*flaws+.21*(pitsAt-.63));
+      float weather=wall*(1.-bare);
+      float thin=weather*(1.-coat)*years;
       float opacity=.548+.336*patches+.189*flaws+.212*(1.-age);
       float patina=years*(stain0+.433*(.61-patches)+.171*(.5-flaws));
       float abrasion=years*(.57*stain0+.28*(1.-flaws)+.36*(.59-patches)+
                      .261*(1.-pitsAt)+.21*darken+.14*(.41-streaks));
-      float edge=abrasion+.183*damp+.159*joint+.197*(.5-chalk.r);
+      float edge=abrasion+.183*damp+.093*joint+.197*(.5-chalk.r)+
+                 weather*(.073*runoff+.16*(.59-pitsAt)-.046*coat);
       float abraded=smoothstep(.566,.607,edge)*(1.-reveal);
       float flake=smoothstep(.465,.554,edge)*(1.-reveal)-abraded;
       float bricks=max(bare,abraded);
       vec2 brickUv=p*vec2(.481,.478);
-      vec2 oldUv=brickUv*vec2(.647,.674);
+      vec2 oldUv=brickUv*vec2(.814,1.08);
       vec3 old=texture2D(dark,oldUv).rgb;
       vec3 newBrick=texture2D(pale,brickUv).rgb;
       vec3 tint=mix(vec3(.984),chalk*vec3(4.,4.67,5.57),.824);
       tint*=clamp(.97+.212*(leaks-.47)-.682*patina+.104*(flaws-.53)+.147*(pitsAt-.61),.38,1.21);
       float showing=clamp(1.027-opacity+.096*age+.41*abrasion,.015,.792);
+      showing=mix(showing,showing*(.5-.25*coat)+.48*smoothstep(.275,.52,edge),weather);
       tint*=mix(vec3(1.),old*vec3(3.84,4.52,5.32),showing*.83);
-      tint*=mix(vec3(1.),vec3(.783,.652,.481),oxides*.836);
+      tint*=mix(vec3(1.),vec3(.783,.652,.481),oxides*mix(.836,.37+.59*age,weather));
       vec3 pigment=mix(diffuseColor.rgb,vec3(.472,.416,.348),first);
+      pigment*=1.+weather*(vec3(.154,.187,.219)*coat-.055)-.078*thin;
       vec3 thinner=vec3(.65,.535,.417)*(.72+flaws*.46);
-      float fade=clamp(.445-opacity*.42+.317*patina+.432*flake+.107*salt,0.,.75);
+      float fade=clamp(.445-opacity*.42+.317*patina+.432*flake+.259*salt,0.,.75);
       vec3 limewash=mix(pigment,thinner,fade)*tint;
       vec3 scab=old*vec3(.883,.539,.385)*(.59+.73*leaks);
       vec3 exposed=mix(scab,newBrick*diffuseColor.rgb*2.35,bare);
@@ -125,15 +142,18 @@ masonry.onBeforeCompile=shader=>{
       exposed=mix(exposed,masonry,bare*faceBrick);
       diffuseColor.rgb=mix(limewash,exposed,bricks);
       diffuseColor.rgb*=mix(vec3(1.),vec3(.52,.46,.384),damp);
-      diffuseColor.rgb*=(.73+.27*smoothstep(.019,.368,height+.097*flaws))*(1.-darken*.81);
-      vec2 courses=vec2(p.x*1.14,local.y*9.);
+      diffuseColor.rgb*=(.73+.27*smoothstep(.019,.368,height+.097*flaws));
+      diffuseColor.rgb*=1.-vec3(.79,.86,.92)*darken;
+      // Dressed joints on the lower storey, partly filled by lime on the plinth.
+      vec2 courses=vec2(p.x*1.14,local.y*mix(9.,3.,plinth));
+      vec2 width=max(vec2(.012,.036),.5*fwidth(courses));
       courses.x+=.5*mod(floor(courses.y),2.);
-      vec2 boundary=fract(courses);
-      float groove=(1.-smoothstep(.018,.049,abs(boundary.y-.052)))*bands;
-      float mortar=(1.-smoothstep(.0,.017,abs(boundary.x-.033)))*bands;
-      diffuseColor.rgb*=1.-.39*groove-.089*mortar;
+      vec2 line=fract(courses+vec2(.467,.448))-.5;
+      vec2 cut=(1.-smoothstep(vec2(0.),width+vec2(.012,.046),abs(line)))*vec2(.012,.036)/width;
+      cut*=bands+plinth*(.73-.47*coat);
+      diffuseColor.rgb*=1.-.46*cut.y-.21*cut.x;
       diffuseColor.rgb*=1.-plinth*(.134+.24*(1.-flaws));
-      float lip=sign(boundary.y-.052)*groove;
+      vec2 lip=sign(line)*cut;
     `)
     .replace('#include <normal_fragment_maps>',`
       vec2 n1=texture2D(normalMap,p*.386).xy-.5;
@@ -142,7 +162,7 @@ masonry.onBeforeCompile=shader=>{
       vec2 n4=texture2D(darkN,oldUv).xy-.5;
       vec2 render=n1*1.361+n2*(.783+1.57*patina)+n4*(.089+showing*.82);
       vec2 n=mix(render,mix(n4,n3,bare*(1.-faceBrick))*1.76,bricks);
-      n.y+=lip*.375;
+      n+=lip*vec2(.19,.375);
       vec3 recess=vec3(dFdx(abraded),dFdy(abraded),0.);
       normal=normalize(tbn*vec3(n,1.)+.379*recess);
     `)

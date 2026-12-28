@@ -3,6 +3,7 @@ import type {armature} from './costume'
 import {handTools,reaching} from './handwork'
 import {propModel} from './models'
 import {carried} from './ware'
+import {catchAt} from './strandGear'
 
 const {sin,cos}=Math
 const smooth=T.MathUtils.smoothstep
@@ -67,8 +68,24 @@ export function sell(root:T.Group,pose:ReturnType<typeof armature>,bouquet:boole
   }
 }
 
-// A short net follows a stroke across the tub. The wrist follows its
-// handle, while the other hand balances on the trader's apron.
+// The tub fish use an instanced swimming shader. For the one lifted out
+// of the water reuse its straight, lightweight mesh and the net's material.
+function landedFish(root:T.Group){
+  const kind=catchAt(root.position.x,root.position.z)
+  const fish=propModel(kind,true)
+  fish.traverse(piece=>{
+    if(piece instanceof T.Mesh){
+      piece.material=carried
+      piece.layers.enable(1)
+      piece.castShadow=true
+    }
+  })
+  fish.scale.setScalar(kind==='eel'?.649:.787)
+  return fish
+}
+
+// Sweep through the tub, then raise the hoop and turn the fish towards
+// the buyer. The catch settles across the rim as the water drains away.
 export function dip(root:T.Group,pose:ReturnType<typeof armature>){
   const hand=reaching(pose)
   const wrap=new T.Group()
@@ -82,32 +99,48 @@ export function dip(root:T.Group,pose:ReturnType<typeof armature>){
     }
   })
   root.add(wrap)
-  const grip=new T.Vector3(),axis=new T.Vector3()
+  const grip=new T.Vector3(),wrist=new T.Quaternion()
+  const across=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2)
   const rest=new T.Quaternion().setFromEuler(new T.Euler(-1.67,-.39,-1.346))
+  const palm=new T.Quaternion().setFromEuler(new T.Euler(-1.38,-.64,-2.116))
+  const gesture=new T.Quaternion()
+  let fish:T.Object3D|undefined
   const {pelvis,spine,chest,head}=pose
   let submerged=false
   return function dipNet(t:number,distance:number){
     const cycle=t*.139%1
     const skim=smooth(cycle,.134,.342)*(1-smooth(cycle,.612,.798))
     const pull=sin(cycle*6.283-.847)
-    const pitch=1.883+.583*skim+.027*sin(t*4.29)
+    const show=smooth(cycle,.745,.908)+1-smooth(cycle,.054,.21)
+    const pitch=1.883+.583*skim-.283*show+.021*sin(t*4.29)
     net.visible=distance<6.2
     far.visible=!net.visible
     pelvis.bone.position.x=.009*sin(t)
-    spine.bone.rotation.set(.195+.272*skim,.08*pull,-.052)
-    chest.bone.rotation.set(.055+.067*skim,.034*pull,-.022)
-    head.bone.rotation.x+=.049+.096*skim
-    head.bone.rotation.y+=.286*pull
-    wrap.position.set(.196+.026*pull,.953-.189*skim+.014*cos(t*3.764),.471+.082*skim)
-    wrap.rotation.set(pitch,-.109+.196*pull,.026*skim,'YXZ')
-    axis.set(0,-1,0).applyQuaternion(wrap.quaternion)
-    hand(1,wrap.position,axis)
+    spine.bone.rotation.set(.195+.272*skim,.08*pull+.086*show,-.052)
+    chest.bone.rotation.set(.055+.067*skim,.034*pull+.093*show,-.022)
+    head.bone.rotation.x+=.049+.096*skim-.316*show+.051*show*sin(5*t)
+    head.bone.rotation.y+=.286*pull+.14*show
+    wrap.position.set(.196+.026*pull-.048*show,.953-.189*skim+.117*show+.014*cos(t*3.764),.471+.082*skim)
+    wrap.rotation.set(pitch,-.109+.196*pull+.268*show,.026*skim,'YXZ')
+    hand(1,wrap.position,wrist.copy(wrap.quaternion).multiply(across))
     pose.sides[1].knuckle.bone.rotation.z=-1.173
     pose.sides[1].tips.bone.rotation.z=-1.244
-    grip.set(-.189-.038*pull,.687+.024*cos(t*2.091),.422+.053*skim)
-    hand(0,grip,rest)
-    pose.sides[0].knuckle.bone.rotation.z=.318
-    pose.sides[0].tips.bone.rotation.z=.271
+    grip.set(-.189-.038*pull+.104*show,.687+.024*cos(t*2.091)+.208*show,.422+.053*skim+.1*show)
+    hand(0,grip,gesture.slerpQuaternions(rest,palm,show))
+    pose.sides[0].knuckle.bone.rotation.z=.318-.182*show
+    pose.sides[0].tips.bone.rotation.z=.271-.159*show
+    if(!fish&&distance<9){
+      fish=landedFish(root)
+      wrap.add(fish)
+    }
+    if(fish){
+      fish.visible=distance<9
+      if(fish.visible){
+        const kick=Math.max(0,cos(5.31*t))**4*sin(29*t)*(1-skim)
+        fish.position.set(.005,.592+.009*kick,-.024-.012*kick)
+        fish.rotation.set(-1.011+.214*kick,.099*kick,.185+.178*kick,'ZYX')
+      }
+    }
     drainNet(t,wrap,distance)
     const wet=skim>.614
     const splash=wet&&!submerged

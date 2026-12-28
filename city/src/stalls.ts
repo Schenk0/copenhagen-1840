@@ -1,10 +1,11 @@
 import * as T from 'three'
-import { Batch, frame, random, type V } from './geometry'
+import { Batch, frame, random } from './geometry'
 import { paint } from './materials'
 import { timber as aged,metal } from './siding'
 import { flowers, visitors } from './marketTrade'
 import { roof } from './marketRoof'
-import { MarketCloth } from './marketCloth'
+import { ox, stallSigns } from './marketSigns'
+import { MarketCloth, marketCovers } from './marketCloth'
 import { backDoor, boardsAt, plankMaterial, shutter } from './marketWood'
 import { rod } from './moulding'
 import { dress } from './models'
@@ -51,19 +52,13 @@ const stalls: Stall[] = [
 const shuttered = new Set([3, 5, 7, 11, 13, 16, 17, 19, 20, 27])
 const curved = new Set([1, 4, 8, 10, 14, 18, 19, 22, 25])
 const iron = 0x473b30
-// Chalk and faded paint are confined to the shutters and signboards.
-function graphic(parent: T.Group, corners: [V, V, V, V], paintSign: (c: CanvasRenderingContext2D) => void) {
-  const map = paint(512, 512, paintSign, 12)
-  const decal = new Batch()
-  decal.quad(0xffffff, ...corners)
-  decal.mesh(parent, new T.MeshLambertMaterial({ map, side: T.DoubleSide, alphaTest: 0.32 }), false)
-}
 
 export function ulfeldtsMarket(parent: T.Group) {
+  const signs=stallSigns()
   const wood = new Batch(),
     details = new Batch(),
     shadows = new Batch(),
-    counters = new Batch(), fittings = new Batch(), cloth = new MarketCloth(),
+    counters = new Batch(), fittings = new Batch(), cloth = new MarketCloth(marketCovers),
     r = random(101)
   const work={boards:wood,wood:details,iron:fittings,cloth,shadows:counters}
   for (const [id, [x, z, deg, w, d, trade]] of stalls.entries()) {
@@ -188,11 +183,15 @@ export function ulfeldtsMarket(parent: T.Group) {
     }
     const cover=bowed?0x716356:r()<.52?0x8c5141:0x775845
     roof(f,wood,details,id,end,front,eaves,rise,bowed,cover,color)
+    if(id===25){
+      const x=end+.012,y=eaves+.113
+      signs.graphic([pos(x,y,-.819),pos(x,y+.648,-.819),
+        pos(x,y+.648,.819),pos(x,y,.819)],ox)
+    }
     // The chalk man on a gable, and a secondhand dealer’s lettering,
     // are both visible in the surviving summer photograph.
     if (id === 1) {
-      graphic(
-        parent,
+      signs.graphic(
         [
           pos(end + 0.06, 0.21, -0.85),
           pos(end + 0.06, 1.87, -0.85),
@@ -232,8 +231,7 @@ export function ulfeldtsMarket(parent: T.Group) {
       )
     }
     if (id === 0)
-      graphic(
-        parent,
+      signs.graphic(
         [
           pos(end + 0.058, 0.62, -0.69),
           pos(end + 0.058, 1.4, -0.69),
@@ -250,8 +248,7 @@ export function ulfeldtsMarket(parent: T.Group) {
         }
       )
     if (id === 2)
-      graphic(
-        parent,
+      signs.graphic(
         [
           pos(1.47, 1.93, front + 0.091),
           pos(1.47, 2.164, front + 0.091),
@@ -269,6 +266,7 @@ export function ulfeldtsMarket(parent: T.Group) {
         }
       )
   }
+  signs.mesh(parent)
   flowers()
   for(const shell of [wood.mesh(parent,plankMaterial()),details.mesh(parent,aged)]){
     if(shell)shell.userData.depthFirst=true

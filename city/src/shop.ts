@@ -7,6 +7,8 @@ import { Batch,type V,type Frame } from './geometry'
 import { paint } from './materials'
 import { texture } from './surfaces'
 import { rod } from './moulding'
+import {blade,drawDevices} from './shopSigns'
+import {shopTrim} from './shopTrim'
 import linen from '../assets/details/rough_linen.webp'
 import linenN from '../assets/details/rough_linen-n.webp'
 import fifth from '../assets/papers/05.webp'
@@ -35,11 +37,17 @@ const print=paint(1024,1024,g=>{
   g.textAlign='center'
   g.textBaseline='middle'
   g.fillStyle='white'
+  drawDevices(g)
+  g.save()
+  g.scale(.5,.5)
   for(let i=0;i<16;i++){
     const x=(i%8)*128+64,y=Math.floor(i/8)*128+64
     g.font=i===0?'italic 67px Georgia, serif':'bold 92px Georgia, serif'
     g.fillText('Nº0123456789abcd'[i],x,y,112)
   }
+  g.restore()
+  g.font='bold 54px Georgia, serif'
+  for(const [i,name] of ['J. D. FABER','P. R. KOCH'].entries())g.fillText(name,768,32+i*64,462)
   for(const [i,t] of trades.entries()){
     const x=i%2*512+256,y=256+Math.floor(i/2)*96+46
     g.font='bold 59px Georgia, serif'
@@ -73,7 +81,19 @@ export function paintFront(front:Front,letters:Batch,wood:Batch){
   const {face,key,y,base,door,w,bw,trade,fitting,entry}=front
   if(!entry)return
   const {pos}=face
+  const trimmed=shopTrim(front,letters,wood)
   const h=base+y-.14
+  if(front.lane?.lot===124||front.lane?.lot===121){
+    const baker=front.lane.lot===124
+    const rail=entry.top-entry.rise-(entry.rise?.047:.473)
+    const radius=entry.half-.054
+    const c=baker?0x314335:0x293f3c
+    wood.box(c,face,door,rail,.082-entry.depth,radius*2,.183,.097)
+    for(const s of [-1,1])wood.box(0xb68b49,face,door,rail+s*.083,.134-entry.depth,radius*2,.013,.018)
+    const at=(u:number,v:number)=>pos(door-u,rail+v,.143-entry.depth)
+    strip(letters,0xffdf9f,[at(-radius,-.078),at(-radius,.078),at(radius,.078),at(radius,-.078)],
+      512,baker?0:64,512,64)
+  }
   if(fitting==='boardSign' && w>4.5){
     for(const side of [-1,1]){
       const x=door+(door>w*.5?-1:1)*Math.max(bw*.5,entry.width+.013)+side*.041
@@ -104,12 +124,12 @@ export function paintFront(front:Front,letters:Batch,wood:Batch){
   const old=key.split(':')[1]?.toLowerCase()
   if(!old||!/^\d{1,3}[a-d]?$/.test(old))return
   const label='Nº'+old
-  const h0=entry.top+.028
+  const h0=entry.top+.028,n=trimmed?.226:.194
   for(let i=0;i<label.length;i++){
     const glyph='Nº0123456789abcd'.indexOf(label[i])
     const x=door-(i-(label.length-1)*.5)*.084
-    strip(letters,0x423626,[pos(x+.064,h0-.059,.194),pos(x+.064,h0+.059,.194),pos(x-.064,h0+.059,.194),pos(x-.064,h0-.059,.194)],
-      glyph%8*128,Math.floor(glyph/8)*128,128,128)
+    strip(letters,0x423626,[pos(x+.064,h0-.059,n),pos(x+.064,h0+.059,n),pos(x-.064,h0+.059,n),pos(x-.064,h0-.059,n)],
+      glyph%8*64,Math.floor(glyph/8)*64,64,64)
   }
 }
 
@@ -130,6 +150,12 @@ export function notice(g:T.Group,key:string,wood:Batch,iron:Batch){
   if(!board)return
   const {id,face,x,n,y}=board
   const {pos}=face
+  if(id==='brewery'){
+    // A barley sheaf above the barrels, on the pier facing Faber's shop.
+    const sign=new Batch()
+    blade(wood,sign,face,2.2,3.126,'wheat',0x663121)
+    sign.mesh(g,lettering,false)
+  }
   const sheet=new Batch()
   const at=(s:number,t:number)=>pos(x+(.5-s)*.458,y+1.197+t*.649+.011*s,
     n+.066+.0036*Math.sin(s*22+t*6)+.041*(1-t)**9+.008*(s*t)**4)
@@ -151,22 +177,25 @@ export function notice(g:T.Group,key:string,wood:Batch,iron:Batch){
 // over its roof so the shade clears the glass and the wooden cornice.
 export function shade(front:Front,linen:MarketCloth,metal:Batch){
   const {w,bays,bw,base,y,seed,face,door,awning,hasBay,lane}=front
-  if(!awning || bays<3 || front.entry?.gate)return
+  // Faber's view of Ulfeldts Plads shows a striped shade below Wahl's
+  // inscription. Carry it over the entrance and four display windows.
+  const books=front.address?.lot===118
+  if((!awning&&!books)||bays<3||front.entry?.gate)return
   const {pos}=face
-  const wide=Math.min(3,bays-1)
-  const l=door>w*.5?.3:bw+.242
-  const width=bw*wide-.554
+  const wide=books?5:Math.min(3,bays-1)
+  const l=books?bw+.13:door>w*.5?.3:bw+.242
+  const width=bw*wide-(books?.361:.554)
   const h=base+y-.273
   const rear=hasBay?.421:.083
-  const reach=1.527+(seed%4)*.123
+  const reach=books?1.914:1.527+(seed%4)*.123
   const fall=Math.min(1.31,h-2.455)
   const length=Math.hypot(reach-rear,fall)
   const shop=lane?.lot
   const tints=[0x8a4d38,0x32475b,0x94642f,0x465947,0x813e34]
   const spec={
-    field:[0xe8dbc4,0xe6d4b0,0xdfd5c3,0xeee0c4][seed%4],
-    trim:shop===124?0x913826:tints[seed%tints.length],
-    braid:shop===124||shop===52?3:seed%5===1?2:seed%2,
+    field:books?0xf3e7c7:[0xe8dbc4,0xe6d4b0,0xdfd5c3,0xeee0c4][seed%4],
+    trim:books?0x183939:shop===124?0x913826:tints[seed%tints.length],
+    braid:books||shop===124?2:shop===52?3:seed%5===1?2:seed%2,
   }
   const {sin,cos,PI}=Math
   for(const x of [l,l+width]){
@@ -183,7 +212,7 @@ export function shade(front:Front,linen:MarketCloth,metal:Batch){
     rod(metal,0x67513a,pos(l-.057,h-d-.031,n),pos(l+width+.057,h-d-.031,n),.029)
   }
   const folds=Math.round(width/.39)
-  const drop=shop===124?.187:.136+.016*(seed%4)
+  const drop=books?.212:shop===124?.217:.136+.016*(seed%4)
   const edge=(u:number,v:number,t=0):ClothPoint=>{
     const a=sin(PI*u)
     const b=sin(PI*v)
@@ -192,7 +221,7 @@ export function shade(front:Front,linen:MarketCloth,metal:Batch){
     const crease=sin(PI*(x*4.73+v*.47)+seed)*.015+sin(PI*(x*7.27-u-v*.43))*.006
     const drape=.085+.042*sin(2*PI*u+seed)+.041*sin(PI*u)
     const curl=cos(17.37*x)+.43*sin(35.39*x-2*t+seed)
-    const dropHeight=drop+(seed%3===0?.025*cos(folds*2*PI*u):.008*curl)
+    const dropHeight=drop+(shop===124?.048*cos(folds*2*PI*u):seed%3===0?.025*cos(folds*2*PI*u):.008*curl)
     const dy=b*(.018+crease)+belly*(drape+crease)+t*dropHeight
     const n=rear+(reach-rear+.038)*v+t*(.036+.022*curl*a)
     return {

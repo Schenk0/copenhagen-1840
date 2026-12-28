@@ -214,14 +214,19 @@ const resolve = `
     vec4 projected=reproject*vec4(vec3(coord,depth)*2.-1.,1.);
     vec3 oldPos=projected.xyz/projected.w*.5+.5;
     vec4 old=sampleHistory(oldPos.xy);
-    // Animated bodies do not share the street's motion vector. Give
-    // them a short trail and discard it as soon as the street reappears.
-    float history=moving?feedback*.338:feedback;
-    if(!moving&&old.a<.009)history=0.;
+    // The alpha tag survives reprojection. Accumulate fine cloth and hair
+    // while standing still, but reject history on either side of a moving
+    // silhouette. A person crossing a bright window must not carry it along.
+    bool wasMoving=old.a<.009;
+    float history=moving==wasMoving?feedback:0.;
     if(any(greaterThan(abs(oldPos.xy-.5),vec2(.4999)))||projected.w<=0.) history=0.;
     float D=abs(old.a-log2(metres(clamp(oldPos.z,0.,1.))+1.)/10.);
     float movement=length((coord-oldPos.xy)/pixel);
-    history*=1.-smoothstep(.004,.019,D)*mix(.43,.92,smoothstep(.8,5.,movement));
+    if(moving){
+      history*=mix(.846,.342,smoothstep(.38,3.8,movement));
+    }else{
+      history*=1.-smoothstep(.004,.019,D)*mix(.43,.92,smoothstep(.8,5.,movement));
+    }
     // Limit history to the colours present around this pixel. Add some
     // latitude for high-frequency contact shade, which changes every frame.
     vec3 lo=opponent(colour),hi=lo;
@@ -234,7 +239,9 @@ const resolve = `
     vec3 margin=vec3(.014,.004,.004)+abs(opponent(current))*.112;
     vec3 filtered=rgb(clamp(opponent(old.rgb-haze),lo*occlusion-margin,hi*occlusion+margin))+haze;
     float delta=abs(opponent(filtered-current).x);
-    history*=1.-.52*smoothstep(.05,.46,delta/(.1+opponent(current).x))*smoothstep(1.,7.,movement);
+    float change=delta/(.1+opponent(current).x);
+    if(moving)history*=1.-.91*smoothstep(.083,.384,change);
+    else history*=1.-.52*smoothstep(.05,.46,change)*smoothstep(1.,7.,movement);
     gl_FragColor=vec4(mix(current,max(filtered,0.),history),moving?0.:log2(1.-p.z)/10.);
   }`
 
@@ -293,11 +300,14 @@ const film=`
     vec4 centre=texture2D(resolved,coord);
     vec3 rgb=centre.rgb;
     float depth=exp2(centre.a*10.)-1.;
-    float blur=smoothstep(8.,42.,depth)*min(.51,.00029/pixel.x);
+    // Subpixel brickwork and distant rigging already pass through the
+    // temporal resolve. Preserve their edges on reduced scene grids.
+    float blur=smoothstep(15.,63.,depth)*min(.39,.00021/pixel.x);
     vec2 a=pixel*mix(1.21,1.036,reconstruction);
     vec3 avg=.25*(texture2D(resolved,coord+vec2(a.x,0.)).rgb+texture2D(resolved,coord-vec2(a.x,0.)).rgb+
        texture2D(resolved,coord+vec2(0.,a.y)).rgb+texture2D(resolved,coord-vec2(0.,a.y)).rgb);
-    float detail=mix(mix(.172,-.562,blur),mix(.438,-.169,blur),reconstruction);
+    float detail=mix(mix(.163,-.29,blur),mix(.414,.024,blur),reconstruction);
+    if(centre.a<.009)detail*=.48;
     rgb+=clamp((rgb-avg)*detail,-rgb*.174,rgb*.243);
     vec3 bloom=.31*textureLod(glow,coord,.6).rgb+.39*textureLod(glow,coord,2.1).rgb+.30*textureLod(glow,coord,4.1).rgb;
     rgb+=bloom*.038;

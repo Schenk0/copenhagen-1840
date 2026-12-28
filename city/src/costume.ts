@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {additionalModels,loadModel} from './models'
 import {clamp} from './geometry'
-import {textiles} from './textiles'
+import {residentCloth} from './clothFinish'
 import assets from '../assets/cast/residents.glb'
 
 type Joint={bone:T.Bone;position:T.Vector3;index:number}
@@ -192,7 +192,7 @@ function tailor(g:T.BufferGeometry,close=true){
 }
 
 const pieces=new Map<string,T.BufferGeometry>()
-const material=textiles()
+const material=residentCloth()
 // A map jump can skip the moment a resident leaves close range. At a
 // camera cut it is safe to show a portrait delivered during the last visit.
 let cameraView=0
@@ -277,11 +277,14 @@ function garment(id:number,detail:string,variant:number){
   const mesh=pieces.get(name)
   if(!mesh)throw new Error('Missing resident '+name)
   if(!mesh.hasAttribute('skinIndex'))tailor(mesh,detail===''||detail==='_close')
-  // Rørbye’s Slutterigade sentry has red sleeves, a blue coat and
-  // blue-grey trousers. Keep the infantry model and its original trim.
-  if(id===25){
-    const key=name+'_court'
-    if(!dyed.has(key))dyed.set(key,tint(mesh,[0x2d475b,0,0x4a606b],true))
+  // Indigo broadcloth and stone-coloured trousers for the walker.
+  // Rørbye’s Slutterigade sentry keeps his red sleeves and infantry trim.
+  if(id===0||id===25){
+    const key=name+(id===0?'_walker':'_court')
+    if(!dyed.has(key)){
+      const palette=id===0?[0x2d4863,0,0xb29d81]:[0x2d475b,0,0x4a606b]
+      dyed.set(key,tint(mesh,palette,id===25))
+    }
     return dyed.get(key)!
   }
   if(!variant||id>=20)return mesh

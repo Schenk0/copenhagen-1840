@@ -138,7 +138,9 @@ const windowShader=`
   }
   if(plain){frame=0.;line=.18;}
   float bevel=.76+.31*smoothstep(-.012,-.004,line)+.05*sign(.5-p.x);
-  float lod=smoothstep(.04,.18,max(aa.x,aa.y)*2.3);
+  // A receding row can still resolve the horizontal rails long after
+  // the vertical bars thin to a pixel. Avoid washing out the whole street.
+  float lod=smoothstep(.028,.071,max(aa.y,.69*aa.x));
   if(room<0.){
     room=floor(4.97*seed);
     if(room>3.5)room=6.;
@@ -154,14 +156,21 @@ const windowShader=`
   float folds=side-side*.335*sin(cloth.y*3.1)+cloth.y*.031;
   float weave=.64+.24*sin(folds*96.)+.1*cos(folds*151.+.22)+.04*sin(folds*493.);
   float curtain=(1.-smoothstep(parted-.009,parted+.009,side))*step(.39,privacy);
-  float blindHeight=.33+.22*randPane(id+55.);
-  float blind=step(.895,privacy)*(1.-smoothstep(blindHeight-.004,blindHeight+.004,cloth.y));
-  float clothHem=paneBar(abs(cloth.y-blindHeight+.022),.005,aa.y);
+  // A low privacy curtain and a drawn linen blind sit on opposite
+  // ends of the sash. Each room has its own rail height and fabric.
+  float hanging=step(.912,privacy);
+  float blindHeight=.29+.35*randPane(id+55.);
+  float clothLevel=mix(cloth.y,1.-cloth.y,hanging);
+  float blind=step(.803,privacy)*(1.-smoothstep(blindHeight-aa.y,blindHeight+aa.y,clothLevel));
+  float clothHem=paneBar(abs(clothLevel-blindHeight+.022),.005,aa.y);
   float eyelet=.84+.16*step(.45,fract(cloth.x*154.));
-  vec3 fabric=mix(vec3(.045,.069,.061),vec3(.21,.194,.154),step(.28,seed));
-  fabric*=weave*(.66+.36*seed)*mix(1.,1.43+.4*clothHem,blind)*mix(1.,eyelet,1.-smoothstep(.006,.026,aa.x));
+  vec3 fabric=mix(vec3(.052,.085,.081),vec3(.293,.256,.19),step(.21,seed));
+  fabric=mix(fabric,vec3(.151,.057,.032),step(.866,seed));
+  fabric*=weave*(.72+.43*seed)*mix(1.,eyelet,1.-smoothstep(.006,.026,aa.x));
+  fabric=mix(fabric,vec3(.36,.312,.238)*(.61+.45*weave+.32*clothHem),blind);
+  curtain*=1.-step(.803,privacy);
   if(!display)inside=mix(inside,fabric,max(curtain,blind)*.92);
-  inside*=.43+.57*smoothstep(.02,.224,edge);
+  inside*=.39+.61*smoothstep(.02,.173,edge);
 
   vec2 pane=floor(vec2(p.x*2.,p.y*(info>=16.?4.5:3.)));
   if(high||shortPane)pane=floor(p*vec2(4.,shortPane?2.:6.));
@@ -174,7 +183,7 @@ const windowShader=`
   vec3 n=normalize(glassNormal+tangent*wobble.x+vec3(0.,wobble.y,0.));
   vec3 reflected=reflect(-wEye,n);
   float facing=clamp(dot(wEye,n),0.,1.);
-  float fresnel=(.089+.724*pow(1.-facing,4.33))*(.68+.639*randPane(salt+2.));
+  float fresnel=(.071+.811*pow(1.-facing,4.33))*(.56+.86*randPane(salt+2.));
   vec3 point=cameraPosition-vViewPosition*mat3(viewMatrix);
   vec3 outside=vec3(.165,.202,.258);
   float glassDistance=length(vViewPosition);
@@ -193,10 +202,15 @@ const windowShader=`
   float dust=clamp(.65-scratch+.22*(1.-smoothstep(.038,.145,line)),0.,1.);
   vec3 glass=inside*(1.-fresnel)+outside*fresnel*vec3(.922,1.,1.045);
   glass+=dust*vec3(.017,.018,.016);
-  glass*=.5+.5*smoothstep(.0,.017,line);
+  // Shade the bevel and the upper reveal. At a grazing angle the
+  // glass still picks up the opposing eaves outside that shadow.
+  float upper=1.-smoothstep(.03,.213,1.-p.y);
+  float shade=(.39+.61*smoothstep(.0,.032,line))*(1.-.42*upper);
+  glass*=mix(shade,1.,fresnel);
   if(open)glass=inside;
   float grain=texture2D(stains,vec2(4.*p.x,.94*p.y)+seed).r;
-  vec3 paint=vColor.rgb*bevel*(.84+.29*grain);
+  float fillet=paneBar(abs(line+.012),.005,aa.x);
+  vec3 paint=vColor.rgb*bevel*(.739+.43*grain+.21*fillet);
   diffuseColor.rgb=mix(paint*frame,vec3(.074,.085,.092)+.122*vColor.rgb,lod);
   totalEmissiveRadiance+=glass*(1.-frame)*(1.-lod);
 `

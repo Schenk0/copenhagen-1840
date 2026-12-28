@@ -16,7 +16,7 @@ const washes=[
   0x7f836a,0x825c48,0x815b44,0x496157,0xa48464,0x776b5a,
   0x844c37,0x675349,0x615346,0x927157,0x8b614e,0x6a6149,
   0x576868,0x76513b,0x776957,0x605645,0x89503c,0x526755,
-  0x997356,0x8b4837,0x607365,0x775746,0x857359,
+  0x997356,0xa54a35,0x456858,0x775746,0x857359,
 ]
 export function boardsAt(i:number){
   return washes[i%washes.length]
@@ -41,21 +41,26 @@ export function plankMaterial(){
         vec2 p=vMapUv;
         vec3 weathered=texture2D(map,p).rgb;
         float value=dot(weathered,vec3(.277,.57,.153));
-        vec2 fibre=p.yx*vec2(1.64,1.58);
+        // Shift the worn paint independently of the joints. The long
+        // streaks run down the boards and continue over the gable cuts.
+        vec2 drift=plankPosition.xz*vec2(.114,.129);
+        vec2 fibre=p.yx*vec2(1.64,1.58)+drift;
         vec3 scar=texture2D(paintWear,fibre).rgb;
-        vec3 broad=texture2D(paintWear,p.yx*vec2(.457,.313)).rgb;
+        vec3 broad=texture2D(paintWear,p.yx*vec2(.311,.816)+drift.yx).rgb;
         float edge=fract(p.x*9.+.462);
         float plank=floor(p.x*9.+.462);
         float width=min(edge,1.-edge)*2.;
         float oil=.49+.51*sin(plank*3.481+dot(vColor.rgb,vec3(19.3,36.2,12.76)));
-        float foot=1.-smoothstep(.0,.63,plankPosition.y+.168*scar.r+.16*oil);
-        float rubbed=smoothstep(.058,.271,scar.r+.34*broad.r+.041*foot+.043*oil);
+        float foot=1.-smoothstep(.0,.64,plankPosition.y+.24*scar.r+.18*oil-.21*broad.r);
+        float split=1.-smoothstep(.035,.217,width);
+        float rubbed=smoothstep(.084,.287,scar.r+.37*broad.r+.055*foot+.045*oil+.056*split);
+        float bleach=smoothstep(.104,.31,broad.r+.089*oil+.05*scar.g);
         float grooves=clamp(.19+10.528*value,.097,1.31);
-        vec3 paint=vColor.rgb*(.774+.542*broad.r)*grooves;
+        vec3 paint=mix(vColor.rgb,vec3(.39,.298,.188),.213*bleach)*(.798+.608*broad.r)*grooves;
         vec3 bare=weathered*vec3(2.117,1.864,1.654);
-        vec3 surface=mix(paint,bare,.107+.737*rubbed);
+        vec3 surface=mix(paint,bare,.059+.779*rubbed);
         float contact=1.-smoothstep(.017,.104,width);
-        float grime=.843+.134*oil+.157*(broad.r-.12)-.226*contact;
+        float grime=.792+.251*oil+.351*(broad.r-.12)-.321*contact;
         surface*=grime*mix(vec3(1.),vec3(.385,.367,.321),foot);
         diffuseColor.rgb*=surface;
       `)

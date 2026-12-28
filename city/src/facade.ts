@@ -63,7 +63,8 @@ export function elevation(
   door?: number,
   room = -1,
   kind=2,
-  entry?:Entry
+  entry?:Entry,
+  ground=colour
 ) {
   const { pos } = f
   const bay = width / count,
@@ -75,12 +76,19 @@ export function elevation(
   // rain gather where the roof or a party wall actually meets the face.
   const extent = count*256+.004
   const course = floors*100+kind*10+.001
+  const belt=base+(height-base-.2)/floors
   function section(x: number, y: number, u: number, v: number) {
+    if(ground!==colour&&y<belt&&v>belt){
+      section(x,y,u,belt)
+      section(x,belt,u,v)
+      return
+    }
+    const tone=y<belt?ground:colour
     const wall=[pos(x,y,inset),pos(x,v,inset),pos(u,v,inset),pos(u,y,inset)]
     const t0=(y-base)/storey+course,t1=(v-base)/storey+course
     const s0=x/bay+extent,s1=u/bay+extent
-    stucco.tri(colour,wall[0],wall[1],wall[2],[s0,t0],[s0,t1],[s1,t1])
-    stucco.tri(colour,wall[0],wall[2],wall[3],[s0,t0],[s1,t1],[s1,t0])
+    stucco.tri(tone,wall[0],wall[1],wall[2],[s0,t0],[s0,t1],[s1,t1])
+    stucco.tri(tone,wall[0],wall[2],wall[3],[s0,t0],[s1,t1],[s1,t0])
   }
   function panel(x:number,y:number,u:number,v:number){
     if(!entry||y>=entry.top||x>=entry.x+entry.half||u<=entry.x-entry.half){

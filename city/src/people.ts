@@ -27,7 +27,20 @@ const upperRest=atan2(-.035,.429),lowerRest=atan2(.036,.415)
 
 export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'paint'|'draw'|'forge'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'splice'|'keys'|'grind'|'coif'|'knead'
 
-export function createPerson(seed:number,id:number,activity:Activity='walk') {
+export type Partner={start:number;rate:number;turn:number;side:1|-1}
+
+// Turn the near shoulder back as two pedestrians pass abreast. Anticipate
+// the gap in front and unfold again just after the other shoulder clears.
+function shoulderRoom(x:number,z:number,yaw:number,other:P){
+  const dx=other[0]-x,dz=other[1]-z
+  if(dx*dx+dz*dz>3.61)return 0
+  const sn=sin(yaw),cs=cos(yaw)
+  const side=dx*cs-dz*sn,ahead=dx*sn+dz*cs
+  const gap=1-T.MathUtils.smoothstep(Math.abs(side),.65,1.21)
+  return clamp(side*1.67,-1,1)*gap*T.MathUtils.smoothstep(ahead,-.582,.067)*(1-T.MathUtils.smoothstep(ahead,.354,1.55))
+}
+
+export function createPerson(seed:number,id:number,activity:Activity='walk',partner?:Partner) {
   const player=id===0
   const boy=id===19
   const playingBall=activity==='catch'||activity==='throw'
@@ -97,11 +110,24 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
   const amount=player?.971:.644+.347*rand()
 
   const expression=player?1:dress?.71+.218*rand():.835+.263*rand()
-  let striding=false,lastYaw=0,bank=0
+  const stepLength=player?1:.925+rand()*.147-(age?.036:0)
+  const shiftRate=player?.554:.396+.327*rand()
+  const lead=carry||gesture<.66?-1:1
+  const sellingRate=.119+rand()*.058
+  const speech=!!partner||sitting&&!sketch||activity==='talk'||activity==='tend'
+  let striding=false,lastYaw=0,bank=0,entering=true,restTime=player?0:offset,passing=0
 
-  function update(time:number,speed:number,dt:number,distance=0,look=0,exchange=0,hound?:P){
+  function update(time:number,speed:number,dt:number,distance=0,look=0,exchange=0,hound?:P,other?:P){
     detail(distance)
     const t=time+offset
+    // Pedestrians enter the visible neighbourhood already mid-stride.
+    // Starting every walker on the same heel caused a marching cadence.
+    if(entering){
+      pace=speed/scale
+      lastYaw=root.rotation.y
+      striding=pace>.085
+      entering=false
+    }
     pace+=(speed/scale-pace)*(1-Math.exp(-dt*17))
     const walk=T.MathUtils.smoothstep(pace,.024,.768)
     const run=dress?0:T.MathUtils.smoothstep(pace,1.797,2.911)
@@ -115,7 +141,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
     lastYaw=heading
     const along=stairs?sin(heading)*stairs.dx+cos(heading)*stairs.dz:0
     const across=stairs?cos(heading)*stairs.dx-sin(heading)*stairs.dz:0
-    const planar=dress?.817+.283*pace:1.02+.29*pace+Math.max(0,pace-1.6)*.208
+    const planar=stepLength*(dress?.817+.283*pace:1.02+.29*pace+Math.max(0,pace-1.6)*.208)
     const stride=planar+weight*(Math.min(1.021,2*(stairs?.depth??0)/scale)-planar)
     // Start from the foot now bearing the weight. On braking, keep
     // whichever foot is ahead so the knees never cross on the final step.
@@ -140,16 +166,26 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
     const cycle=cos(a*2)
     const idle=1-walk
     const rest=loose?idle*(1-weight):0
-    const shift=stance*(.752+.127*sin(t*.71)+.211*sin(.394*t+1.9))
+    // Support can move across both planted heels. Keep the stance itself
+    // unchanged until the first step, so neither shoe slides on the stones.
+    restTime=walk===1?0:restTime+dt
+    const transfer=rest>0&&!trade?T.MathUtils.smoothstep(-cos(restTime*shiftRate),-.27,.27):0
+    const support=stance*(1-2*transfer)
+    const shift=support*(.901+.096*sin(t*.71)+.13*sin(.394*t+1.9))
     const flat=walk*(1-weight)
     const sample=gait(phase,pace,run)
     const twist=T.MathUtils.lerp(-swing*.078,sample('yaw'),flat)+rest*stance*.135
     const roll=sample('roll')*.791*flat
-    const cycleAt=(t*.19+offset)%1
-    const serve=activity==='tend'?Math.max(0,sin(cycleAt*tau))**2:0
-    const speech=sitting&&!sketch||activity==='talk'||activity==='tend'
+    const cycleAt=(t*sellingRate+offset)%1
+    const serve=activity==='tend'?T.MathUtils.smoothstep(cycleAt,.12,.33)*(1-T.MathUtils.smoothstep(cycleAt,.48,.76)):0
     const replying=Math.max(0,Math.abs(exchange)-.28)
-    const talk=!speech?replying:Math.max(0,sin(t*.97))*(.77+.22*sin(t*4.82))
+    // Both sides hear the same uneven phrase. A listener nods before
+    // answering, with a quiet gap between the last word and the reply.
+    const phrase=partner?time*partner.rate+partner.start:0
+    const beat=partner?phrase+.414*sin(.757*phrase)+.31*sin(.392*phrase):0
+    const voice=partner?partner.side*sin(beat):0
+    const answer=partner&&partner.side*cos(beat)>0?1-T.MathUtils.smoothstep(Math.abs(voice+.37),0,.341):0
+    const talk=!speech?replying:(partner?T.MathUtils.smoothstep(voice,.127,.592):Math.max(0,sin(t*.97)))*(.77+.22*sin(t*4.82))
     let yHip=.937+walk*(-.028-.05*run+cycle*(.045*run-.021))
     let maxRise=1.1
     for(const limb of limbs){
@@ -208,13 +244,13 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
     const breath=.005*sin(t*2.39)
     spine.bone.rotation.set(.019+weight*walk*(.068-.078*along)+.051*walk+.13*run+(age?.079:0)+serve*.238,.132*swing+serve*.13,.032*wave)
     chest.bone.rotation.set(breath,.077*swing+idle*.056*sin(t*.71),-.012*wave+.009*sin(t))
-    const glanceAt=survey(t+glance*10.48)
+    const glanceAt=survey(t+glance*10.48)*(partner?.27:1)
     spine.bone.rotation.z+=ease*.061
     spine.bone.rotation.y-=rest*(stance*.111-glanceAt*.165)
     chest.bone.rotation.x+=rest*.047
     chest.bone.rotation.z-=ease*.144
     chest.bone.rotation.y-=rest*(stance*.149-glanceAt*.221)
-    const attentionTo=clamp(look,-.89,.89)
+    const attentionTo=clamp(look+(partner?.turn??0)*(1-Math.min(1,Math.abs(look)*1.6)),-.89,.89)
     const nod=sin(t*1.113)*sin(t*1.42)
     head.bone.rotation.set(-.031-.041*walk-.117*run+cycle*walk*.019+nod*idle*.045+serve*.119+talk*.064,
       -.112*swing+.04*sin(t*.52)+idle*(player?.047:attention)*sin(t*.72)+attentionTo,
@@ -222,6 +258,13 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
     head.bone.rotation.y+=glanceAt*rest*(player?.822:.519)
     head.bone.rotation.x+=rest*(.008-.096*glanceAt)
     head.bone.rotation.z+=ease*.031
+    if(partner){
+      spine.bone.rotation.x+=.057*talk+.037*answer
+      chest.bone.rotation.z-=.054*lead*talk
+      chest.bone.rotation.y+=.21*attentionTo
+      head.bone.rotation.y-=.21*attentionTo
+      head.bone.rotation.x+=.131*answer-.097*talk
+    }
     if(flat){
       const tilt=sample('lean')+.112+(age?.067:0)
       const upperYaw=sample('twist')-twist
@@ -238,6 +281,20 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       spineAngle.z-=bank*(.048+.082*run)
       shoulders.y+=bank*.103
       head.bone.rotation.y+=bank*.302
+    }
+    if(player||other||passing){
+      let pressure=other?shoulderRoom(x,z,heading,other):0
+      if(player)for(const person of near){
+        if(person.id<0||Math.abs(person.ground-y)>.64)continue
+        const side=shoulderRoom(x,z,heading,person.p)
+        if(Math.abs(side)>Math.abs(pressure))pressure=side
+      }
+      passing+=(pressure*flat*(1-run)-passing)*(1-Math.exp(-dt*9.2))
+      if(Math.abs(passing)<.001)passing=0
+      spine.bone.rotation.y+=.136*passing
+      spine.bone.rotation.z+=.072*passing
+      chest.bone.rotation.y+=.237*passing
+      head.bone.rotation.y-=.302*passing
     }
     const salute=encounter?.(time,pace,dt,near)??0
     for(const [i,{s,hip,knee,shoe,shoulder,elbow,hand,knuckle,tips,hem,train,forward,lift,pitch}] of limbs.entries()){
@@ -260,7 +317,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       hem.bone.rotation.z=off*.032
       train.bone.rotation.z=off*.042
       const motion=idle*Math.max(0,sin(t*.81+s*2))*gesture
-      const emphasis=s<0?talk:talk*gesture*.4
+      const emphasis=s===lead?talk:talk*gesture*.4
       const lurch=s*walk*cos(a-.36+run*.26)
       shoulder.bone.rotation.set(.024+.258*run+lurch*(.378+.315*run)+breath*3+.06*motion,0,
         s*((dress?.087:.04)+(dress?.034:.057)*walk+.019*run+.047*motion))
@@ -272,7 +329,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       elbow.bone.rotation.x-=comfortable+.092*walk
       elbow.bone.rotation.z-=s*rest*(.054+.033*motion)
       // Counter the lean so that the relaxed hand misses the full skirt.
-      const close=rest*Math.max(0,stance*s)
+      const close=rest*Math.max(0,support*s)
       shoulder.bone.rotation.z+=s*.063*close
       elbow.bone.rotation.z+=s*.059*close
       hand.bone.rotation.z-=s*(.126+.057*comfortable)
@@ -289,15 +346,17 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
         hand.bone.rotation.z-=.71*s*beat
         hand.bone.rotation.x+=.237*sin(t*4.559)*beat
       }else if(speech){
-        shoulder.bone.rotation.x-=.31*serve+.127*emphasis
-        elbow.bone.rotation.x-=.54*serve+1.034*emphasis
+        const offer=serve*(s===lead?1:.45)
+        shoulder.bone.rotation.x-=.55*offer+.255*emphasis
+        elbow.bone.rotation.x-=.53*offer+1.061*emphasis
         elbow.bone.rotation.y-=.406*s*emphasis+.14*s*serve
-        hand.bone.rotation.z-=.44*s*emphasis
+        hand.bone.rotation.z-=s*(.641*emphasis+.388*offer)
+        hand.bone.rotation.x+=.241*sin(t*5.49)*emphasis
       }
       brush?.(i)
     }
-    hold?.(t,exchange)
-    vendor?.(t)
+    hold?.(t,partner?lead*talk:exchange)
+    vendor?.(t,partner?talk:0,attentionTo)
     basket?.(t,a,walk,bank,dt)
     welcome?.(t,dt,hound)
     if(rest>0){
@@ -317,13 +376,13 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       }
     }
     if(loose&&activity!=='stoop')settle(a,walk,run,bank,t,dt)
-    adjust?.(time,rest,dt)
+    adjust?.(time,rest,dt,Math.max(0,passing))
     selling?.(t,distance)
     const splash=casting?.(t,distance)
     work?.(t)
     pump?.(time,distance)
     catchBall?.(time)
-    if(face.visible)flex(t,talk,exchange)
+    if(face.visible)flex(t,speech?0:talk,speech?lead*talk:exchange)
     const weights=face.morphTargetInfluences
     if(face.visible&&weights){
       // A glance settles before the head. Longer rests alternate with a
@@ -346,7 +405,8 @@ export function createPerson(seed:number,id:number,activity:Activity='walk') {
       weights[2]=clamp(talk*syllable*1.36+greet*.193,0,1)
       weights[3]=Math.min(1,.12+.53*talk+.74*greet+.39*Math.max(0,sin(t*1.38+glance))**6)
     }
-    return {stairs,splash,localTime:t,step:pace>.3&&(prev<.5)!==(phase<.5),bob:-.011*walk*cycle}
+    const speaker=speech&&!casting?talk:undefined
+    return {stairs,splash,localTime:t,speaker,step:pace>.3&&(prev<.5)!==(phase<.5),bob:-.011*walk*cycle}
   }
   return {root,update,actor,driver,acknowledge}
 }

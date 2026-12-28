@@ -1,3 +1,5 @@
+import {cobbles,heels,passingFeet} from './soundscape/footwork'
+import {marketLife} from './soundscape/market'
 import {hearSales,oats} from './soundscape/sales'
 import {hearLinenAndPaper,rustling} from './soundscape/cloth'
 import {hearTrade,knittingJacks,swarm} from './soundscape/trade'
@@ -75,7 +77,6 @@ const smith=[.656,1.376,2.214,3.682,4.47,5.184,5.891]
 const paving=[.899,2.052,3.205]
 const hooves:Clip[]=['hoof0','hoof1','hoof2','hoof3','hoof4','hoof5','hoof6','hoof7']
 const pumps:Clip[]=['pump0','pump1','pump2']
-const heels:Clip[]=['heel0','heel1','heel2','heel3','heel4','heel5']
 const markets:P[]=[[-317,-526],[-199,-236],[-204,-224],[-182,-248],[21,-147],[69,-113],[68,-85],
   [81,-49],[93,-38],[60,-51],[37,-22],[5,-6],[-24,6],[-71,26],
   [268,177],[317,177],[348,186],[393,206],[465,231],[611,-364],[659,-345],[407,-441],[-397,-48],[-485,-53],[220,-102],[811,540],[736,291],[835,-311],[935,-221]]
@@ -120,7 +121,7 @@ async function prepare(ctx:AudioContext){
 function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awaited<ReturnType<typeof prepare>>){
   const {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss,pieces,jacks,bees,paper,linen,grain}=roomSound
   const output=ctx.createGain(),dry=ctx.createGain()
-  output.gain.value=.858
+  output.gain.value=1
   dry.connect(output)
   const guard=ctx.createDynamicsCompressor()
   guard.threshold.value=-6
@@ -218,10 +219,23 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const breeze=loop('breeze',1.045),trees=loop('leaves',.876)
   const drench=loop('water',1.41,.349,.067)
   const pour=loop('water',.927),spouts=loop('water',.721)
-  const roofs=loop('roofs',.994),docks=loop('mooring',.952)
-  const babble=loop('distant',.936), voices=loop('market',.974)
-  const lap=loop('lap',.943),swell=loop('lap',.754)
-  const square=loop('market',1.034)
+  const docks=loop('mooring',.952)
+  const babble=loop('distant',.936),square=loop('market',1,.67,.53)
+  const lap=loop('lap',.943)
+  // The roof recording contains a conspicuous repeated call. Let birds
+  // answer from different eaves, with actual silence between phrases.
+  function eaves(power:number){
+    const [start,duration]=clips.roofs
+    const t=ctx.currentTime,span=1.86+rng()*2.75
+    const v=voice()
+    v.pan.value=(rng()-.5)*1.58
+    v.src.playbackRate.value=.893+.238*rng()
+    v.level.setValueAtTime(0,t).linearRampToValueAtTime(power,t+.487)
+      .setValueAtTime(power,t+span-.659).linearRampToValueAtTime(0,t+span)
+    v.src.start(t,start+rng()*(duration-span*1.14))
+    v.src.stop(t+span)
+    tails.set(v,{gain:power,range:0,end:t+span})
+  }
   const cabinet=desk.point(0,.281),bench=inWorkshop(6.817,1.999)
   const scrape=loop(shaving,1,0,.026)
   const dairy=churn.point(0,-.478)
@@ -233,16 +247,17 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const rollers=loop('rumble',.683,.338)
   const carts=new Map<number,{rumble:ReturnType<typeof loop>;last:number;creak:number;heel:number}>()
   let tick=0,due=-1,heel=0,lastPress=-1
-  let tweet=1.53,cry=0,dog=24,rig=0,horse=0,swirl=-1
+  let tweet=0,cry=0,dog=0,rig=0,horse=0,swirl=-1
   let caught=-1
   let lastDraw=-1,pigeon=0,reply=0,shift=0,lastSmith=-1,lastRam=-1,lastKnead=-1,lastMortar=-1
   let weight=0,leftRight=0,room:ReturnType<typeof chamber>
-  let lastEar:P|undefined
+  let lastEar:P|undefined,roofCall=false
   let gathered=false
   const near=(q:P,r:number)=>{
     const d=Math.hypot(dist(q,pos),height)
     return d<r?(1-d/r)**1.39*(behind(q)?.188:1):0
   }
+  const local=marketLife(ctx,dry,hit,near,bearing)
   const drill=hearDrill(hit,steps.push(drum)-1,near,bearing)
   const sounds=work(hit,rng,near,bearing)
   const acts=theatre(hit,near,bearing)
@@ -253,6 +268,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const iron=forge(hit,steps.push(hiss)-1,near,bearing)
   const scratch=steps.push(pen)-1,comb=steps.push(hair)-1
   const lastStroke=new WeakMap<P,number>()
+  let response:P|undefined,voicePower=0,previousTalk=0
   const feather=steps.push(wings)-1,stitch=steps.push(hide)-1
   const sales=hearSales(hit,steps.push(grain)-1,stitch,near,bearing)
   // Stretch just the first downstroke of the pigeon flutter. Each
@@ -281,7 +297,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
 
   // This is fed by the cast already in earshot. No extra walk through
   // the city population. Use the same gesture time as the figure's rig.
-  function hear(q:P,ground:number,action:Activity,localTime=tick){
+  function hear(q:P,ground:number,action:Activity,localTime=tick,speaker?:number){
     if(Math.abs(height-ground)>4.1)return
     if(action==='write'){
       if(dist(q,pos)>5.2)return
@@ -343,13 +359,17 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       }
       return
     }
-    if(action!=='talk'&&action!=='tend'&&action!=='flowers'&&action!=='sell'&&action!=='browse')return
+    if(speaker===undefined&&action!=='talk'&&action!=='tend'&&action!=='flowers'&&action!=='sell'&&action!=='browse')return
     const strength=(1-distant/20)**1.65*(behind(q)?.087:1)
     weight+=strength
     leftRight+=strength*bearing(q)
-    if(tick>reply&&strength>.149&&Math.sin(.97*localTime)>.18){
-      hit(chatter[Math.floor(rng()*4)],strength*(room?.church?.057:.179),bearing(q),.913+rng()*.208,0,q)
-      reply=tick+1.94+rng()*3.32
+    // Pick a speaker after the whole group has been heard. Prefer the
+    // person taking a turn in the conversation over an incidental gesture.
+    const speaking=speaker??Math.max(0,Math.sin(.97*localTime))*.64
+    const power=strength*speaking
+    if(tick>reply&&speaking>.4&&power>Math.max(.127,voicePower)){
+      response=q
+      voicePower=power
     }
   }
   function update(clock:number,p:P,yaw:number,overhead:boolean,y=0){
@@ -471,13 +491,29 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     due=tick+.127
     gathered=true
     const t=ctx.currentTime
-    output.gain.setTargetAtTime(overhead?.146:.858,t,.29)
+    output.gain.setTargetAtTime(overhead?.146:1,t,.29)
     const jump=lastEar&&dist(lastEar,p)>18
+    // Enabling sound late must not trigger every overdue call at once.
+    if(!lastEar||jump){
+      tweet=tick+2.6+rng()*6
+      dog=tick+24+rng()*42
+      cry=tick+1.3+rng()*4
+      reply=tick+.43+rng()*1.7
+      pigeon=tick+7+rng()*9
+    }
     lastEar=p
     if(jump)weight=leftRight=0
+    if(response&&!jump&&dist(p,response)<15){
+      previousTalk=(previousTalk+1+Math.floor(rng()*(chatter.length-1)))%chatter.length
+      hit(chatter[previousTalk],voicePower*(room?.church?.033:.127),bearing(response),.954+rng()*.095,0,response)
+      reply=tick+4.3+rng()*5.6
+    }
+    voicePower=0
+    response=undefined
     for(const [v,track] of tails){
       if(t>track.end){tails.delete(v);continue}
       if(jump){
+        v.level.cancelScheduledValues(t)
         v.level.setTargetAtTime(0,t,.038)
         v.src.stop(t+.266)
         tails.delete(v)
@@ -501,25 +537,35 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     const outside=outdoors*(1-high*.83)
     const {edge,distance,park}=shore(p)
     const street=w*(1-high)
-    wet.gain.setTargetAtTime(room?.tail??(.089+.493*street),t,.254)
+    wet.gain.setTargetAtTime(room?.tail??(.086+.327*street),t,.254)
     damp.frequency.setTargetAtTime(room?3750:2490,t,.216)
     const gust=1+.184*Math.sin(t*.357)+.098*Math.cos(t*.88)
-    breeze((.112-.052*street+.147*high)*outdoors*gust,.354*Math.sin(t*.087))
-    trees((park?.164:.018)*outside*gust,.312)
-    roofs((park?.147:.054+.023*street)*outside,-.521+.174*Math.cos(t*.187))
-    let centre=markets[0]
-    for(const q of markets)if(dist(p,q)<dist(p,centre))centre=q
-    const vendors=near(centre,47)
-    square(vendors*.281*(room?.church?.051:1),bearing(centre)*.73)
-    const dispersed=(park?.011:.031+.021*street)+vendors*.147
-    babble((room?.church?.004:dispersed)*(room?.passage?.783:1),-.314-.437*bearing(centre))
-    const mood=clamp(weight*.41,0,1)
-    voices((room?.church?.014:.129)*mood,.828*leftRight/Math.max(.246,weight))
-    weight=leftRight=0
+    breeze((.081-.039*street+.139*high)*outdoors*gust,.354*Math.sin(t*.087))
+    trees((park?.128:.011)*outside*gust,.312)
     const sea=distance<51?outside*(1-distance/51)*(behind(edge)?.19:1):0
+    // Both the fixed stalls and the conversations contribute to one
+    // crowd. Blend their bearings as the listener walks between stalls.
+    let vendors=0,sides=0,total=0
+    for(const q of markets){
+      if(Math.abs(q[0]-p[0])>47||Math.abs(q[1]-p[1])>47)continue
+      const level=near(q,47)
+      if(!level)continue
+      vendors=Math.max(vendors,level)
+      total+=level
+      sides+=level*bearing(q)
+    }
+    const marketPan=sides/Math.max(.25,total)
+    const mood=clamp(weight*.37,0,1)
+    const groupPan=leftRight/Math.max(.246,weight)
+    const market=vendors*.221+mood*.048
+    const swell=1+.125*Math.sin(t*.713)+.09*Math.sin(t*1.082)
+    square(market*outside*(1-.38*sea)*swell,.52*marketPan+.23*mood*groupPan,.988+.031*Math.sin(t*.29))
+    const dispersed=(park?.011:.023+.017*street)+vendors*.104
+    babble(dispersed*outside*(1-.42*sea),-.31*marketPan+.133*Math.sin(t*.217))
+    local(tick,p,outside,street,sea)
+    weight=leftRight=0
     const haven=p[0]>505&&p[1]>-1300&&p[1]<550||p[0]>104&&p[0]<330&&p[1]>219&&p[1]<470
-    lap(.393*sea**2,bearing(edge)*.78)
-    swell(.164*sea**1.62,-.54*bearing(edge))
+    lap(.426*sea**1.77,bearing(edge)*.697,.91+.046*Math.cos(t*.37))
     docks(haven?.172*sea**1.483:0,.571*bearing(edge))
     // The fountain's collision ring surrounds the spouts. Project
     // towards the listener so its own kerb never silences the water.
@@ -538,17 +584,24 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     drill(tick)
     sounds(tick,p,outside,park,street)
     tradeCalls(tick,hit,near,bearing)
-    if(!pigeon)pigeon=tick+3.46+rng()*9
     if(tick>pigeon){
       hit('pigeon',outside*(.043+.078*street),rng()*1.8-.9,.884+rng()*.197)
       pigeon=tick+16+rng()*32
     }
     if(tick>tweet){
-      hit(rng()<.53?'chirp':'sparrows',outside*(.035+rng()*.084)*(park?1.7:1),rng()*1.8-.9,.871+rng()*.243)
-      tweet=tick+3.46+rng()*(park?6:14)
+      const volume=outside*(park?.095:.052)*(1-.75*sea)*(.68+.74*rng())
+      if(!roofCall&&rng()<.43){
+        if(volume>.008)eaves(volume)
+        roofCall=true
+      }else{
+        hit(rng()<.61?'chirp':'sparrows',volume,rng()*1.8-.9,.871+rng()*.243)
+        roofCall=false
+      }
+      tweet=tick+(park?4.7:9.58)+rng()*(park?8:18)
     }
     if(tick>cry&&sea>.085){
-      hit(rng()<.486?'gull':'gulls',sea*(.086+rng()*.134),bearing(edge)*.61+rng()*.56-.28,.857+rng()*.192)
+      const group=rng()<.467
+      hit(group?'gulls':'gull',sea*(group?.054:.082)*(.8+rng()*.67),bearing(edge)*.61+rng()*.56-.28,.893+rng()*.165)
       cry=tick+11+rng()*19
     }
     if(tick>rig&&sea>.228&&haven){
@@ -584,7 +637,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   function wheel(q:P,d:number,pace:number,step:boolean,i:number){
     let c=carts.get(i)
     if(!c){
-      c={rumble:loop('rumble'),last:0,creak:tick+1.778,heel:Math.abs(i)*2}
+      c={rumble:loop('rumble'),last:0,creak:tick+1.31+rng()*4.273,heel:Math.abs(i)*2}
       carts.set(i,c)
     }
     if(tick-c.last<.084&&tick>=c.last&&!step)return
@@ -595,11 +648,11 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     }
     if(step){
       c.heel=(c.heel+1)%8
-      hit(hooves[c.heel],gain*(.53+rng()*.196),bearing(q),.89+rng()*.18,d/343)
-      if(c.heel%3===0)hit('buckle',gain*.106,bearing(q),.8+rng()*.377,.07+d/343)
+      hit(hooves[c.heel],gain*(.341+rng()*.173),bearing(q),.875+rng()*.192,d/343)
+      if(c.heel%3===0)hit('buckle',gain*.067,bearing(q),.8+rng()*.377,.07+d/343)
     }
     if(tick>c.creak){
-      hit(pace>.39?'squeal':'snort',gain*.214,bearing(q),.847+rng()*.233)
+      hit(pace>.39?'squeal':'snort',gain*.164,bearing(q),.847+rng()*.233)
       c.creak=tick+4+rng()*7.71
     }
   }
@@ -626,31 +679,41 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     if(shoe%3===0)hit('cloth',.093,-pan*.87,.74+rng()*.273,.063)
   }
 
+  const soles=cobbles(ctx,bank,steps[0]).map(b=>steps.push(b)-1)
+  const audible=passingFeet(),shoeRandom=random(7129)
+  let own=0,other=2,lastStep=-1
   function step(q:P,player:boolean,speed:number){
     const d=dist(q,pos)
-    if(d>13||!player&&height>10&&!room)return
-    const side=player?++heel%2:Math.floor(rng()*2)
-    const pan=player?(side-.5)*.216:bearing(q)
-    const pitch=.87+rng()*.171+.043*side
-    const gain=(player?.59:.371/(1+d*.39)*(behind(q)?.18:1))*(speed>2.3?1.14:.942)
+    if(!player){
+      // A hard shoe reads clearly up close. More distant walkers belong
+      // in the crowd bed. Leave a little space around the player's attack.
+      if(speed<.24||d>6.2||height>10&&!room||tick-lastStep<.098&&d>1.75)return
+      if(!audible(tick,d,bearing(q),q,behind))return
+    }else lastStep=tick
+    const side=player?++heel%2:Math.floor(shoeRandom()*2)
+    const pan=player?(side-.5)*.24:bearing(q)
+    const run=clamp((speed-1.6)/2,0,1)
+    const pitch=(player?.884+shoeRandom()*.128:.865+shoeRandom()*.334)+.034*side+.047*run
+    const strength=player?.353+.063*run:.224*(1-d/6.2)**1.4
+    const gain=strength*(.806+shoeRandom()*.278)
     const upper=hallLevel(q)!==undefined
     if(upper&&roomCoords(q)[0]<stair.start){
-      hit(1+side,gain*[2.19,2.38][side],pan,pitch*.874)
-      hit(heels[(heel+3*side)%6],gain*.4,pan,pitch*1.063)
+      hit(1+side,gain*(side?4.51:3.72),pan,pitch*.874)
+      hit(heels[Math.floor(shoeRandom()*heels.length)],gain*.284,pan,pitch*1.063)
     }else if(room?.wood||punt.level(q)!==undefined||dokken.level?.(q)!==undefined||jettyHeight(q)!==undefined||pierHeight(q)!==undefined||
       height>.24&&(gammelholm.level?.(q,height)!==undefined||orlog.level?.(q,height)!==undefined)||landing(q)||bridge(q)&&stoneLevel(q)===undefined){
-      hit(1+side,gain*[2.4,2.7][side],pan,pitch)
-    }
-    else if(ridingSurface(q)!==undefined||sandUnderfoot(q)){
-      hit(3,gain*2.479,pan,pitch*.826)
-      hit(0,gain*.351,pan,pitch*.721)
-    }
-    else if(!room&&lawn(q))hit(3,gain*4,pan,pitch)
+      hit(1+side,gain*(side?4.94:3.93),pan,pitch)
+    }else if(ridingSurface(q)!==undefined||sandUnderfoot(q)){
+      hit(3,gain*4.29,pan,pitch*.826)
+    }else if(!room&&lawn(q))hit(3,gain*5.25,pan,pitch)
     else {
-      hit(heels[(player?(heel*5):Math.floor(rng()*6))%6],gain,pan,pitch)
-      hit(0,gain*.829,pan,pitch*.919)
+      const n=(player?own:other)+1+Math.floor(shoeRandom()*(soles.length-1))
+      const index=n%soles.length
+      if(player)own=index
+      else other=index
+      hit(soles[index],gain,pan,pitch,player?0:d/343)
     }
-    if(player)hit('cloth',speed>2.3?.116:.064,pan,.834+rng()*.25,.052)
+    if(player&&shoeRandom()<.36+.27*run)hit('cloth',(.027+.028*run)*(.73+.52*shoeRandom()),pan,.79+shoeRandom()*.409,.033+.043*shoeRandom())
   }
   // The grazing rig offers only animals with raised heads. Allow a reply
   // from a different part of the flock before a longer, uneven silence.
@@ -726,8 +789,8 @@ export function footsteps(button:HTMLElement){
     update(clock:number,p:P,yaw:number,overhead:boolean,height=0){
       if(enabled)sound?.update(clock,p,yaw,overhead,height)
     },
-    hear(p:P,ground:number,action:Activity,localTime?:number){
-      if(enabled)sound?.hear(p,ground,action,localTime)
+    hear(p:P,ground:number,action:Activity,localTime?:number,speaker?:number){
+      if(enabled)sound?.hear(p,ground,action,localTime,speaker)
     },
     millStep(p:P){
       if(enabled)sound?.millStep(p)

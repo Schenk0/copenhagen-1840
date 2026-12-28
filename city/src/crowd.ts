@@ -6,7 +6,7 @@ import * as T from 'three'
 import {type P,clamp,dist} from './geometry'
 import type {teams} from './teams'
 import {footing,length,move,onWalk,pedestrian,wallDistance} from './world'
-import {createPerson,type Activity} from './people'
+import {createPerson,type Activity,type Partner} from './people'
 
 export const boyAt:P=[-207.811,-225.137]
 
@@ -51,7 +51,42 @@ function angle(a:number){
 }
 
 type Walker=ReturnType<typeof createPerson>
-type Neighbour={person:Walker; p:P; a:number; gaze:number;stamp:number}
+type Neighbour={person:Walker; p:P; a:number; gaze:number;stamp:number;noticed:number}
+
+// Match people once, while both shop counters and their customers are known.
+// The two rigs keep the same conversation clock even if one has been culled.
+function conversations(){
+  const people=cast.map((figure,id)=>({...figure,id}))
+    .filter(({action})=>action==='talk'||action==='tend'||action==='watch'||action==='wait'||action==='browse')
+    .sort((a,b)=>a.p[0]-b.p[0])
+  const pairs=new Map<number,Partner>()
+  for(const [i,a] of people.entries()){
+    if(pairs.has(a.id))continue
+    let best=2.24,turn=0,reply=0,match=-1
+    for(let j=i+1;j<people.length;j++){
+      const b=people[j],x=b.p[0]-a.p[0],z=b.p[1]-a.p[1]
+      if(x>best)break
+      if(pairs.has(b.id)||Math.abs(z)>best)continue
+      const counter=a.action==='tend'||b.action==='tend'
+      if(counter?a.action===b.action:a.action!=='talk'&&b.action!=='talk')continue
+      const range=Math.hypot(x,z)
+      if(range<.73||range>=best||Math.abs((a.elevation??0)-(b.elevation??0))>.5)continue
+      const heading=Math.atan2(x,z)
+      const toB=angle(heading-a.a),toA=angle(heading+Math.PI-b.a)
+      if(Math.max(Math.abs(toB),Math.abs(toA))>1.06||wallDistance(a.p,x/range,z/range,range)<range)continue
+      best=range
+      match=b.id
+      turn=toB
+      reply=toA
+    }
+    if(match<0)continue
+    const start=a.p[0]*2.39+a.p[1]*.792
+    const rate=.989+.217*Math.sin(start*1.14)
+    pairs.set(a.id,{start,rate,turn,side:1})
+    pairs.set(match,{start,rate,turn:reply,side:-1})
+  }
+  return pairs
+}
 
 export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof teams>,camera:T.Vector3){
   for(const [i,[x,z,a]] of locals.entries()){
@@ -62,6 +97,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
   resident(boyAt,1.255,19,'greet')
   harbourTraffic()
   streetRounds()
+  const speakers=conversations()
   const people=new Map<number,Neighbour>()
   const moving=64
   const firstGroup=cast.length+moving+circuits.reduce((n,c)=>n+c.walkers.length,0)
@@ -91,7 +127,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
   let frame=0
 
   function update(clock:number,dt:number,eye:P,footstep:(p:P,v:number)=>void,splash:(p:P)=>void,
-    hear:(p:P,ground:number,action:Activity,localTime:number)=>void,mount?:P[],focus=eye){
+    hear:(p:P,ground:number,action:Activity,localTime:number,speaker?:number)=>void,mount?:P[],focus=eye){
     frame++
     nearby.length=standing.length=meeting.length=0
     if(hound&&dist(hound,eye)<4.2)meeting.push({p:hound,id:-1,eye:.754,ground:footing(hound)})
@@ -109,9 +145,9 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       const seed=i>=firstGroup?727+i-firstGroup:i+132
       let actor=people.get(i)
       if(!actor){
-        const person=createPerson(seed,costume,action)
+        const person=createPerson(seed,costume,action,speakers.get(i))
         add(person.root)
-        actor={person,p,a,gaze:0,stamp:-1}
+        actor={person,p,a,gaze:0,stamp:-1,noticed:-1}
         people.set(i,actor)
       }
       const {person}=actor
@@ -162,12 +198,18 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       if(traveller)p=horses.separate(p,horses.obstacles)
       const ground=elevation??footing(p)
       if((!traveller||speed<.1)&&distance<2.8)standing.push({p,ground})
-      const towards=angle(Math.atan2(eye[0]-p[0],eye[1]-p[1])-a)
-      const separation=dist(p,eye)
-      const notice=separation<4.2&&separation>.02&&Math.abs(camera.y-ground-1.6)<2.13&&Math.abs(towards)<1.17&&seed%3!==2
+      const separation=traveller?dist(p,eye):distance
+      const close=separation<4.2&&separation>.02&&Math.abs(camera.y-ground-1.6)<2.13
+      const towards=close?angle(Math.atan2(eye[0]-p[0],eye[1]-p[1])-a):0
+      const notice=close&&Math.abs(towards)<1.17&&seed%3!==2
         &&wallDistance(p,(eye[0]-p[0])/separation,(eye[1]-p[1])/separation,separation)===separation
       if(notice&&traveller&&speed>.39)meeting.push({p,id:i,eye:1.632*person.root.scale.y,ground})
-      const gaze=notice?towards*clamp(1.19-distance*.19,.12,.87):exchange*.839
+      // A passer-by catches the eye briefly. A customer in the shop
+      // should be able to stay and look around without the whole room staring.
+      if(!notice)actor.noticed=-1
+      else if(actor.noticed<0)actor.noticed=clock
+      const attention=notice?1-T.MathUtils.smoothstep(clock-actor.noticed,1.15+.17*(seed%5),2.42):0
+      const gaze=T.MathUtils.lerp(exchange*.839,towards*clamp(1.19-distance*.19,.12,.87),attention)
       actor.gaze+=(gaze-actor.gaze)*(1-Math.exp(-dt*5.2))
       actor.stamp=frame
       actor.p=p
@@ -188,8 +230,9 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       // The follow camera can be several metres closer to another walker
       // than the player. Aim detail at the actual viewpoint.
       const sight=Math.hypot(camera.x-p[0],camera.y-person.root.position.y-1.11,camera.z-p[1])
-      const motion=person.update(clock,speed,dt,sight,actor.gaze,exchange,hound)
-      if(distance<24)hear(p,ground,action,motion.localTime)
+      const other=close&&separation<1.91&&action==='walk'?eye:undefined
+      const motion=person.update(clock,speed,dt,sight,actor.gaze,exchange,hound,other)
+      if(distance<24)hear(p,ground,action,motion.localTime,motion.speaker)
       if(motion.step)footstep(p,speed)
       if(motion.splash&&actor.stamp>1&&distance<7)splash(p)
     }

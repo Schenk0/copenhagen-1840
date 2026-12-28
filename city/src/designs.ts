@@ -14,6 +14,14 @@ const plaster = [
 ]
 const pale=[0xd6d0bc,0xe3dccb,0xe5e0d1,0xccc6b5,0xd7cfba,0xbfbeb0,0xf0e3c9,0xcac8c0,0xe9e8d9,0xe2d6c6]
 const pantiles=[0x9c503a,0xac5836,0xb45c3d,0x874936,0xaa6546,0x5c544e,0x535052,0x534c48]
+// Painted inner sashes distinguish the older narrow houses from the
+// pale joinery on either side of the bookseller in Faber's view.
+const sashPaint:Partial<Record<string,number>>={
+  'Frimands:99':0x5c6358,'Frimands:104':0x514333,'Frimands:108':0xe1d1b3,
+  'Frimands:110':0x545c54,'Frimands:112':0x534438,'Frimands:113':0xe3cfaa,
+  'Frimands:114':0xdddcca,'Frimands:118':0xd0bea1,'Frimands:119':0xece7d4,
+  'Strand:3':0x5c493b,'Strand:8':0x696b5b,'Strand:13':0x41494b,
+}
 const doors = [0x3c5044, 0x3d3e3a, 0x5c3c2b, 0x584133, 0x53332d]
 export const trades=['Urmager','Skomager','Skrædder','Bogbinder','Parykmager','Klæder','Urtekræmmer','Kaffe','Hatte','Silke','Porcelain','Brændeviin','Viin','Handsker','Gjørtler','Sadelmager'].map(s=>s.toUpperCase())
 const special: Record<string, [number, number, number]> = {
@@ -82,7 +90,7 @@ export const designs=houses.map(([key,p,seed])=>{
     const style = r() < 0.27 ? 1 : 0,
       join = lane?.join??pick(doors),
       edge = address ? [0xe3d8bd,0xe3d4b8,0xf2e5ce,0xd1b795][seed%4] : r() > 0.35 ? (classical?0xcbbca3:0xe4d6be) : 0xceb894
-    const sash = lane?.sash ?? (style === 0 || survey || (address && ![107,113,118].includes(address.lot)) ? [0xe8e5d7,0xf2eed9,0xd8d5ca,0xdad1b7][seed%4] : [0x424739,0x584336,0x464846][seed%3])
+    const sash = lane?.sash ?? sashPaint[key] ?? (style === 0 || survey || (address && ![107,113,118].includes(address.lot)) ? [0xe8e5d7,0xf2eed9,0xd8d5ca,0xdad1b7][seed%4] : [0x424739,0x584336,0x464846][seed%3])
     const depth = ([x, z]: P) => (z - face.z) * face.dx - (x - face.x) * face.dz
     const span = clamp(Math.max(...p.map(depth)), 3, 14)
     const high = span * 0.5,

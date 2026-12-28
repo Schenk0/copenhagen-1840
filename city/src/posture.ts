@@ -49,7 +49,7 @@ export function marketPose(pose:Rig,stoop:boolean,seed:number,carrying:boolean){
   const side=carrying?0:seed%2
   const turn=new T.Quaternion(),hand=new T.Vector3(),wrist=new T.Euler()
   const tempo=.113+.006*(seed%5)
-  return function trade(t:number){
+  return function trade(t:number,reply:number,look:number){
     const f=t*tempo%1
     const lean=smooth(f,.07,.29)*(1-smooth(f,.59,.79))
     const pick=smooth(f,.15,.328)*(1-smooth(f,.46,.54))
@@ -60,8 +60,8 @@ export function marketPose(pose:Rig,stoop:boolean,seed:number,carrying:boolean){
     const across=sin(t*1.72+1.6*seed)
     spine.bone.rotation.set(stoop?.794+.148*lean:.126+.176*weight,.16*across+.064*direction,.033*sin(t))
     chest.bone.rotation.set(stoop?.381:.048+.062*weight,direction*(.169*weight-.066),.024*across)
-    head.bone.rotation.x=stoop?-.237+.297*lean:.26+.069*weight-.258*lift
-    head.bone.rotation.y=.097*direction+.109*across
+    head.bone.rotation.x=stoop?-.237+.297*lean:.26+.069*weight-.258*lift-.31*reply
+    head.bone.rotation.y=T.MathUtils.lerp(.097*direction+.109*across,look,reply)
     if(stoop){
       pelvis.bone.position.z=-.106
       pelvis.bone.position.y=.824-.041*lean
@@ -279,7 +279,7 @@ export function sling(pose:Rig){
     for(const [j,{bone}] of joints[i].entries())bone.quaternion.copy(saved[j].slerp(bone.quaternion,amount))
   }
 
-  return function adjust(time:number,idle:number,dt:number){
+  return function adjust(time:number,idle:number,dt:number,protect:number){
     const t=(time+.186*sin(time*1.126)+.625*sin(time*.15))%34.142
     const leading=1-smooth(t,2.63,3.54)+smooth(t,32.28,33.36)
     const catchUp=smooth(t,16.14,16.94)*(1-smooth(t,19.36,20.23))
@@ -288,7 +288,8 @@ export function sling(pose:Rig){
     // Preserve momentum for the first step away from a stop.
     const delta=starting?1:dt
     starting=false
-    const support=clamp(hold(.94*idle*(leading+catchUp),delta),0,1)
+    // Steady the leather bag when passing someone on the left.
+    const support=clamp(hold(.94*idle*(leading+catchUp)+.86*protect,delta),0,1)
     const pull=clamp(lift(idle*across,delta),0,1)
     // The hand takes some of the weight off the strap. Release it
     // gradually over the first stride, before the free swing resumes.

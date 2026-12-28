@@ -2,6 +2,7 @@ import {passage} from './backyards/passage'
 import {yardPassage} from './backyards/layout'
 import {hasEntry, surround} from './entrances'
 import { roofForm } from './roofs'
+import { frontProfiles, groundWash } from './frontProfiles'
 import {roofFurniture,roofline} from './attics'
 import * as T from 'three'
 import { Batch, type Frame, type P, along, dist } from './geometry'
@@ -228,6 +229,7 @@ function build(block: Block, details: boolean) {
       }
     }
     if(entry)surround(joinery,trim,front)
+    frontProfiles(trim,joinery,linen,front,primary)
     if(!primary)return
     const board=front.lane?.sign??ads[key]
     if (board && (front.address || key==='Strand:16')) {
@@ -264,7 +266,7 @@ function build(block: Block, details: boolean) {
         const deepSide = exposed || key === 'Strand:16' || (key.startsWith('Frimands:') && dist(a, [-198, -238]) < 54)
         const yard=i===2&&front.entry?.passage?passage(joinery,trim,front,p,side):undefined
         const opening = i === 0 ? door : yard?.x??(deepSide ? -1 : undefined)
-        elevation(walls, panes, side, length, color, sash, base, h, n, floors, id, offset, opening,i===0?room:-1,i===0||exposed?kind:(kind===4||seed%9<3?4:2),yard??row?.entry)
+        elevation(walls, panes, side, length, color, sash, base, h, n, floors, id, offset, opening,i===0?room:-1,i===0||exposed?kind:(kind===4||seed%9<3?4:2),yard??row?.entry,row?.address||row?.survey?groundWash[key]:undefined)
       } else {
         distantWall(walls,color,at,length,n,floors,base,h,i===0&&door>=0?door:undefined)
       }

@@ -98,7 +98,7 @@ export function textiles() {
         float roughnessValue=.81;
         float steel=0.;
         vec2 thread=vec2(0.);
-        float skin=0.;
+        float skinWrap=0.;
         float nap=0.;
         float part=floor(cut.w+.5);
         // Keep dye variation and ingrained dust fixed to the unposed cut,
@@ -122,22 +122,23 @@ export function textiles() {
           float oil=1.043*exp(-lip*lip)+max(0.,1.-.81*nose);
           float warmth=.52*exp(-bloom*bloom);
           float shade=exp(-orbit*orbit);
-          vec3 grain=grainAt(tile*vec2(567.,1046.)+.151*sin(tile.yx*642.));
-          vec3 spots=grainAt(tile*vec2(91.,173.)+.23*sin(tile.yx*113.));
-          vec3 tone=grainAt(tile*vec2(49.,85.)+.212*sin(tile.yx*66.));
+          // Keep the pore and freckle patterns distinct across portraits.
+          vec2 offset=floor(st*vec2(4.,2.))*vec2(17.37,31.71);
+          vec3 grain=grainAt(tile*vec2(567.,1046.)+offset+.151*sin(tile.yx*642.));
+          vec3 spots=grainAt(tile*vec2(91.,173.)+offset+.23*sin(tile.yx*113.));
           float specks=smoothstep(.332,.93,spots.z);
           float freckles=specks*red;
           dye=pow(dye,vec3(.784))*texture2D(map,st).rgb;
           dye*=vec3(.994,.972,.978)*(1.-.14*grain.z);
           if(st.x>.75&&st.y<.5)dye*=1.34;
-          // Blood beneath the cheeks glows in the thinner flesh.
+          // Break up the flush over the cheekbones. The thinner skin at
+          // the eye socket is cooler, with less reflected sky under the brow.
           dye*=1.+red*vec3(.037,-.167,-.121)+warmth*vec3(.044,-.121,-.086);
-          dye*=1.+shade*vec3(.021,.017,.103);
-          dye*=1.-warmth*tone.z*vec3(.122,.221,.208);
+          dye*=1.+fleck*vec3(.034,.081,.099)-shade*vec3(.078,.082,.018);
           dye*=1.-freckles*vec3(.288,.461,.576);
-          roughnessValue=clamp(.576+.147*grain.z-.188*oil,.362,.741);
+          roughnessValue=clamp(.626+.126*grain.z+.046*fleck-.168*oil,.416,.762);
           thread=grain.xy*1.14+spots.xy*.216;
-          skin=1.;
+          skinWrap=.56+.62*red;
         }else if(role==5.){
           dye*=1.+.034*fleck;
           roughnessValue=.649;
@@ -149,7 +150,7 @@ export function textiles() {
             roughnessValue=.619+.141*grain.z;
             thread=grain.xy*.85;
           }
-          skin=1.;
+          skinWrap=.68;
         }else if(role==6.){
           vec3 colour=texture2D(iris,st).rgb;
           float grey=dot(colour,vec3(.219,.714,.067));
@@ -160,14 +161,17 @@ export function textiles() {
           roughnessValue=.207;
         }else if(role==7.){
           vec2 fibre=st*vec2(529.,3.7);
-          float angle=6.28*fibre.x+.62*sin(fibre.y*8.6)+.27*sin(fibre.x*2.7);
-          float comb=1.-smoothstep(.19,.52,fwidth(fibre.x));
-          float strand=.68*sin(angle)+.35*sin(2.17*angle);
-          dye*=.961+.125*cos(fibre.x*.75)*comb+comb*.396*strand;
-          dye*=.92+.19*fleck;
-          nap=.86;
-          roughnessValue=.711+.093*strand*comb;
-          thread.x=.26*comb*strand;
+          // Keep a lock's broad wave after the finer hairs disappear.
+          float width=fwidth(fibre.x);
+          float sweep=.62*sin(fibre.y*8.6+cut.x*43.);
+          float angle=6.28*fibre.x+sweep+.27*sin(fibre.x*2.7);
+          float wave=cos(fibre.x*.75+sweep+cut.z*51.)*(1.-smoothstep(1.6,4.3,width));
+          float strand=.68*sin(angle)*(1.-smoothstep(.19,.52,width))
+                      +.35*sin(2.17*angle)*(1.-smoothstep(.087,.24,width));
+          dye*=.91+.14*wave+.33*strand+.12*fleck;
+          nap=.79;
+          roughnessValue=.717-.057*wave+.078*strand;
+          thread.x=.19*strand+.059*wave;
         }else if(role==3.){
           roughnessValue=.36;
           steel=.79;
@@ -179,13 +183,15 @@ export function textiles() {
           dye*=vec3(.825,.79,.78)+ageing*vec3(.96,1.08,1.18);
           dye=mix(dye,vec3(.124,.093,.062),dust*.153);
         }else if(role==0.||role==10.){
-          vec3 fibre=texture2D(normalMap,st*3.3).rgb;
           float felt=1.-step(.5,abs(part-1.));
-          thread=(fibre.rg-.5)*1.98;
+          // Let the herringbone read across a coat at walking distance.
+          // Hat felt retains its finer, more even surface.
+          vec3 fibre=texture2D(normalMap,st*mix(2.12,3.3,felt)).rgb;
+          float twill=clamp((fibre.b-.462)*mix(3.38,1.93,felt),-.39,.39);
+          thread=(fibre.rg-.5)*mix(2.48,1.86,felt);
           nap=1.;
-          roughnessValue=.892-.066*felt+.024*fleck;
-          dye*=clamp(.044+fibre.b*2.24+.104*fleck,.41,1.62);
-          dye*=1.+felt*.431*fleck;
+          roughnessValue=.911-.085*felt+.031*fleck-.084*twill;
+          dye*=1.078+twill+mix(.158,.372,felt)*fleck;
           if(felt>.5){
             vec3 tufts=grainAt(st*vec2(589.,352.));
             thread+=tufts.xy*1.72;
@@ -205,12 +211,11 @@ export function textiles() {
           }
           dye=mix(dye,vec3(.16,.117,.081),dust*.198);
         }else{
-          vec3 weave=texture2D(linen,st*3.84).rgb;
-          thread=(weave.rg-.5)*1.74;
+          vec3 weave=texture2D(linen,st*2.69).rgb;
+          thread=(weave.rg-.5)*2.09;
           nap=.482;
-          dye*=1.+.065*fleck;
-          roughnessValue=.78;
-          dye*=.37+weave.b*.99;
+          dye*=1.024+.096*fleck+clamp((weave.b-.661)*2.18,-.24,.24);
+          roughnessValue=.794+.039*fleck;
           if(role==8.){
             dye*=1.-.43*lineAt(st.x*37.,.08);
           }
@@ -240,7 +245,7 @@ export function textiles() {
       `)
       .replace('#include <emissivemap_fragment>',`
         // A little warm wrap in the thin, backlit edge of the ear and cheek.
-        totalEmissiveRadiance+=skin*dye*vec3(.09,.043,.018)*(1.-max(0.,dot(normal,normalize(vViewPosition))));
+        totalEmissiveRadiance+=skinWrap*dye*vec3(.09,.043,.018)*(1.-max(0.,dot(normal,normalize(vViewPosition))));
       `)
       .replace('#include <aomap_fragment>',`
         #include <aomap_fragment>
@@ -257,14 +262,16 @@ export function textiles() {
             // A band of sunlight travels across the grain when a lock
             // turns, strongest where it crosses the half-vector at right angles.
             vec3 midway=normalize(normalize(vViewPosition)+directionalLights[0].direction);
-            float slope=dot(tbn[1],midway);
-            float ribbon=exp(-slope*slope*31.)*smoothstep(.13,.86,dot(normal,midway));
-            reflectedLight.directSpecular+=reflectedLight.directDiffuse*ribbon*vec3(.817,.863,.947);
+            // The cotangent frame can shrink along a tightly curled lock.
+            float slope=dot(tbn[1],midway)*inversesqrt(max(.001,dot(tbn[1],tbn[1])));
+            float ribbon=exp(-slope*slope*19.)*smoothstep(.16,.88,dot(normal,midway));
+            reflectedLight.directSpecular+=reflectedLight.directDiffuse*ribbon*vec3(.562,.531,.491);
           }
         #endif
-        if(skin>0.){
+        if(skinWrap>0.){
           reflectedLight.indirectDiffuse*=vec3(1.132,1.105,1.073);
-          reflectedLight.directSpecular*=.801;
+          reflectedLight.directSpecular*=.76;
+          reflectedLight.indirectSpecular*=.81;
         }
         if(role==6.){
           // Small reflection high on the cornea where the street opens
