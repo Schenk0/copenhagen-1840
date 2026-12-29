@@ -1,4 +1,5 @@
 import {trinityLight} from './trinity/radiance'
+import type {SkyUniforms} from './light'
 import {overcast} from './airlight'
 import {roomUniforms,interiorLight} from './indoorLight'
 import * as T from 'three'
@@ -105,7 +106,7 @@ const startLight=T.ShaderChunk.lights_fragment_begin.replace(
   'streetShadow($&,streetPoint,geometricFace)'
 )
 
-export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.DirectionalLight, direction:T.Vector3){
+export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.DirectionalLight, direction:T.Vector3, skyUniforms:SkyUniforms){
   // Layer 1 casts fresh silhouettes every frame. All other casters are
   // fixed. Their cached depth maps refresh with the street and district.
   const lane=new T.OrthographicCamera(-27,27,27,-27,8,232)
@@ -133,7 +134,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
   const field=skylight(roofs.depthTexture!,streets.texture,common)
   const reflections=probes(renderer,scene)
   const phase={value:0}
-  const uniforms={roofPlan:{value:roofs.depthTexture},discSearch:{value:5},discTaps:{value:11},diskPhase:phase,...roomUniforms,...common,...reflections.uniforms,laneSpace:{value:laneSpace},laneSun:{value:laneSun},lightAnchor:{value:sun.target.position},probeAtlas:{value:field.texture},skyOrigin:{value:field.origin}}
+  const uniforms={...skyUniforms,roofPlan:{value:roofs.depthTexture},discSearch:{value:5},discTaps:{value:11},diskPhase:phase,...roomUniforms,...common,...reflections.uniforms,laneSpace:{value:laneSpace},laneSun:{value:laneSun},lightAnchor:{value:sun.target.position},probeAtlas:{value:field.texture},skyOrigin:{value:field.origin}}
   const lit=new WeakSet<T.Material>()
   function attach(material:T.Material){
     if(lit.has(material))return
@@ -160,12 +161,15 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
             float airDistance=max(0.,eyeDistance-fogNear);
             float highView=smoothstep(8.5,50.,cameraPosition.y);
             float skyline=smoothstep(fogFar*mix(.612,.474,highView),fogFar,eyeDistance);
-            float fogAmount=1.-exp(-mix(.00048,.00089,highView)*airDistance)*(1.-skyline);
+            // Beyond the range of the shafts, skylight lifts distant
+            // shadowed facades. Only the sunward haze tends to ochre.
+            float fogAmount=1.-exp(-.00091*airDistance)*(1.-skyline);
             ${indoor?'fogAmount*=1.-.94*(roomType>1?probeShelter(roomLocation(streetPoint)):inRoom);':''}
             vec3 wind=normalize(-vViewPosition*mat3(viewMatrix));
             float forwardScatter=max(.0,dot(wind,normalize(vec3(85.,81.,34.))));
             vec3 morning=mix(vec3(1.97,1.85,1.76),vec3(2.84,2.38,1.96),pow(forwardScatter,4.));
-            vec3 veil=mix(fogColor,vec3(.474,.592,.743)+.327*pow(forwardScatter,4.),highView);
+            vec3 veil=mix(vec3(.276,.343,.473),vec3(.466,.581,.749),highView)
+              +vec3(.326,.238,.163)*pow(forwardScatter,4.);
             vec3 distantLight=mix(gl_FragColor.rgb,veil,fogAmount);
             gl_FragColor.rgb=mix(distantLight,morning,skyline*skyline);
            }

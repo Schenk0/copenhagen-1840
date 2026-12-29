@@ -1,6 +1,6 @@
 import {CanvasTexture,type Group} from 'three'
 import {Batch,type P,type V} from '../geometry'
-import {soilMaterial} from '../rosenborg/meadow'
+import {bankSoil,markBank} from '../defence/banquette'
 import {court,faces,gates,patrol,yard} from './banks'
 import {citadelTracks} from '../patrouille/site'
 import {citadelLimes,depots,sheds,houses,powder,ranks,church,command,wings,jail} from './plan'
@@ -79,8 +79,11 @@ export function ground(parent:Group){
   map.anisotropy=4
   const lawn=new Batch()
   const uv=([x,,z]:V):P=>[x,z]
-  for(const {a,b,c} of faces)lawn.tri(0xffffff,a,b,c,uv(a),uv(b),uv(c))
+  for(const {a,b,c} of faces){
+    markBank(a,b,c)
+    lawn.tri(0xffffff,a,b,c,uv(a),uv(b),uv(c))
+  }
   lawn.surface(0xffffff,yard,()=>.029,p=>p)
-  const turf=lawn.mesh(parent,soilMaterial(map,-640,1890,1024/1.8,1024/1.8))
+  const turf=lawn.mesh(parent,bankSoil(map,-640,1890,1024/1.8,1024/1.8))
   if(turf)turf.name='Kastellet · voldgang og kirkeplads'
 }

@@ -9,6 +9,8 @@ export const windward=(at:P)=>{
   return frame(pt(...at),Math.cos(angle),Math.sin(angle))
 }
 
+// Allow for the inboard stock and the twist of the lattice as its
+// trailing corner sweeps past the projecting thatch and barrel roof.
 export const dimensions=({post}:Mill)=>post?
-  {hub:deck+11.496,reach:9.112,nose:3.941,tilt:.133}:
-  {hub:deck+19.747,reach:13.518,nose:4.418,tilt:.128}
+  {hub:deck+11.496,reach:9.112,nose:4.313,tilt:.133}:
+  {hub:deck+19.747,reach:13.518,nose:4.8,tilt:.139}

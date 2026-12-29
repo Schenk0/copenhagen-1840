@@ -1,3 +1,4 @@
+import {daySky} from './daySky'
 import {span} from './skylight'
 import * as T from 'three'
 import type { Batch, V } from './geometry'
@@ -23,7 +24,7 @@ export function glass(batch:Batch,colour:number,id:number,a:V,b:V,c:V,d:V,room=-
   batch.tri(colour,a,c,d,[u,v],[u+.998,v+.998],[u+.998,v])
 }
 
-const roomShader=`
+const roomShader=daySky+`
   uniform sampler2D furnishings, stains, roofPlan;
 
   // A ray leaving an upstairs pane can see over an opposing eave even
@@ -61,11 +62,8 @@ const roomShader=`
     vec3 exterior=textureLod(streetEnv,look,lod).rgb;
     if(fadeEnv<1.)exterior=mix(textureLod(lastEnv,previous,lod).rgb,exterior,fadeEnv);
     if(!found){
-      vec3 sky=vec3(.988,1.392,1.82);
-      vec3 east=normalize(vec3(85.,81.,34.));
-      float angle=max(.0,dot(east,ray));
-      sky=mix(sky,vec3(3.43,3.015,2.184),pow(angle,11.));
-      exterior=mix(exterior,sky,smoothstep(.011,.29,ray.y));
+      vec3 sky=radiance(ray,1.9+rough*18.)*1.13;
+      exterior=mix(exterior,sky,smoothstep(.021,.198,ray.y));
     }
     return min(exterior,vec3(4.));
   }
@@ -140,7 +138,7 @@ const windowShader=`
   float bevel=.76+.31*smoothstep(-.012,-.004,line)+.05*sign(.5-p.x);
   // A receding row can still resolve the horizontal rails long after
   // the vertical bars thin to a pixel. Avoid washing out the whole street.
-  float lod=smoothstep(.028,.071,max(aa.y,.69*aa.x));
+  float lod=smoothstep(.038,.097,max(aa.y,.69*aa.x));
   if(room<0.){
     room=floor(4.97*seed);
     if(room>3.5)room=6.;
@@ -183,24 +181,25 @@ const windowShader=`
   vec3 n=normalize(glassNormal+tangent*wobble.x+vec3(0.,wobble.y,0.));
   vec3 reflected=reflect(-wEye,n);
   float facing=clamp(dot(wEye,n),0.,1.);
-  float fresnel=(.071+.811*pow(1.-facing,4.33))*(.56+.86*randPane(salt+2.));
+  float fresnel=(.087+.846*pow(1.-facing,4.84))*(.64+.65*randPane(salt+2.));
   vec3 point=cameraPosition-vViewPosition*mat3(viewMatrix);
-  vec3 outside=vec3(.165,.202,.258);
+  vec3 outside=vec3(.139,.176,.229);
   float glassDistance=length(vViewPosition);
   if(glassDistance<87.){
     vec3 local=reflection(point+glassNormal*.16,reflected,facing,.052+.062*privacy);
     outside=mix(local,outside,smoothstep(53.,87.,glassDistance));
   }
-  if(high||shortPane||plain){
-    // Wide, high sashes catch sky from across the canal and courts.
+  if(glassDistance>62.){
+    // Beyond the street probes, upstairs sashes still reflect the
+    // same clouds as the canals. Blur the capture at this distance.
     float lit=smoothstep(.082,.459,reflected.y);
-    vec3 sky=mix(vec3(.091,.114,.151),vec3(.886,1.14,1.453),lit);
+    vec3 sky=mix(vec3(.103,.13,.177),radiance(reflected,4.74),lit);
     outside=mix(outside,sky,smoothstep(62.,118.,glassDistance));
-    lod=plain?0.:smoothstep(.067,.27,max(aa.x,aa.y)*2.3);
   }
+  if(high||shortPane||plain)lod=plain?0.:smoothstep(.067,.27,max(aa.x,aa.y)*2.3);
   if(open)outside=vec3(0.);
   float dust=clamp(.65-scratch+.22*(1.-smoothstep(.038,.145,line)),0.,1.);
-  vec3 glass=inside*(1.-fresnel)+outside*fresnel*vec3(.922,1.,1.045);
+  vec3 glass=inside*(1.-fresnel)+outside*fresnel*vec3(.92,.997,1.024);
   glass+=dust*vec3(.017,.018,.016);
   // Shade the bevel and the upper reveal. At a grazing angle the
   // glass still picks up the opposing eaves outside that shadow.

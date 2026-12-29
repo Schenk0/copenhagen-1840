@@ -47,14 +47,16 @@ export const atmosphere=overcast+`
       amount+=extinction;
     }
     lit*=cloudShadow(eye+delta*.62);
-    float column=amount*f*length0*(1.-.874*smoothstep(1.,1.4,exposure));
-    // In-scattering builds behind the foreground, keeping a dark
-    // silhouette near the camera against a pool of sun farther away.
-    float sigma=1.-exp2(-column*(.00259+.00113*smoothstep(5.,46.,distance)));
+    // For the first few streets, damp air is brightest in the shafts of
+    // sun. The blue skylight persists where a building masks that sun.
+    float lengthFactor=length0*f*(1.-.874*smoothstep(1.,1.4,exposure));
+    float sigma=1.-exp2(-amount*lengthFactor*(.00159+.00096*smoothstep(6.,44.,distance)));
     float sun=lit/amount;
-    vec3 ambient=vec3(.059,.102,.136);
-    float mie=.247+.126*mu+1.40*pow(forward,4.)+5.88*pow(forward,46.);
-    vec3 scatter=ambient+vec3(1.084,.834,.539)*mie*sun;
+    vec3 skylight=vec3(.061,.098,.161);
+    float forward2=forward*forward;
+    float forward4=forward2*forward2;
+    float mie=.138+.085*mu+.941*forward4+7.328*pow(forward,55.);
+    vec3 scatter=skylight+vec3(1.047,.787,.526)*mie*sun;
     return vec4(scatter*sigma,1.-sigma);
   }
 `

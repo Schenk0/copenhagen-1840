@@ -58,6 +58,8 @@ export function sky(scene: T.Scene, renderer:T.WebGLRenderer,texture:T.Texture) 
   return {time:breeze,skyUniforms}
 }
 
+export type SkyUniforms=ReturnType<typeof sky>['skyUniforms']
+
 const vertex = `
   varying vec2 coord;
   void main(){
@@ -265,7 +267,7 @@ const adaptEye=`
       }
     }
     float ev=(mean/35.-1.)*6.;
-    float stops=clamp((-2.08-ev)*.583,-.167,1.74);
+    float stops=clamp((-2.006-ev)*.521,-.197,1.64);
     stops*=1.-smoothstep(1.,1.64,exposure);
     vec2 sampleEV=texture2D(priorMeter,vec2(.5)).rg;
     float old=dot(sampleEV,vec2(2.5,2.5/255.))-.5;
@@ -299,19 +301,19 @@ const film=`
     if(centre.a<.009)detail*=.48;
     rgb+=clamp((rgb-avg)*detail,-rgb*.174,rgb*.243);
     vec3 bloom=.31*textureLod(glow,coord,.6).rgb+.39*textureLod(glow,coord,2.1).rgb+.30*textureLod(glow,coord,4.1).rgb;
-    rgb+=bloom*.038;
+    rgb+=bloom*.024;
     vec2 sampleEV=texture2D(eyeMeter,vec2(.5)).rg;
     float adjustment=dot(sampleEV,vec2(2.5,2.5/255.))-.5;
     float luminance=dot(rgb,vec3(.297,.579,.124));
     // Keep sky-lit recesses in a cool green-grey register. Let
     // the straw highlights approach paper white without clipping red.
-    vec3 shade=vec3(.872,1.007,1.065);
-    vec3 sun=vec3(1.095,1.027,.952);
+    vec3 shade=vec3(.914,1.003,1.074);
+    vec3 sun=vec3(1.088,1.031,.935);
     rgb*=mix(shade,sun,smoothstep(.029,.593,luminance));
     vec2 offset=coord-.5;
     rgb*=exposure*exp2(adjustment)*(1.-.344*dot(offset,offset));
     float grey=dot(rgb,vec3(.2126,.7152,.0722));
-    vec3 signal=max(mix(vec3(grey),rgb,.978),0.);
+    vec3 signal=max(mix(vec3(grey),rgb,.952),0.);
     vec3 c=printCurve(signal);
     float neutral=printCurve(vec3(grey)).r;
     c=mix(c,signal*(neutral/max(grey,.0001)),.47*(1.-smoothstep(.31,1.36,grey)));

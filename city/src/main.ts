@@ -213,7 +213,7 @@ async function start(texture:T.Texture) {
   const camera = new T.PerspectiveCamera(59, 1, 0.065, 681)
   const dome = sky(scene,renderer,texture)
   const sun = new T.DirectionalLight(0xffe0b1, 9.83)
-  const relight = reflectedLight(renderer,scene,sun,daylight)
+  const relight = reflectedLight(renderer,scene,sun,daylight,dome.skyUniforms)
   const audio=footsteps(el('sound'))
   const plate=daguerreotype(camera,renderer,el,audio.slide)
   const view=streetView(renderer,scene,camera,relight.uniforms,plate.render)

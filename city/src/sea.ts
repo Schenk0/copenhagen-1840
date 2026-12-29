@@ -1,6 +1,6 @@
 import type {streetVisibility} from './visibility'
 import {daySky} from './daySky'
-import type {sky} from './light'
+import type {SkyUniforms} from './light'
 import {waterTime} from './materials'
 import {wakeShader,wakeUniforms} from './nyhavn/wake'
 import * as T from 'three'
@@ -11,7 +11,6 @@ import {waterline} from './landing'
 import {flat,grid} from './paving'
 import {windRipples,windShader} from './waves'
 
-type Sky=ReturnType<typeof sky>['skyUniforms']
 const shade=daySky+`
   uniform sampler2D reflected;
   uniform mat4 mirrorSpace;
@@ -116,7 +115,7 @@ const light=`
   outgoingLight*=1.-.12*cover;
 `
 
-function waterSurface(mirror:T.WebGLRenderTarget,skyUniforms:Sky){
+function waterSurface(mirror:T.WebGLRenderTarget,skyUniforms:SkyUniforms){
   const wind=windRipples()
   const uniforms={
     ...skyUniforms,depthW:{value:new T.Vector4()},reflectedDepth:{value:mirror.depthTexture},
@@ -154,7 +153,7 @@ function waterSurface(mirror:T.WebGLRenderTarget,skyUniforms:Sky){
 
 /** A mirrored camera shared by all canals. Its oblique near plane removes
  * underwater faces before they can obscure the reflected buildings. */
-export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveCamera,visibility:ReturnType<typeof streetVisibility>,skyUniforms:Sky){
+export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveCamera,visibility:ReturnType<typeof streetVisibility>,skyUniforms:SkyUniforms){
   const mirror=new T.WebGLRenderTarget(1,1,{
     type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,
     generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter

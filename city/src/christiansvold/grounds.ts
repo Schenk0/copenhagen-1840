@@ -1,6 +1,7 @@
 import {randenPaths,randenTrees} from '../randen/site'
 import type {Group} from 'three'
-import {dist,inside,random,type P} from '../geometry'
+import {along,clamp,dist,inside,random,type P} from '../geometry'
+import {position} from '../gates/site'
 import {axis,local,pt} from '../frelsers/site'
 import {local as field,type Grove} from '../rosenborg/walks'
 import {pt as point} from '../rosenborg/site'
@@ -12,10 +13,13 @@ import {magazines,bake,engine,stores,oilHouse,caserne} from './works'
 
 const paths:{points:P[];width:number}[]=[]
 export const poplars:Grove[]=[]
-const buildings=southWall.sites.flatMap(s=>s.footprints.map(p=>p.map(local)))
+const buildings=southWall.sites.flatMap(s=>s.footprints.map(footprint=>{
+  const p=footprint.map(local),x=p.map(q=>q[0]),n=p.map(q=>q[1])
+  return {p,left:Math.min(...x),right:Math.max(...x),low:Math.min(...n),high:Math.max(...n)}
+}))
 const r=random(173402)
 const yards=[...southernMills,...powder]
-const mown=(p:P)=>buildings.some(b=>inside(p,b))
+const mown=(p:P)=>buildings.some(b=>p[0]>=b.left&&p[0]<=b.right&&p[1]>=b.low&&p[1]<=b.high&&inside(p,b.p))
 
 // The paired trees in Rawert's view end at the open mill yards.
 // The farther batteries keep sight lines down the approaches to the port.
@@ -62,6 +66,9 @@ for(const a of [...magazines,...stores,oilHouse,caserne,bake,engine]){
   paths.push({points:[...loop,loop[0]].map(local),width:a===engine?4.362:2.797})
 }
 paths.push(
+  // The diagonal track climbing to Lille Mølle in Holm's 1845 view.
+  {points:[[-23.865,-224.715],[-12.47,-224.163],[-2.31,-227.32],[13.17,-234.545],
+    [24.58,-235.632],[33.74,-228.618],[38.116,-211.436],east.stroll(207)],width:2.33},
   {points:[[-47.286,-162.12],[-40.877,-181.226],[-34.195,-190.568],[-33.146,-202.858]],width:3.475},
   {points:[[-31.477,-199.917],[-22.388,-202.13],[-17.421,-215.442],[-14.974,-220.19],[-5.66,-214.931],[1.281,-206.211],[3.658,-171.281]],width:3.556},
   {points:[[-17.615,-213.47],[-23.865,-224.715],[-33.36,-226.589],[-51.351,-222.546]],width:2.114},
@@ -93,6 +100,7 @@ export function banks(g:Group){
   }
   const plants:Bed[]=[]
   const rnd=random(124385)
+  const breslau=along([-244.716,-144.404],southernMills[1])
   for(const b of [east,west]){
     for(let d=32;d<b.walkLength-26;d+=13+rnd()*24){
       const side=rnd()<.463?-1:1,span=1.6+rnd()*4.193
@@ -101,7 +109,11 @@ export function banks(g:Group){
         const p=b.stroll(d+Math.cos(a)*f*span,side*(8.588+Math.sin(a)*f*3.13))
         const y=surface(...p)
         if(y===undefined||!cover(...p)||mown(p)||yards.some(t=>dist(t,p)<16.27))continue
-        const [u,n]=field(pt(...p)),h=(1.03+rnd()*.543)*(1.09-.659*f)
+        const [u,n]=field(pt(...p))
+        let h=(1.03+rnd()*.543)*(1.09-.659*f)
+        // Keep a low opening in the thorns towards Breslaus Mølle.
+        const [forward,offset]=position(breslau,p)
+        if(forward> -1&&forward<8)h*=.34+.66*clamp((Math.abs(offset)-.35-.31*forward)/1.4,0,1)
         plants.push({u,n,y,w:1.02+.552*rnd(),h,angle:rnd()*6.284,
           gain:.649+rnd()*.536,tone:rnd()>.316?0xb3cf86:0xd9c378})
       }

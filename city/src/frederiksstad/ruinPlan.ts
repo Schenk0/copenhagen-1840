@@ -21,6 +21,7 @@ export const arcades=Array.from({length:12},(_,i)=>{
   const height=[18.91,18.424,17.758,15.355,14.18,13.306,12.953,12.431,13.91,15.806,17.252,18.16][i]
   return {p,q,l,r,opening,thickness,i,height,ends}
 })
+
 const sweep=Math.acos(side/radius)
 export const outer=signs.flatMap(s=>Array.from({length:9},(_,i)=>{
   const angle=(s*Math.PI/2)+(i-4)*s*sweep*2/9
@@ -43,6 +44,18 @@ export const entrances=signs.map(s=>{
   ])
   return {f,s,columns,walls}
 })
+
+// The plinths at the turns project beyond both the circular platform
+// and the flat sides. Share their actual bearing with the collision plan.
+export const supports=[
+  ...entrances.flatMap(({f})=>signs.flatMap(s=>[
+    {f,x:s*(side+.229),n:-6.851,w:2.397,d:2.397},
+    {f,x:s*(side+.229),n:-.483,w:2.397,d:3.917},
+    {f,x:s*12.516,n:4.101,w:2.397,d:2.397}
+  ])),
+  ...outer.filter(e=>e.entry).flatMap(({face:f})=>signs.map(s=>
+    ({f,x:s*2.965,n:.398,w:2.397,d:2.397})))
+]
 
 export const frontWall=[[-57.332,-3.39],[3.39,46.419]]
 export const yardWalls=[
@@ -77,6 +90,7 @@ export const ruins=[
   ...entrances.flatMap(({f,s,columns,walls})=>[
     ...walls,...columns.map(x=>rectangle(f,x,4.101,2.439,2.439)),
     ...signs.map(d=>rectangle(axis,d*side,centre+s*(reach-3.04),.131,6.235))]),
+  ...supports.map(({f,x,n,w,d})=>rectangle(f,x,n,w,d)),
   ...arcades.flatMap(a=>a.ends),...outer.flatMap(a=>a.footprints),...yardWalls,
   ...signs.flatMap(s=>signs.map(d=>rectangle(axis,s*31.324,centre+d*5.726,11.955,1.997))),
   ...rubble.map(([x,n,w,d])=>rectangle(axis,x,n,w,d))

@@ -1,23 +1,21 @@
 import * as T from 'three'
 import {Batch,type V} from '../geometry'
 import {metal,timber} from '../siding'
-import {texture} from '../surfaces'
 import {beam} from '../timbers'
 import {rod} from '../moulding'
 import type {Mill} from './avenue'
 import {dimensions,windward} from './wind'
-import linen from '../../assets/details/rough_linen.webp'
-import twill from '../../assets/details/rough_linen-n.webp'
+import {dressSail,flax,sailTime} from './dug'
 
-const flax=new T.MeshStandardMaterial({map:texture(linen,true),normalMap:texture(twill),
-  vertexColors:true,side:T.DoubleSide,roughness:.962,normalScale:new T.Vector2(.383,.383)})
-flax.userData.preload=true
-const oak=0x5c402c,rail=0x846347,tar=0x3e3025,iron=0x362f27
+const oak=0x785437,rail=0x967555,tar=0x4c3a2b,iron=0x362f27
 const {cos,sin,PI}=Math
+const forms=new Map<string,T.Group>()
 
 // A pair of continuous stocks pass through the narrow end of the shaft.
 // The four lattice frames retain their twist even when the canvas is off.
-function wheel(size:number,cloth:number){
+function wheel(size:number,reef:number){
+  const key=size+'/'+reef,cached=forms.get(key)
+  if(cached)return cached.clone()
   const assembly=new T.Group()
   const stock=new Batch(),cloths=new Batch(),ferrules=new Batch()
   const scale=size/13.518
@@ -36,10 +34,12 @@ function wheel(size:number,cloth:number){
     const point=(r:number,s:number,d=0)=>{
       const x=s*(2.047-.223*r)
       // A steeper setting nearer the shaft, reducing towards the tip.
-      return f(x,start+r*span,d-.063+x*(.366-.243*r))
+      // The top arm travels towards +X. The narrow board leads,
+      // the canvas trails to -X, pressing back onto the lattice.
+      return f(-x,start+r*span,d-.063+x*(.366-.243*r))
     }
     beam(stock,tar,f(0,.044,0),f(0,6.716,0),.386*scale,.312*scale,.022)
-    beam(stock,oak,f(-.034,5.636,-.062),f(-.034,13.518,-.062),.232*scale,.191*scale,.013)
+    beam(stock,oak,f(.034,5.636,-.062),f(.034,13.518,-.062),.232*scale,.191*scale,.013)
     for(const y of [.688,.868,2.184,5.834,6.366,6.643,8.993]){
       const near=y<6.7
       beam(ferrules,iron,f(0,y,-.021),f(0,y+.082,-.021),
@@ -53,28 +53,23 @@ function wheel(size:number,cloth:number){
       const w=s<0?.117:.056
       beam(stock,s<0?tar:rail,point(0,s,.031),point(1,s,.031),w*scale,.069*scale,0)
     }
-    // A solid leading board makes a narrow lip opposite the canvas.
-    stock.quad(oak,point(0,-.2,-.037),point(0,-.024,-.037),point(1,-.024,-.037),point(1,-.2,-.037),.28,4)
-    if(!cloth)continue
-    const stop=cloth===1?.96:.63
-    const sheet=(r:number,s:number)=>{
-      const width=.062+s*(stop-.062)
-      const fullness=.057*(.4+.6*r)*sin(PI*s)+.018*sin(counts*PI*r)**2
-      return point(r,width,-.084+fullness)
+    // The leading boards sit in sections between the end rail and the
+    // stock. Their exposed edge is paler than the tarred back.
+    for(let j=0;j<4;j++){
+      const lo=j/4,hi=lo+.249
+      const edge=(r:number,s:number)=>point(r,s,-.061+.028*s)
+      const tone=[0x865535,0x96673f,0x9b704d,0xaf8055][j]
+      stock.quad(tone,edge(lo,-.193),edge(lo,-.024),edge(hi,-.024),edge(hi,-.193),.28,1)
+      stock.quad(0xd0ae79,edge(lo,-.219),edge(lo,-.193),edge(hi,-.193),edge(hi,-.219))
     }
-    const panels=7
-    for(let j=0;j<counts;j++)for(let k=0;k<panels;k++){
-      const u=j/counts,v=(j+1)/counts,l=k/panels,h=(k+1)/panels
-      const tint=(i+k)%3===0?0xc0ad8e:k===2?0xdfd5c1:0xd9c8a9
-      cloths.quad(tint,sheet(u,l),sheet(u,h),sheet(v,h),sheet(v,l),.422,.818)
-      if(k===panels-1&&j%2===0)rod(ferrules,0x856647,sheet(u,1),point(u,1,.036),.014*scale,4)
-    }
+    dressSail(cloths,stock,point,reef,i,scale)
   }
   stock.mesh(assembly,timber)
   ferrules.mesh(assembly,metal)
   cloths.mesh(assembly,flax)
   assembly.userData.moving=true
-  return assembly
+  forms.set(key,assembly)
+  return assembly.clone()
 }
 
 export function blades(parent:T.Group,mill:Mill,id:number){
@@ -85,11 +80,12 @@ export function blades(parent:T.Group,mill:Mill,id:number){
   shaft.rotation.order='YXZ'
   shaft.rotation.y=-Math.atan2(f.dz,f.dx)
   shaft.rotation.x=tilt
-  const rotor=wheel(reach,mill.period?id===0?2:1:0)
+  const rotor=wheel(reach,!mill.period?1:id===0?.34:id%3===0?.19:0)
   rotor.name=mill.name+' · vinger'
   shaft.add(rotor)
   parent.add(shaft)
   return (time:number)=>{
+    sailTime.value=time
     const advance=time+.368*sin(.42*time+id)+.103*sin(.891*time-1.719*id)
     rotor.rotation.z=mill.start-(mill.period?advance*PI*2/mill.period:0)
   }

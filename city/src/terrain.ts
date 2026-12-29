@@ -45,7 +45,7 @@ import {beds} from './christianshavn/grounds'
 import {havnGrove} from './christianshavn/arbours'
 import {frelsersTrees} from './frelsers/plan'
 import {botanicalPlot,botanicalTrees} from './nyhavn/garden/plan'
-import {embankment} from './defence/grass'
+import {embankment,bankGrass} from './defence/grass'
 import {bankLevel} from './defence/bank'
 import {rows} from './defence/avenue'
 import {curtain,rampart} from './defence/site'
@@ -81,6 +81,7 @@ export function terrain() {
   const onBank=embankment(g)
   const kitchen=beds(g)
   const south=banks(g)
+  const updateBanks=bankGrass(g,watchGrass,west.grass,onBank,south.grass)
   const haven=(u:number,n:number)=>south.grass(u,n)??kitchen.grass(u,n)
   const updateGrass=sward(g,walks,onBank,([x,z])=>{
     if(x>650&&x<1190&&z> -1880&&z< -1335)return watchGrass
@@ -174,5 +175,11 @@ export function terrain() {
   const groves=[...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees,...nikolajTrees,...frelsersTrees,...christiansTrees,...soelvgadeTrees,...oestervoldTrees]
   const trees=createTrees(groves,planted)
   g.add(trees.group)
-  return {group:g,avenues:[...groves,...planted.map(t=>t.at),...bourseTrees.map(t=>t.point)],update(p:P){trees.update(p);updateGrass(p);updateShrubs(p);outside.update(p)}}
+  return {group:g,avenues:[...groves,...planted.map(t=>t.at),...bourseTrees.map(t=>t.point)],update(p:P){
+    trees.update(p)
+    updateGrass(p)
+    updateBanks(p)
+    updateShrubs(p)
+    outside.update(p)
+  }}
 }

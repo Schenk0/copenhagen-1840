@@ -6,6 +6,7 @@ import {mansions} from './courts'
 import {buildersYard,common,privateGarden} from './green'
 import {greenCourt,quarter} from './life'
 import {marbleChurch} from './ruin'
+import {weatherChurch} from './ruinStone'
 import {centrePoint} from './ruinPlan'
 import {lawn,pt} from './site'
 import {workshops} from './workshops'
@@ -15,6 +16,7 @@ export function buildFrederiksstad(parent:Group){
   marbleChurch(church)
   church.body.finish(parent,'Marmorkirkens Ruin',centrePoint,718)
   church.trim.finish(parent,'Marmorkirken · marmor',centrePoint,89)
+  weatherChurch(church)
 
   const yard={body:new Work(),trim:new Work()}
   workshops(yard)

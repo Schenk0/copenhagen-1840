@@ -82,11 +82,16 @@ function mantle(work:YardWork,f:Frame,reed:Batch,colour:number,id:number){
   }
 }
 
-function hood({body,trim}:YardWork,f:Frame,reed:Batch,hub:number){
+function hood({body,trim}:YardWork,f:Frame,reed:Batch,{hub,nose,tilt}:ReturnType<typeof dimensions>,id:number){
   const p=f.pos
-  const form:P[]=[[seat-.213,3.791],[seat+.327,3.703],[seat+.823,3.482],[seat+1.244,3.181],
-    [seat+1.73,2.717],[seat+2.056,2.22],[seat+2.473,1.48],[seat+2.832,.704],[seat+2.993,.142],[seat+3.031,0]]
-  const capPoint=(a:number,y:number,r:number)=>p(r*sin(a),y,r*cos(a)*1.054+.123)
+  const rise=id%3===0?1.12:id%3===1?.975:1.04
+  const form:P[]=[[seat-.217,3.89],[seat-.056,3.903],[seat+.327,3.718],[seat+.823,3.482],
+    [seat+1.244,3.181],[seat+1.73,2.717],[seat+2.056,2.22],[seat+2.473,1.48],
+    [seat+2.882,.704],[seat+3.083,.165]]
+  const capPoint=(a:number,y:number,r:number)=>{
+    const h=Math.max(0,y-seat)
+    return p(r*sin(a),y+(rise-1)*h+.029*sin(7*a+id)*Math.min(r,1),r*cos(a)*1.054+.123-h*.147)
+  }
   for(let i=0;i<32;i++){
     const a=PI*i/16,b=PI*(i+1)/16
     for(let k=1;k<form.length;k++){
@@ -94,11 +99,19 @@ function hood({body,trim}:YardWork,f:Frame,reed:Batch,hub:number){
       const l=capPoint(a,y,r),m=capPoint(a,h,z),n=capPoint(b,h,z),q=capPoint(b,y,r)
       const u=i*.194,v=(i+1)*.194
       const d=(y-seat)*.461,e=(h-seat)*.461
-      reed.tri(0xcbb392,l,m,n,[u,d],[u,e],[v,e])
-      reed.tri(0xcbb392,l,n,q,[u,d],[v,e],[v,d])
+      const shade=k===1?0xb99562:k===2?0xa38a66:k===form.length-1?0x74664d:
+        [0xcbb392,0xad9776,0xc0ad8e,0xb5a179][id%4]
+      reed.tri(shade,l,m,n,[u,d],[u,e],[v,e])
+      reed.tri(shade,l,n,q,[u,d],[v,e],[v,d])
     }
-    beam(body.wood,tar,capPoint(a,seat-.223,3.811),capPoint(b,seat-.223,3.811),.153,.214,0)
+    beam(body.wood,tar,capPoint(a,seat-.223,3.817),capPoint(b,seat-.223,3.817),.183,.214,0)
+    body.wood.quad(0x352720,capPoint(a,seat-.215,3.891),capPoint(b,seat-.215,3.891),
+      capPoint(b,seat-.28,3.036),capPoint(a,seat-.28,3.036))
   }
+  const crown=seat+3.083*rise
+  body.iron.post(0x574636,f.point(0,-.331),crown-.136,crown+.179,.392,.237,12)
+  body.wood.post(0x896a45,f.point(0,-.331),crown+.16,crown+.531,.147,.088,8)
+  body.iron.post(0xad8548,f.point(0,-.331),crown+.451,crown+.66,.136,.075,8)
   // Facing under the snout and a small arched cap over the shaft.
   const h=seat-.29
   body.wood.box(tar,f,0,(h+hub)*.5,3.456,1.873,hub-h,1.35)
@@ -109,7 +122,7 @@ function hood({body,trim}:YardWork,f:Frame,reed:Batch,hub:number){
     body.wood.quad(i%2?wood:tar,end(a,4.137),end(a,2.414),end(b,2.414),end(b,4.137))
     rod(trim.wood,0x997756,end(a,4.144),end(b,4.144),.064)
   }
-  rod(body.iron,0x312c29,p(0,hub-.112,3.552),p(0,hub,4.461),.475,12)
+  rod(body.iron,0x312c29,p(0,hub-(nose-3.552)*Math.tan(tilt),3.552),p(0,hub,nose),.475,12)
   for(const s of sides){
     beam(body.wood,wood,p(s*.797,h+.09,4.053),p(s*.795,hub+.054,4.053),.223,.281)
     beam(body.wood,tar,p(s*2.15,h,3.15),p(s*.838,hub-.134,3.89),.204,.155)
@@ -133,15 +146,34 @@ function hood({body,trim}:YardWork,f:Frame,reed:Batch,hub:number){
     rod(body.wood,wood,at(-1),at(1),.064)
   }
   rod(body.iron,0x46372b,crank.pos(0,platform+1.27,-.223),crank.pos(0,platform+1.27,1.09),.136,10)
+
+  // The hand brake projects through the back of the cap. Its line
+  // hangs clear of the braces, within reach of the gallery.
+  // Keep the opposite side free for Rosenborg's grain hoist and porter.
+  const x=id===1?1.263:-1.263
+  const slot=seat+1.16
+  body.wood.box(tar,f,x,slot,-3.302,.557,.881,.958)
+  body.wood.box(0x251e19,f,x,slot,-3.787,.319,.641,.046)
+  beam(body.wood,0x8e6e47,p(x,slot,-3.69),p(x,slot+.371,-7.428),.167,.191)
+  beam(body.iron,0x524032,p(x,slot+.34,-7.074),p(x,slot+.354,-7.219),.189,.216)
+  const end=p(x-.071,platform+1.74,-7.384)
+  rod(body.wood,0x866444,p(x,slot+.34,-7.15),end,.031,5)
+  rod(body.wood,wood,end,p(x-.073,platform+1.313,-7.392),.062,6)
+  for(const s of sides){
+    const hitch=p(s*.453,platform+1.101,-7.665)
+    const low=p(s*1.448,platform+.53,-7.73)
+    rod(body.iron,0x4a3929,p(0,platform+1.27,-7.584),hitch,.039,4)
+    rod(body.iron,0x56432f,hitch,low,.039,4)
+    rod(body.iron,0x56432f,low,p(s*3.277,platform+.21,-7.903),.039,4)
+  }
 }
 
 export function smock(work:YardWork,mill:Mill,id:number,base=storey){
   const f=windward(mill.at)
-  const {hub}=dimensions(mill)
   const skin=new Batch()
   base(work,f,id)
   gallery(work,f,base!==storey)
   mantle(work,f,skin,[0xd2c7af,0xe6d6ba,0xbfb5a4,0,0xf2e5d1,0,0xc0ad96,0x8c867c,0,0xdfd7bd][id],id)
-  hood(work,f,skin,hub)
+  hood(work,f,skin,dimensions(mill),id)
   skin.mesh(work.body.group,covering)
 }

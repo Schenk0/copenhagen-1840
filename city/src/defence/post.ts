@@ -34,7 +34,7 @@ function trestle({body,trim}:YardWork,f:Frame){
 
 function hull(work:YardWork,f:Frame,index:number){
   const {body,trim}=work
-  const plankTone=index===3?[0x684d34,0x68462e,0x785238,0x6f4a36]:[0x4e4235,0x423933,0x46392e,0x4e3f36]
+  const plankTone=index===3?[0x805f47,0x76513a,0x855e46,0x714e3b]:[0x594d42,0x4d4238,0x574839,0x5d4c40]
   for(let i=0;i<4;i++){
     const x=i%2?depth:half,n=i%2?half:depth
     const g=shifted(face(f,i),0,n)
@@ -52,7 +52,14 @@ function hull(work:YardWork,f:Frame,index:number){
     if(i===2)plank(work,shifted(g,.529,.103),low,1.128,2.117,0x59432e)
     if(i===0){
       body.wood.box(heart,g,0,low+4.837,.261,1.779,1.128,.391)
-      trim.wood.box(0x392b24,g,0,low+4.837,.459,1.57,.899,.027)
+      for(const s of sides){
+        const x=s*.391
+        trim.wood.box(0x80573b,g,x,low+4.837,.459,.763,.899,.053)
+        for(const y of [low+4.551,low+5.123]){
+          trim.iron.box(0x342d24,g,x+s*.126,y,.501,.612,.069,.048)
+          trim.iron.box(0x433d33,g,x+s*.385,y,.514,.074,.177,.087)
+        }
+      }
       body.wood.box(tar,g,0,low+5.413,.331,2.113,.079,.724)
     }else if(i===1||i===3){
       const dy=low+(i===1?5.988:2.238)
@@ -60,15 +67,15 @@ function hull(work:YardWork,f:Frame,index:number){
       body.wood.box(tar,g,u,dy,.084,1.04,1.17,.191)
       trim.wood.box(0x29251f,g,u,dy,.187,.873,1.022,.03)
       for(const s of [-1,0,1]){
-        trim.wood.box(heart,g,u+.443*s,dy,.231,.054,1.046,.072)
-        trim.wood.box(heart,g,u,dy+.495*s,.231,.879,.058,.066)
+        trim.wood.box(s?0xb79464:pale,g,u+.443*s,dy,.231,s?.079:.042,1.046,.072)
+        trim.wood.box(s?0xb79464:pale,g,u,dy+.495*s,.231,.879,s?.088:.043,.066)
       }
       trim.wood.box(woodCap,g,u,dy-.601,.197,1.117,.115,.333)
     }
   }
 }
 const woodCap=0x4c392c
-function turnRoof({body,trim}:YardWork,f:Frame,hub:number){
+function turnRoof({body,trim}:YardWork,f:Frame,{hub,nose,tilt}:ReturnType<typeof dimensions>){
   const p=f.pos
   const front=depth+.516
   const back=-depth-.812
@@ -80,12 +87,25 @@ function turnRoof({body,trim}:YardWork,f:Frame,hub:number){
     cover.quad(tar,at(b,front,.046),at(b,front),at(b,back),at(b,back,.046))
     for(const n of [front,back]){
       cover.tri(tar,p(0,high,n),at(a,n),at(b,n))
-      rod(trim.wood,heart,at(a,n),at(b,n),.091)
+      rod(trim.wood,0x9a7850,at(a,n),at(b,n),.091)
     }
   }
   body.wood.box(tar,f,0,high-.033,(back+front)*.5,2*half+.37,.12,front-back)
+  // The little weather vane and the lapped boards of the round roof
+  // are visible on the mill in Holm's bastion drawing.
+  const ridge=high+2.53,n=back+.32
+  body.wood.box(0x735139,f,0,ridge,(front+back)*.5,.276,.153,front-back+.28)
+  rod(body.iron,0x423325,p(0,ridge,n),p(0,ridge+1.23,n),.037,6)
+  body.iron.quad(0x927341,p(0,ridge+1.01,n),p(0,ridge+1.04,n-.71),
+    p(0,ridge+.639,n-.71),p(0,ridge+.812,n))
+  rod(body.iron,0x9a7744,p(0,ridge+.913,n+.38),p(0,ridge+.913,n-.722),.028,4)
+  for(const s of sides){
+    body.wood.box(0x866544,f,s*(half+.108),high-.177,(back+front)*.5,.203,.27,front-back-.15)
+    for(let j=0;j<5;j++)beam(body.wood,heart,p(s*(half+.15),high-.214,front-.68-1.42*j),
+      p(s*(half-.083),high-.576,front-.68-1.42*j),.147,.128,0)
+  }
   body.wood.box(heart,f,0,hub,front,.968,1.194,.247)
-  rod(body.iron,0x473b30,p(0,hub-.218,front-.22),p(0,hub,4.114),.402,12)
+  rod(body.iron,0x473b30,p(0,hub-(nose-front+.22)*Math.tan(tilt),front-.22),p(0,hub,nose),.402,12)
   for(const s of sides)beam(body.wood,woodCap,p(s*1.859,high,front),p(.18*s,hub+.284,front),.251,.27)
 }
 
@@ -139,6 +159,6 @@ export function postMill(work:YardWork,mill:Mill,id:number){
   trestle(work,f)
   if(id===8)skirt(work,f)
   hull(work,f,id)
-  turnRoof(work,f,dimensions(mill).hub)
+  turnRoof(work,f,dimensions(mill))
   tail(work,f)
 }

@@ -40,8 +40,8 @@ export const daySky=`
     vec3 sun=vec3(1.,.945,.799);
     col+=sun*(16.*disc+.42*exp(-24.4*scatter));
     float gold=pow(mu,4.);
-    vec3 horizon=mix(vec3(1.63,1.59,1.49),vec3(2.83,2.218,1.758),gold);
-    col=mix(horizon,col,smoothstep(-.041,.235,d.y));
+    vec3 horizon=mix(vec3(1.257,1.377,1.547),vec3(2.15,1.797,1.567),gold);
+    col=mix(horizon,col,smoothstep(-.063,.206,d.y));
     return min(col,vec3(18.));
   }
 `

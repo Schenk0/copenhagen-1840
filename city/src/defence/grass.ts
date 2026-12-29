@@ -1,11 +1,13 @@
 import {nordPaths,nordFaces} from '../nordervold/site'
 import type * as T from 'three'
 import {Batch,type Frame,type P,type V} from '../geometry'
-import {readPathMask,soilMaterial} from '../rosenborg/meadow'
+import {readPathMask} from '../rosenborg/meadow'
+import {bankSoil,markBank} from './banquette'
 import {axis} from '../rosenborg/site'
 import {type Grove,local} from '../rosenborg/walks'
 import {faces} from './bank'
 import {mills,paths,rows} from './avenue'
+export {bankGrass} from './banquette'
 
 type Landscape={
   columns:number;lines:number;offsetU:number;offsetN:number;scale:number
@@ -63,7 +65,7 @@ export function embankment(parent:T.Group){
 export function landscape(parent:T.Group,plot:Landscape){
   const {columns,lines,offsetU,offsetN,scale,axis,faces}=plot
   const paths=tracks(plot)
-  const soil=soilMaterial(paths.texture,offsetU,offsetN,columns/scale,lines/scale)
+  const soil=bankSoil(paths.texture,offsetU,offsetN,columns/scale,lines/scale)
   // Each bank runs for kilometres. Give a bend its own bounds so that
   // a narrow sight line between two houses cannot submit the entire wall.
   const sections=new Map<number,Batch>()
@@ -73,7 +75,9 @@ export function landscape(parent:T.Group,plot:Landscape){
     const key=Math.floor(a[0]/144)*128+Math.floor(a[2]/144)
     let turf=sections.get(key)
     if(!turf){turf=new Batch();sections.set(key,turf)}
-    turf.tri(0xffffff,point(a),point(b),point(c),uv(a),uv(b),uv(c))
+    const p=point(a),q=point(b),r=point(c)
+    markBank(p,q,r)
+    turf.tri(0xffffff,p,q,r,uv(a),uv(b),uv(c))
   }
   for(const turf of sections.values()){
     const bank=turf.mesh(parent,soil)!
