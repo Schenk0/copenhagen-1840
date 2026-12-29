@@ -9,6 +9,7 @@ import type {District} from '../district'
 import {look} from '../gates/site'
 import {along,dist,type Frame,type P} from '../geometry'
 import {numberedHouses} from '../properties'
+import {picture} from '../ulfeldt'
 import {wahl} from '../shopfront'
 
 // The readers use the position of the board itself. Positive n
@@ -31,7 +32,9 @@ const boards=[
 ]
 export const postings=new Map(boards.map(b=>[b.key,b]))
 
-export function noticeAt([x,z]:P):Board['id']|'issue'|undefined{
+export function noticeAt([x,z]:P):Board['id']|'issue'|'picture'|undefined{
+  const dx=x-picture.x,dz=z-picture.z
+  if(dx*dx+dz*dz<=2.89**2&&dx*picture.dz-dz*picture.dx>.17)return 'picture'
   const a=x-reader.centre[0],b=z-reader.centre[1]
   if(a*a+b*b<=3.14**2&&a*reader.face.dz-b*reader.face.dx>.02)return 'issue'
   for(const {centre,face,id} of boards){
@@ -44,6 +47,9 @@ function read(at:Board,name:string,detail:string){
   // Leave the sheet clear of the player's left shoulder in the street camera.
   return look(name,at.face.point(at.x+.94,at.n+1.96),at.face.point(at.x+.751,at.n),1.52+at.y,detail)
 }
+
+export const pictureStop=look('Hos Marskandiseren',picture.point(.817,2.133),picture.point(.01,0),1.284,
+  'The dealer has an old view of this square. Press E to examine it and C to compare it with a photograph from the summer of 1840. The sale is imagined.')
 
 export const notices:District={
   sites:[], passages:[],
@@ -59,5 +65,6 @@ export const notices:District={
       'Across the harbour lies Christianshavn. The notice names this crossing and Torvegaden. The house number at the end of the journey is a property number within that quarter.'),
     look('Lille Torvegade',[755,479],[797,520],4.7,
       'The canal splits Torvegade in two. Cross the little bridge ahead and turn right into Sophiegaden. Look for number 337 and take the stairs to the second floor.'),
+    pictureStop
   ]
 }

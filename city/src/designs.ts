@@ -18,8 +18,10 @@ const pantiles=[0x9c503a,0xac5836,0xb45c3d,0x874936,0xaa6546,0x5c544e,0x535052,0
 // Painted inner sashes distinguish the older narrow houses from the
 // pale joinery on either side of the bookseller in Faber's view.
 const sashPaint:Partial<Record<string,number>>={
-  'Frimands:99':0x5c6358,'Frimands:104':0x514333,'Frimands:108':0xe1d1b3,
-  'Frimands:110':0x545c54,'Frimands:112':0x534438,'Frimands:113':0xe3cfaa,
+  'Frimands:99':0x5c6358,'Frimands:104':0x514333,
+  'Frimands:108':0xeee0bf,'Frimands:109':0x526265,
+  'Frimands:110':0xf0e3c9,'Frimands:111':0x868365,
+  'Frimands:112':0x534438,'Frimands:113':0xe3cfaa,
   'Frimands:114':0xdddcca,'Frimands:118':0xd0bea1,'Frimands:119':0xece7d4,
   'Strand:3':0x5c493b,'Strand:8':0x696b5b,'Strand:13':0xdcd6c7,
 }
@@ -91,7 +93,7 @@ export const designs=houses.map(([key,p,seed])=>{
     const style = r() < 0.27 ? 1 : 0,
       join = lane?.join??pick(doors),
       edge = address ? [0xe3d8bd,0xe3d4b8,0xf2e5ce,0xd1b795][seed%4] : r() > 0.35 ? (classical?0xcbbca3:0xe4d6be) : 0xceb894
-    const sash = lane?.sash ?? sashPaint[key] ?? (style === 0 || survey || (address && ![107,113,118].includes(address.lot)) ? [0xe8e5d7,0xf2eed9,0xd8d5ca,0xdad1b7][seed%4] : [0x424739,0x584336,0x464846][seed%3])
+    const sash = lane?.sash ?? (address?.lot===107?0x75634d:sashPaint[key]) ?? (style === 0 || survey || (address && ![107,113,118].includes(address.lot)) ? [0xe8e5d7,0xf2eed9,0xd8d5ca,0xdad1b7][seed%4] : [0x424739,0x584336,0x464846][seed%3])
     const depth = ([x, z]: P) => (z - face.z) * face.dx - (x - face.x) * face.dz
     const span = clamp(Math.max(...p.map(depth)), 3, 14)
     const high = span * 0.5,
@@ -102,7 +104,9 @@ export const designs=houses.map(([key,p,seed])=>{
     const commerce = face.x > -145 && face.x < 96 && face.z > -294 && face.z < 32
     const hasBay = lane?!!lane.bay:!survey&&(commerce && seed % 3 === 0 && w > 6 && bw > 2.14) || key === 'Frimands:118'
     const shutter=lane?!!lane.shutter:address?[108,109,118].includes(address.lot):!survey&&seed%5===1
-    const entry=openShops.get(seed)?.entry??throughHouse(seed,entrance(bw,bays,key==='Købmager:70'?bw*.5:bayDoor,seed,base+y,base,address?.lot,lane?.gate))
+    const opening=openShops.get(seed)?.entry??throughHouse(seed,entrance(bw,bays,key==='Købmager:70'?bw*.5:bayDoor,seed,base+y,base,address?.lot,lane?.gate))
+    // The 1759 basket arch and double door at Gråbrødre Torv 3.
+    const entry=address?.lot===110&&opening?{...opening,rise:.263,single:false}:opening
     const door=entry?.x??-1
     const narrow = key==='Nyboder'||key==='Kastellet'||key==='Holmen'
     const display=threshold(seed)

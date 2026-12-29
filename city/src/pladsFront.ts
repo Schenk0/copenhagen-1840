@@ -32,7 +32,7 @@ export function openPair(wood:Batch,panes:Batch,front:Front,bay:number,floor:num
 }
 
 // A roll of linen inside the frame leaves the meeting rails in the light.
-function shade(linen:Batch,wood:Batch,front:Front,bay:number,floor:number,drop:number){
+export function shade(linen:Batch,wood:Batch,front:Front,bay:number,floor:number,drop:number){
   const {face,bw,base,h,floors,sash,seed}=front
   const {y,head}=lights(base,(h-base)/floors,floor,floors)
   const x=(bay+.5)*bw,half=windowWidth(bw)-.042

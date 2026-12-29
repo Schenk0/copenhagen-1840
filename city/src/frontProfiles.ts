@@ -3,6 +3,7 @@ import {hasEntry} from './entrances'
 import {lights,windowWidth} from './facade'
 import type {Batch,Frame} from './geometry'
 import {course,raised} from './moulding'
+import {eastFront} from './eastFront'
 import {pladsFront} from './pladsFront'
 import {blind} from './shop'
 import {laneProfiles} from './shopfrontLane'
@@ -13,7 +14,8 @@ import {laneProfiles} from './shopfrontLane'
 // above it. Carry the change of paint around returns at the same height.
 export const groundWash: Partial<Record<string, number>> = {
   'Frimands:52':0xbb945e, 'Frimands:53':0xb16a47,
-  'Frimands:97':0xafa38c, 'Frimands:99':0xb59572, 'Frimands:110':0x8c4a31,
+  'Frimands:97':0xafa38c, 'Frimands:99':0xb59572,
+  'Frimands:106':0xaf7351, 'Frimands:107':0xc28746, 'Frimands:109':0x958566,
   'Frimands:112':0xb4844d, 'Frimands:113':0x994e36, 'Frimands:114':0xc6b89e,
   'Frimands:119':0xb7af94, 'Frimands:120':0xb78042, 'Frimands:124':0xb99f72,
   'Frimands:125':0x915138, 'Frimands:126':0xa7a090, 'Frimands:129':0xbc966a,
@@ -119,6 +121,7 @@ export function frontProfiles(stone:Batch,wood:Batch,linen:Batch,front:Front,pri
   if(front.lane)laneProfiles(stone,wood,linen,front,primary,panes)
   if(!(address||survey)||bw<1.46||front.lane?.gate==='central')return
   const lot=address?.lot
+  if(lot!==undefined&&lot>=106&&lot<=111)return eastFront(stone,wood,linen,panes,front,lot,primary)
   if(primary&&(lot===112||lot===113||lot===114||lot===118||lot===119))pladsFront(stone,wood,linen,panes,front)
   const pitch=(h-base)/floors,half=windowWidth(bw)
   const formal=lot===97||lot===99||lot===114||lot===126||lot===129
@@ -144,7 +147,7 @@ export function frontProfiles(stone:Batch,wood:Batch,linen:Batch,front:Front,pri
       course(stone,edge,face,a,b,y,[[-.077,.152],[-.024,.224],[.062,.224],[.091,-.019]])
     }
   }
-  if(!formal&&!stepped&&!(lot===120||lot===128||lot===108||lot===110))return
+  if(!formal&&!stepped&&!(lot===120||lot===128))return
   for(let i=0;i<bays;i++){
     const x=(i+.5)*bw
     const shopCase=lot===125&&entry&&Math.abs(entry.x-x)<=2.1*bw

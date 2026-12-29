@@ -165,7 +165,7 @@ export function hangingTrade(front:Front,letters:Batch,wood:Batch){
   const {face,bw,base,y,address,lane}=front
   const h=base+y-.772
   switch(address?.lot){
-    case 107:blade(wood,letters,face,2*bw,h,'scales',0x56352a);break
+    case 107:blade(wood,letters,face,bw,h,'scales',0x56352a);break
     case 118:blade(wood,letters,face,6*bw,h,'book',0x273b34);break
     case 120:blade(wood,letters,face,bw,h,'boot',0x303d38);break
     case 121:blade(wood,letters,face,2*bw,h,'jug',0x612f23);break

@@ -288,9 +288,10 @@ const adaptEye=`
     float stops=clamp((-2.08-ev)*.583,-.167,1.74);
     stops*=1.-smoothstep(1.,1.64,exposure);
     vec2 sampleEV=texture2D(priorMeter,vec2(.5)).rg;
-    float old=dot(sampleEV,vec2(2.,2./255.))-.5;
+    float old=dot(sampleEV,vec2(2.5,2.5/255.))-.5;
     float k=seconds<0.?1.:1.-exp(-seconds*(stops<old?3.9:1.75));
-    float result=mix(old,stops,k)*.5+.25;
+    // Encode -0.5 to +2 stops. Keep the high byte clear of saturation in deep shade.
+    float result=(mix(old,stops,k)+.5)*.4;
     gl_FragColor=vec4(floor(result*255.)/255.,fract(result*255.),0.,1.);
   }`
 
@@ -320,7 +321,7 @@ const film=`
     vec3 bloom=.31*textureLod(glow,coord,.6).rgb+.39*textureLod(glow,coord,2.1).rgb+.30*textureLod(glow,coord,4.1).rgb;
     rgb+=bloom*.038;
     vec2 sampleEV=texture2D(eyeMeter,vec2(.5)).rg;
-    float adjustment=dot(sampleEV,vec2(2.,2./255.))-.5;
+    float adjustment=dot(sampleEV,vec2(2.5,2.5/255.))-.5;
     float luminance=dot(rgb,vec3(.297,.579,.124));
     // Keep sky-lit recesses in a cool green-grey register. Let
     // the straw highlights approach paper white without clipping red.

@@ -40,7 +40,8 @@ export function merchandise(b:Batch,shadows:Batch,f:Frame,trade:Trade,n:number,s
   const r=random(3821+seed*77)
   const h=.9075
   const stock=counter(shadows,f,h,n)
-  const hand=seed%2===0?-1:1
+  const reversed=seed===10||seed===28
+  const hand=seed%2===0&&!reversed?-1:1
   const side=Math.min(1.37,end-.39)
   const y=eaves-.105
   const hook=n-.142
@@ -64,9 +65,15 @@ export function merchandise(b:Batch,shadows:Batch,f:Frame,trade:Trade,n:number,s
         stock('books',-1.11,.104,.18)
         stock('candles',-1.32,-.087,.1,1.11)
         stock('candles',-1.049,-.139,.34,.82)
-        stock('rugs',-.525,.029,-.141,1.14,cloth(4))
-        stock('books',.074,.042,-.13,1.08)
-        put('books',.077,h+.182,n+.04,.159,.91)
+        if(seed===0){
+          // Leave one board clear for the picture. His thumb hooks
+          // behind the rail when he tips it up from the counter.
+          stock('rugs',-.738,.029,-.065,.97,cloth(4))
+        }else{
+          stock('rugs',-.525,.029,-.141,1.14,cloth(4))
+          stock('books',.074,.042,-.13,1.08)
+          put('books',.077,h+.182,n+.04,.159,.91)
+        }
         stock('pitcher',.545,-.05,-.36,1.04)
         stock('ladle',.58,.129,1.09)
         stock('pan',.954,.004,-.51,1.16)
@@ -106,12 +113,15 @@ export function merchandise(b:Batch,shadows:Batch,f:Frame,trade:Trade,n:number,s
         if(seed%3!==0)hang('links',x-s*.548,r()*.53-.25,.777+r()*.104)
       }
     }
-    stock('block',hand*.89,-.026,seed)
-    put('bacon',hand*.89,h+.212,n-.021,.12*hand)
-    stock('knife',hand*1.281,-.042,1.413,1.43)
-    stock('bacon',hand*.279,.076,hand*.078,1.109)
-    stock('board',hand*.228,-.136,-.012,.794)
-    put('knife',hand*.216,h+.032,n-.127,-.23,1.156)
+    // Leave room for the seller's serving hand at the two reversed benches.
+    const block=reversed?1.04:hand*.89
+    const board=reversed?.544:hand*.228
+    stock('block',block,-.026,seed)
+    put('bacon',block,h+.212,n-.021,.12*hand)
+    stock('knife',block+hand*.391,-.042,1.413,1.43)
+    stock('bacon',reversed?.462:hand*.279,.076,hand*.078,1.109)
+    stock('board',board,-.136,-.012,.794)
+    put('knife',board-hand*.012,h+.032,n-.127,-.23,1.156)
     stock('balance',-hand*.718,.01,-hand*.023,.926)
     if(seed%3)stock('bowl',-hand*side,.051,r(),1.062)
     else stock('ewer',-hand*side,.089,.178,1.134)

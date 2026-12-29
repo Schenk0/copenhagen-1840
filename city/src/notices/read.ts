@@ -1,6 +1,7 @@
 import vogn from '../../assets/papers/vogn.webp'
 import hoppe from '../../assets/papers/hoppe.webp'
 import svane from '../../assets/papers/svane.webp'
+import {comparePictures} from './pictures'
 import {bindIssue} from './issue'
 import auction from '../../assets/papers/auction.webp'
 import brewery from '../../assets/papers/brewery.webp'
@@ -9,7 +10,7 @@ import parasol from '../../assets/papers/parasol.webp'
 import sypose from '../../assets/papers/sypose.webp'
 import sadel from '../../assets/papers/sadel.webp'
 import {walks,type Walk} from '../walks'
-import type {Board} from './plan'
+import type {noticeAt} from './plan'
 
 const wednesday={day:'Onsdag den 10de Juni 1840',page:2}
 const supplement={day:wednesday.day,page:6}
@@ -76,7 +77,9 @@ export function bindPaper(preview:(walk:Walk)=>void){
   const dialog=document.querySelector<HTMLDialogElement>('#gazette')!
   const clipping=dialog.querySelector('img')!
   const plan=dialog.querySelector<HTMLButtonElement>('#trace')!
-  dialog.querySelector<HTMLButtonElement>('#fold')!.onclick=()=>dialog.close()
+  const close=dialog.querySelector<HTMLButtonElement>('#fold')!
+  close.onclick=()=>dialog.close()
+  const pictures=comparePictures(dialog)
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
   const nav=dialog.querySelector<HTMLElement>('#clippings')!
   const article=dialog.querySelector('article')!
@@ -141,8 +144,12 @@ export function bindPaper(preview:(walk:Walk)=>void){
   })
   return {
     dialog,
-    read(id:Board['id']|'issue'){
-      if(id==='issue')unfold(0)
+    read(id:NonNullable<ReturnType<typeof noticeAt>>){
+      close.setAttribute('aria-label',id==='picture'?'Close pictures':'Close paper')
+      pictures(id==='picture')
+      if(id==='picture'){
+        article.hidden=edition.hidden=true
+      }else if(id==='issue')unfold(0)
       else page(id)
       dialog.showModal()
     },

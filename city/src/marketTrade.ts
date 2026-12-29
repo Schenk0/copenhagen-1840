@@ -13,9 +13,9 @@ import type {MarketCloth} from './marketCloth'
 
 // Klæstrup's view of the trading booths shows small sellers in the open
 // ends of the sheds and goods on both the street and the counter.
-type Visit=[u:number,n:number,outfit:number,turn:number,action:'talk'|'browse']
+type Visit=[u:number,n:number,outfit:number,turn:number,action:'talk'|'browse'|'seePicture']
 const customers:Partial<Record<number,Visit[]>>={
-  0:[[0,.733,9,.04,'browse']],
+  0:[[-.665,.765,9,.621,'seePicture']],
   2:[[-.662,.91,6,-.36,'talk']],
   6:[[.322,.737,4,.078,'browse']],
   9:[[-.83,.747,8,.078,'browse']],

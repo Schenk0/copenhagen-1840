@@ -8,7 +8,7 @@ import {numberedHouses} from './properties'
 // An open shop keeps the surveyed street elevation, roof and plot. Only
 // the lower part of the footprint changes. Split off the interior before
 // building the collision grid so a walk can lead all the way to the counter.
-function shop(key:string,depth:number,thickness:number){
+function shop(key:string,depth:number,thickness:number,light?:{bay:number;height:number}){
   const lot=numberedHouses.find(([k])=>k===key)
   if(!lot)throw new Error('Unlisted shop '+key)
   const [,p,seed]=lot
@@ -20,6 +20,7 @@ function shop(key:string,depth:number,thickness:number){
   const e=entrance(bay,bays,bay*(door+.5),seed,base+pitch-.2/floors,base,lotNumber)
   if(!e||e.gate)throw new Error('Expected shop door '+key)
   const entry:Entry={...e,walkIn:true}
+  if(light)entry.workLight={bay:light.bay,sill:e.bottom+light.height}
   const {x,half,width,bottom:floor,steps,top,rise}=entry
   const pt=f.point
   function rect(l:number,r:number,a:number,b:number){
@@ -73,7 +74,8 @@ function shop(key:string,depth:number,thickness:number){
 }
 
 export const faber=shop('Frimands:124',8.18,.236)
+export const skomager=shop('Frimands:120',8.44,.25,{bay:2,height:.735})
 export const vaertshuus=shop('Frimands:121',8.62,.26)
 export const wahl=shop('Frimands:118',8.48,.326)
-export const openShops=new Map([faber,vaertshuus,wahl].map(h=>[h.seed,h]))
+export const openShops=new Map([faber,skomager,vaertshuus,wahl].map(h=>[h.seed,h]))
 export type Shop=ReturnType<typeof shop>

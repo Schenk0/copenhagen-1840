@@ -112,20 +112,27 @@ export function elevation(
   if (width < 1.8) return
   let bottom = base
   for (let j = 0; j < floors; j++) {
-    const {y,head:h} = lights(base,storey,j,floors)
-    if (deep) panel(0, bottom, width, y)
+    const {y:regular,head:h} = lights(base,storey,j,floors)
+    const work=j===0?entry?.workLight:undefined
+    if(deep&&work){
+      const centre=(work.bay+.5)*bay
+      panel(0,bottom,centre-half,regular)
+      panel(centre-half,bottom,centre+half,work.sill)
+      panel(centre+half,bottom,width,regular)
+    }else if (deep) panel(0, bottom, width, regular)
     let left = 0
     for (let i = 0; i < count; i++) {
       const u = (i + 0.5) * bay
       if (j === 0 && hasEntry(entry,u)) continue
       const a = u - half,
         b = u + half
+      const y=work?.bay===i?work.sill:regular
       const ll = pos(a, y, glassAt),
         ul = pos(a, h, glassAt),
         ur = pos(b, h, glassAt),
         lr = pos(b, y, glassAt)
       if (deep) {
-        panel(left, y, a, h)
+        panel(left, regular, a, h)
         const da = pos(a, y, inset),
           db = pos(a, h, inset),
           dc = pos(b, h, inset),
@@ -141,7 +148,7 @@ export function elevation(
         glass(panes,paint,seed*43+i*7+j,ll,ul,ur,lr,j===0?room:-1,seed%5===3,primary?opened(seed,i,j):0)
       }
     }
-    if (deep) panel(left, y, width, h)
+    if (deep) panel(left, regular, width, h)
     bottom = h
   }
   if (deep) panel(0, bottom, width, height)

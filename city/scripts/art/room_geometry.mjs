@@ -33,6 +33,7 @@ import {house as kladeboHouse} from './src/kladebo/house'
 import {house as sophieHouse} from './src/sophiegade/house'
 import {bookRoom} from './src/wahl/room'
 import {tavernRoom} from './src/vaertshuus/room'
+import {shoemakerRoom} from './src/skomager/room'
 import {bakeryRoom} from './src/bager/shop'
 import {assemblyRoom} from './src/enghave/hall'
 import {buildWard} from './src/hospital/ward'
@@ -211,6 +212,14 @@ if(name==='bager'){
   // from the booth fronts beyond the row of sash windows.
   const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
   quad([-12,9.24,0],[-12,9.24,2.98],[25,9.24,2.98],[25,9.24,0],[.314,.185,.092])
+}else if(name==='skomager'){
+  shoemakerRoom(elements)
+  paving(-10,16,-11,11)
+  // No awning above these windows. The sunlit wall across the lane
+  // reflects light onto the bench and cuts off the lower western sky.
+  const a=[-19,7.99,0],b=[-19,7.99,11.06],c=[29,7.99,11.06],d=[29,7.99,0]
+  const pigment=[.45,.339,.222]
+  triangles.push(...a,...b,...c,...pigment,...c,...d,...a,...pigment)
 }else if(name==='vaertshuus'){
   tavernRoom(elements)
   paving(-10,16,-11,11)

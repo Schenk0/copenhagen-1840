@@ -16,8 +16,11 @@ export const casement=new T.MeshStandardMaterial({
 const zinc=0x5d5a50
 const boot=0x373a35
 
-function spout(iron:Batch,{face,h,w,seed}:Front){
-  const u=.125
+function spout(iron:Batch,{face,h,w,seed,address}:Front,leftEave:number){
+  const lot=address?.lot
+  const east=lot!==undefined&&lot>=106&&lot<=111
+  if(east&&leftEave<.1)return
+  const u=lot===111&&leftEave<w?w-.076:lot===108||lot===109?.076:.125
   const p=face.point(u,.182)
   const at=(y:number,n:number)=>face.pos(u,y,n)
   iron.post(zinc,p,.256,h-.42,.064,.058,9)
@@ -30,9 +33,13 @@ function spout(iron:Batch,{face,h,w,seed}:Front){
   iron.post(0x504839,face.point(u,.342),h-.167,h-.021,.088,.132)
   rod(iron,zinc,at(.26,.182),at(.128,.339),.062,9)
   rod(iron,boot,at(.163,.308),at(.126,.342),.069)
-  rod(iron,zinc,face.pos(-.035,h+.041,.329),face.pos(w+.035,h+.041,.329),.077,8)
-  for(let a=.47;a<w;a+=2.73+seed%5*.03)
-    rod(iron,boot,face.pos(a,h+.041,.329),face.pos(a+.046,h+.041,.329),.087)
+  // The wall of a front gable interrupts the run of tiled eaves.
+  const ends=east&&leftEave<w?[[0,leftEave],[w-leftEave,w]]:[[0,w]]
+  for(const [l,r] of ends){
+    rod(iron,zinc,face.pos(l-.035,h+.041,.329),face.pos(r+.035,h+.041,.329),.077,8)
+    for(let a=l+.47;a<r;a+=2.73+seed%5*.03)
+      rod(iron,boot,face.pos(a,h+.041,.329),face.pos(a+.046,h+.041,.329),.087)
+  }
 }
 
 function openLeaf(wood:Batch,iron:Batch,glass:Batch,f:Frame,hinge:number,y:number,hh:number,half:number,sash:number,sign:number,angle:number,small:boolean){
@@ -51,9 +58,9 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
   const {pos}=face
   const storey=(h-base)/floors
   const half=windowWidth(bw)
-  spout(iron,front)
-  joinery(wood,ashlar,iron,front)
   const wall=front.gable?roofline(front).windows[0]:undefined
+  spout(iron,front,wall?wall.x-wall.half:w)
+  joinery(wood,ashlar,iron,front)
   const spans=wall?[[0,wall.x-wall.half],[wall.x+wall.half,w]]:[[0,w]]
   for(const [left,right] of spans)if(right-left>.06)course(ashlar,edge,face,left-.022,right+.022,h,[
     [-.379,.021],[-.351,.093],[-.331,.088],[-.3,.131],[-.258,.135],[-.181,.195],
@@ -96,7 +103,7 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
       const {y,head:top}=lights(base,storey,j,floors)
       const height=top-y
       const feature=j===0&&projecting(front,i)
-      if(feature)continue
+      if(feature || (j===0 && front.entry?.workLight?.bay===i))continue
       if(j<2&&!(front.entry&&isUpstairs(seed,i,j))){
         for(const s of [-1,1]){
           wood.box(sash,face,u+s*(half-.035),y+height*.5,plane,.046,height,.068)

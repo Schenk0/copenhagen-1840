@@ -1,4 +1,6 @@
+import {apron} from './skomager/apron'
 import {windowGuest} from './windowGuest'
+import {cobble} from './skomager/worker'
 import {splice} from './peblinge/line'
 import {keys} from './peblinge/keys'
 import {coiffure} from './paryk/coiffure'
@@ -9,6 +11,8 @@ import {shoeing} from './rasphus/school/shoeing'
 import {motion as gait,landing,carryingArms,drape} from './stride'
 import {skirtEdge,marketBasket,foldedHands,atEase,footingPose,greeting,marketPose,survey,sling,passerBy,shapeFingers,type Meeting} from './posture'
 import {sell,dip,makePosy} from './seller'
+import {framedView} from './picture'
+import {picturePose} from './picturePose'
 import {chooseFlowers} from './posy'
 import {fetchWater} from './waterwork'
 import * as T from 'three'
@@ -31,7 +35,7 @@ const tau=2*PI
 const thigh=hypot(.429,.035),shin=hypot(.415,.036)
 const upperRest=atan2(-.035,.429),lowerRest=atan2(.036,.415)
 
-export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'bookkeeper'|'paint'|'draw'|'forge'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'offer'|'choose'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'splice'|'keys'|'grind'|'coif'|'knead'|'sweep'|'sip'|'listen'|'weigh'|'wave'|'shade'
+export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'bookkeeper'|'paint'|'draw'|'forge'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'offer'|'choose'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'splice'|'keys'|'grind'|'coif'|'knead'|'sweep'|'sip'|'listen'|'weigh'|'wave'|'shade'|'cobble'|'showPicture'|'seePicture'
 
 export type Partner={start:number;rate:number;turn:number;side:1|-1}
 
@@ -60,7 +64,8 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const seated=activity==='drive'
   const sketch=activity==='draw'
   const breakfast=activity==='sip'||activity==='listen'
-  const sitting=sketch||breakfast||activity==='net'||activity==='sell'||activity==='flowers'||activity==='offer'
+  const cobbler=activity==='cobble'
+  const sitting=cobbler||sketch||breakfast||activity==='net'||activity==='sell'||activity==='flowers'||activity==='offer'
   // Only the three seated trader patterns have the fabric gathered
   // over the knees and the stool. Walking skirts hang from the waist.
   if(dress&&sitting&&(id<14||id>16))id=14+id%3
@@ -69,15 +74,18 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const easel=activity==='paint'
   const writing=activity==='write'||activity==='bookkeeper'
   const upstairs=activity==='wave'||activity==='shade'
-  const matched=upstairs||playingBall||activity==='weigh'||activity==='sweep'||activity==='splice'||activity==='keys'||activity==='grind'||activity==='coif'||activity==='knead'||activity==='forge'||activity==='ram'||activity==='demonstrate'||easel||boy||trade||player||sitting||watch||activity==='brew'||seated||writing||activity==='pump'
+  const picture=activity==='showPicture'||activity==='seePicture'
+  const matched=picture||upstairs||playingBall||activity==='weigh'||activity==='sweep'||activity==='splice'||activity==='keys'||activity==='grind'||activity==='coif'||activity==='knead'||activity==='forge'||activity==='ram'||activity==='demonstrate'||easel||boy||trade||player||sitting||watch||activity==='brew'||seated||writing||activity==='pump'
   const scale=playingBall?stature[participant]:boy?(atCart?.756:.697+.112*rand()):matched?1:(.937+(rand()-.5)*.116+(dress?-.018:.026))
   // Neighbours often have consecutive numbers. Mix high and low bits so
   // every third shopper on the same street doesn't repeat a costume.
   const lot=Math.imul(seed+95,0x9e3779b1)
   const style=player||atCart||watch?0:((lot^(lot>>>20))>>>0)%6
-  const {actor,pose,detail,face}=dressed(id,style,activity==='bookkeeper'||activity==='sip'||activity==='shade')
+  const {actor,pose,detail,face}=dressed(id,style,activity==='bookkeeper'||activity==='sip'||activity==='shade'||cobbler)
   if(player||dress||!matched)fitClothes(pose,id,style)
   root.add(actor)
+  if(cobbler)apron(actor,pose)
+  const inspect=picture?picturePose(pose,activity==='showPicture'?framedView(root):undefined):null
   const catchBall=playingBall?playing(pose,participant):null
   const casting=activity==='net'?dip(root,pose):null
   const weighing=activity==='weigh'?fishScale(root,pose):null
@@ -93,6 +101,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
     activity==='grind'?grinding(root,pose):
     activity==='coif'?coiffure(root,pose):
     activity==='knead'?kneading(root,pose):
+    cobbler?cobble(root,pose):
     activity==='sweep'?sweeping(root,pose):
     activity==='forge'?shoeing(root,pose):
     activity==='ram'?pavingStones(root,pose):
@@ -141,7 +150,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const shiftRate=player?.554:.396+.327*rand()
   const lead=carry||gesture<.66?-1:1
   const sellingRate=.119+rand()*.058
-  const speech=!!partner||!!posy||!!weighing||sitting&&!sketch||activity==='talk'||activity==='tend'
+  const speech=picture||!!partner||!!posy||!!weighing||sitting&&!sketch&&!cobbler||activity==='talk'||activity==='tend'
   const lean=(age?.037:0)+(gesture-.476)*.153
   const shoulderLoad=player?.057:carry?-.076:.038*lead
   let striding=false,lastYaw=0,bank=0,entering=true,restTime=player?0:offset,passing=0
@@ -424,6 +433,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
     adjust?.(time,rest,dt,Math.max(0,passing))
     selling?.(t,distance)
     if(guest)talk=guest(time,distance)
+    if(inspect)talk=inspect(time)
     if(weighing)talk=weighing(t)
     const splash=casting?.(t,distance)
     work?.(t)
@@ -455,7 +465,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
       weights[3]=Math.min(1,.12+.53*talk+.74*greet+.39*Math.max(0,sin(t*1.38+glance))**6)
     }
     const speaker=speech&&!casting?talk:undefined
-    return {stairs,splash,localTime:t,speaker,step:pace>.3&&(prev<.5)!==(phase<.5),bob:-.011*walk*cycle}
+    return {stairs,splash,localTime:picture?time:t,speaker,step:pace>.3&&(prev<.5)!==(phase<.5),bob:-.011*walk*cycle}
   }
   return {root,update,actor,driver,acknowledge}
 }

@@ -18,7 +18,7 @@ import {kobbertrykVolume} from './kobbertryk/probes'
 import {parykVolume} from './paryk/probes'
 import {svaneVolume} from './svane/probes'
 import {sophieVolume} from './sophiegade/probes'
-import {faber,vaertshuus,wahl,type Shop} from './shopfront'
+import {faber,skomager,vaertshuus,wahl,type Shop} from './shopfront'
 import {lodge,half as clubWidth,depth as clubDepth} from './enghave/site'
 import {societyVolume} from './kalleboder/probes'
 import {wardVolume} from './hospital/probes'
@@ -115,6 +115,7 @@ export const volumes={
   wahl:shop(wahl,[29,21,11]),
   bager:shop(faber,[21,20,10]),
   vaertshuus:shop(vaertshuus,[16,21,9]),
+  skomager:shop(skomager,[19,20,10]),
   enghave:{
     frame:lodge,origin:[-15.5,-6],size:[63,25,12],
     contains:(u,n,h)=>Math.abs(u)<clubWidth-.146&&h<5.14&&

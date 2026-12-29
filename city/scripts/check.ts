@@ -24,10 +24,11 @@ import {parasol} from '../src/parasol/plan'
 import {kobbertryk} from '../src/kobbertryk/plan'
 import {paryk} from '../src/paryk/plan'
 import {svane} from '../src/svane/plan'
-import {noticeAt,notices} from '../src/notices/plan'
+import {noticeAt,notices,pictureStop} from '../src/notices/plan'
 import {sophiegade} from '../src/sophiegade/plan'
 import {bookshop} from '../src/wahl/plan'
 import {tavern} from '../src/vaertshuus/plan'
+import {cobbler} from '../src/skomager/plan'
 import {bakery} from '../src/bager/plan'
 import {approaches} from '../src/approaches'
 import type {Visit} from '../src/district'
@@ -80,6 +81,7 @@ for (const { name, pos, height } of [...stops, ...visits]) {
 for(const place of entries){
   if(destination(placeLink(place.name))?.place!==place)throw new Error('Ambiguous place link at '+place.name)
 }
+if(noticeAt(pictureStop.pos)!=='picture')throw new Error('Picture out of reach at the dealer')
 for(const v of [...notices.visits.slice(0,3),sypose.visits[0],sadel.visits[0],
   ostergade.visits[3],silkegade.visits[0],hvidesvane.visits[2],rodhoppe.visits[3]]){
   if(!noticeAt(v.pos))throw new Error('Paper out of reach at '+v.name)
@@ -112,6 +114,7 @@ for (const walk of walks) {
 // selected view. Try the shop steps and both sides of Løvstræde.
 for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]],
   [stops[0],bakery.visits[0]],[bakery.visits[1],tavern.visits[0]],
+  [tavern.visits[1],cobbler.visits[1]],[cobbler.visits[0],bookshop.visits[0]],
   [tavern.visits[1],bookshop.visits[0]],[bookshop.visits[1],stops[0]],
   [svane.visits[0],svane.visits[1]],[svane.visits[1],svane.visits[0]],
   [paryk.visits[0],paryk.visits[1]],[paryk.visits[1],paryk.visits[0]],

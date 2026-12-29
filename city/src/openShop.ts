@@ -37,21 +37,21 @@ function doors(body:Work,{f,entry}:Shop,paint:number){
 export function storefront(body:Work,site:Shop,paint:number,sash:number,projected:number[]){
   const {w,f,bay,bays,entry,base,pitch,ceiling,floor,pt}=site
   const {wood}=body,plaster=body.get('whitewash'),glass=body.get('crownGlass')
-  const {y,head}=lights(base,pitch,0,3)
+  const {y:regular,head}=lights(base,pitch,0,3)
   const half=windowWidth(bay)
   const wall=(l:number,r:number,a:number,b:number)=>{
     if(r>l&&b>a)plaster.box(0xffefd5,f,(l+r)/2,(a+b)/2,-.188,r-l,b-a,.318)
   }
-  const pane=(l:P,r:P,colour:number,cols:number,rows:number)=>{
+  const pane=(l:P,r:P,colour:number,cols:number,rows:number,y=regular,high=head)=>{
     const plane=along(l,r),len=dist(l,r),p=plane.pos
-    glass.quad(0xdce9dd,p(0,y,0),p(0,head,0),p(len,head,0),p(len,y,0),cols,rows)
+    glass.quad(0xdce9dd,p(0,y,0),p(0,high,0),p(len,high,0),p(len,y,0),cols,rows)
     if(cols>1)for(let i=1;i<cols;i++){
       const centre=i*2===cols
-      wood.box(colour,plane,len*i/cols,(head+y)/2,0,centre?.057:.021,head-y,centre?.072:.044)
+      wood.box(colour,plane,len*i/cols,(high+y)/2,0,centre?.057:.021,high-y,centre?.072:.044)
     }
     for(let i=1;i<rows;i++){
-      const main=i===rows-2
-      wood.box(colour,plane,len/2,y+(head-y)*i/rows,0,len,main?.059:.026,main?.079:.041)
+      const main=rows===6&&i===rows-2
+      wood.box(colour,plane,len/2,y+(high-y)*i/rows,0,len,main?.059:.026,main?.079:.041)
     }
   }
   let left=0
@@ -65,12 +65,31 @@ export function storefront(body:Work,site:Shop,paint:number,sash:number,projecte
       continue
     }
     const l=u-half,r=u+half
+    const light=entry.workLight,work=light?.bay===i
+    const y=work?light.sill:regular
     wall(left,l,floor,ceiling)
     wall(l,r,floor,y)
     wall(l,r,head,ceiling)
     left=r
     const box=projected.includes(i)
-    if(box){
+    if(work){
+      // The lower casements swing wide of the bench. Only the fixed
+      // panes over the transom still separate the room from the street.
+      const rail=y+(head-y)*.659
+      pane(pt(l,-.148),pt(r,-.148),sash,4,2,rail)
+      wood.box(sash,f,u,rail,-.103,2*half,.082,.176)
+      const low=y+.053,high=rail-.071,width=half-.066
+      for(const s of [-1,1]){
+        const hinge=u+s*(half-.051),angle=2.536+s*.117
+        const a=pt(hinge,.056),b=pt(hinge-s*width*Math.cos(angle),.056+width*Math.sin(angle))
+        const leaf=along(a,b)
+        pane(a,b,sash,2,4,low,high)
+        for(const x of [0,width])wood.box(sash,leaf,x,(low+high)/2,0,.053,high-low+.048,.061)
+        for(const v of [low,high])wood.box(sash,leaf,width/2,v,0,width,.062,.059)
+        for(const v of [low+.092,high-.225])body.iron.post(0x58432f,a,v,v+.13,.018)
+        rod(body.iron,0x554634,f.pos(hinge-s*.06,y+.024,.109),leaf.pos(width*.72,low,-.02*s),.012,5)
+      }
+    }else if(box){
       const a=pt(l+.17,.316),b=pt(r-.17,.316)
       pane(pt(l,0),a,paint,1,6)
       pane(a,b,paint,4,6)
@@ -88,15 +107,15 @@ export function storefront(body:Work,site:Shop,paint:number,sash:number,projecte
   wall(left,w,floor,ceiling)
   body.stone.box(0xc5ac86,f,entry.x,floor-.053,-.274,2*entry.half,.099,.36)
   doors(body,site,paint)
-  return y
+  return regular
 }
 
-export function room(body:Work,site:Shop,wall:number,floorColour:number){
+export function room(body:Work,site:Shop,wall:number,floorColour:number,setback=0){
   const {f,w,depth,thickness:d,ceiling,floor}=site,p=f.pos
   const plaster=body.get('whitewash')
   const h=ceiling-floor
   for(const s of [-1,1]){
-    plaster.box(wall,f,w/2+(w-d)*s/2,floor+h/2,-depth/2,d,h+.06,depth)
+    plaster.box(wall,f,w/2+(w-d)*s/2,floor+h/2,-(depth+setback)/2,d,h+.06,depth-setback)
   }
   plaster.box(wall,f,w/2,floor+h/2,-depth-.084,w,h+.07,.175)
   plaster.box(0xf5ecd1,f,w/2,ceiling+.065,-depth/2,w,.13,depth)

@@ -945,6 +945,39 @@
         #gazette figure {max-height: none}
         #gazette section {padding-block: 30px}
       }
+      #gazette[data-edition="picture"] {
+        width: min(94vw, max(700px, 98dvh));
+        background: #18201e;
+      }
+      #old-square {padding: 20px clamp(18px, 3vw, 36px) 25px}
+      #old-square h2 {margin: 0 42px 17px 0; font: clamp(22px,3vw,31px)/1.16 Georgia,serif}
+      #gazette #old-square img {
+        height: min(61dvh, 68vw);
+        margin: 0;
+        object-fit: contain;
+        mix-blend-mode: normal;
+      }
+      #old-square footer {
+        margin-top: 21px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        flex-wrap: wrap;
+      }
+      #old-square footer span {font: 16px/1.49 Georgia, serif}
+      #old-square small {color: #d3c7b1; font: 13px/1.4 system-ui, sans-serif}
+      #old-square a {color: inherit; text-underline-offset: 3px}
+      #old-square button {color: var(--gold); padding-block: 8px; font-size: 15px}
+      #old-square button::before {
+        content: "C";
+        margin-right: 10px;
+        border: 1px solid #efd1978a;
+        border-radius: 2px;
+        padding: 2px 6px;
+        font-size: 13px;
+      }
+      #old-square button:is(:hover,:focus-visible) {color: white}
       #gazette[data-edition="full"] {
         width: min(96vw, 1190px, 71dvh + 415px);
         height: 92dvh;
@@ -1190,6 +1223,21 @@
           <button id="all-sales" hidden>Walk all three together →</button>
           <div class="library">Royal Danish Library · Facsimile</div>
         </div>
+      </div>
+      <div id="old-square" hidden>
+        <h2 id="picture-title" aria-live="polite"></h2>
+        <img alt="" />
+        <footer>
+          <span id="painter">
+            Johannes Rach and H. H. Eegberg<br />
+            <small>Roberto Fortuna, <a href="https://samlinger.natmus.dk/dnt/object/163950" target="_blank" rel="noopener noreferrer">Nationalmuseet, Danmark</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></small>
+          </span>
+          <span id="photographer" hidden>
+            Attributed to Peter Faber<br />
+            <small><a href="https://commons.wikimedia.org/wiki/File:Peter_Faber_Ulfeldts_Plads_1840.jpg" target="_blank" rel="noopener noreferrer">Daguerreotype</a> · Looking towards Løvstræde</small>
+          </span>
+          <button type="button" aria-keyshortcuts="C">Compare with 1840</button>
+        </footer>
       </div>
     </dialog>
     <section id="atlas" hidden>

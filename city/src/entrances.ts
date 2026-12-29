@@ -20,7 +20,11 @@ export function entrance(bay:number,bays:number,door:number,seed:number,head:num
   const steps=gate?0:Math.ceil(bottom/.196)
   return {x,half,width,bottom,top,depth,rise,single,steps,gate}
 }
-export type Entry=NonNullable<ReturnType<typeof entrance>> & {passage?:boolean;walkIn?:boolean}
+export type Entry=NonNullable<ReturnType<typeof entrance>> & {
+  passage?:boolean
+  walkIn?:boolean
+  workLight?:{bay:number;sill:number}
+}
 
 export function hasEntry(entry:Entry|undefined,u:number){
   return !!entry && Math.abs(entry.x-u)<entry.width

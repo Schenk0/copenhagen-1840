@@ -3,6 +3,7 @@ import { Batch, frame, random } from './geometry'
 import { paint } from './materials'
 import { timber as aged,metal } from './siding'
 import { flowers, visitors } from './marketTrade'
+import { shutters, stallEnds } from './marketShutters'
 import { roof } from './marketRoof'
 import { ox, stallSigns } from './marketSigns'
 import { MarketCloth, marketCovers } from './marketCloth'
@@ -13,13 +14,13 @@ import { merchandise,shadeCounters,type Trade } from './display'
 import { prop } from './world'
 import {resident} from './crowd'
 
-import { marketAxis, marketAngle } from './ulfeldt'
+import { dealerStall, marketAxis, marketAngle } from './ulfeldt'
 // Berner pp. 152–157. Combine the summer photograph with H. C. Stilling’s
 // reverse view and the 1842 count. These are estimated positions in metres
 // right and forward of the pillar, followed by angle, frontage and depth.
 type Stall = [number, number, number, number, number, Trade]
 const stalls: Stall[] = [
-  [2.91, -2.36, 95, 3.8, 2.4, 'dealer'],
+  [...dealerStall, 'dealer'],
   [-5.46, -1.34, 88, 4.0, 2.65, 'dealer'],
   [-4.47, 6.12, 179, 4.55, 2.35, 'dealer'],
   [-0.463, 6.23, 89, 3.8, 2.25, 'produce'],
@@ -106,7 +107,7 @@ export function ulfeldtsMarket(parent: T.Group) {
       }
     }
     for (const s of [-1, 1]) {
-      const h = s === 1 && open ? 0.85 : eaves
+      const h = s === 1 ? 0.85 : eaves
       wood.quad(
         color,
         pos(-end, 0.06, s * front),
@@ -123,7 +124,8 @@ export function ulfeldtsMarket(parent: T.Group) {
     if (open) {
       if(id===6||id===12||id===22)shutter(wood,details,fittings,f,w,front,eaves,id)
       else cloth.awning(details,fittings,f,front,w,eaves,id)
-      if(trade==='dealer'||id===25||id===23) {
+      if(id===0)cloth.throw(f,.997,.909,front+.056,1.102,.579,1)
+      else if(trade==='dealer'||id===25||id===23) {
         cloth.throw(f,id%2?-.74:.61,.909,front+.056,id%4===0?1.317:.962,.579,id+1)
       }
       for(let j=-1;j<2;j++){
@@ -154,25 +156,12 @@ export function ulfeldtsMarket(parent: T.Group) {
       merchandise(fittings,counters,f,trade,front,id,end,eaves)
       visitors(id,f,end,front,eaves,work)
       const worker=trade==='butcher'?(id%3?1:3):trade==='produce'?(id%2?8:9):[2,3,8,5][id%4]
-      resident(point(-.13,front-.61),Math.PI-yaw,worker,'tend')
+      if(id===0)resident(point(-.04,front-.529),Math.PI-yaw,worker,'showPicture')
+      else resident(point(-.13,front-.61),Math.PI-yaw,worker,'tend')
     } else {
-      box(0x59402b, 0, 0.91, front, w + 0.09, 0.109, 0.13)
-      box(0x4d3c2c, 0, 1.74, front, w + 0.09, 0.089, 0.129)
-      // Two plank shutters meet over a forged hasp.
-      for(const s of [-1,1]){
-        box(0x624732,s*.041,1.322,front+.036,.074,1.771,.061)
-        for(const y of [.5,1.586]){
-          box(iron,s*(end-.157),y,front+.055,.393,.029,.026)
-          box(iron,s*end,y,front+.051,.035,.157,.042)
-          for(let j=0;j<3;j++){
-            const u=s*(end-.043-.124*j)
-            rod(fittings,iron,pos(u,y,front+.069),pos(u,y,front+.081),.009)
-          }
-        }
-      }
-      box(iron,.034,1.087,front+.082,.37,.056,.028)
-      box(iron,-.034,1.037,front+.111,.072,.089,.045)
+      shutters(work,frame(point(0,front),f.dx,f.dz),id,end,eaves)
     }
+    stallEnds(work,f,id,end,front)
     if(id===0||id===6||id===21||id===26||id===8){
       const s=deg<0?-1:1
       const u=s*(end+.21),z=front-.26

@@ -25,3 +25,7 @@ At the writing desks, eight marks from [Ink Quill Writing on Parchment](https://
 When the guest at P. R. Koch’s puts down his tankard, the knock alternates between three takes from [Mug On Table](https://freesound.org/people/haus.the.child/sounds/839346/) by haus.the.child (CC0).
 
 On Gammel Strand the scale weight and its settling chain combine [WilliamJMeyer’s ring](https://freesound.org/people/WilliamJMeyer/sounds/432428/) and [\_Stregone\_’s necklace](https://freesound.org/people/_Stregone_/sounds/431156/). The dip nets use [pond splashes by kylecutsfilms](https://freesound.org/people/kylecutsfilms/sounds/443380/) and [droplets by jmdh](https://freesound.org/people/jmdh/sounds/388317/). The moored boats use [Mooring Rope by Rmutt](https://freesound.org/people/Rmutt/sounds/145721/) and [Boat Creaking by DataJuggler](https://freesound.org/people/DataJuggler/sounds/750124/). All six recordings are CC0.
+
+The shoemaker taps the folded edge of the leather over the last. Each blow combines [wood strikes by CapsLok](https://freesound.org/people/CapsLok/sounds/204946/) with the higher ring of [a nail struck by GH0STY_XD](https://freesound.org/people/GH0STY_XD/sounds/594347/). The leather flexing in his hands comes from [boots recorded by EricsSoundschmiede](https://freesound.org/people/EricsSoundschmiede/sounds/454624/). All three recordings are CC0.
+
+The picture dealer sets the lower rail down on a plank. The three knocks are cut from [wooden puzzle pieces by cmorris035](https://freesound.org/people/cmorris035/sounds/254343/) (CC0).

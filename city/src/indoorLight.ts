@@ -22,6 +22,7 @@ import svaneSample from '../assets/interiors/svane.bin'
 import sophieSamples from '../assets/interiors/sophiegade.bin'
 import bookshopSamples from '../assets/interiors/wahl.bin'
 import tavernSamples from '../assets/interiors/vaertshuus.bin'
+import workroomSamples from '../assets/interiors/skomager.bin'
 import bagerSamples from '../assets/interiors/bager.bin'
 import {read,type Bytes} from './delivery'
 import enghaveSamples from '../assets/interiors/enghave.bin'
@@ -171,6 +172,7 @@ const kladebo=grid(kladeboSample,volumes.kladebo,true)
 const sophie=grid(sophieSamples,volumes.sophiegade,true)
 const bookshop=grid(bookshopSamples,volumes.wahl,true)
 const tavern=grid(tavernSamples,volumes.vaertshuus,true)
+const skomager=grid(workroomSamples,volumes.skomager,true)
 const bager=grid(bagerSamples,volumes.bager,true)
 const enghave=grid(enghaveSamples,volumes.enghave,true)
 const society=grid(societySamples,volumes.society,true)
@@ -179,7 +181,7 @@ const kunst=grid(kunstSamples,volumes.kunst,true)
 const drill=grid(drillSamples,volumes.drill,true)
 const magasin=grid(magasinSamples,volumes.magasin,true)
 const theatre=grid(theatreSamples,volumes.theatre,true)
-const smallRooms=[bager,tavern,bookshop,svane,paryk,kobbertryk,parasol,sypose,sadel,lys,peblinge,optik,nybo,frimand,oesterbroegade,little,overgade,parkvej,kladebo,sophie,hotel,holmensgade,teglgaard,ostergade]
+const smallRooms=[bager,tavern,skomager,bookshop,svane,paryk,kobbertryk,parasol,sypose,sadel,lys,peblinge,optik,nybo,frimand,oesterbroegade,little,overgade,parkvej,kladebo,sophie,hotel,holmensgade,teglgaard,ostergade]
 
 // Use the actual door and wall outlines. A street-level glance through
 // the glass should keep the wide street camera.

@@ -21,6 +21,7 @@ import {svane} from './svane/plan'
 import {sophiegade} from './sophiegade/plan'
 import {bookshop} from './wahl/plan'
 import {tavern} from './vaertshuus/plan'
+import {cobbler} from './skomager/plan'
 import {bakery} from './bager/plan'
 import {clamp,type P} from './geometry'
 import {visits} from './survey'
@@ -67,6 +68,10 @@ export function approaches(){
   const aisle=tavern.passages[0]
   paths.set(bar.name,aisle)
   paths.set(window.name,aisle.slice(0,-1))
+  const [shoes,hides]=cobbler.visits
+  const toBench=cobbler.passages[0]
+  paths.set(shoes.name,toBench.slice(0,-1))
+  paths.set(hides.name,toBench)
 
   paths.set(svane.visits[1].name,svane.passages[0])
   paths.set(paryk.visits[1].name,paryk.passages[0])

@@ -125,8 +125,11 @@ function build(block: Block, details: boolean) {
     }
     const plinth=entry?[[0,door-entry.width],[door+entry.width,w]]:[[0,w]]
     for(const [a,b] of plinth)if(b-a>.001)box(0x95816e, (a+b)/2, base, .01, b-a, .12, .13)
-    if (floors > 2) box(edge, w / 2, base + y, 0.04, w, 0.14, 0.21)
-    if (floors > 2) box(0x907c63, w / 2, base + y - 0.091, 0.035, w, 0.051, 0.14)
+    // The belt at No. 110 was only added around 1860.
+    if (floors > 2 && front.address?.lot !== 110) {
+      box(edge, w / 2, base + y, 0.04, w, 0.14, 0.21)
+      box(0x907c63, w / 2, base + y - 0.091, 0.035, w, 0.051, 0.14)
+    }
     // Projected casements catch the early light over the street. Thin putty
     // beads and the finer glazing bars live in the pane material.
     const storey = (h - base) / floors,
@@ -136,7 +139,9 @@ function build(block: Block, details: boolean) {
       const u = (i + 0.5) * bw
       for (let j = 0; j < floors; j++) {
         if (j === 0 && hasEntry(entry,u)) continue
-        const {y:height,head} = lights(base,storey,j,floors)
+        const {y:regular,head} = lights(base,storey,j,floors)
+        const light=entry?.workLight,work=j===0&&light?.bay===i
+        const height=work?light.sill:regular
         const l = u - half,
           r = u + half
         // The narrow oblique sun blinds in the Neubourg plate are
@@ -184,7 +189,7 @@ function build(block: Block, details: boolean) {
               pos(x, height, lip),
               pos(x, sill, lip)
             )
-          if (j < 2 && !(primary && isUpstairs(seed,i,j))) {
+          if (j < 2 && !work && !(primary && isUpstairs(seed,i,j))) {
             const jamb = height + 0.636 * (head - height)
             trim.quad(
               sash,
@@ -201,7 +206,7 @@ function build(block: Block, details: boolean) {
               pos(r, jamb, outset + 0.012)
             )
           }
-          if (seed % 4 === 0 && !front.lane) {
+          if (seed % 4 === 0 && !front.lane && front.address?.lot !== 108) {
             trim.quad(
               edge,
               pos(l - 0.057, head, 0.094),

@@ -48,6 +48,7 @@ import {bindPaper} from './notices/read'
 import {buildSophiegade} from './sophiegade/build'
 import {buildBookshop} from './wahl/build'
 import {buildTavern} from './vaertshuus/build'
+import {workshop} from './skomager/build'
 import {buildBakery} from './bager/build'
 import {continueDownloads,stage} from './delivery'
 import {buildGadeliv} from './gadeliv/build'
@@ -363,6 +364,7 @@ async function start(texture:T.Texture) {
   neighboursAtWork(designs)
   buildBakery(areas)
   buildTavern(areas)
+  workshop(areas)
   const bindBooks=buildBookshop(areas)
   buildSophiegade(areas)
   const goodbye=buildKladebo(areas)
@@ -793,7 +795,7 @@ async function start(texture:T.Texture) {
     const b=el('boat')
     const offer=posting()
     const glass=atLens()
-    const action=scope.using()?'Step back':glass==='telescope'?'Look through telescope':glass?'Use the camera':offer?'Read the paper':waiting?'Ride horse':boat.aboard ? 'Land at '+landing?.place:'Hire a boat'
+    const action=scope.using()?'Step back':glass==='telescope'?'Look through telescope':glass?'Use the camera':offer==='picture'?'Examine the painting':offer?'Read the paper':waiting?'Ride horse':boat.aboard ? 'Land at '+landing?.place:'Hire a boat'
     b.hidden=mounted||(!glass&&!offer&&!waiting&&!landing)
     if(!b.hidden&&b.dataset.label!==action){
       b.dataset.label=action

@@ -129,7 +129,7 @@ if __name__ == '__main__':
     compact = (
         'nikolaj','spirit','hospital','domhus','lodging','school','north','amager','west','east',
         'cottages','garrison','arsenal','theatre','magasin','spring','drill','holms','garnison',
-        'kunst','ward','society','enghave','bager','vaertshuus','wahl','svane','paryk','kobbertryk',
+        'kunst','ward','society','enghave','bager','skomager','vaertshuus','wahl','svane','paryk','kobbertryk',
         'parasol','sypose','sadel','lys','optik','peblinge','nybo','frimand','oesterbroegade','little','overgade','parkvej','kladebo','hotel','ostergade','holmensgade','teglgaard','sophiegade','frelsers','christians','holm','study','academy'
     )
     glazed = ('vorFrue','petri','kapel',*compact)

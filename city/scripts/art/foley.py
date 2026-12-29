@@ -224,6 +224,20 @@ for i, (start,length) in enumerate([(8.267, 2.36), (13.706, 1.874), (18.164, 1.9
     sound(f'frame{i}', cut(750124, start, length, 128, 5340), fade=.108, end=.308)
 
 
+# A tack meets a wooden last through a layer of folded leather.
+# Leave a little steel in the attack and vary the weight of the knocks.
+for i, (wood,iron) in enumerate([(.53,5.06),(.795,5.435),(1.335,5.825),
+                                 (1.67,6.20),(2.035,6.575),(7.075,7.32)]):
+    blow = scaled(cut(204946, wood-.014, .226, 115, 5270))
+    nail = scaled(cut(594347, iron-.014, .226, 1840, 8130))
+    sound(f'tack{i}', blow + (.128 if i<2 else .207)*nail, fade=.004, end=.088)
+for i,(start,length) in enumerate([(.839,.711),(1.825,.659),(4.221,.758),(5.754,.562)]):
+    sound(f'hide{i}', cut(454624, start, length, 173, 6540), fade=.047, end=.139)
+
+# A wooden rail tapping the board before it settles.
+for i, (start,length) in enumerate([(2.135,.391), (9.547,.486), (23.094,.549)]):
+    sound(f'gilt{i}', cut(254343, start, length, 81, 6630), fade=.004, end=.088)
+
 subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-f', 'f32le',
     '-ar', str(rate), '-ac', '1', '-i', '-', '-codec:a', 'libmp3lame', '-b:a', '112k',
     '-map_metadata', '-1', str(output / 'city.mp3')],

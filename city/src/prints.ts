@@ -24,7 +24,9 @@ export function print(b:Batch,f:Frame,x:number,y:number,n:number,w:number,h:numb
 export function printMesh(b:Work,sheets:Batch,url:string){
   const map=texture(url,true)
   map.wrapS=map.wrapT=T.ClampToEdgeWrapping
-  sheets.mesh(b.group,new T.MeshStandardMaterial({map,vertexColors:true,side:T.DoubleSide,roughness:.821}),false)
+  const material=new T.MeshStandardMaterial({map,vertexColors:true,side:T.DoubleSide,roughness:.821})
+  sheets.mesh(b.group,material,false)
+  return material
 }
 
 /** A bevelled frame with a dark slip between two gilt mouldings. */

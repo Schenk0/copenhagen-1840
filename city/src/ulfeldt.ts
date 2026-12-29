@@ -5,6 +5,13 @@ import { frame } from './geometry'
 export const marketAngle = 0.724
 export const marketAxis = frame([-188.73, -241.05], Math.cos(marketAngle), Math.sin(marketAngle))
 
+// Position the dealer and the inspection point on the same board.
+export const dealerStall=[2.91,-2.36,95,3.8,2.4] as const
+const [east,north,degrees,,depth]=dealerStall
+const angle=marketAngle+degrees*Math.PI/180
+const counter=frame(marketAxis.point(east,north),Math.cos(angle),Math.sin(angle))
+export const picture=frame(counter.point(0,depth/2),counter.dx,counter.dz)
+
 // Bay counts and rebuilding dates follow the property records and the
 // view, using 1806 plot numbers. Dimensions and colours are estimates.
 // Heights here end at the eaves. Attic rooms are built into the roof.
@@ -24,12 +31,12 @@ const square: Record<number, House> = {
   103: [4, 4, 13.42, 1.02, 0xc49953, 0x724436, 0, 'dormers', 4.36],
   104: [6, 2, 8.67, 1.12, 0xe9c177, 0x984427, 4, 'gable', 5.19],
   105: [4, 4, 12.70, .92, 0xd8b387, 0x914932, 3, 'pediment', 4.29],
-  106: [5, 3, 11.31, .88, 0xb96c47, 0xa44626, 4, 'gable', 5.29],
-  107: [4, 4, 12.49, .85, 0xe4b546, 0x86422e, 3, 'gable', 4.14],
+  106: [5, 3, 11.31, .88, 0xd7945a, 0xa44626, 4, 'gable', 5.29],
+  107: [4, 4, 12.49, .85, 0xe0b961, 0x86422e, 3, 'gable', 4.14],
   108: [4, 3, 10.15, .95, 0xbb623e, 0x7d3824, 0, 'gable', 4.68],
-  109: [4, 3, 10.82, 1.23, 0xd2984e, 0x914e31, 0, 'plain', 5.2],
-  110: [4, 3, 10.11, 1.03, 0x9e4228, 0x973b23, 0, 'gable', 4.57],
-  111: [4, 3, 10.32, 1.04, 0xdbad57, 0x984522, 3, 'gable', 4.93],
+  109: [4, 3, 10.82, 1.23, 0xd4c19e, 0x914e31, 0, 'plain', 5.2],
+  110: [4, 3, 10.11, 1.03, 0x994634, 0x973b23, 3, 'gable', 4.57],
+  111: [4, 3, 10.32, 1.04, 0xd2a05d, 0x984522, 0, 'gable', 4.93],
   112: [7, 3, 10.67, 1.18, 0xe5c284, 0x904629, 0, 'gable', 5.38],
   // The loft over the two storeys of No. 113 did not become a full
   // third floor until 1852. Its gable and red ochre are conjectural.

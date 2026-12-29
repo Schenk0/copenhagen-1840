@@ -50,11 +50,17 @@ export function roofline({key,seed,w,bw,bays,survey,gable,address,h,high,rise}: 
     windows.push({x:w*.5,half:2*bw,n:.092,base:h-.175,eave:h+.51,
       peak:h+rise-.121,wall:true,count:2})
     dormers([w*.128,w*.872],.552,1.213)
+  }else if(no===107||no===110||no===111){
+    // A two-bay loft, a full-width fourth tier and the narrow gable
+    // above the corner. Keep the existing ridges and wall heights.
+    const [half,shoulder,apex,count]=no===107?[bw*1.155,2.434,3.512,0]:
+      no===110?[w*.491,2.325,4.46,4]:[bw*1.105,2.118,3.896,1]
+    windows.push({x:w*.5,half,n:.019,base:h-.152,eave:h+shoulder,
+      peak:h+Math.min(rise-.11,apex),wall:true,count})
   }else if(gable||address?.roof==='pediment'){
     const pediment=address?.roof==='pediment'
-    const half=pediment?w*.5:no===110?w*.491:no===107?bw*1.155:
-      no===111||no===108?w*.443:Math.min(3.43,w*.38)
-    const steep=no===110||no===108||no===111
+    const half=pediment?w*.5:no===108?w*.443:Math.min(3.43,w*.38)
+    const steep=no===108
     const peak=h+Math.min(rise-.11,pediment?half*.472:steep?half*1.41:half*.822+1.98)
     const eave=pediment?h+.014:steep?h+.603:Math.min(peak-.364,h+2.434)
     windows.push({x:w*.5,half,n:.019,base:h-.152,eave,peak,wall:true,count:pediment?0:half>1.973?2:1})
@@ -159,7 +165,7 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
   const no=front.address?.lot
   const square=wall&&(no===112||no===113||no===118)
   const curved=!wall&&no===119&&finish
-  const apron=square?.312:wall?.185:.111
+  const apron=square||no===110?.312:wall?.185:.111
   const end=(y:number)=>-(y-h)*high/rise
   const uv:P=[0,0]
   if(curved)hood(front,site,curved)
@@ -183,7 +189,7 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
     const {stone,wood}=finish
     const mould=wall?stone:wood
     const rim=wall?edge:0xc2b79e
-    const height=square?.326:wall?.23:.134
+    const height=no===110?.406:square?.326:wall?.23:.134
     const rake=(paint:number,low:number,back:number,upper:number,front:number)=>{
       mould.quad(paint,p(u,hip+low,n+back),p(u,hip+upper,n+front),
         p(x,crown+upper,n+front),p(x,crown+low,n+back))
@@ -203,15 +209,14 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
 
   const steep = eave-base<1.292
   const sw = count===4?.492:wall?Math.min(.549,half*(count===2?.233:.445)):Math.min(.476,half-.124)
-  const ll = count===4?h+.432:wall?h+.173:base+.153
-  const hh = count===4?eave-.274:wall?Math.min(steep?peak-1.081:eave-.14,ll+1.727):eave-.096
-  const pitch=no===112?front.bw:count===4?half*.438:count===3?half*.588:wall?Math.min(1.71,half*.663):0
-  if(hh>ll+.264)for(let i=0;i<count;i++){
-    const u=x+(i-(count-1)*.5)*pitch
+  const low = no===110?h+.321:count===4?h+.432:wall?h+.173:base+.153
+  const highLight = no===110?eave-.583:count===4?eave-.274:wall?Math.min(steep?peak-1.081:eave-.14,low+1.727):eave-.096
+  const pitch=no===110||no===112?front.bw:count===4?half*.438:count===3?half*.588:wall?Math.min(1.71,half*.663):0
+  const light=(i:number,u:number,sw:number,ll:number,hh:number)=>{
     const at=(d:number,y:number)=>p(u+d,y,n+.043)
     if(!finish){
       simple.quad(0x595c5e,at(-sw,ll),at(-sw,hh),at(sw,hh),at(sw,ll),0,0)
-      continue
+      return
     }
     const {wood,stone,panes}=finish
     const paint=wall||no===112?sash:no===118?0x78634e:0xd9d3bb
@@ -225,16 +230,18 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
     wood.box(paint,face,u,(hh+ll)/2,n+.094,.04,hh-ll,.044)
     stone.box(wall?edge:0x5f564d,face,u,ll-.044,n+.088,sw*2+.224,.105,.256)
   }
-  if(!finish || !wall)return
-  if(no!==112&&(!steep||count===0)){
+  if(highLight>low+.264)for(let i=0;i<count;i++)light(i,x+(i-(count-1)*.5)*pitch,sw,low,highLight)
+  if(no===110)light(4,x,.465,eave-.066,peak-.991)
+  if(!finish || !wall||no===107||no===110)return
+  if(no!==112&&no!==111&&(!steep||count===0)){
     finish.stone.box(edge,face,x,eave-.077,n+.072,2*half+.069,.143,.212)
     finish.stone.box(0x846e54,face,x,eave-.191,n+.054,2*half+.037,.052,.11)
   }
   if(square)return loft(front,site,finish)
-  if((peak-hh>.92&&count>0||front.lane?.lot===53) && (front.address || seed%3===1)){
+  if((peak-highLight>.92&&count>0||front.lane?.lot===53) && (front.address || seed%3===1)){
     const large=front.lane?.gate==='central'||front.lane?.lot===53
-    const centre=peak-(large?1.311:.77)
-    const point=(k:number,r:number,d:number):V=>p(x+(large?2.13:1)*r*Math.sin(k*Math.PI/6),centre+(large?2.13:1)*r*Math.cos(k*Math.PI/6),n+d)
+    const centre=peak-(large?1.311:no===111?.934:.77)
+    const point=(k:number,r:number,d:number):V=>p(x+(large?2.13:no===111?1.565:1)*r*Math.sin(k*Math.PI/6),centre+(large?2.13:no===111?1.304:1)*r*Math.cos(k*Math.PI/6),n+d)
     for(let i=0;i<12;i++){
       finish.wood.tri(0x241e15,point(i,.137,.073),point(i+1,.137,.073),point(i,0,.073))
       finish.stone.quad(edge,point(i,.22,.102),point(i,.131,.08),point(i+1,.131,.08),point(i+1,.22,.102))

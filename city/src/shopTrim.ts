@@ -90,7 +90,9 @@ function doorCase(wood:Batch,front:Front,[paint,edge,field]:Finish){
 
 function windowCase(wood:Batch,letters:Batch,front:Front,i:number,[paint,edge,field]:Finish){
   const {face,bw,base,h,floors,address}=front
-  const {y,head}=lights(base,(h-base)/floors,0,floors)
+  const {y:regular,head}=lights(base,(h-base)/floors,0,floors)
+  const work=front.entry?.workLight
+  const y=work?.bay===i?work.sill:regular
   const half=windowWidth(bw)
   const u=(i+.5)*bw
   const box=projecting(front,i)
@@ -176,6 +178,10 @@ export function shopTrim(front:Front,letters:Batch,wood:Batch){
   const {address,lane,face,w,base,y,bw,bays,entry}=front
   if(!address||!entry||!front.key.startsWith('Frimands:'))return false
   const {lot}=address
+  if(lot===110){
+    raised(wood,0xe4d8bc,face,entry.x,entry.top+.028,.145,.515,.152,.073,.014)
+    return true
+  }
   const palette=finishes[lot]
   if(!palette)return false
   if(lane&&!lane.sign){

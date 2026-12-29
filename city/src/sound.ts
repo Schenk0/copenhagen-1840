@@ -33,8 +33,11 @@ import {point as inPrintshop,press as copperplate} from './kobbertryk/plan'
 import {mortarPeriod,taps} from './svane/grind'
 import {bookshop} from './soundscape/quill'
 import {fishTrade} from './soundscape/quay'
+import {shoemaker} from './soundscape/shoemaker'
 import {centre as press} from './wahl/press'
 import {brushAt} from './doorstep'
+import {pictureTap} from './picturePose'
+import {picture} from './ulfeldt'
 import {tavernTap} from './tavernGuests'
 import {sweepMotion} from './sweepMotion'
 import {bakehouse} from './soundscape/bakehouse'
@@ -77,6 +80,8 @@ const swan=svane.point(0,0)
 
 const mugs=['mug0','mug1','mug2'] as const
 const brushing=['sweep0','sweep1','sweep2','sweep3','sweep4','sweep5'] as const
+const settingDown=['gilt0','gilt1','gilt2'] as const
+const pictureRail=picture.point(0,0)
 const chatter:Clip[]=['talk0','talk1','talk2','talk3']
 const smith=[.656,1.376,2.214,3.682,4.47,5.184,5.891]
 const paving=[.899,2.052,3.205]
@@ -275,9 +280,10 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const iron=forge(hit,steps.push(hiss)-1,near,bearing)
   const books=bookshop(hit,near,bearing)
   const fish=fishTrade(hit,near,bearing)
+  const cobble=shoemaker(hit,near,bearing)
   const comb=steps.push(hair)-1
   const lastStroke=new WeakMap<P,number>()
-  let lastSweep=-1,swish=0,lastTankard=-1
+  let lastSweep=-1,swish=0,lastTankard=-1,lastPicture=-1
   let response:P|undefined,voicePower=0,previousTalk=0
   const feather=steps.push(wings)-1,stitch=steps.push(hide)-1
   const sales=hearSales(hit,steps.push(grain)-1,stitch,near,bearing)
@@ -328,6 +334,13 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       hit(brushing[swish],near(brush,10)*(.12+.063*rng()),bearing(brush),.776+.198*rng(),0,brush)
       return
     }
+    if(action==='showPicture'&&dist(q,pos)<8){
+      const tap=pictureTap(localTime)
+      if(tap!==undefined&&tap!==lastPicture){
+        lastPicture=tap
+        hit(settingDown[tap%settingDown.length],near(pictureRail,8)*.238,bearing(pictureRail),.788+.09*rng(),0,pictureRail)
+      }
+    }
     if(action==='sip'&&dist(q,pos)<7){
       const tap=tavernTap(tick)
       if(tap!==undefined&&tap!==lastTankard){
@@ -354,6 +367,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       return
     }
     if(action==='knead')return baker.knead(q,localTime)
+    if(action==='cobble')return cobble(q,localTime,pos)
     if(action==='forge'||action==='ram'){
       const forge=action==='forge'
       const period=forge?7.814:5.172

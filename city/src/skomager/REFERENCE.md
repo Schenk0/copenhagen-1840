@@ -1,0 +1,7 @@
+# Hos Skomageren
+
+[Kjøbenhavns Veiviser for 1840, printed p. 562](https://user-9y8ca5x.cld.bz/Kraks-Vejviser-1840/566/) lists a master shoemaker at Løvstræde 120. The number refers to the plot in Frimands Kvarter. The directory does not locate his workroom within the house. The street entrance, workshop, figure and business at the window are staged.
+
+The low seat and boots overhead take their cue from the [shoemaker in The Book of Trades, part 2](https://research-information.bris.ac.uk/ws/portalfiles/portal/34489335/288471.pdf#page=104) (London, 1806). [The Progress of Man and Society, “The Shoe-Maker”](https://upload.wikimedia.org/wikipedia/commons/9/91/The_progress_of_man_and_society_from_the_cradle_to_the_grave_and_from_the_infancy_of_things_to_their_present_state_%28IA_b22015541%29.pdf#page=118) describes the wooden last, lapstone, pincers, waxed thread and awls. A [German lithograph after T. Streich](https://germanhistorydocs.org/en/from-vormaerz-to-prussian-dominance-1815-1866/cobbler-s-workshop-c-1850) from around 1850 suggested the separate cutting table and stock shelves. Those comparisons come from outside Denmark.
+
+The shoes of a pair share a straight last, following the [Danish museum survey of women’s shoes](https://www.historie-online.dk/nyheder-og-aktiviteter-2-2/museumsnumre-66-damesko). The colours, quantities, cut pieces and exact forms of the footwear are estimates.
