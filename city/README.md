@@ -175,6 +175,8 @@ Choose **St. Nicolai Vagttaarn** to cross the old churchyard and enter the fire 
 
 Try **Rundetaarn** from **M**, enter under the crown, then turn left and follow the ramp. The [upper tower](src/trinity/REFERENCE.md) opens early in the game. In 1840 it admitted visitors at noon on Wednesdays and Saturdays. **Sneglegangen** starts midway up. Choose **Rundetaarn · Observatoriet** to go straight to the roof.
 
+Walk around the rail to [**København fra Rundetaarn**](assets/skyline/README.md). Press **V**, look just left of St. Nicolai for the spiral of Vor Frelsers Kirke, then turn right towards the dragons on Børsen. Use the wheel to bring the spires closer.
+
 From **Gamle Amagertorv** find the hanging book beside Winther’s goldsmith shop. Continue to **Lærredsboderne** or take the lane beside the school on Kokkegade.
 
 Start at **Lærredsboderne** to pass the linen shops. Enter **Helliggeistes Kirke** from Amagertorv, then cross the yard to the burial chapel in the old hospital. The [churchyard notes](src/spirit/REFERENCE.md) describe the altar, organ, lunar dial and the earlier shape of the tower.

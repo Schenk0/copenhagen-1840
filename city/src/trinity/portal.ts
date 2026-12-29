@@ -43,7 +43,7 @@ function passage(main:Work,middle:Work,fine:Work,indoors:Work){
   }
 }
 
-function diamond(b:Work,f:Frame,x:number,h:number,n:number,w:number,size:number){
+export function diamond(b:Work,f:Frame,x:number,h:number,n:number,w:number,size:number){
   raised(b.stone,0xc0ad8e,f,x,h,n,w,size,.198,.037)
   const at=(u:number,y:number)=>f.pos(x+w*.377*u,h+size*.37*y,n+.198)
   const apex=f.pos(x,h,n+.296)

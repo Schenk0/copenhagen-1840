@@ -6,6 +6,9 @@ import type {YardWork} from '../wing'
 import {fanlight, glass} from '../windows'
 
 export const pearl=0xc6c5bb, lime=0xd4cfc0, cream=0xeee2ca, sandstone=0xc8b79e, shadow=0x908679
+// The church's grey oil finish is distinct from the palette also used
+// by the dockyard, guard houses and domestic work across the city.
+export const oil={pearl:0xbcbab1,lime:0xe6dfcc,cream:0xffeed2,sandstone:0xd4c2a6,shadow:0x827667}
 export const ash=0x716c64, oak=0x503527, iron=0x383731, bronze=0x5c5142, copper=0x578379
 export const gilding=0xf5c368, ink=0x283231
 export type Light=Hole&{rise?:number}
@@ -33,49 +36,77 @@ export function reveal({body}:YardWork,f:Frame,v:Light,depth:number,colour=pearl
   }
 }
 
-export function light(work:YardWork,f:Frame,v:Light,id:number,kind:'church'|'gallery'|'painted'|'sash'='church'){
+export function light(work:YardWork,f:Frame,v:Light,id:number,kind:'church'|'chapel'|'gallery'|'painted'|'sash'='church'){
   const {body,trim}=work
   const {x,y,w,h,rise=0}=v
   const temple=kind==='church', blind=kind==='painted'
+  const parish=temple||blind||kind==='chapel'
   const head=y+h,spring=head-rise
   const depth=temple?.332:blind?.109:.226
   const z=.008-depth
-  const c=temple?0x665f50:blind?0x958974:0x867b64
+  const c=temple?0xb7a58d:blind?0xb3a38b:parish?0xc9bca6:0x867b64
   const l=x-w*.5,r=x+w*.5
-  reveal(work,f,v,depth)
-  if(blind)wall(body.stone,0x69716e,f,l,r,y,head,z)
-  else glass(body.panes,c,id,f.pos(l,y,z),f.pos(l,head,z),f.pos(r,head,z),f.pos(r,y,z),fanlight)
-  const bars=body.wood
   const rows=temple?Math.max(1,Math.round((h-rise)/1.047)):Math.max(1,Math.round(h/.875))
   const columns=w<.92?1:2
+  reveal(work,f,v,depth,parish?oil.pearl:pearl)
+  if(blind)wall(body.stone,0x69716e,f,l,r,y,head,z)
+  else if(!parish)glass(body.panes,c,id,f.pos(l,y,z),f.pos(l,head,z),f.pos(r,head,z),f.pos(r,y,z),fanlight)
+  // Reflect the sky separately in each opening between crossbars. The
+  // upper light also fills the segmental head inside the stone reveal.
+  else for(let j=0;j<rows;j++){
+    const a=y+(spring-y)*j/rows,b=j===rows-1?head:y+(spring-y)*(j+1)/rows
+    glass(body.panes,c,id*7+j,f.pos(l,a,z),f.pos(l,b,z),f.pos(r,b,z),f.pos(r,a,z),fanlight)
+  }
+  const bars=body.wood
   for(let i=0;i<=columns;i++){
-    bars.box(c,f,l+w*i/columns,(y+spring)*.5,z+.022,.057,spring-y,.064)
+    bars.box(c,f,l+w*i/columns,(y+spring)*.5,z+.022,parish?.072:.057,spring-y,.064)
   }
   for(let j=0;j<=rows;j++){
     const t=y+(spring-y)*j/rows
-    bars.box(c,f,x,t,z+.027,w,.053,.063)
+    bars.box(c,f,x,t,z+.027,w,parish?.066:.053,.063)
     if(temple)trim.iron.box(iron,f,x,t+.041,z+.082,w,.024,.036)
   }
   if(rise){
     const arch=archFace(f,x,spring,w*.5,rise)
     bead(body.wood,c,arch,-.032,z,.055,14)
+    if(temple){
+      for(let j=0;j<16;j++){
+        const a=Math.PI*j/16,b=Math.PI*(j+1)/16
+        body.stone.quad(lime,arch(a,0,-.038),arch(b,0,-.038),arch(b,.038,.006),arch(a,.038,.006))
+      }
+      for(const u of [l,r]){
+        const t=u===l?l-.038:r+.038
+        body.stone.quad(lime,f.pos(u,y,-.038),f.pos(u,spring,-.038),f.pos(t,spring,.006),f.pos(t,y,.006))
+      }
+    }
     for(let i=1;i<columns*2;i++)rod(trim.wood,c,f.pos(x,spring,z+.018),arch(i*Math.PI/(columns*2),0,z+.018),.019,5)
   }
   if(!blind){
     const mullions=temple?3:2
     for(let j=0;j<columns;j++)for(let i=1;i<mullions;i++){
       const u=l+w*(j+i/mullions)/columns
-      trim.wood.box(c,f,u,(spring+y)*.5,z+.013,.018,spring-y,.021)
+      if(parish)wall(trim.wood,c,f,u-.011,u+.011,y,spring,z+.024)
+      else trim.wood.box(c,f,u,(spring+y)*.5,z+.013,.018,spring-y,.021)
     }
     const n=rows*(temple?4:3)
-    for(let j=1;j<n;j++)if(j%(n/rows))trim.wood.box(c,f,x,y+j*(spring-y)/n,z+.014,w,.016,.027)
+    for(let j=1;j<n;j++)if(j%(n/rows)){
+      const t=y+j*(spring-y)/n
+      if(parish)wall(trim.wood,c,f,l,r,t-.009,t+.009,z+.028)
+      else trim.wood.box(c,f,x,t,z+.014,w,.016,.027)
+    }
   }
-  body.stone.box(temple?sandstone:lime,f,x,y-.066,-depth*.31,w+.16,.135,depth*1.41+.212)
-  trim.stone.box(shadow,f,x,y-.141,.063,w+.1,.027,.093)
+  if(parish){
+    body.stone.box(ash,f,x,y-.132,.059,w+.103,.058,.149)
+    raised(body.stone,temple?oil.sandstone:oil.lime,f,x,y-.056,-depth,w+.185,.131,depth+.193,.028)
+  }else{
+    body.stone.box(lime,f,x,y-.066,-depth*.31,w+.16,.135,depth*1.41+.212)
+    trim.stone.box(shadow,f,x,y-.141,.063,w+.1,.027,.093)
+  }
 }
 
 export function quoins(b:Batch,f:Frame,l:number,r:number,low:number,height:number,rows:number,n:number){
   const stone=[0xa99580,0x88847e,0xb7aa9c,0x9f907c,0x8e8477,0x9c9081]
+  const wet=[0x554f41,0x5c5b4b,0x626152,0x655b49,0x746651,0x77705a]
   const rng=random(Math.round(217+f.x*13+f.z*79))
   const h=height/rows
   for(let j=0;j<rows;j++){
@@ -83,7 +114,20 @@ export function quoins(b:Batch,f:Frame,l:number,r:number,low:number,height:numbe
     while(left<r-.02){
       const size=(j%2&&left===l?.48:1)*(.822+.491*rng())
       const right=left+size>r-.421?r:left+size
-      raised(b,stone[Math.floor(rng()*stone.length)],f,(left+right)*.5,low+(j+.5)*h,n,right-left-.008,h-.013,.112+.018*rng(),.025)
+      const row=low+(j+.5)*h
+      const palette=row<-.57?wet:stone
+      // The joints bed into an unbroken granite core. Only the chamfer
+      // and the weather face are exposed between neighbouring stones.
+      const c=palette[Math.floor(rng()*palette.length)]
+      const d=n+.112+.018*rng(),e=.016+.019*rng(),p=f.pos
+      const block=(k:number,t:number)=>[p(left+k,row-h*.5+k,t),p(left+k,row+h*.5-k,t),
+        p(right-k,row+h*.5-k,t),p(right-k,row-h*.5+k,t)] as const
+      const face=block(e,d),bed=block(.004,n-.016)
+      b.quad(c,...face)
+      for(let i=0;i<4;i++){
+        const j=(i+1)%4
+        b.quad(c,face[i],face[j],bed[j],bed[i])
+      }
       left=right
     }
   }

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {along,Batch,dist,frame,type Frame,type P,type V} from '../geometry'
+import {along,Batch,dist,frame,random,type Frame,type P,type V} from '../geometry'
 import {arch,archFace,bead,cornice,sash,shifted,sides,type Work,wall} from '../mason'
 import {course,raised,rod} from '../moulding'
 import {dormer,pitched} from '../pitched'
@@ -7,12 +7,13 @@ import {texture} from '../surfaces'
 import stains from '../../assets/details/concrete_wall_003-h.jpg'
 import {axis,bay,choir,east,eave,half,hip,point,rect,ridge,sacristy,span,tau,west} from './site'
 import {archTop,fold,gold,granite,gunmetal,lead,ledge,lightStone,mould,pointed,sandstone,sphere,turnings,verdigris} from './carving'
+import {diamond} from './portal'
 
-const wallTone=0xc4ad8b, rib=0xd7bd97, cap=0xd4c19e
+const wallTone=0xc3ac93, rib=0xcdb297, cap=0xd4c19e
 const glazed=0x424243
 const feet=2.21
 const naveSill=2.733,lightH=11.257,lightW=1.029,archRise=1.387
-const bookSill=16.321,bookHeight=2.134,bookWidth=1.706
+const bookSill=16.321,bookHeight=1.774,bookWidth=1.774
 
 // Old crown glass has slightly different colours and reflections in each
 // diamond. The iron armature in front of this plane casts the large shadows.
@@ -51,6 +52,14 @@ function naveLight(main:Work,middle:Work,fine:Work,pane:Batch,f:Frame,x:number,l
   const trace:P[]=[[0,cut],[.012,-.308],[.093,-.239],[.122,-.239],[.122,-.134],[.184,-.098],[.184,-.06],[.218,.019],[.287,.014]]
   const archProfile=pointed(f,x,lightH,lightW-.216,archRise-.198)
   mould(stone,rib,archProfile,trace)
+  // The soldiers over the opening follow the arch instead of the level beds.
+  const fired=[0x9c6e4f,0xb4805e,0x966448,0xb49171,0xbc8a63,0xad755a]
+  for(let i=0;i<64;i++){
+    const a=i/32-.998,d=a+.027
+    const c=fired[(i*5+Math.floor(i/7))%fired.length]
+    middle.stone.quad(c,head(a,.033,.026),head(a,.216,.018),head(d,.216,.018),head(d,.033,.026))
+  }
+  mould(middle.stone,0x8e6951,head,[[.207,.011],[.222,.054],[.279,.055],[.309,-.016]],22)
   const w=lightW-.216
   const h=lightH-low
   for(const s of sides){
@@ -81,22 +90,43 @@ function naveLight(main:Work,middle:Work,fine:Work,pane:Batch,f:Frame,x:number,l
   }
 }
 
-function buttress(main:Work,middle:Work,fine:Work,f:Frame,x:number,projection=1.237){
+// Five courses of dressed fieldstone to the south. The higher pavement
+// on Landemærket exposed only four, represented here on the common grade.
+function foundation(main:Work,middle:Work,f:Frame,x:number,projection:number,rows:number){
+  const rnd=random(Math.round(f.x*237+f.z*781+x*371))
+  const stone=[0xa49484,0x998e81,0xa48c7c,0x958c82,0xafa394,0x897d6b]
+  const level=2.065/rows
+  main.stone.box(0x75695c,f,x,.996,projection*.486,1.249,2.117,projection*1.058)
+  const run=(g:Frame,w:number,parity:number)=>{
+    for(let i=0;i<rows;i++){
+      const joint=w*(.289+.278*rnd()+.137*((i+parity)%2))
+      for(const [a,d] of [[0,joint],[joint,w]]){
+        const colour=stone[Math.floor(rnd()*stone.length)]
+        raised(middle.stone,colour,g,(a+d)*.5,(i+.5)*level,-.039,d-a-.012,level-.012,.067+.017*rnd(),.014+.009*rnd())
+      }
+    }
+  }
+  run(shifted(f,x-.668,projection+.018),1.336,0)
+  for(const s of sides){
+    const u=x+s*.625
+    run(along(f.point(u,s<0?0:projection),f.point(u,s<0?projection:0)),projection,1)
+  }
+}
+
+function buttress(main:Work,middle:Work,f:Frame,x:number,side:number,projection=1.237){
   const w=1.192
   const at=f.pos
   main.get('straw').box(rib,f,x,9.236,projection*.47,w,15.677,projection*1.058)
-  main.get('straw').box(0xb49b7b,f,x,1.259,projection*.485,w+.078,1.961,projection*1.13)
-  main.stone.box(granite,f,x,.19,projection*.47,w+.197,.455,projection*1.216)
-  const base:P[]=[[.305,-.255],[.356,.103],[.423,.13],[.459,.034],[2.013,.018],[2.081,.111],[2.166,.126],[2.244,.031],[2.292,-.073]]
-  course(middle.stone,0xb89c7e,shifted(f,x,projection),-.649,.649,0,base)
+  foundation(main,middle,f,x,projection,side>0?4:5)
+  const base:P[]=[[2.013,.018],[2.081,.111],[2.166,.126],[2.244,.031],[2.292,-.073]]
+  course(middle.stone,0xb89c7e,shifted(f,x,projection),-.698,.698,0,base)
   const foot=17.062,top=18.559
   const thin=main.get('straw')
   for(const s of sides){
     const u=x+s*.596
     thin.tri(rib,at(u,foot,.0),at(u,top,.0),at(u,foot,projection+.004))
-    const side=along(f.point(u,s<0?projection:0),f.point(u,s<0?0:projection))
-    course(middle.stone,0xb89c7e,side,0,projection,0,base.slice(4))
-    fine.stone.box(ledge,f,u,1.096,projection*.5,.087,1.864,projection)
+    const flank=along(f.point(u,s<0?0:projection),f.point(u,s<0?projection:0))
+    course(middle.stone,0xb89c7e,flank,0,projection+.088,0,base)
   }
   const apron=(u:number,z:number,y:number)=>at(x+u*.704,y,z)
   main.stone.quad(0xb19e86,apron(-1,projection+.125,foot),apron(-1,-.068,top+.128),apron(1,-.068,top+.128),apron(1,projection+.125,foot))
@@ -150,9 +180,9 @@ function northDoor(main:Work,middle:Work,fine:Work,f:Frame,x:number){
   }
   rod(fine.wood,0xbeaa86,sp(0,h+.514,-.431),cut(1,0,-.431),.033)
   for(let j=-1;j<=1;j++)rod(fine.wood,0xbeaa86,sp(0,h+.514,-.431),sp(j*.481,h,-.427),.025)
-  for(let j=0;j<8;j++){
-    const a=(k:number)=>sp(.369*Math.cos(k*Math.PI/4),h+.514+.369*Math.sin(k*Math.PI/4),-.388)
-    rod(fine.wood,lightStone,a(j),a(j+1),.028)
+  for(let j=0;j<16;j++){
+    const star=(k:number,r=k%2?.184:.407)=>sp(r*Math.cos(k*Math.PI/8),h+.514+r*Math.sin(k*Math.PI/8),-.388)
+    rod(fine.wood,lightStone,star(j),star(j+1),.023)
   }
   main.stone.box(0x917d63,at,0,h,-.438,2.237,.142,.209)
   main.stone.box(lightStone,at,0,5.558,-.344,4.412,.133,1.166)
@@ -176,7 +206,21 @@ function southDoor(main:Work,middle:Work,fine:Work,f:Frame,x:number,wide:boolean
     const u=s*(w+.28)
     stone.box(ledge,g,u,h*.5,-.218,.589,h,.884)
     stone.box(granite,g,u,.394,-.106,.833,.758,.948)
-    for(let j=0;j<5;j++)raised(middle.stone,sandstone,g,u,.953+j*.359,.197,.562,.341,.138,.048)
+    if(wide){
+      for(const row of sides){
+        const centre=u+row*.152
+        const p=(s:number,top:boolean,n:number)=>g.pos(centre+s*(top?.143:.109),top?h-.324:.829,n)
+        middle.stone.quad(lightStone,p(-1,false,.306),p(-1,true,.306),p(1,true,.306),p(1,false,.306))
+        for(const s of sides)middle.stone.quad(sandstone,p(s,false,.157),p(s,true,.157),p(s,true,.306),p(s,false,.306))
+        middle.stone.box(ledge,g,centre,.813,.284,.254,.123,.16)
+      }
+    }else{
+      for(let j=0;j<6;j++){
+        const y=.899+j*.249
+        if(j%2)raised(middle.stone,sandstone,g,u,y,.197,.607,.236,.137,.031)
+        else for(const offset of sides)raised(middle.stone,sandstone,g,u+offset*.155,y,.197,.293,.236,.137,.031)
+      }
+    }
     stone.box(lightStone,g,u,h-.204,-.079,.821,.166,.994)
     middle.stone.box(ledge,g,u,h-.306,-.095,.731,.076,.893)
   }
@@ -187,12 +231,21 @@ function southDoor(main:Work,middle:Work,fine:Work,f:Frame,x:number,wide:boolean
     const a=j*Math.PI/20,d=(j+1)*Math.PI/20
     main.wood.tri(0x48392c,g.pos(0,h,-.232),curve(a,0,-.232),curve(d,0,-.232))
   }
-  arch(stone,0xb7a182,curve,0,.436,-.279,.559,11)
-  bead(middle.stone,lightStone,curve,.097,.238,.082)
+  if(wide){
+    mould(stone,sandstone,fill,[[0,-.254],[0,.186],[.057,.278],[.143,.278],[.174,.196],[.391,.186],[.417,.109]])
+    bead(middle.stone,lightStone,curve,.097,.238,.082)
+  }else{
+    arch(stone,0xb7a182,curve,0,.436,-.279,.559,11)
+    diamond(middle,g,0,h+w*.844+.192,.24,.307,.38)
+  }
   const over=w+.747
   stone.box(ledge,g,0,high-.013,-.089,over*2,.23,1.007)
   middle.stone.box(lightStone,g,0,high+.111,-.037,over*2+.219,.104,1.143)
-  for(const s of sides)rod(middle.stone,lightStone,g.pos(0,high+.349,.446),g.pos(s*(over+.107),high+.192,.446),.081)
+  const front=(s:number)=>g.pos(s*(over+.141),high+.181,.591)
+  const back=(s:number)=>g.pos(s*(over-.107),high+.419,-.544)
+  main.get('sheet').quad(lead,front(-1),back(-1),back(1),front(1))
+  for(let j=-2;j<=2;j++)rod(middle.iron,lead,front(j/2),back(j/2),.023)
+  rod(middle.iron,lead,front(-1),front(1),.036)
   stone.box(granite,g,0,.127,.234,w*2+.241,.267,.508)
 }
 
@@ -246,11 +299,15 @@ function roofs(b:Work,mid:Work){
     rod(b.iron,0x5b4634,a,upper,.101)
     const f=along(point(s>0?west:east,s*half),point(s>0?east:west,s*half))
     for(const i of [1,3,5])dormer(mid,f,span*(i+.5),eave+1.262,-1.035,207+i*3+s,true,glazed)
+    // The small upper light beside the belfry in Thurah's south elevation.
+    dormer(mid,f,s>0?east-west-1.189:1.189,eave+4.394,-4.12,231+s,true,glazed)
     const edge=along(point(s>0?east:choir,s>0?half:-hip),point(s>0?choir:east,s>0?hip:-half))
     dormer(mid,edge,4.207,eave+1.516,-1.313,243+s,true,glazed)
   }
   const a=v(choir+.374,hip+.164),d=v(choir+.374,-hip-.164)
   b.roof.tri(glazed,a,peak,d,[0,0],[w(a,d)/4.18,slope/1.984],[w(a,d)/2.09,0])
+  const end=along(point(choir,hip),point(choir,-hip))
+  for(const s of sides)dormer(mid,end,hip+s*1.786,eave+1.438,-.79,237+s,true,glazed)
   rod(b.iron,0x65594b,upper,peak,.106)
 }
 
@@ -266,7 +323,7 @@ function ends(main:Work,middle:Work,fine:Work){
     wall(b,wallTone,front,x+r*.5,x+1.891,bookSill,bookSill+bookHeight)
     wall(b,wallTone,front,x-1.915,x+1.891,bookSill+bookHeight,eave)
     sash(main,middle,front,{x,width:r,y:bookSill,h:bookHeight,id:212+s,frame:0x7d7159,room:10})
-    buttress(main,middle,fine,front,half+s*(half-.426),1.24)
+    buttress(main,middle,front,half+s*(half-.426),s,1.24)
     const a=at(west-.162,eave,s*(half+.372)),d=at(west-.162,eave,0),e=at(west-.162,ridge,0)
     b.tri(wallTone,a,d,e)
     const u=half+s*6.765
@@ -340,11 +397,11 @@ export function nave(main:Work,middle:Work,fine:Work){
       const x=bay(i)
       flank(main,middle,fine,glass,point(x-s*span/2,s*half),point(x+s*span/2,s*half),s,i,i===1||i===5)
     }
-    for(let i=0;i<8;i++)buttress(main,middle,fine,frame(point(west+span*i,s*half),s*axis.dx,s*axis.dz),0)
+    for(let i=0;i<8;i++)buttress(main,middle,frame(point(west+span*i,s*half),s*axis.dx,s*axis.dz),0,s)
     const a=point(east,s*half),d=point(choir,s*hip)
     flank(main,middle,fine,glass,s>0?a:d,s>0?d:a,s,7,false)
     const end=frame(point(choir,s*hip),-axis.dz*.862+axis.dx*s*.507,axis.dx*.862+axis.dz*s*.507)
-    buttress(main,middle,fine,end,0)
+    buttress(main,middle,end,0,s)
   }
   glass.mesh(main.group,leaded,false)
   ends(main,middle,fine)

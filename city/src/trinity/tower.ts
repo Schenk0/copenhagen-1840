@@ -11,7 +11,7 @@ import {observatoryRoof} from './observatory'
 const putty=0xc6b69b, stoneFrame=0xd4c19e
 const cap=33.093
 const pierHalf=.0079
-const wallFinish=0xefe3c9
+const wallFinish=0xd2cfc0
 const jamb=0.82
 const alcove=1.09
 const jambH=2.97
@@ -67,13 +67,14 @@ function skin(b:Batch,i:number,outer:boolean,openings:Light[]){
 
 function pier(main:Work,middle:Work,b:Batch,i:number){
   const t=i/8+.0625
-  curve(b,0xe3c7a2,t-pierHalf,t+pierHalf,radius,1.98,cap,true)
+  curve(b,0xcbbb9e,t-pierHalf,t+pierHalf,radius,1.98,cap,true)
   for(const s of sides){
     const turn=t+s*pierHalf
     const at=(r:number,h:number)=>polar(turn,h,r)
     const a=at(drum-.026,1.98),d=at(drum-.026,cap),e=at(radius,cap),q=at(radius,1.98)
-    b.tri(0xc9ae8c,a,d,e,[127,1.98],[127,cap],[127.162,cap])
-    b.tri(0xc9ae8c,a,e,q,[127,1.98],[127.162,cap],[127.162,1.98])
+    const u=128+turn*drum*tau,v=u+s*(radius-drum+.026)
+    b.tri(0xbda989,a,d,e,[v,1.98],[v,cap],[u,cap])
+    b.tri(0xbda989,a,e,q,[v,1.98],[u,cap],[u,1.98])
   }
   const f=tangent(t,radius-.006)
   for(let j=0;j<7;j++){
@@ -112,7 +113,7 @@ function fieldArch(main:Work,middle:Work,t:number){
   }
 }
 
-function reveal(main:Work,middle:Work,indoors:Work,f:Frame,y:number,attic:boolean){
+function reveal(main:Work,middle:Work,indoors:Work,bay:Batch,f:Frame,{y,t,attic}:Light){
   const outer=Math.sqrt(drum*drum-jamb*jamb)
   const inner=Math.sqrt(inside*inside-alcove*alcove)
   const glass=outer-.271
@@ -144,7 +145,18 @@ function reveal(main:Work,middle:Work,indoors:Work,f:Frame,y:number,attic:boolea
   middle.stone.box(0xe0cda9,f,0,sill-.016,outer+.159,1.857,.064,.209)
   const outerArch=pointed(f,0,y+1.84,jamb,attic?.662:1.074)
   const stone=main.get('straw')
-  archTop(main.get('whitewash'),0xdbcdb1,outerArch,outer,top+.001)
+  // Carry the cylinder and its plaster round the arch, including the
+  // unrolled coordinates. A flat patch here leaves a rectangular scar.
+  const head=(i:number)=>{
+    const [x,h,z]=outerArch(i/8-1,0,outer)
+    const u=t%1+Math.asin(((x-f.x)*f.dx+(z-f.z)*f.dz)/drum)/tau
+    return {u:u*drum*tau,h,base:polar(u,h,drum),cap:polar(u,top,drum)}
+  }
+  for(let i=0;i<16;i++){
+    const a=head(i),d=head(i+1)
+    bay.tri(wallFinish,a.base,a.cap,d.cap,[a.u,a.h],[a.u,top],[d.u,top])
+    bay.tri(wallFinish,a.base,d.cap,d.base,[a.u,a.h],[d.u,top],[d.u,d.h])
+  }
   mould(stone,stoneFrame,outerArch,[[0,glass],[0,outer+.026],[.107,outer+.055]],14)
   const trace:P[]=[[0,-.243],[.006,-.119],[.051,-.087],[.09,-.087],[.09,-.018],[.15,-.018],[.176,.021],[.214,.019]]
   const rebate=pointed(f,0,y+1.84,jamb-.128,attic?.545:.907)
@@ -164,26 +176,30 @@ function lancets(main:Work,middle:Work,fine:Work,indoors:Work,f:Frame,{y,attic}:
   const stone=main.stone, tone=0xc8b590
   const b=main.get('crownGlass')
   const atTop=y+(attic?2.467:2.736)
-  // Two real lights, set back behind the stepped surround. The interior
-  // is visible through them in both directions.
+  // Iron guards (1833) in the open spiral. Keep glass in the upper rooms.
   for(const s of sides){
     const x=s*mid
     const a=archFace(f,x,spring,rx,rx)
     const sub=pointed(f,x,spring,rx,rx)
     archTop(stone,tone,sub,glass,atTop,10)
     archTop(indoors.get('whitewash'),0xf2e5d1,sub,glass-.081,atTop,10)
-    for(let i=0;i<8;i++){
-      const l=i*Math.PI/8,r=(i+1)*Math.PI/8
-      b.tri(0xadc2bb,pos(x,spring,glass),a(l,0,glass),a(r,0,glass))
+    if(attic){
+      for(let i=0;i<8;i++){
+        const l=i*Math.PI/8,r=(i+1)*Math.PI/8
+        b.tri(0xadc2bb,pos(x,spring,glass),a(l,0,glass),a(r,0,glass))
+      }
+      b.quad(0xa6bab8,pos(x-rx,sill,glass),pos(x-rx,spring,glass),pos(x+rx,spring,glass),pos(x+rx,sill,glass),1,3)
     }
-    b.quad(0xa6bab8,pos(x-rx,sill,glass),pos(x-rx,spring,glass),pos(x+rx,spring,glass),pos(x+rx,sill,glass),1,3)
     bead(middle.wood,0x645a48,a,0,glass-.039,.041,10)
     for(const u of [x-rx,x+rx])middle.wood.box(0x776b59,f,u,(spring+sill)/2,glass,.044,spring-sill,.113)
     for(let j=0;j<=3;j++){
       const h=sill+(spring-sill)*j/3
-      middle.iron.box(gunmetal,f,x,h,glass+.024,rx*2,.021,.027)
+      middle.iron.box(gunmetal,f,x,h,glass+.039,rx*2+.047,.032,.039)
     }
-    for(const u of [-.128,.128])fine.iron.box(0x665842,f,x+u,spring-.561,glass+.098,.016,1.518,.022)
+    for(const u of [-.128,.128]){
+      middle.iron.box(gunmetal,f,x+u,spring-.547,glass+.064,.024,1.59,.03)
+      for(const j of [1,2])fine.iron.box(0x625441,f,x+u,sill+(spring-sill)*j/3,glass+.061,.046,.069,.055)
+    }
     const side=mid+rx
     stone.box(tone,f,s*(side+jamb)/2,(sill+atTop)/2,glass-.04,jamb-side,atTop-sill,.082)
     indoors.get('whitewash').box(0xf5ebd6,f,s*(side+jamb)/2,(sill+atTop)/2,glass-.09,jamb-side,atTop-sill,.026)
@@ -231,7 +247,7 @@ export function tower(main:Work,middle:Work,fine:Work,indoors:Work){
     fieldArch(main,middle,i/8)
     for(const opening of holes){
       const f=tangent(i/8,0)
-      reveal(main,middle,indoors,f,opening.y,opening.attic)
+      reveal(main,middle,indoors,outer,f,opening)
       lancets(main,middle,fine,indoors,f,opening)
     }
   }

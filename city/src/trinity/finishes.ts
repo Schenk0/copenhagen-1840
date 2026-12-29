@@ -5,36 +5,109 @@ import lime from '../../assets/details/plastered_wall_03.webp'
 import plasterN from '../../assets/fronts/renderNormal.webp'
 import stain from '../../assets/details/concrete_wall_003.webp'
 import rough from '../../assets/details/rough_plaster_brick_04-h.jpg'
-import clay from '../../assets/details/yellow_brick.webp'
-import clayN from '../../assets/details/yellow_brick-n.webp'
+import erosion from '../../assets/details/rough_plaster_brick_04.webp'
+import erosionN from '../../assets/details/rough_plaster_brick_04-n.webp'
 import fired from '../../assets/details/worn_brick_wall.webp'
 import firedN from '../../assets/details/worn_brick_wall-n.webp'
-import {centre,tau} from './site'
+import {yellowBrick} from '../siding'
+import {ascent,axis,centre,drum,footing,span,tau,threshold,west} from './site'
 import {shaftLight} from './radiance'
 
 const base={vertexColors:true,side:T.DoubleSide}
 const salts={value:texture(stain,true)}
 const pits={value:texture(rough)}
 
-// Cylindrical masonry is unrolled in metres. The fields were plastered
-// until the 1950 restoration. Traces of the brick bands survive on the ribs.
+// The imported mopper had red ends. Each yellow course becomes a red
+// one as it turns a right angle. Fade the joints before they can alias.
+const bond=`
+  vec3 mopper(vec2 p,float turn,float wear,float grit,out vec2 slope){
+    vec2 sampleWidth=fwidth(p);
+    vec2 bed=p+vec2(.014,.009)*(grit-.5);
+    float row=floor(bed.y/.052);
+    float end=mod(row+turn,2.);
+    vec2 scale=vec2((1.+end)/.184,1./.052);
+    vec2 uv=scale*bed+vec2(.25*row,0.);
+    vec2 pixel=sampleWidth*scale;
+    float sharp=1.-smoothstep(.24,.86,max(pixel.x,pixel.y));
+    vec2 cell=fract(uv)-.5;
+    vec2 joint=.5-abs(cell)-mix(.003,.006,grit)*scale;
+    vec2 edge=smoothstep(-.47*pixel-.024,.47*pixel+.024,joint);
+    vec2 arris=edge*(1.-edge);
+    slope=sign(cell)*arris*sharp*2.15;
+    vec3 hash=fract(floor(uv).xyx*vec3(.1031,.103,.0973));
+    hash+=dot(hash,hash.yzx+33.33);
+    float burn=fract((hash.x+hash.y)*hash.z)-.5;
+    vec3 clay=mix(vec3(.997,.964,.882),vec3(.756,.552,.501),end);
+    clay=mix(clay,vec3(.861,.791,.739),wear)*(1.+.60*burn);
+    vec3 lime=vec3(1.15,1.19,1.245)+.269*grit;
+    vec3 bricks=mix(lime,clay,edge.x*edge.y)*(1.-.91*max(arris.x,arris.y));
+    return mix(vec3(.926,.866,.796),bricks,sharp);
+  }
+`
+
+const brickwork=new T.MeshStandardMaterial({...base,map:texture(erosion,true),normalMap:texture(erosionN),roughness:.913})
+brickwork.userData.outdoors=true
+brickwork.onBeforeCompile=shader=>{
+  Object.assign(shader.uniforms,{salts,pits})
+  const coords='varying vec3 church;\n'
+  shader.vertexShader=coords+shader.vertexShader.replace('#include <uv_vertex>',`
+    #include <uv_vertex>
+    mat2 local=mat2(${axis.dx},${axis.dz},${axis.dz},${-axis.dx});
+    vec2 plan=local*(position.xz-vec2(${centre}));
+    vec2 face=local*normal.xz;
+    church=vec3(plan,step(.75,abs(face.x)));
+    vMapUv=abs(normal.y)>.82 ? plan : vec2(dot(plan,vec2(-face.y,face.x)),position.y);
+    vNormalMapUv=vMapUv;
+  `)
+  shader.fragmentShader=coords+'uniform sampler2D salts,pits;\n'+bond+shader.fragmentShader
+    .replace('#include <map_fragment>',`
+      vec2 p=vMapUv;
+      float rain=texture2D(pits,p*vec2(.78,.086)).r;
+      float bloom=texture2D(salts,p*vec2(.131,.183)).r;
+      float lime=texture2D(map,p*.406).g;
+      float grit=texture2D(pits,p*1.278).r;
+      float wear=smoothstep(.22,.69,.42*rain+.41*bloom+.34*lime);
+      vec2 slope;
+      vec3 fired=mopper(p,step(.5,church.z),wear*.57,grit,slope);
+      float bay=abs(fract((church.x-${west})/${span})-.5)*${span};
+      float drip=1.-smoothstep(.0,.68,abs(bay-.93));
+      float below=1.-smoothstep(.0,1.54,abs(p.y-15.91+.48*rain));
+      float dark=1.-smoothstep(.18,1.21,p.y-.71*rain);
+      float wet=smoothstep(2.31,2.911,bay+.356*rain);
+      float shade=1.-.39*dark-.19*wet-.39*drip*below-.19*smoothstep(18.64,19.53,p.y);
+      diffuseColor.rgb*=fired*shade*(.344+.45*bloom+.36*rain+1.24*lime+.259*grit);
+    `)
+    .replace('#include <normal_fragment_maps>',`
+      vec2 pores=texture2D(normalMap,vMapUv*.406).xy-.5;
+      normal=normalize(tbn*vec3(pores*3.48+slope,1.));
+    `)
+}
+
+export function dressBrickwork(main:Work){
+  for(const mesh of main.group.children){
+    if(mesh instanceof T.Mesh && mesh.material===yellowBrick)mesh.material=brickwork
+  }
+}
+
+// Cylindrical masonry unrolled in metres. The grey fields were plastered
+// until the 1950 restoration. Brick remained exposed on the ribs.
 export const drumSurface=new T.MeshStandardMaterial({...base,map:texture(lime,true),normalMap:texture(plasterN),roughness:.846})
 drumSurface.userData.outdoors=true
 drumSurface.onBeforeCompile=shader=>{
-  Object.assign(shader.uniforms,{salts,pits,brick:{value:texture(clay,true)},pores:{value:texture(clayN)}})
-  shader.fragmentShader='uniform sampler2D salts,pits,brick,pores;\n'+shader.fragmentShader
+  Object.assign(shader.uniforms,{salts,pits})
+  shader.fragmentShader='uniform sampler2D salts,pits;\n'+bond+shader.fragmentShader
     .replace('#include <map_fragment>',`
       vec2 p=vMapUv;
       float rib=step(64.,p.x);
       p.x-=rib*128.;
-      vec2 st=p*vec2(.45,.46);
       float y=p.y;
       float weather=texture2D(salts,p*vec2(.19,.132)).r;
       float leach=texture2D(pits,p*vec2(.673,.143)).r;
       float grit=texture2D(pits,p*.973).r;
       float grime=texture2D(pits,p*.192+vec2(.053,.791)).r;
       float paint=texture2D(map,p*.322).r;
-      float seam=abs(fract(p.x/5.918+.5)-.5);
+      float panel=p.x/${drum*tau/8};
+      float seam=abs(fract(panel+.5)-.5);
       float border=smoothstep(.35,.47,seam);
       float water=smoothstep(.273,.558,weather+.21*leach-.098*grime);
       float salt=smoothstep(.54,.728,leach+.19*grit-.151*weather);
@@ -43,21 +116,23 @@ drumSurface.onBeforeCompile=shader=>{
       float stain=smoothstep(.329,.563,.44*leak+.64*grime-.213*grit);
       float crack=smoothstep(.452,.543,grit*.52+run*.372+weather*.155);
       float patina=clamp(.596+.442*paint+.51*weather+.176*grit-.146*water, .45,1.27);
-      float exposed=max(rib,clamp(.026+(.13*crack+.423*run)*stain,.0,.76));
-      vec3 brickColour=texture2D(brick,st).rgb;
-      float lum=dot(brickColour,vec3(.31,.52,.17));
-      float course=fract(y*2.35+.102);
-      float warm=smoothstep(.39,.46,course)-smoothstep(.91,1.,course);
-      vec3 ochre=mix(vec3(1.,.945,.84),vec3(.84,.596,.456),warm*.831);
-      vec3 kilned=mix(vec3(lum)*3.42,brickColour*vec3(3.21,3.98,5.08),.53)*ochre;
+      float exposed=max(rib,clamp((.14*crack+.72*run)*stain,.0,.86));
+      vec2 slope;
+      vec3 kilned=mopper(p,0.,.49*leach,grit,slope)*(.368+.67*paint+.62*weather+.44*grit);
       vec3 finish=mix(vec3(patina),kilned,exposed);
+      float opening=floor(panel+.5)/8.;
+      float sill=fract((${threshold+.423}-y)/${ascent}+opening-${footing});
+      float edge=1.-smoothstep(.015,.083,abs(seam-.134));
+      float spill=(1.-smoothstep(.0,.45,sill))*(.34+.66*edge)*(1.-smoothstep(.14,.212,seam));
+      float activeWindow=opening==0. ? step(7.,y)*(1.-step(20.,y)) : step(2.,y)*(1.-step(29.,y));
+      float drip=spill*activeWindow*(.14+.53*run+.34*stain);
       float shoe=1.-smoothstep(2.08,3.11,y+leach*.46);
-      diffuseColor.rgb*=finish*(1.-.139*border*(1.-rib)-.194*shoe-.089*salt-.121*run-.131*stain);
+      float soot=.24*smoothstep(31.1,33.,y+run*.59)+.22*border*(1.-rib);
+      diffuseColor.rgb*=finish*(1.-soot-.22*shoe-.105*salt-.14*run-.145*stain)*(1.-drip);
     `)
     .replace('#include <normal_fragment_maps>',`
       vec2 pore=texture2D(normalMap,p*.41).xy-.5;
-      vec2 joint=texture2D(pores,st).xy-.5;
-      normal=normalize(tbn*vec3(pore*1.52+joint*mix(.098,1.76,exposed),1.));
+      normal=normalize(tbn*vec3(pore*1.67+slope*exposed,1.));
     `)
 }
 

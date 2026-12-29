@@ -4,8 +4,9 @@ import {course, raised, rod} from '../moulding'
 import {sphere} from '../trinity/carving'
 import type {YardWork} from '../wing'
 import {chapel, chapelEnd, depth, door, inset, length, rear, stair} from './plan'
-import {ash, bronze, cream, doorLeaf, ink, iron, type Light, light, lime, pearl, pierce, quoins, reveal, sandstone, shadow} from './stonework'
+import {ash, bronze, doorLeaf, ink, iron, type Light, light, oil, pierce, quoins, reveal} from './stonework'
 
+const {cream,lime,pearl,sandstone,shadow}=oil
 const {PI}=Math
 const high=9.276,base=1.352
 const span=2.728
@@ -14,23 +15,24 @@ function oval({body,trim}:YardWork,f:Frame,x:number){
   const at=archFace(f,x,3.376,.476,.353)
   for(let i=0;i<20;i++){
     const a=PI*i*.1,b=PI*(i+1)*.1
-    body.stone.tri(0x5e635c,f.pos(x,3.376,.012),at(a,0,.012),at(b,0,.012))
+    body.stone.tri(0x484d47,f.pos(x,3.376,.012),at(a,0,.012),at(b,0,.012))
     body.stone.quad(shadow,at(a,0,.011),at(b,0,.011),at(b,0,.087),at(a,0,.087))
     body.stone.quad(lime,at(a,0,.087),at(b,0,.087),at(b,.114,.044),at(a,.114,.044))
     body.stone.quad(sandstone,at(a,.114,.044),at(b,.114,.044),at(b,.142,0),at(a,.142,0))
-    rod(trim.stone,cream,at(a,.051,.081),at(b,.051,.081),.026,5)
+    trim.stone.quad(cream,at(a,.032,.087),at(b,.032,.087),at(b,.075,.071),at(a,.075,.071))
   }
   for(let i=-2;i<=2;i++){
     const r=Math.sqrt(1-i*i*.126)
-    trim.iron.box(0x43433b,f,x+.168*i,3.376,.024,.021,r*.689,.011)
+    const u=x+.168*i
+    wall(trim.stone,0x93907e,f,u-.014,u+.014,3.376-r*.34,3.376+r*.34,.017)
   }
-  trim.iron.box(0x454239,f,x,3.376,.024,.967,.019,.011)
+  wall(trim.stone,0x93907e,f,x-.476,x+.476,3.366,3.387,.018)
 }
 
 function surround({body,trim}:YardWork,f:Frame,v:Light,hood:boolean){
   const {x,y,w,h}=v
   const head=y+h,small=h<.93
-  const width=small?.091:.132
+  const width=small?.106:.152
   const l=x-w*.5-width,r=x+w*.5+width
   for(const s of sides){
     body.stone.box(lime,f,x+s*(w+width)*.5,y+h*.5,.047,width,h,.143)
@@ -53,8 +55,8 @@ function surround({body,trim}:YardWork,f:Frame,v:Light,hood:boolean){
 
 function pilaster({body,trim}:YardWork,f:Frame,x:number,w:number){
   const a=base+.286,b=high-1.903
-  body.stone.box(lime,f,x,(a+b)*.5,.063,w,b-a,.182)
-  body.stone.box(sandstone,f,x,base+.126,.091,w+.162,.284,.227)
+  raised(body.stone,lime,f,x,(a+b)*.5,-.012,w,b-a,.223,.041)
+  body.stone.box(sandstone,f,x,base+.126,.102,w+.162,.284,.261)
   body.stone.box(cream,f,x,b+.093,.074,w+.082,.189,.199)
   body.stone.box(lime,f,x,b+.224,.102,w+.167,.102,.267)
   course(trim.stone,cream,f,x-w*.5-.084,x+w*.5+.084,base+.244,
@@ -66,7 +68,8 @@ function pilaster({body,trim}:YardWork,f:Frame,x:number,w:number){
 function entablature({body,trim}:YardWork,f:Frame,l:number,r:number){
   const left=l-.107,right=r+.107
   body.stone.box(lime,f,(l+r)*.5,high-1.411,.075,r-l+.049,.483,.174)
-  body.stone.box(pearl,f,(l+r)*.5,high-.848,.119,r-l+.035,.604,.269)
+  body.stone.box(sandstone,f,(l+r)*.5,high-.848,.119,r-l+.035,.604,.269)
+  wall(body.stone,shadow,f,l,r,high-.688,high-.558,.261)
   course(body.stone,lime,f,left,right,high,[
     [-1.654,.041],[-1.631,.294],[-1.584,.311],[-1.546,.219],[-1.481,.166],[-1.463,.104],
     [-1.232,.119],[-1.219,.263],[-1.153,.303],[-1.069,.329],[-1.068,.235]
@@ -101,7 +104,7 @@ function passage(work:YardWork,f:Frame,v:Light){
 // The 17 paired crypts occupy the middle of the arcade. Two larger
 // transverse chambers at the ends account for the four remaining bays.
 function arcade(work:YardWork,f:Frame,width:number,count:number,back:boolean){
-  const {body,trim}=work
+  const {body}=work
   const bay=count===3?(width-1.136)/count:span
   const hw=Math.floor(count/2)
   const recesses=Array.from({length:count},(_,i)=>Math.abs(i-hw)).map(i=>
@@ -113,6 +116,8 @@ function arcade(work:YardWork,f:Frame,width:number,count:number,back:boolean){
   const outer=back?.268:1.074
   body.stone.box(ash,f,centre,-.114,outer*.5,width+.113,2.943,outer+.11)
   quoins(body.stone,f,-.04,width+.04,-1.579,base+1.548,6,outer-.023)
+  course(body.stone,sandstone,f,-.041,width+.041,base,
+    [[-.102,outer+.043],[-.066,outer+.129],[.045,outer+.138],[.08,outer+.062],[.116,-.031]])
   for(let i=0;i<count;){
     const left=i
     const n=recesses[i]
@@ -130,18 +135,27 @@ function arcade(work:YardWork,f:Frame,width:number,count:number,back:boolean){
       }
       const top={x,y:4.288,w:1.073,h:2.197}
       const low={x,y:1.916,w:.779,h:.516}
-      const blind=back||count===3
       holes.push(low,top)
-      light(work,g,top,301+j,blind?'painted':'gallery')
-      surround(work,g,top,Math.abs(j-hw)<=2&&!blind)
+      // Only the churchyard side imitated the panes in paint. Both
+      // canal fronts had real glass and stone surrounds.
+      light(work,g,top,301+j,back?'painted':'chapel')
+      surround(work,g,top,Math.abs(j-hw)<=2&&!back&&count>3)
       oval(work,g,x)
       reveal(work,g,low,.262)
       wall(body.stone,ink,g,x-.392,x+.392,low.y,low.y+low.h,-.246)
-      for(let d=-2;d<=2;d++)trim.iron.box(iron,g,x+d*.141,2.176,-.116,.022,.533,.026)
-      trim.iron.box(iron,g,x,2.177,-.117,.792,.027,.039)
+      // The rectangular openings below the painted ovals contain
+      // ironwork. Catch the light on the arris of each square bar.
+      for(const d of [-1,0,1]){
+        const u=x+d*.188
+        const p=g.pos
+        wall(body.iron,iron,g,u-.026,u,low.y,low.y+low.h,-.078)
+        body.iron.quad(0xa29d8c,p(u,low.y,-.078),p(u,low.y+low.h,-.078),
+          p(u+.019,low.y+low.h,-.104),p(u+.019,low.y,-.104))
+      }
+      wall(body.iron,0x787462,g,x-.391,x+.391,2.147,2.197,-.064)
       surround(work,g,low,false)
     }
-    pierce(fill,g,l,r,base-.023,high,holes)
+    pierce(fill,g,l,r,base-.023,high,holes,pearl)
     entablature(work,g,l,r)
     for(const u of [l,r]){
       body.stone.quad(pearl,g.pos(u,base,0),g.pos(u,high,0),g.pos(u,high,-n-.062),g.pos(u,base,-n-.062))
@@ -208,5 +222,10 @@ export function burialChapel(work:YardWork){
   metal.tri(colour,u,v,r,[0,0],[10.363,0],[5.117,4.604])
   metal.tri(colour,p,q,l,[0,0],[10.363,0],[5.117,1.076])
   for(const vertex of [u,v,l])rod(work.body.iron,0x77786b,vertex,r,.073)
+  // Narrow standing seams run down both sides of the very low roof.
+  for(let i=inset;i<length-4.01;i+=.57){
+    const top=at(i,high+.774,z)
+    for(const n of [-.838,depth+1.007])rod(work.body.iron,0x89887a,top,at(i,high,n),.024,4)
+  }
   stairway(work)
 }

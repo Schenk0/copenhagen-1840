@@ -62,7 +62,7 @@ export const trinity:District={
     {name:'Købmagergades Gaarde',x:lot(39,81)[0],z:lot(39,81)[1],omit:['Rosenborg:4','Rosenborg:5'],footprints:[...footprints(lodgings),...footprints(springgade),...walls]},
   ],
   visits:[
-    visit('Rundetaarn',point(-2.95,-42.35),point(.336,.721),20.03,
+    visit('Rundetaarn',point(-2.95,-55),point(.336,.721),22.16,
       'Follow Købmagergade to the crowned gate. Turn left inside to climb. In 1840 the upper tower admitted visitors on Wednesdays and Saturdays from noon until one. Its gate stands open early here.'),
     visit('Trinitatis Kirke',point(-14.08,24.45),point(17.92,11.44),12.94,
       'Shopkeepers once traded against this side of the church. The stalls came down in 1817 and Peder Malling gave the north wall two Gothic entrances for the Reformation jubilee.'),
@@ -70,6 +70,8 @@ export const trinity:District={
       'The university library occupied the long room above the church. Look for its doors on the curve below. When the collection of antiquities moved to Christiansborg in 1832, the old stones stayed in the window recesses.',floor(4.54)),
     visit('Rundetaarn · Observatoriet',deckView,ring(.542,90),24.38,
       'The university still observed the stars from here. The low wings stood on a north–south line for timing their passage over the meridian. The stair position and headroom are reconstructed.',deck),
+    visit('København fra Rundetaarn',ring(.765,6.968),ring(.758,90),29.37,
+      'Start with the square top of St. Nicolai. The fire of 1795 took its spire. Just to its left, across the harbour, the staircase winds round Vor Frelsers Kirke. Look right for the four dragons of Børsen and the spire of Frederiks tydske Kirke beyond.',deck),
     visit('Regensen',[-244.742,-375.437],[-222.094,-404.796],15.69,
       'Students lodged in pairs around this court. The college added a clock to its chapel wing in 1780. The bell here struck the hours after the bombardment of 1807 silenced the cathedral.'),
     visit('Den Kongelige Porcelainsfabrik',lot(1.053,66.467),lot(4.85,52.616),5.788,

@@ -368,7 +368,9 @@ export function arrangeStock(parent:T.Scene){
       for(const item of items){
         const pos=item.transform.elements
         const d2=(pos[12]-x)**2+(pos[14]-z)**2
-        if(d2>(monument?679:clamp(item.radius*(small?61:84),16,small?36:315))**2)continue
+        // The Exchange spire stands above the distant roofline. Let
+        // the camera clip its single far instance with the other towers.
+        if(!monument&&d2>clamp(item.radius*(small?61:84),16,small?36:315)**2)continue
         if(far && d2>(monument?142:sculpture?54:bindings?3.023:(small?2.45:3.71)+Math.min(14,item.radius*10.51))**2) far.add(item)
         else near.add(item)
       }

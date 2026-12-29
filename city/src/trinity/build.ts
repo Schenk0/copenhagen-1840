@@ -9,7 +9,7 @@ import {spiral} from './spiral'
 import {regensen} from './college'
 import {factories} from './industrial'
 import {graveyard} from './graveyard'
-import {illuminate} from './finishes'
+import {dressBrickwork,illuminate} from './finishes'
 
 // The outer half of the library landing leaves the narrow inside line free.
 function students(){
@@ -35,6 +35,7 @@ export function buildTrinity(parent:Group){
   nave(main,middle,fine)
   belfry(main,middle)
   main.finish(parent,'Trinitatis',point(21,0),610)
+  dressBrickwork(main)
   middle.finish(parent,'Rundetaarn · masonry',point(20,0),205)
   fine.finish(parent,'Trinitatis · joinery',point(17,0),106)
   indoors.finish(parent,'Sneglegangen',centre,98)

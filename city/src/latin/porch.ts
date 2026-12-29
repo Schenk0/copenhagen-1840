@@ -1,44 +1,55 @@
-import {type Frame,type P} from '../geometry'
+import {along,type Frame,type P} from '../geometry'
 import {sides} from '../mason'
 import {course,rod} from '../moulding'
 import {sphere,tongue} from '../trinity/carving'
-import {type Chapel,ash,coffer,copper,cream,deep,doric,iron,limestone,pier,plaster,rake,sandstone} from './craft'
+import {type Chapel,ash,coffer,copper,cream,doric,iron,limestone,pier,plaster,rake,sandstone} from './craft'
+import {bremen,footing,joint,mitre,mortar,nexo,seam} from './frueStone'
 import {leaf} from './openings'
 import {colonnade,columnFoot,columnsAt,eave,face,half,platform,plinth,porch,portWidth,projection,west} from './site'
 
+const span=10.529,edge=4.624,rt=10.084
+
 function stonework(w:Chapel){
   const {body,trim}=w
-  const p=body.get('whitewash')
+  const p=body.get('render')
   const border=half+projection
   for(const s of sides){
     const l=s>0?portWidth:-border,r=s>0?border:-portWidth
-    pier(p,0xb88e7b,west,l,r,-.044,eave,-.303,.606)
-    body.stone.box(deep,west,(l+r)*.5,.252,.038,r-l,.651,.154)
-    const u=s*(portWidth+11.186)*.5
-    body.get('whitewash').box(0xdac6a8,west,u,5.115,.037,11.186-portWidth,9.069,.107)
-    for(let j=0;j<19;j++){
-      const y=plinth+.46*j
-      const inner=y>7.398?.014:portWidth
-      const left=s*(inner+11.195)*.5
-      trim.stone.box(0xa18569,west,left,y,.091,11.194-inner,.018,.016)
+    pier(p,mortar,west,l,r,-.044,eave,-.303,.606)
+    footing(w,west,s>0?span:l,s>0?r:-span,true)
+    // Keep the jointed field behind the six columns. The plain red
+    // plaster returns at the ends, flush with the edge of the porch.
+    const u=s*(portWidth+span)*.5
+    p.box(0xd9baa2,west,u,5.324,.006,span-portWidth,9.474,.096)
+    for(let j=1;j<=16;j++){
+      const y=plinth+.537*j
+      const inner=y>7.398?0:portWidth
+      joint(w,west,s>0?inner:-span,s>0?span:-inner,y,.054)
       for(let k=0;k<6;k++){
-        const x=1.986*k+.562+(j%2?.998:0)
-        if(x<inner||x>11.184)continue
-        trim.stone.box(0xa0846d,west,x*s,y+.232,.094,.014,.456,.016)
+        const x=1.863*k+.452+(j%2?.944:0)
+        if(x<inner||x>span)continue
+        seam(w,west,x*s,y+.029,y+.502,.054)
       }
     }
   }
-  pier(p,0xb88e7b,west,-portWidth,portWidth,7.208,eave,-.303,.606)
-  body.stone.box(sandstone,west,0,8.678,.096,2*portWidth,2.966,.17)
+  pier(p,mortar,west,-portWidth,portWidth,7.208,eave,-.303,.606)
+  p.box(0xd9baa2,west,0,8.678,.006,2*portWidth,2.966,.096)
+  const reds=[0xbc8f78,0xb4836e,0xc0957e,0xb98871,0xaa7c66]
   for(let i=0;i<3;i++){
     const y=plinth*((i+1)/3)
     const l=platform-i*.332
     const n=porch-i*.344
-    body.stone.box(i===2?sandstone:0xac816d,west,0,y-.107,n*.5,2*l,.215,n)
-    for(let j=0;j<12;j++){
-      const left=l*(j/6-1)
-      trim.stone.box(0xbc917b,west,left+l/12,y-.031,n+.023,l/6-.009,.061,.123)
+    const count=12+i%2,tread=2*l/count
+    body.stone.box(nexo,west,0,y-.151,n*.5,2*l,.207,n)
+    for(let j=0;j<count;j++){
+      const x=-l+tread*(j+.5)
+      const c=reds[(j*3+i*2)%5],a=x-tread/2+.006,b=x+tread/2-.006
+      course(trim.stone,c,west,a,b,y,[
+        [-.161,n-.026],[-.144,n+.012],[-.047,n+.027],[-.018,n+.036],[0,n+.019],[0,0],
+      ])
+      trim.stone.box(0x865f4e,west,x,y-.166,n-.011,tread-.006,.076,.047)
     }
+    for(const s of sides)trim.stone.box(0xa97a66,west,s*l,y-.074,n/2,.03,.146,n)
   }
 }
 
@@ -99,26 +110,36 @@ function entrance(w:Chapel){
   garlands(w,f)
 }
 
+// Wrap the carved stonework back to the wall on both sides. The oblique
+// approach from Nørregade looks almost squarely at one of these returns.
+function frieze({body,trim}:Chapel,f:Frame,length:number,corner=0){
+  const c=0xe7d9bb
+  mitre(body.stone,c,f,0,length,rt,[
+    [.598,-.068],[.634,.161],[.702,.197],[.771,.198],[.825,-.023],
+  ],corner)
+  mitre(body.stone,c,f,0,length,rt,[
+    [1.731,-.149],[1.735,.164],[1.842,.186],[1.902,.486],[2.013,.493],
+    [2.142,.569],[2.216,.571],[2.235,-.079],
+  ],corner)
+  const count=corner?3:11
+  for(let i=0;i<count;i++){
+    const u=corner?(i+.5)*length/count:length*.5+(i-5)*colonnade[5]/5
+    body.stone.box(0x9d8b72,f,u,rt+1.246,.048,.742,1.036,.143)
+    for(let k=-1;k<=1;k++)trim.stone.box(c,f,u+.247*k,rt+1.239,.158,.146,.962,.197)
+    trim.stone.box(bremen,f,u,rt+1.732,.143,.814,.099,.321)
+    trim.stone.box(c,f,u,rt+.611,.129,.892,.093,.239)
+    for(let k=0;k<6;k++)trim.stone.post(bremen,f.point(u+.131*(k-2.5),.179),rt+.451,rt+.581,.046,.039,6)
+  }
+}
+
 function capitals(w:Chapel){
   const {body,trim}=w
-  const c=0xe6d7b8,rt=10.084
+  const c=0xffefd0
   for(const x of colonnade)doric(w,west,x,-columnsAt,plinth,rt,columnFoot,c,true)
-  const span=10.529,edge=4.624
   body.stone.box(c,west,0,rt+.337,edge/2,2*span,.709,edge)
-  body.stone.box(sandstone,west,0,rt+1.246,edge/2,2*span,1.123,edge)
-  course(body.stone,c,west,-span-.144,span+.144,rt,[
-    [.653,edge-.084],[.653,edge+.13],[.741,edge+.141],[.823,edge-.096],
-  ])
-  course(body.stone,c,west,-span-.346,span+.346,rt,[
-    [1.761,edge-.121],[1.776,edge+.133],[1.887,edge+.156],[1.893,edge+.437],[2.013,edge+.437],[2.183,edge+.557],[2.267,edge-.136],
-  ])
-  for(let j=-5;j<=5;j++){
-    const u=j*1.831
-    body.stone.box(cream,west,u,rt+1.242,edge+.021,.714,1.037,.169)
-    for(let k=-1;k<=1;k++)trim.stone.box(c,west,u+.242*k,rt+1.238,edge+.169,.163,1.008,.141)
-    trim.stone.box(c,west,u,rt+.634,edge+.118,.926,.117,.157)
-    for(let k=0;k<6;k++)trim.stone.post(limestone,west.point(u+.131*(k-2.5),edge+.116),rt+.508,rt+.622,.049,.043,6)
-  }
+  body.stone.box(bremen,west,0,rt+1.246,edge/2,2*span,1.123,edge)
+  const front=along(west.point(-span,edge),west.point(span,edge))
+  frieze(w,front,span*2)
   const pediment=rt+2.151,peak=pediment+2.961
   const at=west.pos
   body.get('whitewash').tri(0x463d36,at(-span,pediment,edge),at(0,peak,edge),at(span,pediment,edge))
@@ -127,11 +148,15 @@ function capitals(w:Chapel){
   rake(body.stone,c,west,[0,peak],[span+.468,pediment],profile)
   for(const s of sides){
     const u=s*(span+.489)
+    frieze(w,along(west.point(span*s,s>0?edge:0),west.point(span*s,s>0?0:edge)),edge,-s)
     body.get('sheet').quad(copper,at(u,pediment+.219,edge+.732),at(0,peak+.315,edge+.732),
       at(0,peak+.315,0),at(u,pediment+.219,0),5.41,11.28)
-    body.stone.box(c,west,u*.952,pediment-.171,edge*.5,.383,.58,edge+.635)
+    body.stone.box(c,west,s*span,pediment-.106,edge*.5,.896,.323,edge+.603)
+    body.stone.box(bremen,west,s*(span-.151),rt-.128,edge*.5,.309,.349,edge)
     trim.iron.box(copper,west,u,pediment+.228,edge*.5,.155,.091,edge+.75)
   }
+  body.stone.box(bremen,west,0,rt-.128,edge-.188,2*span,.35,.389)
+  body.stone.box(bremen,west,0,rt-.128,.053,2*span,.35,.112)
   const pattern:P[]=[[0,0],[.054,0],[.091,.131],[.116,.153],[.166,.218]]
   for(let i=0;i<15;i++)for(let j=0;j<3;j++){
     const x=-10.223+i*1.363

@@ -17,6 +17,7 @@ export function buildOrlog(parent:Group){
     build(w)
     w.body.finish(parent,name,point,far)
     w.trim.finish(parent,name+' · inventar',point,near)
+    return w
   }
   district('Christiansholm',quay(77,59),156,w=>{
     artillery(w)
@@ -41,7 +42,13 @@ export function buildOrlog(parent:Group){
   district('Beddingerne',[1674,-1114],162,shipbuilding)
   district('Bradbænken',brad.point(62,-59),209,guard,1011)
   district('Mastekranen',brad.point(38,-6),132,w=>hoist(w,true),1478)
-  district('Christian VIII',berth,145,fitOut,1111)
+  const ship=district('Christian VIII',berth,145,fitOut,1111)
+  // On deck the hull, backing and planks can cover nearly the
+  // whole frame. Resolve their depth before shading the harbour.
+  for(const group of [ship.body.group,ship.trim.group])for(const mesh of group.children){
+    mesh.userData.depthFirst=true
+    mesh.renderOrder=-4
+  }
   district('Flaadens Leie',[1461,-1044],381,anchorage,996)
   bustle(district)
 }

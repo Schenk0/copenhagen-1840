@@ -5,19 +5,37 @@ import {crown} from './relief'
 import {drum,polar,tangent,tau} from './site'
 
 const letters:Record<string,string[]>={
-  D:['000939788785613100'],O:['20307193977929170320'],
-  C:['8779290703207182','8996'],T:['0799','0907','4940','3070'],R:['0009','097987867505','4590','0020'],
+  D:['00095978979592715000'],O:['207092977929070220'],
+  C:['9789290702207092','9996'],T:['0999','0907','9997','4940','3070'],R:['0009','097987867505','4590','0020'],
   I:['0989','4940','0080'],N:['00099099'],A:['004990','2575'],M:['0009449990'],
   E:['99090090','0575','9997','9092'],G:['877929070320809395','8595'],
-  1:['394950','2959','3060'],6:['8816040110809391'],4:['7970','791394'],2:['0719899785401090'],
+  1:['174940','2070'],6:['893817021080949515'],4:['7970','791393'],2:['0718799897501090','9092'],
+}
+
+// The signs were set on sandstone ashlar. Short chords keep the blocks
+// close to the cylinder, including at the ends of the inscription.
+function backing(main:Work){
+  const stone=[0xa9957c,0x9d8b73,0xa69881,0xa18e76,0xb09d85]
+  for(let row=0;row<12;row++){
+    const h=21.891+row*.803
+    for(let i=0;i<20;i++){
+      const joint=(i+2*(row%2))%4
+      const x=(i-10)*.253
+      const at=(u:number,v:number)=>polar(-(x+u)/(tau*drum),h+v,drum+.029)
+      const l=joint===0?.009:0,r=joint===3?.244:.253
+      const c=stone[(Math.floor((i+2*(row%2))/4)+row*3)%stone.length]
+      main.stone.quad(c,at(l,.009),at(l,.794),at(r,.794),at(r,.009))
+    }
+  }
 }
 
 export function rebus(main:Work,middle:Work){
+  backing(main)
   const r=drum+.119,f=tangent(0,r)
   const at=(u:number,y:number,d=0)=>polar(-u/(tau*drum),y,r+d)
   const stroke=(x:number,y:number,u:number,v:number,w:number)=>{
-    rod(main.iron,0x765435,at(x,y,-.021),at(u,v,-.021),w*1.29,5)
-    rod(main.iron,gold,at(x,y,.031),at(u,v,.031),w,6)
+    rod(main.iron,0x523a26,at(x,y,-.021),at(u,v,-.021),w*1.38,5)
+    rod(main.get('chips'),0xffdb80,at(x,y,.038),at(u,v,.038),w,6)
   }
   const glyph=(x:number,y:number,h:number,w:number,segments:string[])=>{
     for(const segment of segments)for(let i=2;i<segment.length;i+=2){
@@ -33,7 +51,8 @@ export function rebus(main:Work,middle:Work){
   label('DOCTRINAM',-.434,30.284,.763,3.851)
   label('ET',1.927,30.284,.763,.797)
   label('DIRIGE',0,28.695,.747,2.959)
-  const hebrew=[['19097895859380','1806150300'],['4924','0840','3043'],['19097895859380','1806150300'],['1909789665','4231','2011']]
+  const he=['0809798770','1400']
+  const hebrew=[he,['2939594740','3262','5422'],he,['29396856','4231','2010']]
   hebrew.forEach((paths,i)=>glyph((i-1.5)*.711,27.758,.702,.504,paths))
   label('IN',0,26.984,.556,.614)
   label('16',-1.721,22.335,.829,1.064)
@@ -46,20 +65,28 @@ export function rebus(main:Work,middle:Work){
   stroke(.058,23.619,-.618,22.936,.065)
   stroke(-.618,22.936,.615,22.936,.065)
   const heart=main.get('chips')
-  const h=(a:number)=>{
-    const x=.672*Math.sin(a)*(1+.283*Math.cos(a))
-    const y=25.992+.776*Math.cos(a)
-    return at(x,y,.06)
+  const h=(a:number,k=1)=>{
+    const x=.648*Math.sin(a)*(1+.274*Math.cos(a))
+    const y=.776*Math.cos(a)-.055*Math.cos(2*a)
+    return at(x*k,26.048+k*y,.06+.374*Math.sqrt(1-k*k))
   }
   for(let i=0;i<32;i++){
     const a=h(tau*i/32),d=h(tau*(i+1)/32)
-    heart.tri(0xb22a19,a,d,at(0,26.18,.405))
+    for(const k of [.25,.5,.75,1]){
+      const p=(u:number,v:number)=>h(tau*(i+u)/32,v)
+      if(k===.25)heart.tri(0xc73520,p(0,k),p(1,k),p(0,0))
+      else heart.quad(0xb62b1c,p(0,k),p(1,k),p(1,k-.25),p(0,k-.25))
+    }
     rod(middle.iron,0x702213,a,d,.026,5)
   }
   crown(main,f,0,24.079,.165,1.93,true)
-  for(let i=0;i<14;i++){
-    const x=-2.055+i*.214
-    stroke(x,29.845,x+.214,29.845,.074)
+  const blade=(i:number,u:number)=>at(-2.094+i*.249,29.845+u*Math.min(i,1)*.091,i&&u===0?.127:.041)
+  for(let i=0;i<12;i++){
+    for(const s of [-1,1]){
+      const c=s<0?0xc88937:0xffe095
+      if(i)main.iron.quad(c,blade(i,0),blade(i,s),blade(i+1,s),blade(i+1,0))
+      else main.iron.tri(c,blade(0,0),blade(1,s),blade(1,0))
+    }
   }
   stroke(.894,29.416,.894,30.216,.061)
   stroke(.894,29.845,1.612,29.845,.099)

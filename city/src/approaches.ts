@@ -130,6 +130,8 @@ export function approaches(){
   climb(8.65)
   add('Rundetaarn · Observatoriet',[...ramp,ring(.65,6.968),ring(.615,6.968),ring(.58,6.968)])
 
+  add('København fra Rundetaarn',[...ramp,ring(.65,6.968),ring(.69,6.968),ring(.73,6.968)])
+
   const tower=[nicolai(15.81,0),nicolai(3.77,0)]
   for(const [i,r] of runs.entries()){
     const n=(r.south+r.north)/2

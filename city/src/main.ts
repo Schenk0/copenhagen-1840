@@ -152,7 +152,7 @@ import {buildGarden} from './trees'
 import { terrain } from './terrain'
 import { postOffice } from './post'
 import { breweryYard } from './brewery'
-import { updateCraft } from './mason'
+import { updateCraft,skyline } from './mason'
 import { backGates } from './passage'
 import { reflectedLight } from './bounce'
 import {daylight} from './sun'
@@ -366,6 +366,7 @@ async function start(texture:T.Texture) {
   growCrops(areas)
   const flag=pier(areas)
   const graze=grazing(areas)
+  const spires=skyline(areas)
   scene.add(areas)
   fittings()
   neighboursAtWork(designs)
@@ -1196,9 +1197,10 @@ async function start(texture:T.Texture) {
     animateBreeze(clock,dt,pos,camera,dog(clock,dt,pos))
     // From the open quays the eye can follow the harbour to the far bank.
     // Extend the same sight line for the ships and the skyline behind them.
-    const aboveRoofs=T.MathUtils.smoothstep(camera.position.y,8.5,50)
+    const aboveRoofs=T.MathUtils.smoothstep(camera.position.y,8.5,34.8)
     const reach=Math.max(aboveRoofs,harbourView(pos))
     updateHouses(scene,pos,camera.position.y,reach)
+    spires(reach)
     const rangeLimit=681+1512*reach
     const zoom=scope.using()?scope.zoom():overhead||!firstPerson?1:Math.abs(camera.zoom-focus)<.001?focus:
       T.MathUtils.lerp(camera.zoom,focus,1-Math.exp(-dt*12))

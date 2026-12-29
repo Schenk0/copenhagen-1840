@@ -159,11 +159,11 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
            {
             float eyeDistance=length(vViewPosition);
             float airDistance=max(0.,eyeDistance-fogNear);
-            float highView=smoothstep(8.5,50.,cameraPosition.y);
-            float skyline=smoothstep(fogFar*mix(.612,.474,highView),fogFar,eyeDistance);
+            float highView=smoothstep(8.5,34.8,abs(cameraPosition.y));
+            float skyline=smoothstep(fogFar*mix(.612,.662,highView),fogFar,eyeDistance);
             // Beyond the range of the shafts, skylight lifts distant
             // shadowed facades. Only the sunward haze tends to ochre.
-            float fogAmount=1.-exp(-.00091*airDistance)*(1.-skyline);
+            float fogAmount=1.-exp(-mix(.00091,.00067,highView)*airDistance)*(1.-skyline);
             ${indoor?'fogAmount*=1.-.94*(roomType>1?probeShelter(roomLocation(streetPoint)):inRoom);':''}
             vec3 wind=normalize(-vViewPosition*mat3(viewMatrix));
             float forwardScatter=max(.0,dot(wind,normalize(vec3(85.,81.,34.))));

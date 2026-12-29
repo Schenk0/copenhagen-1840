@@ -34,5 +34,6 @@ export function inscription(parent:T.Group){
   gild(2.781,11.967,.061,1.019,.564,.035,.61,.465,.782)
   gild(-2.781,11.967,.061,1.019,.564,.535,.61,.965,.782)
   gild(0,17.356,.023,1.119,.99,.384,.782,.616,1)
+  gild(0,2.783,.346,.159,.161,.384,.782,.616,1)
   b.mesh(parent,new T.MeshStandardMaterial({map,side:T.DoubleSide,roughness:.446,metalness:.378,alphaTest:.31}),false)
 }

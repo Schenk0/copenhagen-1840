@@ -112,7 +112,7 @@ export const holmen:District={
     ...works.sites
   ],
   visits:[
-    visit('Holmens Kirke',point(-31,-65),point(1,-14),11.42,
+    visit('Holmens Kirke',point(-31,-65),point(1,-14),13.11,
       'The gable facing the canal survives from the naval anchor forge. In 1840 there was still glass behind the altar. Pearl-grey oil paint covered the church and chapel, with shiny black tiles newly laid on the church roof.'),
     visit('Urtegården',outer,great.f.point(entrance+1.251,-5.43),3.12,
       'A carriage gate flanked by two smaller gates opens into the old churchyard of the naval parish. From here the path leads around the organ end of the church to the burial chapel.'),

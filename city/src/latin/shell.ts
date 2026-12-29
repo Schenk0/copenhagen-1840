@@ -4,96 +4,87 @@ import {course,rod} from '../moulding'
 import {outline} from '../trinity/carving'
 import {type Chapel,copper,cream,cutArch,deep,grey,iron,limestone,pier,plaster,sandstone} from './craft'
 import {opening,sidePortal} from './openings'
+import {bremen,footing,joint,lower,mitre,mortar,nexo,seam} from './frueStone'
 import {
   ambulatory,apseHeight,axis,centre,eastAisle,eave,face,half,plinth,point,pos,projection,
-  rear,rhythm,sideDoor,stair,tau,windowAt,
+  rear,rhythm,sideDoor,stair,tau,west,windowAt,
 } from './site'
 
-const cladding=0xb88e7b,base=0xa98c75
 const belt=7.231,top=13.914,low=9.036
 const thickness=1.08
 
-function sill(w:Chapel,f:Frame,a:number,b:number){
-  const width=b-a
-  if(width<.003)return
-  const x=(a+b)*.5
-  w.body.stone.box(deep,f,x,.264,.063,width,.621,.187)
-  w.body.stone.box(grey,f,x,.661,.051,width,.229,.142)
-  w.trim.stone.box(sandstone,f,x,.822,.097,width,.133,.206)
-}
-
-function eaves(w:Chapel,f:Frame,a:number,b:number){
+function eaves(w:Chapel,f:Frame,a:number,b:number,corner=0){
   const {body,trim}=w
   const width=b-a
-  course(body.stone,0x956f60,f,a-.23,b+.23,eave,[
-    [-1.128,0],[-1.126,.106],[-.988,.172],[-.827,.206],[-.58,.343],[-.579,.611],
-    [-.437,.616],[-.39,.664],[-.328,.689],[-.226,.112],[-.122,.156],[-.038,.203],[.044,-.041],
-  ])
-  body.get('sheet').box(0x655b53,f,(a+b)*.5,eave-.27,.243,width+.681,.077,.714)
-  const count=Math.floor(width/.537)
+  mitre(body.stone,0xbc9785,f,a,b,eave,[
+    [-1.163,-.043],[-1.147,.151],[-1.083,.174],[-1.042,.213],[-.816,.209],
+    [-.803,.372],[-.745,.381],[-.593,.678],[-.431,.726],[-.368,.806],[-.293,.812],[-.215,.137],
+  ],corner)
+  // The red sandstone attic masks the feet of the roof slopes.
+  body.stone.box(nexo,f,(a+b)*.5,eave+.263,-.092,width,.997,.538)
+  body.stone.box(0xc39680,f,(a+b)*.5,eave+.788,-.092,width+.135,.114,.707)
+  mitre(body.get('sheet'),0x655b53,f,a,b,eave,[[-.298,.799],[-.263,.822],[-.211,.141]],corner)
+  const count=Math.floor(width/.483)
   for(let j=0;j<count;j++){
     const u=a+(j+.5)*width/count
-    trim.stone.box(sandstone,f,u,eave-.664,.309,.255,.233,.37)
+    trim.stone.box(0xe4c3a9,f,u,eave-.907,.331,.257,.244,.391)
   }
 }
 
 function sidesOfNave(w:Chapel,f:Frame,s:number){
   const {body,trim}=w
-  const render=body.get('whitewash')
+  const render=body.get('render')
   const a=s>0?stair-centre:centre-rear,b=s>0?rear-centre:centre-stair
   const run=b-a
   const lite=1.138,below=.968,lo=3.116,hi=5.273
-  const slab=(l:number,r:number,y:number,v:number,c=cladding)=>{
+  const slab=(l:number,r:number,y:number,v:number,c=mortar)=>{
     pier(render,c,f,l,r,y,v,-thickness*.5,thickness)
   }
-  sill(w,f,a,-sideDoor)
-  sill(w,f,sideDoor,b)
+  footing(w,f,a,-sideDoor)
+  footing(w,f,sideDoor,b)
   for(const [l,r] of [[a,-sideDoor],[sideDoor,b]]){
-    slab(l,r,-.029,lo,base)
-    slab(l,r,hi,belt,base)
+    slab(l,r,-.029,lo,lower)
+    slab(l,r,hi,belt,lower)
   }
   let begin=a
   for(let j=-4;j<=4;j++){
     const x=rhythm*j,r=j===0?sideDoor:below
-    slab(begin,x-r,lo,hi,base)
+    slab(begin,x-r,lo,hi,lower)
     begin=x+r
     if(j!==0)opening(w,f,x,lo,hi,below,false,-.323)
   }
-  slab(begin,b,lo,hi,base)
-  slab(-sideDoor,sideDoor,4.389,belt,base)
+  slab(begin,b,lo,hi,lower)
+  slab(-sideDoor,sideDoor,4.389,belt,lower)
   // V-grooves only in the lower render. The upper masonry was left plain.
   for(let j=0;j<11;j++){
     const h=.923+j*.574
     for(let i=-5;i<5;i++){
-      const left=Math.max(a,i*rhythm+(i===0&&h<5.167?sideDoor:h>lo&&h<hi?below:0))
-      const right=Math.min(b,(i+1)*rhythm-(i===-1&&h<5.167?sideDoor:h>lo&&h<hi?below:0))
-      if(right<=left||Math.abs(left+right)<.01&&h<4.388)continue
-      const u=(left+right)*.5
-      const len=right-left
-      trim.stone.box(0x835e4e,f,u,h,.008,len,.023,.023)
-      trim.stone.box(0xb49982,f,u,h-.021,.011,len,.012,.026)
-      const count=Math.max(1,Math.floor(len/1.49))
-      for(let k=0;k<count;k++){
-        const x=left+len*(k+(j%2===0?.266:.734))/count
-        if(Math.abs(x)<2.06&&h<5.98)continue
-        trim.stone.box(0x906e60,f,x,h+.287,.008,.013,.556,.019)
+      const start=i*rhythm,end=start+rhythm
+      const cut=(idx:number)=>idx===0?h<5.18?sideDoor:0:h>lo&&h<hi?below:0
+      const left=Math.max(a,start+cut(i)),right=Math.min(b,end-cut(i+1))
+      joint(w,f,left,right,h,0)
+      for(let k=0;k<4;k++){
+        const x=start+rhythm*(k+(j%2?.762:.262))/4
+        if(x<left||x>right||Math.abs(x)<2.092&&h<5.97)continue
+        if(h+.563>lo&&h<hi&&Math.min(x-start,end-x)<below)continue
+        seam(w,f,x,h+.021,h+.551,0)
       }
     }
   }
   sidePortal(w,f,sideDoor,5)
-  body.stone.box(sandstone,f,(a+b)*.5,belt,-.045,run,.413,.264)
-  course(trim.stone,cream,f,a,b,belt,[[.139,.034],[.139,.204],[.232,.244],[.251,.044]])
+  body.stone.box(bremen,f,(a+b)*.5,belt,.047,run,.413,.344)
+  course(trim.stone,cream,f,a,b,belt,[[.139,.132],[.139,.269],[.218,.327],[.255,-.004]])
   slab(a,b,belt,low)
   begin=a
   for(let j=-4;j<=4;j++){
     const x=j*rhythm
     slab(begin,x-lite,low,eave)
-    cutArch(render,cladding,f,x,low,lite,top,eave,0,-thickness)
+    cutArch(render,mortar,f,x,low,lite,top,eave,0,-thickness,20)
     opening(w,f,x,low,top,lite,true,-.48)
     begin=x+lite
   }
   slab(begin,b,low,eave)
-  eaves(w,f,a,b)
+  eaves(w,f,a,b,s)
   for(const x of [a+.207,b-.196]){
     const p=f.point(x,.189)
     trim.iron.post(0x62584d,p,.255,eave-.388,.083,.086,9)
@@ -103,10 +94,10 @@ function sidesOfNave(w:Chapel,f:Frame,s:number){
 }
 
 function landings(w:Chapel,s:number){
-  const {body,trim}=w, render=body.get('whitewash')
+  const {body,trim}=w,render=body.get('render')
   const f=face(stair*.5,s*(half+projection),s,0)
   const a=-stair*.5,b=-a
-  const cut=(l:number,r:number,n:number,t:number)=>pier(render,cladding,f,l,r,n,t,-.493,.986)
+  const cut=(l:number,r:number,n:number,t:number)=>pier(render,mortar,f,l,r,n,t,-.493,.986)
   const wide=1.097
   cut(a,-wide,-.02,eave)
   cut(wide,b,-.02,eave)
@@ -123,8 +114,8 @@ function landings(w:Chapel,s:number){
   body.stone.box(limestone,f,0,5.229,.089,2.809,.238,.222)
   body.stone.box(sandstone,f,0,14.319,.113,2.83,.769,.354)
   course(body.stone,sandstone,f,-1.682,1.682,14.61,[[-.128,.168],[-.112,.488],[.07,.613],[.156,.619],[.199,-.081]])
-  sill(w,f,a,b)
-  eaves(w,f,a,b)
+  footing(w,f,a,b,true)
+  eaves(w,f,a,b,-s)
 }
 
 function lantern(w:Chapel){
@@ -135,10 +126,15 @@ function lantern(w:Chapel){
 
   const high=eave-.318
   const t=1.412
-  const apex=25.77
+  const apex=25.77,hip=stair/2
   for(const s of sides){
-    body.roof.quad(0x685748,at(0,high,s*half),at(0,apex,s*t),at(rear,apex,s*t),at(rear,high,s*half),8.56,35.44)
-    rod(body.iron,copper,at(0,apex,s*t),at(rear,apex,s*t),.091,9)
+    const toe=at(0,high,s*half),peak=at(hip,apex,s*t)
+    body.roof.quad(0x685748,toe,peak,at(rear,apex,s*t),at(rear,high,s*half),8.56,35.44)
+    // The short western hips disappear into the tower. A full gable
+    // here would wall up the arched light over the portico.
+    body.roof.tri(0x685748,toe,peak,at(0,high,s*t),[0,0],[6.597,5.318],[6.597,0])
+    rod(body.iron,copper,peak,at(rear,apex,s*t),.091,9)
+    rod(body.iron,deep,toe,peak,.099,9)
     // The conch continues beyond the gable. Fill only between it and
     // the two copper roof verges, without cutting the inside of the vault.
     const bottom=(n:number)=>at(rear,Math.max(high,apseHeight+.154+Math.sqrt(Math.max(0,(eastAisle+.14)**2-n*n))),s*n)
@@ -146,12 +142,12 @@ function lantern(w:Chapel){
     const widths=[0,t,...Array.from({length:12},(_,i)=>t+(i+1)*(eastAisle+.134-t)/12),half]
     for(let i=1;i<widths.length;i++){
       const n=widths[i-1],m=widths[i]
-      body.get('whitewash').quad(cladding,bottom(n),upper(n),upper(m),bottom(m))
+      if(m===half)body.get('render').tri(mortar,bottom(n),upper(n),upper(m))
+      else body.get('render').quad(mortar,bottom(n),upper(n),upper(m),bottom(m))
     }
-    body.get('whitewash').tri(cladding,at(0,high,s*half),at(0,apex,s*t),at(0,high,s*t))
     body.stone.quad(0xaa8b77,at(rear+.023,high,s*half),at(rear+.023,apex,s*t),at(rear+.023,apex+.219,s*t),at(rear+.023,high+.219,s*half))
   }
-  let a=0
+  let a=hip
   for(const x of [windowAt(2),windowAt(4),windowAt(6)]){
     // Leave rectangular openings over the three corresponding vault bays.
     const b=x-rhythm*.264,d=x+rhythm*.264
@@ -171,12 +167,14 @@ function lantern(w:Chapel){
     a=d
   }
   roof.box(copper,axis,(a+rear)*.5,apex-.039,0,rear-a,.117,t*2)
-  body.get('whitewash').box(cladding,axis,0,high+(apex-high)/2,0,.229,apex-high,t*2)
+  // Raised centre of the attic in Hetsch's view from Nørregade.
+  body.stone.box(0xc3957b,west,0,eave+1.193,-.219,18.596,.91,.703)
+  body.stone.box(0xcfa586,west,0,eave+1.637,-.224,18.788,.134,.872)
 }
 
 function ambulatoryRing(w:Chapel){
   const {body,trim}=w
-  const wall=body.get('whitewash')
+  const wall=body.get('render')
   const roof=body.get('sheet')
   const depth=12.039,drum=eastAisle+1.316
   const at=(j:number,r:number)=>point(rear+r*Math.cos(j),r*Math.sin(j))
@@ -194,7 +192,8 @@ function ambulatoryRing(w:Chapel){
       if(q>=d)return
       const left=at(q,ambulatory),right=at(d,ambulatory),len=dist(left,right)
       const f=along(right,left)
-      pier(wall,cladding,f,0,len,plinth,depth,-.508,1.054)
+      pier(wall,mortar,f,0,len,plinth,depth,-.508,1.054)
+      rusticate(f,len)
     }
     zone(a,v);zone(u,b)
     const l=at(v,ambulatory),d=at(u,ambulatory)
@@ -206,11 +205,14 @@ function ambulatoryRing(w:Chapel){
         const q=(k:number,t:number,n:number)=>{
           const a=k*tau/24
           const c=Math.cos(a),s=Math.sin(a)
-          const b=t?Math.max(Math.abs(c)/mid,Math.abs(s)*.919):1/r
-          return f.pos(mid+c/b,y+s/b,n)
+          const b=Math.max(Math.abs(c),Math.abs(s))
+          return f.pos(mid+c*(t?mid/b:r),y+s*(t?1.087/b:r),n)
         }
-        for(const z of [0,-.96])wall.quad(cladding,q(j,0,z),q(j,1,z),q(j+1,1,z),q(j+1,0,z))
-        wall.quad(sandstone,q(j,0,0),q(j,0,-.96),q(j+1,0,-.96),q(j+1,0,0))
+        // Match the winding of the panels above and below. Otherwise
+        // the metre projection flips at the corners of each oculus.
+        wall.quad(mortar,q(j,0,.019),q(j+1,0,.019),q(j+1,1,.019),q(j,1,.019))
+        wall.quad(mortar,q(j,0,-.96),q(j,1,-.96),q(j+1,1,-.96),q(j+1,0,-.96))
+        wall.quad(sandstone,q(j,0,.019),q(j,0,-.96),q(j+1,0,-.96),q(j+1,0,.019))
         for(const source of [w.windows,body.get('crownGlass')])source.tri(0xd0e1e9,f.pos(mid,y,-.335),q(j,0,-.335),q(j+1,0,-.335))
       }
       outline(trim.wood,0x5e4433,f,mid,y,-.308,r,r,.062,24)
@@ -219,8 +221,10 @@ function ambulatoryRing(w:Chapel){
         trim.wood.box(0x614733,f,mid+e,y,-.342,.044,2*dy,.054)
         trim.wood.box(0x614733,f,mid,y+e,-.332,2*dy,.043,.066)
       }
-      pier(wall,cladding,f,0,len,i===0?4.407:plinth,y-1.087,-.467,.963)
-      pier(wall,cladding,f,0,len,y+1.087,depth,-.467,.963)
+      const base=i===0?4.407:plinth
+      pier(wall,mortar,f,0,len,base,y-1.087,-.4705,.979)
+      pier(wall,mortar,f,0,len,y+1.087,depth,-.4705,.979)
+      rusticate(f,len,base)
     }
     for(let k=0;k<4;k++){
       const q=a+(b-a)*k/4,z=q+(b-a)/4
@@ -234,18 +238,28 @@ function ambulatoryRing(w:Chapel){
       trim.stone.box(0xbda381,frame,len*.5,depth-.575,.068,.297,.429,.435)
       roof.quad(copper,p(q,ambulatory+.555,depth+.106),p(q,drum,13.46),p(z,drum,13.46),p(z,ambulatory+.555,depth+.106),3.213,.832)
       rod(trim.iron,0x739784,p(q,ambulatory+.556,depth+.164),p(q,drum,13.464),.027,6)
-      wall.quad(cladding,p(q,drum,10.448),p(q,drum,eave),p(z,drum,eave),p(z,drum,10.448),2.331,2.326)
+      wall.quad(mortar,p(q,drum,10.448),p(q,drum,eave),p(z,drum,eave),p(z,drum,10.448),2.331,2.326)
       rod(body.stone,sandstone,p(q,drum,eave-.431),p(z,drum,eave-.431),.349,9)
       rod(body.stone,grey,p(q,drum,eave),p(z,drum,eave),.202,7)
       const atDome=(a:number,t:number)=>p(a,drum*Math.cos(t),eave+7.109*Math.sin(t))
       for(let j=0;j<16;j++){
         const t=j*Math.PI/32,e=t+Math.PI/32
-        roof.quad(copper,atDome(q,t),atDome(q,e),atDome(z,e),atDome(z,t))
+        if(j===15)roof.tri(copper,atDome(q,t),atDome(q,e),atDome(z,t))
+        else roof.quad(copper,atDome(q,t),atDome(q,e),atDome(z,e),atDome(z,t))
         rod(trim.iron,0x63917e,atDome(q,t),atDome(q,e),.033,5)
       }
     }
   }
   sidePortal(w,face(rear+ambulatory+.035,0,0,-1),1.031,8,true)
+
+  function rusticate(f:Frame,len:number,base=plinth){
+    for(let j=0;j<11;j++){
+      const y=.923+j*.574
+      if(y<base)continue
+      joint(w,f,0,len,y,.019)
+      if(len>1.18)seam(w,f,(j%2?.334:.723)*len,y+.032,y+.547,.019)
+    }
+  }
 }
 
 export function shell(w:Chapel){
@@ -253,9 +267,10 @@ export function shell(w:Chapel){
     sidesOfNave(w,face(centre,s*half,s,0),s)
     landings(w,s)
     const f=face(rear,0,0,-1)
-    pier(w.body.get('whitewash'),cladding,f,Math.min(s*half,s*7.16),Math.max(s*half,s*7.16),-.033,eave,-.467,.939)
+    pier(w.body.get('render'),mortar,f,Math.min(s*half,s*7.16),Math.max(s*half,s*7.16),-.033,eave,-.467,.939)
+    eaves(w,f,Math.min(s*half,s*8.331),Math.max(s*half,s*8.331),s)
   }
   lantern(w)
   ambulatoryRing(w)
-  eaves(w,face(0,0,0,1),-half-projection,half+projection)
+  eaves(w,west,-half-projection,half+projection)
 }

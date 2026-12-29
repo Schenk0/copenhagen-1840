@@ -33,6 +33,7 @@ function mount({trim}:YardWork){
       if(!(part instanceof Mesh))throw new Error('Missing deck fitting '+name)
       const mesh=new InstancedMesh(part.geometry,material,poses.length)
       mesh.name='Christian VIII · '+name
+      mesh.renderOrder=-5
       mesh.castShadow=mesh.receiveShadow=true
       poses.forEach((m,i)=>mesh.setMatrixAt(i,m))
       trim.group.add(mesh)

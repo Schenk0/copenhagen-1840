@@ -76,17 +76,18 @@ export function doric(work:Workshop,f:Frame,x:number,n:number,base:number,high:n
   const cap=high-r*.926
   const m=base+(high-base)*.43
   if(colonnade){
-    // Twenty shallow flutes terminate in sharp arrises, leaving smooth
-    // bands at the foot and immediately under the echinus.
+    // Oil-painted plaster over masonry, above a pale lower drum. Retain
+    // the shadow at the bottom of each flute on the shaded west front.
     const at=(k:number,t:number,y:number,d:number)=>{
       const a=Math.PI*(k+t)/10
-      const u=d*r*(1-.049*Math.sin(Math.PI*t))
+      const u=d*r*(1-.063*Math.sin(Math.PI*t))
       return f.pos(x+u*Math.cos(a),y,n+u*Math.sin(a))
     }
     for(let i=0;i<20;i++)for(let j=0;j<4;j++){
       const a=j/4,b=(j+1)/4
-      shaft.quad(c,at(i,a,base,1),at(i,a,m,.973),at(i,b,m,.973),at(i,b,base,1))
-      shaft.quad(c,at(i,a,m,.973),at(i,a,cap,.84),at(i,b,cap,.84),at(i,b,m,.973))
+      const tone=j===1||j===2?0xd4c5ac:c
+      shaft.quad(tone,at(i,a,base,1),at(i,a,m,.973),at(i,b,m,.973),at(i,b,base,1))
+      shaft.quad(tone,at(i,a,m,.973),at(i,a,cap,.84),at(i,b,cap,.84),at(i,b,m,.973))
     }
   }else{
     shaft.post(c,p,base,m,r,r*.973,count)
@@ -97,7 +98,8 @@ export function doric(work:Workshop,f:Frame,x:number,n:number,base:number,high:n
   body.stone.box(c,f,x,high-.156*r,n,2.553*r,.326*r,2.553*r)
   body.stone.post(c,p,cap-.016,high-.22*r,.794*r,1.047*r,count)
   if(colonnade){
-    trim.stone.post(c,p,base+.008,base+.536*r,r+.008,r+.008,count)
+    trim.stone.post(0xc8b699,p,base,base+.093,r+.014,r+.008,count)
+    trim.stone.post(0xe4d5bb,p,base+.093,base+.572*r,r+.008,r+.002,count)
     for(const level of [.039,.129,.19])trim.stone.post(c,p,cap-level*r,cap-(level-.032)*r,r*.881,r*.876,count)
   }else{
     for(let j=0;j<count;j++){

@@ -8,7 +8,9 @@ import { glass, glazing } from './windows'
 import { course, raised, rod } from './moulding'
 import { channel,gutter } from './gutter'
 import { solid,paint } from './materials'
-import { dress } from './models'
+import { dress,loadModel } from './models'
+import { playing,read } from './delivery'
+import towers from '../assets/skyline/towers.glb'
 
 const materials={red:redBrick,straw:yellowBrick,render:masonry,wood:timber,stone,honed,graniteSetts,iron:metal,roof:tiles,sheet,
   crownGlass,floorboards,whitewash,windows:glazing,water:channel,chips:solid}
@@ -16,6 +18,31 @@ export type Wall='red'|'straw'|'render'|'stone'
 type Craft=keyof typeof materials
 export const sides=[-1,1]
 const projects:{at:P;far:number;group:T.Group}[]=[]
+
+// The skyline uses the same world coordinates as the street masonry.
+// Hand each exterior over at its own sight distance, including in the water.
+export function skyline(parent:T.Group){
+  const distant=new T.Group()
+  const pairs:{near:T.Group;far:T.Mesh}[]=[]
+  const clay=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide,userData:{outdoors:true}})
+  parent.add(distant)
+  playing.then(()=>read(towers,'low')).then(bytes=>loadModel(bytes)).then(kit=>{
+    for(const shape of [...kit.children]){
+      if(!(shape instanceof T.Mesh))continue
+      const project=projects.find(p=>p.group.name===shape.userData.name)
+      if(!project)throw new Error('Unmatched roof '+shape.name)
+      shape.material=clay
+      shape.userData.fixedWorld=true
+      shape.visible=false
+      pairs.push({near:project.group,far:shape})
+      distant.add(shape)
+    }
+  }).catch(error=>console.warn('Missing distant landmarks',error))
+  return (reach:number)=>{
+    distant.visible=reach>0
+    if(distant.visible)for(const {near,far} of pairs)far.visible=!near.visible
+  }
+}
 
 export function updateCraft([x,z]:P){
   for(const {at,far,group} of projects)group.visible=(at[0]-x)**2+(at[1]-z)**2<far*far
