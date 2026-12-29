@@ -86,7 +86,7 @@ export async function buildWeb(options, template, views, licenses) {
         if (['lions.glb', 'hesten.glb', 'saly.glb'].includes(name))
           return urlModule(emit(await packStatue(bytes, emit(bytes, '.glb')), '.glb'))
         if (name === 'portable.glb') return urlModule(emit(await packPortable(bytes, emit), '.glb'))
-        if (distant[name] || ['boats.glb', 'bourse.glb', 'royal.glb', 'petzold.glb'].includes(name)) {
+        if (distant[name] || ['boats.glb', 'bourse.glb', 'royal.glb', 'petzold.glb', 'hoejbro.glb', 'tommerbro.glb'].includes(name)) {
           const kit = await packStreet(bytes, distant[name])
           details.push(...kit.close.map(chunk => emit(chunk, '.glb')))
           return urlModule(emit(kit.starter, '.glb'))

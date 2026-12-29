@@ -6,11 +6,17 @@ import trunk from '../assets/details/jolcham_oak_bark_01.webp'
 import barkN from '../assets/details/jolcham_oak_bark_01-n.webp'
 import linen from '../assets/cast/rough_linen.webp'
 import hide from '../assets/cast/brown_leather.webp'
+import ashlar from '../assets/details/rough_plaster_brick_04.webp'
+import pits from '../assets/details/rough_plaster_brick_04-n.webp'
 import earth from '../assets/stone/stony_dirt_path-h.jpg'
 
 // Material codes live in UV1 on the Blender meshes. Keep unlike materials
 // in the same instanced draw, e.g. a metal hoop around a basket of carrots.
-export function wares(pages?:T.Texture){
+// The ledger already reaches WebGL 2's 16 fragment texture units.
+// Højbro needs dressed stone but no bark, so share that pair of samplers.
+export function wares(extra?:T.Texture|'ashlar'){
+  const stone=extra==='ashlar'
+  const pages=stone?undefined:extra
   const m=new T.MeshStandardMaterial({map:texture(oak,true),normalMap:texture(ridges),vertexColors:true,side:T.DoubleSide})
   m.defines={...m.defines,USE_UV1:''}
   if(pages)m.defines.DAYBOOK=1
@@ -18,15 +24,18 @@ export function wares(pages?:T.Texture){
   m.onBeforeCompile=shader=>{
     if(pages)shader.uniforms.pages={value:pages}
     Object.assign(shader.uniforms,{
-      bark:{value:texture(trunk,true)},barkN:{value:texture(barkN)},
+      surface:{value:texture(stone?ashlar:trunk,true)},relief:{value:texture(stone?pits:barkN)},
       leather:{value:texture(hide)},cloth:{value:texture(linen)},grit:{value:texture(earth)}
     })
     shader.vertexShader=varying+shader.vertexShader.replace('#include <uv_vertex>',`
       #include <uv_vertex>
       article=floor(uv1.y*128.);
       localPos=position;
+      // Use metres on the sculpted stonework. The bevels and the end
+      // faces of turned models can have no width in the workshop UVs.
+      if(article==32.)vNormalMapUv=(position.xy+vec2(.91,.34)*position.z)*.582;
     `)
-    shader.fragmentShader=(pages?'uniform sampler2D pages;\n':'')+varying+'uniform sampler2D bark,barkN,cloth,grit,leather;\n'+shader.fragmentShader
+    shader.fragmentShader=(pages?'uniform sampler2D pages;\n':'')+varying+'uniform sampler2D surface,relief,cloth,grit,leather;\n'+shader.fragmentShader
       .replace('#include <map_fragment>',`
         vec2 st=vMapUv;
         float id=floor(article+.5);
@@ -68,8 +77,8 @@ export function wares(pages?:T.Texture){
           bumps=fibre*(.616+scuff);
         }else if(id==16.){
           vec2 v=st*1.63;
-          dye*=vec3(.39)+texture2D(bark,v).rgb*vec3(4.,4.7,6.1);
-          bumps=(texture2D(barkN,v).xy-.5)*2.;
+          dye*=vec3(.39)+texture2D(surface,v).rgb*vec3(4.,4.7,6.1);
+          bumps=(texture2D(relief,v).xy-.5)*2.;
           polish=.91;
         }else if(id==26.){
           // A stake is alternately covered and revealed on successive rows.
@@ -152,6 +161,12 @@ export function wares(pages?:T.Texture){
           bumps=q*.28;
           polish=.205+faint*.16;
           metal=.341;
+        }else if(id==32.){
+          vec3 grain=texture2D(surface,vNormalMapUv).rgb;
+          float wearLine=texture2D(surface,vNormalMapUv*vec2(1.76,.341)).r;
+          dye*=.31+grain*vec3(2.42,3.21,4.38)+.39*wearLine;
+          bumps=(texture2D(relief,vNormalMapUv).xy-.5)*1.48;
+          polish=.78+.39*faint;
         }else if(id==23.){
           dye*=.926+.136*texture2D(grit,noiseAt*1.126).r;
           bumps=vec2(wear,faint)*.48;

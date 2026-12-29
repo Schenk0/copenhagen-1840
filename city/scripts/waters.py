@@ -83,16 +83,16 @@ quay = [
     (341, 251),
     (349, 232),
     (501, 286),
-    (512, 257),
-    (546, 268),
-    (548, 278),
-    (557, 269),
-    (566, 271),
-    (568, 279),
-    (592, 283),
-    (599, 287),
-    (601, 274),
-    (555, 258),
+    # End the quay just past Strand 70, where the 1806 public strip
+    # crosses the harbour as Knippelsbro. See src/knippelsbro.md.
+    (511.58, 256.55),
+    (515.4, 257.75),
+    (518.95, 245.97),
+    # Keep the Børsgraven ferry steps and the last timber berths.
+    (514.75, 245.97),
+    (514.75, 236),
+    (502, 235),
+    (502, 240.33),
     (423, 214),
     (428, 198),
     (416, 194),
@@ -375,8 +375,9 @@ christianshavn = east + [
     (559, 458),
     (503, 410),
     (571, 348),
-    (598, 285),
-    (601, 274),
+    (578.29, 330.99),
+    (597.77, 286.73),
+    (600.92, 273.87),
     (671, 215),
     (679, 222),
     (659, 241),
@@ -504,7 +505,7 @@ bridges = [
     (-126.185, 315.048, -94.142, 291.865, 15.1),  # Marmorbroen
     (-74, 388, -36, 359, 9),  # Prinsens Bro
     (380, 56, 397, 60, 6),  # Holmens Kanal
-    (557, 248, 620, 306, 8),  # Knippelsbro
+    (513.04, 251.26, 610, 286.65, 7.53),  # Knippelsbro
     (35, 662, 195, 741, 6),  # Langebro
     (863, 397, 894, 423, 7),  # Sankt Annæ Gade
     (775, 504, 811, 532, 10),  # Torvegade
@@ -614,8 +615,6 @@ canals = [
     strip([(869, 431), (898, 396)], 11),
     Polygon([(581, 750), (598, 765), (810, 516), (787, 500)]),
     strip([(871, 143), (899, 174)], 10),
-    # Remove the cadastral bar beneath Knippelsbro.
-    strip([(561, 317), (622, 261)], 22),
 ]
 outside = Polygon(quay + [(2500, -2500), (2500, 2500), (-2500, 2500)])
 inner_sea = outside.difference(
@@ -900,11 +899,6 @@ quays = [
     for t, p in lots
     if t["KVARTER"] and p.distance(water) < 6
 ]
-# The landings project beyond the outlines of the last buildings.
-quays += [
-    Polygon([(502, 235), (553, 239), (572, 247), (585, 274), (573, 283), (502, 252)]),
-    Polygon([(598, 296), (614, 277), (635, 307), (617, 317)]),
-]
 water = water.difference(union_all(quays + list(map(Polygon, outworks))))
 
 
@@ -980,7 +974,10 @@ def pieces(g):
             continue
         if poly.interiors:
             hole = max(map(Polygon, poly.interiors), key=lambda r: r.area)
-            y = hole.representative_point().y
+            # Keep the cut through Slotsholmen at the Børsgrav moorings.
+            # Moving it changes every quay on this line across the city.
+            cut = Point(100, 264.905)
+            y = cut.y if hole.contains(cut) else hole.representative_point().y
             yield from pieces(split(poly, LineString([(-3000, y), (3000, y)])))
         else:
             yield poly

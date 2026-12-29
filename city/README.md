@@ -125,6 +125,8 @@ The plan covers the town within the ramparts, Christianshavn and the harbour isl
 
 The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand and Børsen. Use **M** to visit the flower sellers, the pump, the live fish tubs or the landing steps. The [back lots](src/backyards/REFERENCE.md) include 288 open passages, 1,121 rear wings and 376 places to see trades and domestic life. The yard layouts and their occupants are conjectural. Roofs, facade colours, quay heights, outer earthworks and the edges of the city are approximate. You can explore the interior of Børsen, including the bookshop and auction hall. Most other doors are closed. Christian VIII has a walkable gangway and deck. Larger ships elsewhere remain scenery. Small props and passers-by may overlap you. The simplified camera may move very close to the character on narrow streets.
 
+Choose **Knippelsbro** on the map. Walk through the [four carved winds](src/tommerbro.md) towards Slotsholmen. The footways end where the two leaves of the bridge meet. For the other side of the harbour, head to **Højbro**. Follow the [chain from the winch](src/hoejbro.md) over the stone upright to the edge of the deck. Both crossings stay closed to shipping throughout the walk.
+
 Take one of these detours using **M**.
 
 - Search for **Kabeltromlen** to see a drum being turned by hand. At **Tømmermændenes Stillads** look over a ship on the stocks. Follow the [naval work](src/fladen/REFERENCE.md) past the tackle and the saw pit, or see the [drill](src/exercits/REFERENCE.md) at **Exercits ved Provianthuset**. Listen for the drummer when the ranks move.

@@ -18,24 +18,35 @@ const shade=`
   uniform float planar;
   varying vec2 river;
   varying float surge;
-  vec3 seaMirror(vec3 p,vec3 view,vec3 ray,float distanceToEye,float rough){
+  // The oblique clip plane makes reciprocal camera depth a function
+  // of x and y as well as z. Recover metres behind the water.
+  float travel(vec2 ndc,float surface){
+    float z=texture2D(reflectedDepth,.5+.5*ndc).r*2.-1.;
+    return max(0.,1./max(.001,dot(depthW,vec4(ndc,z,1.)))-surface);
+  }
+  vec3 seaMirror(vec3 p,vec3 view,float chop,vec3 ray,float distanceToEye,float rough,out float cover){
     vec3 fall=vec3(.236,.326,.399);
+    cover=0.;
     if(planar<=0.)return fall;
-    // The undisturbed plane is an exact projective correspondence. Trace
-    // the bent ray a few metres past the surface to displace its reflection.
-    vec3 plainPoint=vec3(p.x,${waterline},p.z)+mirrorOffset;
-    vec4 a=mirrorSpace*vec4(plainPoint,1.);
-    vec4 b=mirrorSpace*vec4(plainPoint+ray*clamp(1.7+.51*distanceToEye,2.,14.),1.);
-    vec2 ndc=mix(a.xy/a.w,b.xy/b.w,.91);
-    vec2 uv=ndc*.5+.5;
-    // The tilted clipping plane means x and y matter when reconstructing
-    // reciprocal camera depth. Clamp foreground hits to the water surface.
-    float z=texture2D(reflectedDepth,uv).r*2.-1.;
-    float iw=clamp(dot(depthW,vec4(ndc,z,1.)),0.,1./max(1.,a.w));
+    vec4 anchor=mirrorSpace*vec4(p.x,${waterline},p.z,1.);
     vec4 delta=mirrorSpace*vec4(mirrorOffset,0.);
-    uv+=.5*iw*(ndc*delta.w-delta.xy);
-    float edge=max(abs(uv.x-.5),abs(uv.y-.5));
-    float keep=(1.-smoothstep(.436,.494,edge))*step(0.,a.w)*planar;
+    vec4 still=anchor+delta;
+    vec4 reflectedRay=mirrorSpace*vec4(ray,0.);
+    vec2 plane=anchor.xy/max(.01,anchor.w);
+
+    // Let a nearby hull pin its own reflection at the waterline.
+    // The undisturbed ray sees the hull before it sees the sky.
+    float gap=travel(plane,anchor.w);
+    float edge=max(abs(plane.x),abs(plane.y));
+    float keep=(1.-smoothstep(.88,.985,edge))*step(0.,anchor.w)*planar;
+    cover=keep*(1.-smoothstep(-.046,.62,gap+.081*(chop-.5)))*smoothstep(.064,.375,view.y);
+    float reach=min(2.1+.71*distanceToEye,19.);
+    float span=mix(.31*reach+gap,reach,smoothstep(.03,reach,gap));
+    vec4 hit=still+reflectedRay*min(span,reach);
+    vec2 ndc=hit.xy/max(.01,hit.w);
+    float iw=1./max(.01,still.w+travel(ndc,still.w));
+    ndc+=iw*(ndc*delta.w-delta.xy);
+    vec2 uv=.5+.5*mix(ndc,plane,.61*cover);
     vec3 colour=textureLod(reflected,clamp(uv,vec2(.015),vec2(.985)),rough).rgb;
     return mix(fall,min(vec3(5.1),colour),keep);
   }`
@@ -50,27 +61,38 @@ const light=`
   vec4 b=texture2D(waveField,mat2(.042,.057,-.057,.042)*river+vec2(.6));
   vec4 c=texture2D(waveField,mat2(.228,-.159,.159,.228)*river+.017*seconds);
   vec4 d=texture2D(waveField,river*.687-.044*seconds);
-  vec2 inclined=(a.xy-.5)*.259+mat2(.61,-.812,.812,.61)*(b.xy-.5)*.242;
-  inclined+=(c.xy-.5)*.13+(d.xy-.5)*.076;
+  // Longer parallel ripples carry the skyline. A crosswind breaks the
+  // narrow band where the sun glances directly into the eye.
+  vec2 inclined=(a.xy-.5)*.216+mat2(.59,-.807,.807,.59)*(b.xy-.5)*.202;
+  float breeze=smoothstep(.367,.705,.68*b.a+.32*a.a);
+  inclined+=(c.xy-.5)*(.038+.068*breeze)+(d.xy-.5)*(.015+.045*breeze);
+  inclined*=vec2(1.038,.763);
   inclined+=trailingRipples(river);
   vec3 ripple=normalize(vec3(-inclined.x,1.,-inclined.y)*vec3(.48+.52*waveFade,1.,.52+.48*waveFade));
   vec3 ray=reflect(-view,ripple);
   float shine=pow(1.-clamp(dot(view,ripple),0.,1.),4.73);
-  float fresnel=.037+.936*shine;
+  float fresnel=.033+.949*shine;
   float skyLight=clamp(dot(reflectedLight.indirectDiffuse,vec3(.93)),.12,1.);
   float brightness=clamp(dot(reflectedLight.directDiffuse,vec3(.28)),0.,1.);
   float steepness=clamp(.65*a.a+.33*c.a+.21*b.a,0.,1.);
-  vec3 deep=mix(vec3(.006,.026,.026),vec3(.024,.068,.062),brightness);
-  deep*=.65+.35*skyLight;
-  deep=mix(deep,vec3(.031,.041,.018),.28*(1.-edge));
+  vec3 deep=mix(vec3(.005,.017,.017),vec3(.018,.049,.043),brightness);
+  deep*=.49+.51*skyLight;
+  deep=mix(deep,vec3(.022,.032,.011),.26*(1.-edge));
   vec3 water=deep*(.79+.41*steepness);
   float flash=max(0.,dot(ray,normalize(vec3(85.,81.,34.))));
-  vec3 spec=vec3(1.,.93,.79)*brightness*(4.71*pow(flash,917.)+.154*pow(flash,142.));
-  vec3 mirrored=seaMirror(p,view,ray,range,.15+.68*steepness+.96*(1.-waveFade));
+  vec3 spec=vec3(1.,.93,.79)*brightness*(6.27*pow(flash,1942.)+.294*pow(flash,246.));
+  float cover;
+  vec3 mirrored=seaMirror(p,view,d.z,ray,range,.017+.53*steepness+1.1*(1.-waveFade),cover);
+  water*=1.-.56*cover;
+  spec*=1.-.78*cover;
+  // Little flashes from an unsettled edge under the hull.
+  float lap=smoothstep(.43,.88,cover)*smoothstep(.552,.686,d.w*.63+c.w*.37);
+  water+=vec3(.049,.052,.045)*lap;
   vec3 outgoingLight=mix(water,mirrored,fresnel)+spec;
   float bubbles=smoothstep(.651,.784,c.w*.36+d.a*.38+a.z*.26);
   outgoingLight+=bubbles*vec3(.107,.123,.114)*(1.-edge);
-  outgoingLight*=.73+.27*smoothstep(.02,.91,depth);
+  outgoingLight*=.64+.36*smoothstep(.02,1.17,depth);
+  outgoingLight*=1.-.12*cover;
 `
 
 function waterSurface(mirror:T.WebGLRenderTarget){

@@ -45,7 +45,8 @@ function post(place:string,lane:number,start:number,side:-1|1,colour:number,deta
 // the line of traffic, facing the same way as the wagons.
 export const posts=[
   post('Ulfeldts Plads',0,40,-1,6,'The stalls fill the square, leaving a lane around the west side for the carts.'),
-  post('Børsen',3,816,1,5,'Ride the long stone quay at the Exchange, past the timber and the boats.'),
+  // Measure back from the circuit origin to keep this rail beside Børsen.
+  post('Børsen',3,-12.957,1,5,'Ride the long stone quay at the Exchange, past the timber and the boats.'),
   post('Kongens Nytorv',6,112,-1,0,'Circle the planted square between the theatre and the head of Nyhavn.'),
   post('Vesterport',8,370,-1,1,'Follow traffic through the gate and over the bridge.'),
   post('Amagerport',7,246,1,6,'The street rises to the gate through the Christianshavn earthworks.'),

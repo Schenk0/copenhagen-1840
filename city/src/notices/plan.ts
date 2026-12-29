@@ -61,8 +61,8 @@ export const notices:District={
       'The notice begins here on Saturday evening, 6 June. Someone on the road to Christianshavn lost two women’s shoes, one large and one smaller. It never says who was carrying them.'),
     look('Højbro',[63,-8],[-44,17],1.53,
       'Look back along Gammel Strand. The notice gives us the waterfront, then the palace square on the other side of the water. It leaves the precise crossing to us.'),
-    look('Knippelsbro',[593.91,282.04],[622,101],6.7,
-      'Across the harbour lies Christianshavn. The notice names this crossing and Torvegaden. The house number at the end of the journey is a property number within that quarter.'),
+    look('Knippelsbro',[593.91,282.04],[559.34,267.73],2.62,
+      'Look back through the two timber frames towards Slotsholmen. The footways end at the lifting span. Turn round for Brogade in Christianshavn and continue into Torvegaden, the next street named in the notice.'),
     look('Lille Torvegade',[755,479],[797,520],4.7,
       'The canal splits Torvegade in two. Cross the little bridge ahead and turn right into Sophiegaden. Look for number 337 and take the stairs to the second floor.'),
     pictureStop
