@@ -1,3 +1,4 @@
+import {keeper,floor as cellarFloor,pt as cellarPoint} from './saebe/plan'
 import {upstairsWindows} from './upstairs'
 import {skomager} from './shopfront'
 import {worker} from './skomager/plan'
@@ -50,7 +51,7 @@ export function resident(p:P,a:number,costume:number,action:Activity='wait',elev
   cast.push({p,a,costume,action,elevation})
 }
 
-const fixedSeeds:Partial<Record<Activity,number>>={wave:4806,shade:4807,cobble:4808}
+const fixedSeeds:Partial<Record<Activity,number>>={wave:4806,shade:4807,cobble:4808,portion:4817}
 const outfits=[7,5,8,2,10,3,11,6,9,5,3,7,10,2,6,11,8,3,7,9]
 const walkers=[7,5,3,8,11,2,10,5,6,7,3,9,11,10,3,5,2,6,8,4,11]
 function angle(a:number){
@@ -101,6 +102,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
   resident(lane.face.point(lane.x,-.52),lane.angle,6,'wave',lane.sill-.926)
   resident(market.face.point(market.x,-.52),market.angle,2,'shade',market.sill-.926)
   resident(worker.p,worker.angle,4,'cobble',skomager.floor)
+  resident(cellarPoint(keeper.u,keeper.n),keeper.angle,8,'portion',cellarFloor)
   const firstLocal=cast.length
   for(const [i,[x,z,a]] of locals.entries()){
     const sailor=i>=15&&i<23

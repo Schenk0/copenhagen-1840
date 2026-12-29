@@ -397,5 +397,33 @@
     "source": "https://freesound.org/people/cmorris035/sounds/254343/",
     "media": "https://cdn.freesound.org/previews/254/254343_2727906-hq.mp3",
     "sha256": "2f560186f7b00844b403f09d337eac0a637effc525bc726ab3f00da80b18171f"
+  },
+  "221089": {
+    "title": "squishy oobleck goo",
+    "author": "AlaskaRobotics",
+    "source": "https://freesound.org/people/AlaskaRobotics/sounds/221089/",
+    "media": "https://cdn.freesound.org/previews/221/221089_1282865-hq.mp3",
+    "sha256": "c57cc2af3ae661671482d28c8dee5c29d24f4528a7f4858f145196144fa931a1"
+  },
+  "583831": {
+    "title": "Squelching Noises",
+    "author": "septalium1",
+    "source": "https://freesound.org/people/septalium1/sounds/583831/",
+    "media": "https://cdn.freesound.org/previews/583/583831_13171815-hq.mp3",
+    "sha256": "6a43dc1ff9090d3952bebe2dd99747469f63b43d40194fb000920978b5934fab"
+  },
+  "618292": {
+    "title": "metallic hit - wooden spoon on pot bottom muted.wav",
+    "author": "chonkdonk",
+    "source": "https://freesound.org/people/chonkdonk/sounds/618292/",
+    "media": "https://cdn.freesound.org/previews/618/618292_13093778-hq.mp3",
+    "sha256": "5bae40e9cf013af0082fe0314d626e4ee72c0ff3fd6ab5d7053a9f29dd67b4b7"
+  },
+  "209014": {
+    "title": "Ceramic Tink",
+    "author": "OwlStorm",
+    "source": "https://freesound.org/people/OwlStorm/sounds/209014/",
+    "media": "https://cdn.freesound.org/previews/209/209014_140737-hq.mp3",
+    "sha256": "3a1e30743652d3d7b3b025e6552924b2e4111004704e23f03e2c21e23950a6b2"
   }
 }

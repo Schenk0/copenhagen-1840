@@ -1,3 +1,4 @@
+import {trader} from './saebe/trader'
 import {apron} from './skomager/apron'
 import {windowGuest} from './windowGuest'
 import {cobble} from './skomager/worker'
@@ -35,7 +36,7 @@ const tau=2*PI
 const thigh=hypot(.429,.035),shin=hypot(.415,.036)
 const upperRest=atan2(-.035,.429),lowerRest=atan2(.036,.415)
 
-export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'bookkeeper'|'paint'|'draw'|'forge'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'offer'|'choose'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'splice'|'keys'|'grind'|'coif'|'knead'|'sweep'|'sip'|'listen'|'weigh'|'wave'|'shade'|'cobble'|'showPicture'|'seePicture'
+export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'bookkeeper'|'paint'|'draw'|'forge'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'offer'|'choose'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'splice'|'keys'|'grind'|'coif'|'knead'|'sweep'|'sip'|'listen'|'weigh'|'wave'|'shade'|'cobble'|'portion'|'showPicture'|'seePicture'
 
 export type Partner={start:number;rate:number;turn:number;side:1|-1}
 
@@ -75,7 +76,8 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const writing=activity==='write'||activity==='bookkeeper'
   const upstairs=activity==='wave'||activity==='shade'
   const picture=activity==='showPicture'||activity==='seePicture'
-  const matched=picture||upstairs||playingBall||activity==='weigh'||activity==='sweep'||activity==='splice'||activity==='keys'||activity==='grind'||activity==='coif'||activity==='knead'||activity==='forge'||activity==='ram'||activity==='demonstrate'||easel||boy||trade||player||sitting||watch||activity==='brew'||seated||writing||activity==='pump'
+  const serves=activity==='portion'
+  const matched=serves||picture||upstairs||playingBall||activity==='weigh'||activity==='sweep'||activity==='splice'||activity==='keys'||activity==='grind'||activity==='coif'||activity==='knead'||activity==='forge'||activity==='ram'||activity==='demonstrate'||easel||boy||trade||player||sitting||watch||activity==='brew'||seated||writing||activity==='pump'
   const scale=playingBall?stature[participant]:boy?(atCart?.756:.697+.112*rand()):matched?1:(.937+(rand()-.5)*.116+(dress?-.018:.026))
   // Neighbours often have consecutive numbers. Mix high and low bits so
   // every third shopper on the same street doesn't repeat a costume.
@@ -85,6 +87,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   if(player||dress||!matched)fitClothes(pose,id,style)
   root.add(actor)
   if(cobbler)apron(actor,pose)
+  const ladle=serves?trader(root,pose):null
   const inspect=picture?picturePose(pose,activity==='showPicture'?framedView(root):undefined):null
   const catchBall=playingBall?playing(pose,participant):null
   const casting=activity==='net'?dip(root,pose):null
@@ -134,7 +137,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   if(player)head.bone.rotation.order='YXZ'
   const limbs=pose.sides.map(side=>({...side,lift:.093,forward:0,pitch:0,target:{x:0,z:0,lift:.093,pitch:0}}))
   const age=id===2||id===9||id===14||id===18||id===23
-  const brush=dress&&!sitting&&!trade&&!hold?skirtEdge(pose):null
+  const brush=dress&&!serves&&!sitting&&!trade&&!hold?skirtEdge(pose):null
   const basket=carry?marketBasket(pose,id===11,free&&style%2===0):null
   const offset=rand()*11,period=2.78+rand()*2.9
   const gesture=rand(),attention=.047+rand()*.365
@@ -150,7 +153,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const shiftRate=player?.554:.396+.327*rand()
   const lead=carry||gesture<.66?-1:1
   const sellingRate=.119+rand()*.058
-  const speech=picture||!!partner||!!posy||!!weighing||sitting&&!sketch&&!cobbler||activity==='talk'||activity==='tend'
+  const speech=serves||picture||!!partner||!!posy||!!weighing||sitting&&!sketch&&!cobbler||activity==='talk'||activity==='tend'
   const lean=(age?.037:0)+(gesture-.476)*.153
   const shoulderLoad=player?.057:carry?-.076:.038*lead
   let striding=false,lastYaw=0,bank=0,entering=true,restTime=player?0:offset,passing=0
@@ -434,6 +437,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
     selling?.(t,distance)
     if(guest)talk=guest(time,distance)
     if(inspect)talk=inspect(time)
+    if(ladle)talk=ladle(time)
     if(weighing)talk=weighing(t)
     const splash=casting?.(t,distance)
     work?.(t)
@@ -465,7 +469,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
       weights[3]=Math.min(1,.12+.53*talk+.74*greet+.39*Math.max(0,sin(t*1.38+glance))**6)
     }
     const speaker=speech&&!casting?talk:undefined
-    return {stairs,splash,localTime:picture?time:t,speaker,step:pace>.3&&(prev<.5)!==(phase<.5),bob:-.011*walk*cycle}
+    return {stairs,splash,localTime:picture||serves?time:t,speaker,step:pace>.3&&(prev<.5)!==(phase<.5),bob:-.011*walk*cycle}
   }
   return {root,update,actor,driver,acknowledge}
 }

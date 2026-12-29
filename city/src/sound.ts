@@ -1,3 +1,4 @@
+import {portions} from './soundscape/soap'
 import {cobbles,heels,passingFeet} from './soundscape/footwork'
 import {marketLife} from './soundscape/market'
 import {hearSales,oats} from './soundscape/sales'
@@ -281,6 +282,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const books=bookshop(hit,near,bearing)
   const fish=fishTrade(hit,near,bearing)
   const cobble=shoemaker(hit,near,bearing)
+  const soap=portions(hit,near,bearing)
   const comb=steps.push(hair)-1
   const lastStroke=new WeakMap<P,number>()
   let lastSweep=-1,swish=0,lastTankard=-1,lastPicture=-1
@@ -368,6 +370,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     }
     if(action==='knead')return baker.knead(q,localTime)
     if(action==='cobble')return cobble(q,localTime,pos)
+    if(action==='portion')return soap(localTime,pos)
     if(action==='forge'||action==='ram'){
       const forge=action==='forge'
       const period=forge?7.814:5.172

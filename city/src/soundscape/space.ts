@@ -17,7 +17,7 @@ const chambers=[
   [volumes.exchange,.944],[volumes.pavilions,.753,'passage'],[volumes.academy,.814,'wood'],
   [volumes.garnison,1.34],[volumes.kunst,.739,'wood'],[volumes.ward,.791,'wood'],
   [volumes.society,.832,'wood'],[volumes.enghave,.821,'wood'],
-  [volumes.skomager,.37,'wood'],[volumes.bager,.394,'wood'],[volumes.vaertshuus,.483,'wood'],[volumes.wahl,.325,'wood'],
+  [volumes.saebe,.448],[volumes.skomager,.37,'wood'],[volumes.bager,.394,'wood'],[volumes.vaertshuus,.483,'wood'],[volumes.wahl,.325,'wood'],
   [volumes.svane,.448,.25],[volumes.paryk,.492,'wood'],[volumes.kobbertryk,.441,'wood'],
   [volumes.parasol,.419,'wood'],[volumes.sypose,.375,'wood'],[volumes.sadel,.41,0.26],
   [volumes.lys,.388,'wood'],
@@ -51,7 +51,7 @@ export function chamber([x,z]:P,y:number){
     const wood=floor==='wood'||typeof floor==='number'&&y>floor
     // The counters and racks in these single-storey shops block the
     // walker, but a voice or pen still carries across the room.
-    const shop=room===volumes.skomager||room===volumes.bager||room===volumes.wahl||room===volumes.vaertshuus
+    const shop=room===volumes.saebe||room===volumes.skomager||room===volumes.bager||room===volumes.wahl||room===volumes.vaertshuus
     const within=shop?([a,b]:P)=>room.contains((a-f.x)*f.dx+(b-f.z)*f.dz,(a-f.x)*f.dz-(b-f.z)*f.dx,y):undefined
     return {tail,wood,church:tail>1.24,passage:floor==='passage',within}
   }

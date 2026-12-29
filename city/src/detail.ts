@@ -89,7 +89,7 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
         const end=(v:number,d:number)=>pos(u+x+v,base*.57+s*v+d,.077+s*.004)
         iron.quad(0x73664d,end(l,-.013),end(l,.013),end(r,.013),end(r,-.013))
       }
-    }else if(!entrance && base>.68){
+    }else if(!entrance && base>.68 && !front.entry?.cellar){
       const size=bw*.385
       for(const v of [-1,1]){
         ashlar.box(0x736855,face,u+v*size*.509,base*.5,.049,.048,.395,.098)

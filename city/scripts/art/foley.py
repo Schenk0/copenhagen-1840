@@ -238,6 +238,17 @@ for i,(start,length) in enumerate([(.839,.711),(1.825,.659),(4.221,.758),(5.754,
 for i, (start,length) in enumerate([(2.135,.391), (9.547,.486), (23.094,.549)]):
     sound(f'gilt{i}', cut(254343, start, length, 81, 6630), fade=.004, end=.088)
 
+# Ladling soft soap. A short viscous pull, a quieter deposit, then
+# the wooden lip of the spoon against the customer's earthenware pot.
+for i, start in enumerate([.067, .795, 1.425]):
+    sound(f'draw{i}', cut(221089, start, .49, 98, 3180), fade=.047, end=.112)
+for i, start in enumerate([.123, .727, 3.927]):
+    sound(f'dollop{i}', cut(583831, start, .251, 78, 4370), fade=.026, end=.087)
+for i, start in enumerate([2.197, 4.251, 6.357]):
+    knock = scaled(cut(618292, start, .282, 91, 5560))
+    clay = scaled(cut(209014, .172, .282, 172, 5930))
+    sound(f'crock{i}', knock+.186*clay, fade=.004, end=.106)
+
 subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-f', 'f32le',
     '-ar', str(rate), '-ac', '1', '-i', '-', '-codec:a', 'libmp3lame', '-b:a', '112k',
     '-map_metadata', '-1', str(output / 'city.mp3')],

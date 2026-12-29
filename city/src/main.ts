@@ -1,3 +1,5 @@
+import {soapCellar} from './saebe/build'
+import {towardsCellar} from './saebe/site'
 import {buildHvideSvane} from './hvidesvane/build'
 import {buildRodhoppe} from './rodhoppe/build'
 import {buildSilkegade} from './silkegade/build'
@@ -365,6 +367,7 @@ async function start(texture:T.Texture) {
   buildBakery(areas)
   buildTavern(areas)
   workshop(areas)
+  soapCellar(areas)
   const bindBooks=buildBookshop(areas)
   buildSophiegade(areas)
   const goodbye=buildKladebo(areas)
@@ -1051,8 +1054,9 @@ async function start(texture:T.Texture) {
     // A long street camera can see through the landing above a stair.
     // Bring it in on steep flights and look down the run on the descent.
     const tread=gait.stairs
-    const weight=tread && tread.depth<.338?tread.weight:0
-    const fall=tread?Math.max(0,-tread.dx*dx-tread.dz*dz)*weight:0
+    const approach=towardsCellar(pos,dx,dz)
+    const weight=Math.max(approach,tread && tread.depth<.338?tread.weight:0)
+    const fall=tread?Math.max(0,-tread.dx*dx-tread.dz*dz)*weight:approach
     onSteps+=(weight-onSteps)*(1-Math.exp(-dt*11))
     downhill+=(fall-downhill)*(1-Math.exp(-dt*12))
     indoors+=(Number(!saddle&&!ride&&!!smallRoomAt(pos,ground))-indoors)*(1-Math.exp(-dt*9))

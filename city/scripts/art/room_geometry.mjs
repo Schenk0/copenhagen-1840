@@ -33,6 +33,8 @@ import {house as kladeboHouse} from './src/kladebo/house'
 import {house as sophieHouse} from './src/sophiegade/house'
 import {bookRoom} from './src/wahl/room'
 import {tavernRoom} from './src/vaertshuus/room'
+import {cellarShell} from './src/saebe/shell'
+import {lip,stair} from './src/saebe/site'
 import {shoemakerRoom} from './src/skomager/room'
 import {bakeryRoom} from './src/bager/shop'
 import {assemblyRoom} from './src/enghave/hall'
@@ -84,14 +86,14 @@ import {timber,stone,redBrick} from './src/siding'
 import {glazing} from './src/windows'
 const triangles=[]
 const name=${JSON.stringify(name)}
-const {size,origin,contains,frame:{dx,dz,x,z}}=volumes[name]
+const {size,origin,bottom=0,contains,frame:{dx,dz,x,z}}=volumes[name]
 const [nx,nn,ny]=size
 const [u0,n0]=origin
 const cells=[]
 for(let j=0;j<ny;j++)for(let v=0;v<nn;v++)for(let i=0;i<nx;i++){
-  if(contains(u0+i*.5,n0+v*.5,j*.5+.15))cells.push(i+nx*(v+nn*j))
+  if(contains(u0+i*.5,n0+v*.5,bottom+j*.5+.15))cells.push(i+nx*(v+nn*j))
 }
-window.lattice={dx,dz,origin,size,cells}
+window.lattice={dx,dz,origin,bottom,size,cells}
 window.roomGeometry=(async()=>{
 const elements=new Group()
 function paving(left,right,back,front){
@@ -212,6 +214,13 @@ if(name==='bager'){
   // from the booth fronts beyond the row of sash windows.
   const quad=(a,b,c,d,light)=>triangles.push(...a,...b,...c,...light,...c,...d,...a,...light)
   quad([-12,9.24,0],[-12,9.24,2.98],[25,9.24,2.98],[25,9.24,0],[.314,.185,.092])
+}else if(name==='saebe'){
+  cellarShell(elements)
+  // Daylight enters through the two low windows and the open stair.
+  // Leave the opening clear all the way down to the flags.
+  paving(-11,stair.left,0,lip)
+  paving(stair.right,19,0,lip)
+  paving(-11,19,lip,22)
 }else if(name==='skomager'){
   shoemakerRoom(elements)
   paving(-10,16,-11,11)
@@ -421,7 +430,7 @@ elements.traverse(obj=>{
     if(Math.min(p[2],p[5],p[8])>ny*.5+27)continue
     if((name==='west'||name==='east')&&(Math.min(p[0],p[3],p[6])>41||Math.max(p[0],p[3],p[6])< -41))continue
     if(name==="vestibule"&&(Math.max(p[1],p[4],p[7])< -43||Math.min(p[0],p[3],p[6])>41||Math.max(p[0],p[3],p[6])< -31))continue
-    if(Math.max(p[2],p[5],p[8])<-.1)continue
+    if(Math.max(p[2],p[5],p[8])<bottom-.1)continue
     for(let c=0;c<3;c++)p.push(light?-light:g.color.getComponent(i/3,c)*gain[c])
     triangles.push(...p)
   }

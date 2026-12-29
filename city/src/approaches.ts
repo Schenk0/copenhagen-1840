@@ -1,3 +1,4 @@
+import {soapShop} from './saebe/site'
 import {hvidesvane} from './hvidesvane/plan'
 import {silkegade} from './silkegade/plan'
 import {ostergade} from './ostergade/plan'
@@ -72,6 +73,11 @@ export function approaches(){
   const toBench=cobbler.passages[0]
   paths.set(shoes.name,toBench.slice(0,-1))
   paths.set(hides.name,toBench)
+  const [,soap,weights,board]=soapShop.visits
+  const descent=soapShop.passages[0]
+  paths.set(soap.name,descent.slice(0,-1))
+  paths.set(weights.name,descent)
+  paths.set(board.name,[...descent,...soapShop.passages[1].slice(1,3)])
 
   paths.set(svane.visits[1].name,svane.passages[0])
   paths.set(paryk.visits[1].name,paryk.passages[0])

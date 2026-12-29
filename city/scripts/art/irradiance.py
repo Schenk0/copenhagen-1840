@@ -129,7 +129,7 @@ if __name__ == '__main__':
     compact = (
         'nikolaj','spirit','hospital','domhus','lodging','school','north','amager','west','east',
         'cottages','garrison','arsenal','theatre','magasin','spring','drill','holms','garnison',
-        'kunst','ward','society','enghave','bager','skomager','vaertshuus','wahl','svane','paryk','kobbertryk',
+        'kunst','ward','society','enghave','bager','saebe','skomager','vaertshuus','wahl','svane','paryk','kobbertryk',
         'parasol','sypose','sadel','lys','optik','peblinge','nybo','frimand','oesterbroegade','little','overgade','parkvej','kladebo','hotel','ostergade','holmensgade','teglgaard','sophiegade','frelsers','christians','holm','study','academy'
     )
     glazed = ('vorFrue','petri','kapel',*compact)
@@ -172,7 +172,7 @@ if __name__ == '__main__':
     valid = np.zeros((ny,nn,nx),bool)
     valid.reshape(-1)[lattice['cells']] = True
     z,y,x = np.nonzero(valid)
-    positions = np.stack([u0+x*.5,n0+y*.5,z*.5+.15],axis=-1).astype(np.float32)
+    positions = np.stack([u0+x*.5,n0+y*.5,lattice.get('bottom',0)+z*.5+.15],axis=-1).astype(np.float32)
     print(len(albedo),'triangles',len(positions),'probes',samples,'paths per cell',flush=True)
     jobs = list(enumerate(np.array_split(positions,max(1,len(positions)*samples//60000))))
     out = np.zeros((*valid.shape,6),np.float32)

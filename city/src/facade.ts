@@ -102,7 +102,8 @@ export function elevation(
     if(v>entry.top)section(Math.max(l,x),entry.top,Math.min(r,u),v)
   }
   const plinth=kind===3?0xb6ad9e:kind===4?0x847564:0x968675
-  const ends=entry?[[0,entry.x-entry.half],[entry.x+entry.half,width]]:[[0,width]]
+  const start=entry?.cellar?width-bay:0
+  const ends=entry?[[start,entry.x-entry.half],[entry.x+entry.half,width]]:[[0,width]]
   for(const [l,r] of ends){
     const p=pos(l,-.08,inset),q=pos(l,base,inset),a=pos(r,base,inset),b=pos(r,-.08,inset)
     stucco.tri(plinth,p,q,a,[l,10],[l,11],[r,11])

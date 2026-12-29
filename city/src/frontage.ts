@@ -1,3 +1,4 @@
+import {shifted} from './mason'
 import {laneDrain} from './pistol/plan'
 import {MarketCloth} from './marketCloth'
 import * as T from 'three'
@@ -43,7 +44,10 @@ function build(fronts:Front[]){
       notice(group,front.key,wood,iron)
       if(!front.survey)shade(front,cloth,iron)
     }
-    if(!laneDrain(front))gutter(wood,ashlar,stream,bits,face,w,door,seed)
+    if(!laneDrain(front)){
+      const start=front.entry?.cellar?front.bw:0
+      gutter(wood,ashlar,stream,bits,start?shifted(face,start,0):face,w-start,door-start,seed)
+    }
   }
   glazed.mesh(group,casement,false)
   letters.mesh(group,lettering,false)

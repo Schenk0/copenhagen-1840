@@ -1,3 +1,4 @@
+import {seed as cellar} from './saebe/plan'
 import {openShops} from './shopfront'
 import {frontage} from './backyards/layout'
 import * as T from 'three'
@@ -19,7 +20,7 @@ function streetGrid() {
   const grid = new Map<number, Wall[]>()
   for (const [id, [, p, seed]] of houses.entries()) {
     const { h, madeByHand } = designs[id]
-    if (madeByHand||openShops.has(seed)) continue
+    if (madeByHand||seed===cellar||openShops.has(seed)) continue
     for (const plan of frontage(seed,p)) for (let i = 0; i < plan.length; i++) {
       const a = plan[i],
         b = plan[(i + 1) % plan.length]

@@ -1,3 +1,4 @@
+import * as cellar from './saebe/plan'
 import {ostergadeVolume} from './ostergade/probes'
 import {holmensgadeVolume} from './holmensgade/probes'
 import {teglgaardVolume} from './teglgaard/probes'
@@ -58,6 +59,7 @@ import {cross,portal} from './ridebane/site'
 // Each active cell stores RGB irradiance and a first-order direction.
 // Empty cells get zero weight. The texture slot follows the camera.
 export type Volume={
+  bottom?:number
   frame:Frame
   origin:P
   size:V
@@ -116,6 +118,10 @@ export const volumes={
   bager:shop(faber,[21,20,10]),
   vaertshuus:shop(vaertshuus,[16,21,9]),
   skomager:shop(skomager,[19,20,10]),
+  saebe:{
+    frame:cellar.f,origin:[-.5,-7.5],size:[16,18,5],bottom:cellar.floor,
+    contains:(u:number,n:number,y:number)=>u>.039&&u<cellar.w-.04&&n> -cellar.depth&&n<.061&&y>cellar.floor-.19&&y<cellar.ceiling
+  } satisfies Volume,
   enghave:{
     frame:lodge,origin:[-15.5,-6],size:[63,25,12],
     contains:(u,n,h)=>Math.abs(u)<clubWidth-.146&&h<5.14&&

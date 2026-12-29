@@ -106,7 +106,7 @@ export const designs=houses.map(([key,p,seed])=>{
     const shutter=lane?!!lane.shutter:address?[108,109,118].includes(address.lot):!survey&&seed%5===1
     const opening=openShops.get(seed)?.entry??throughHouse(seed,entrance(bw,bays,key==='Købmager:70'?bw*.5:bayDoor,seed,base+y,base,address?.lot,lane?.gate))
     // The 1759 basket arch and double door at Gråbrødre Torv 3.
-    const entry=address?.lot===110&&opening?{...opening,rise:.263,single:false}:opening
+    const entry=address?.lot===110&&opening?{...opening,rise:.263,single:false,cellar:true}:opening
     const door=entry?.x??-1
     const narrow = key==='Nyboder'||key==='Kastellet'||key==='Holmen'
     const display=threshold(seed)

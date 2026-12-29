@@ -219,12 +219,13 @@ function build(block: Block, details: boolean) {
       }
     }
     // A channel beside the paving, cellar grilles, and occasional shutters.
-    shades.quad(0xffffff, pos(0, 0.026, 0), pos(0, 0.026, 1.08), pos(w, 0.026, 1.08), pos(w, 0.026, 0))
+    const start=entry?.cellar?bw:0
+    shades.quad(0xffffff, pos(start, 0.026, 0), pos(start, 0.026, 1.08), pos(w, 0.026, 1.08), pos(w, 0.026, 0))
 
     for (let i = 0; i < bays; i++) {
       const u = (i + 0.5) * bw
       if (hasEntry(entry,u)) continue
-      if (base > 0.68) {
+      if (base > 0.68 && !entry?.cellar) {
         box(0x363232, u, base * 0.5, 0.014, bw * 0.385, 0.33, 0.045)
       }
       if (shutter && bw > 2.12 && !hasBay) {

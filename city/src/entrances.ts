@@ -23,6 +23,7 @@ export function entrance(bay:number,bays:number,door:number,seed:number,head:num
 export type Entry=NonNullable<ReturnType<typeof entrance>> & {
   passage?:boolean
   walkIn?:boolean
+  cellar?:boolean
   workLight?:{bay:number;sill:number}
 }
 

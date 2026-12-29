@@ -1,3 +1,4 @@
+import cellarSamples from '../assets/interiors/saebe.bin'
 import ostergadeSample from '../assets/interiors/ostergade.bin'
 import teglgaardSample from '../assets/interiors/teglgaard.bin'
 import holmensgadeSample from '../assets/interiors/holmensgade.bin'
@@ -113,7 +114,7 @@ function grid(source:Bytes|string,volume:Volume,sparse=false){
     return light
   }
   const transform=new T.Vector4(f.x,f.z,f.dx,f.dz)
-  const offset=new T.Vector3(.5-2*u0,.5-2*n0,.20)
+  const offset=new T.Vector3(.5-2*u0,.5-2*n0,.20-2*(volume.bottom??0))
   const u1=u0+(nx-1)*.5,n1=n0+(nn-1)*.5
   function locate(x:number,z:number){
     const u=(x-f.x)*f.dx+(z-f.z)*f.dz,n=(x-f.x)*f.dz-(z-f.z)*f.dx
@@ -181,7 +182,8 @@ const kunst=grid(kunstSamples,volumes.kunst,true)
 const drill=grid(drillSamples,volumes.drill,true)
 const magasin=grid(magasinSamples,volumes.magasin,true)
 const theatre=grid(theatreSamples,volumes.theatre,true)
-const smallRooms=[bager,tavern,skomager,bookshop,svane,paryk,kobbertryk,parasol,sypose,sadel,lys,peblinge,optik,nybo,frimand,oesterbroegade,little,overgade,parkvej,kladebo,sophie,hotel,holmensgade,teglgaard,ostergade]
+const cellar=grid(cellarSamples,volumes.saebe,true)
+const smallRooms=[cellar,bager,tavern,skomager,bookshop,svane,paryk,kobbertryk,parasol,sypose,sadel,lys,peblinge,optik,nybo,frimand,oesterbroegade,little,overgade,parkvej,kladebo,sophie,hotel,holmensgade,teglgaard,ostergade]
 
 // Use the actual door and wall outlines. A street-level glance through
 // the glass should keep the wide street camera.
@@ -208,6 +210,7 @@ lightFor([school,academy,study,holm],[.014,.013,.012],[1.534,1.683,1.745])
 lightFor([frelsers,christians],[.015,.014,.013],[1.562,1.683,1.728])
 lightFor([tower],[.009,.009,.01],[1.34,1.412,1.484])
 lightFor(smallRooms,[.027,.022,.018],[2.178,2.106,1.979])
+lightFor([cellar],[.037,.033,.031],[2.339,2.267,2.126])
 lightFor([enghave,society,ward,kunst,garnison,petri,chapel,spirit,domhus,hospital,lodging],[.013,.012,.011],[1.476,1.581,1.641])
 // The pale walls keep exchanging light beyond the six calculated bounces.
 lightFor([church],[.033,.029,.024],[2.06,2.2,2.28])
@@ -430,7 +433,7 @@ export function metering(camera:T.PerspectiveCamera,focus:P,attention:number){
       camera.getWorldDirection(look)
       const facing=T.MathUtils.smoothstep(look.x*dz-look.z*dx,.223,.88)
       const windows=1-T.MathUtils.smoothstep(-n,.94,4.31)
-      const cover=T.MathUtils.smoothstep(-n,.043,1.39)*(1-.766*facing*windows)
+      const cover=T.MathUtils.smoothstep(-n,area===cellar?-.136:.043,area===cellar?.816:1.39)*(1-.766*facing*windows)
       return 1+cover*clamp(.922*(.018+ambient/weight)**-.756-1,0,13.43)
     }
     if(area===enghave||area===society||area===ward||area===kunst||area===garnison||area===petri||area===chapel||area===spirit||area===domhus||area===hospital)return 1+clamp(.918*(.026+ambient/weight)**-.709-1,0,9.742)

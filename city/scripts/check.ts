@@ -28,6 +28,7 @@ import {noticeAt,notices,pictureStop} from '../src/notices/plan'
 import {sophiegade} from '../src/sophiegade/plan'
 import {bookshop} from '../src/wahl/plan'
 import {tavern} from '../src/vaertshuus/plan'
+import {soapShop} from '../src/saebe/site'
 import {cobbler} from '../src/skomager/plan'
 import {bakery} from '../src/bager/plan'
 import {approaches} from '../src/approaches'
@@ -114,6 +115,7 @@ for (const walk of walks) {
 // selected view. Try the shop steps and both sides of Løvstræde.
 for(const [start,finish] of [[stops[0],stops[5]],[stops[5],stops[0]],
   [stops[0],bakery.visits[0]],[bakery.visits[1],tavern.visits[0]],
+  [soapShop.visits[1],pictureStop],[stops[0],soapShop.visits[2]],
   [tavern.visits[1],cobbler.visits[1]],[cobbler.visits[0],bookshop.visits[0]],
   [tavern.visits[1],bookshop.visits[0]],[bookshop.visits[1],stops[0]],
   [svane.visits[0],svane.visits[1]],[svane.visits[1],svane.visits[0]],

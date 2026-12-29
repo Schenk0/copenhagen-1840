@@ -7,7 +7,7 @@
 - For plot [110](https://www.kulturarv.dk/fbb/downloaddokument.htm?dokument=124922106), the heritage survey, pp. 2–3 and 6–7, describes the full-width gable with returning chalkstone cornice, low arch, 1759 keystone, double door and window changes of 1816. The belt dividing the shop storey dates to about 1860. The model follows the five upper openings in the modern photograph. The arch profile and fanlight are interpretations. The present fanlight dates to about 1944.
 - The [corner house at 111](https://www.indenforvoldene.dk/graabroedre-torv-1-niels-hemmingsens-gade-15) keeps four bays on the square, five on the return and three storeys. The narrower front gable and the adjacent entrances at 110 and 111 follow the surviving façades. The photographs do not establish the exact arrangement in 1840.
 
-Colours, profiles and heights are estimates. The [Danish Architecture Center](https://dac.dk/magazine/steder/ildebrandshuse-bygget-efter-branden-i-1728-672) describes a 1904 return to strong colours. The trades, curtains, shutters, blinds and open sashes are staged. The street model keeps the existing step dimensions and simplified cellar grilles. The cellar shop stairs are not reconstructed.
+Colours, profiles and heights are estimates. The [Danish Architecture Center](https://dac.dk/magazine/steder/ildebrandshuse-bygget-efter-branden-i-1728-672) describes a 1904 return to strong colours. The trades, curtains, shutters, blinds and open sashes are staged. Most cellar openings are simplified grilles. On plot 110, the [soap shop](saebe/REFERENCE.md) has a working stair and two low windows.
 
 ## At the picture dealer’s stall
 
