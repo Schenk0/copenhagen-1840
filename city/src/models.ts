@@ -35,6 +35,10 @@ import timber from '../assets/workshop/tommerbro.glb'
 import timberSizes from '../assets/workshop/tommerbro.json'
 import hoist from '../assets/workshop/hoejbro.glb'
 import hoistSizes from '../assets/workshop/hoejbro.json'
+import strand70Kit from '../assets/workshop/strand70.glb'
+import strand70Sizes from '../assets/workshop/strand70.json'
+import brogadeKit from '../assets/workshop/brogade.glb'
+import brogadeSizes from '../assets/workshop/brogade.json'
 import signwork from '../assets/workshop/signwork.glb'
 import signSizes from '../assets/workshop/signwork.json'
 import wheels from '../assets/workshop/wheels.glb'
@@ -53,7 +57,12 @@ import fittings from '../assets/workshop/fittings.glb'
 import fittingSizes from '../assets/workshop/fittings.json'
 import { type Frame,type P, type V, clamp } from './geometry'
 
-export const dimensions={...stockSizes,...fittingSizes,...marketSizes,...wheelSizes,...wagonSizes,...produceSizes,...corniceSizes,...timberSizes,...hoistSizes,...signSizes,...stoneSizes,...festoons,...royalSizes,...bourseSizes,...pierSizes,...salonSizes,...shopSizes,...springSizes,...fruitSizes,...shoreSizes,...fishSizes}
+export const dimensions={
+  ...stockSizes,...fittingSizes,...marketSizes,...wheelSizes,...wagonSizes,...produceSizes,
+  ...corniceSizes,...timberSizes,...hoistSizes,...strand70Sizes,...brogadeSizes,...signSizes,
+  ...stoneSizes,...festoons,...royalSizes,...bourseSizes,...pierSizes,...salonSizes,
+  ...shopSizes,...springSizes,...fruitSizes,...shoreSizes,...fishSizes
+}
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 export async function loadModel(source:Bytes|string){
   const bytes=typeof source==='string'?await fetchModel(source):source
@@ -161,12 +170,14 @@ export async function loadWagons(){
 }
 
 export async function finishStock(wagons:ReturnType<typeof loadWagons>){
-  const [goods,...scene]=await Promise.all([wagons,loadModel(classic),loadModel(bourse),loadModel(pier),loadModel(salon),loadModel(shops),loadModel(spring),loadModel(fruit),loadModel(shores),loadModel(fish),loadModel(royal),loadModel(pediments),loadModel(signwork),loadModel(cornice),loadModel(timber),loadModel(hoist)])
+  const kits=[classic,bourse,pier,salon,shops,spring,fruit,shores,fish,royal,
+    pediments,signwork,cornice,timber,hoist,strand70Kit,brogadeKit]
+  const [goods,...scene]=await Promise.all([wagons,...kits.map(loadModel)])
   const book=wares(daybook()),cloth=airing(),stonework=wares('ashlar')
   const cod=swimming(false),eel=swimming(true)
   for(const kit of scene)kit.traverse(o=>{
     if(!(o instanceof T.Mesh))return
-    if(o.name.startsWith('hoej'))o.material=stonework
+    if(/^(hoej|brogade)/.test(o.name))o.material=stonework
     else if(o.name.startsWith('ledger'))o.material=book
     else if(/^(sheet|towel)/.test(o.name))o.material=cloth
     else if(o.name.startsWith('cod'))o.material=cod

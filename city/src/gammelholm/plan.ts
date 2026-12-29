@@ -57,7 +57,9 @@ export const gammelholm:District={
     look('Chalupværftet',shed.point(-3.646,1.651),shed.point(19,0),2.544,
       'Follow the frames of the long open boat under the timber shed. The line of the keel runs from stem to stern.'),
     look('Gamle Doks Bolværk',dockside.point(2.559,6.782),dockside.point(25.446,-10.984),1.941,
-      'Boats hauled up for repair beside Gamle Dok. The once great dock was already a haven for small craft.')
+      'Boats hauled up for repair beside Gamle Dok. The once great dock was already a haven for small craft.'),
+    look('Udsigten fra Gammelholm',[552.24,152.91],[614,265],14.66,
+      'Start at the spiral of Vor Frelsers on the left. Follow the masts across to the double gable at Brogade, then the wooden span of Knippelsbro. H. G. F. Holm drew this stretch of harbour around 1840.')
   ],
   passages:[
     [bridge.point(-3,0),bridge.point(71,0)],

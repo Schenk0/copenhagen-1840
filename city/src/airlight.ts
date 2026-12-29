@@ -21,7 +21,7 @@ export const atmosphere=overcast+`
     vec3 dir=mat3(worldFromView)*p;
     float distance=length(dir);
     dir/=distance;
-    float length0=min(116.,distance);
+    float length0=min(91.,distance);
     vec3 eye=worldFromView[3].xyz;
     vec3 delta=dir*length0;
     vec3 start=(sunSpace*worldFromView[3]).xyz*.5+.5;
@@ -50,10 +50,10 @@ export const atmosphere=overcast+`
     float column=amount*f*length0*(1.-.874*smoothstep(1.,1.4,exposure));
     // In-scattering builds behind the foreground, keeping a dark
     // silhouette near the camera against a pool of sun farther away.
-    float sigma=1.-exp2(-column*(.0028+.00163*smoothstep(5.,46.,distance)));
+    float sigma=1.-exp2(-column*(.00259+.00113*smoothstep(5.,46.,distance)));
     float sun=lit/amount;
     vec3 ambient=vec3(.059,.102,.136);
-    float mie=.331+.186*mu+1.89*pow(forward,4.)+6.85*pow(forward,36.);
+    float mie=.247+.126*mu+1.40*pow(forward,4.)+5.88*pow(forward,46.);
     vec3 scatter=ambient+vec3(1.084,.834,.539)*mie*sun;
     return vec4(scatter*sigma,1.-sigma);
   }

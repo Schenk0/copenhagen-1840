@@ -22,6 +22,16 @@ const distant = {
   'stores.glb': ['bornholm', 'saucers', 'standur'],
   'shores.glb': ['oilskin', 'sheet', 'towel'],
   'fish.glb': ['eel', 'smoked'],
+  // A full/far pair for every model. packStreet keeps the rowboat on hand.
+  'boats.glb': null,
+  'brig.glb': null,
+  'bourse.glb': null,
+  'royal.glb': null,
+  'petzold.glb': null,
+  'hoejbro.glb': null,
+  'tommerbro.glb': null,
+  'brogade.glb': null,
+  'strand70.glb': null,
 }
 
 // The gardens, riding schools and harbour only appear farther along the
@@ -86,7 +96,7 @@ export async function buildWeb(options, template, views, licenses) {
         if (['lions.glb', 'hesten.glb', 'saly.glb'].includes(name))
           return urlModule(emit(await packStatue(bytes, emit(bytes, '.glb')), '.glb'))
         if (name === 'portable.glb') return urlModule(emit(await packPortable(bytes, emit), '.glb'))
-        if (distant[name] || ['boats.glb', 'bourse.glb', 'royal.glb', 'petzold.glb', 'hoejbro.glb', 'tommerbro.glb'].includes(name)) {
+        if (Object.hasOwn(distant, name)) {
           const kit = await packStreet(bytes, distant[name])
           details.push(...kit.close.map(chunk => emit(chunk, '.glb')))
           return urlModule(emit(kit.starter, '.glb'))

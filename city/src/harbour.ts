@@ -29,8 +29,10 @@ import data from '../assets/workshop/boats.glb'
 import type catalogue from '../assets/workshop/boats.json'
 import smakke from '../assets/workshop/smakke.glb'
 import type fishing from '../assets/workshop/smakke.json'
+import brig from '../assets/workshop/brig.glb'
+import type brogade from '../assets/workshop/brig.json'
 
-type Piece=keyof typeof catalogue|keyof typeof fishing
+type Piece=keyof typeof catalogue|keyof typeof fishing|keyof typeof brogade
 const pieces={
   box:['hyttefad'],
   open:['livewell'],
@@ -45,6 +47,7 @@ const pieces={
   sloop:['jagt','gaff','squares'],
   ketch:['jagt','galeas'],
   brig:['jagt','brig'],
+  merchant:['merchant'],
   timber:['trader','poles'],
   bark:['trader','tallship'],
   drying:['jolle','spar','hoisted','jib']
@@ -78,9 +81,10 @@ function berths(scene:T.Scene){
   function tie(quay:Frame,u:number,rig:Rig,length:number,ink:number,settings:Setting={}){
     const {reverse=false,gap,angle=0,low=false,rafts}=settings
     const parts=pieces[rig]
+    const merchant=parts[0]==='merchant'
     const bowIn=parts[0]==='trader'
     const small=parts[0]==='jolle'||parts[0]==='smakke'
-    const large=parts[0]==='jagt'||parts[0]==='pram'||bowIn
+    const large=parts[0]==='jagt'||parts[0]==='pram'||bowIn||merchant
     const dir=reverse?-1:1
     const ratio=length/(large?11.3:small?6.38:1.72)
     const span=large?ratio**.72:ratio
@@ -90,15 +94,16 @@ function berths(scene:T.Scene){
     const yaw=-Math.atan2(quay.dz,quay.dx)+(bowIn?Math.PI*.5:reverse?Math.PI:0)+angle
     const ship:Berth={
       parts,outfit:settings.outfit,origin:quay.point(u,-out),yaw,trim:new T.Color(paint[ink]),
-      scale:new T.Vector3(ratio,large?ratio**.879:ratio,span),
+      scale:merchant?new T.Vector3(1,1,1):new T.Vector3(ratio,large?ratio**.879:ratio,span),
       motion:new T.Matrix4(),phase:rand()*Math.PI*2,
       mass:(large?1.72:small?1:.663)*Math.sqrt(ratio)*(settings.sheltered?2.45:1),lines:[],
-      near:large?19+length*.97:small?18.4:10.4,
+      near:merchant?124:large?19+length*.97:small?18.4:10.4,
       range:large?329:small?162:71,fromEye:0
     }
     for(const dirX of [-1,1]){
       const head=dirX>0
-      const eye:V=bowIn?[4.412,1.296,dirX*1.013]:large?(head?[4.412,1.296,-dir*1.013]:[-4.614,1.466,-dir*1.298])
+      const eye:V=merchant?(head?[11.67,3.106,-2.04]:[-12.08,3.305,-2.814])
+        :bowIn?[4.412,1.296,dirX*1.013]:large?(head?[4.412,1.296,-dir*1.013]:[-4.614,1.466,-dir*1.298])
         :parts[0]==='smakke'?(head?[2.993,.768,.295]:[-2.997,.706,.343])
         :small?(head?[2.864,.733,0]:[-2.833,.674,0]):[.662*dirX,.321,.023]
       const alongBank=u+length*dir*dirX*(bowIn?.18:.535)
@@ -131,7 +136,9 @@ function berths(scene:T.Scene){
       ship.lines.push({eye,end,aboard:rafts?.motion,
         thickness:large?.023:small?.015:.012,slack:large?.22:small?.135:.061})
     }
-    traffic.add(ship.origin,yaw,length,breadth)
+    // Include the projecting anchor and the foot of the stem in the
+    // hired boat's clearance, below the overhanging bowsprit.
+    traffic.add(ship.origin,yaw,merchant?30:length,merchant?4.5:breadth)
     ships.push(ship)
     return ship
   }
@@ -210,6 +217,9 @@ function berths(scene:T.Scene){
   strandgadeBerths(tie)
   krudtBerths(tie)
   strandvejBerths(tie)
+  // The brig in Holm's view from Gammelholm lies just short of Brogade.
+  // The hull is already modelled at its full length of 28 metres.
+  tie(along([671,215],[600.92,273.87]),40,'merchant',28,2,{gap:6.42})
   for(const [id,wharf] of posts){
     const group=new T.Group()
     group.name='Fortøjningspæle '+id
@@ -224,7 +234,7 @@ function berths(scene:T.Scene){
 
 const stock=new Map<string,T.BufferGeometry>()
 export async function buildBoats(){
-  const kits=await Promise.all([loadModel(data),loadModel(smakke)])
+  const kits=await Promise.all([loadModel(data),loadModel(smakke),loadModel(brig)])
   for(const kit of kits)kit.traverse(o=>{if(o instanceof T.Mesh)stock.set(o.name,o.geometry)})
 }
 

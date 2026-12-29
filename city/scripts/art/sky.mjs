@@ -1,4 +1,4 @@
-// node scripts/art/sky.mjs sunflowers_puresky_4k.hdr
+// node scripts/art/sky.mjs kloofendal_48d_partly_cloudy_puresky_4k.hdr
 // The top half of the dome is all that can be seen above the skyline.
 // Pack 12 stops of exposure into log RGB. Keep the sun in the scene light.
 import {readFileSync} from 'node:fs'

@@ -26,3 +26,16 @@ hung canvas and individual jobs are interpretations. The raised walkway
 offers views into the yard without adding permanent buildings to the open
 ground. Neither map establishes the exact distribution of these activities
 on 10 June 1840 or civilian access to the naval works.
+
+## The view across to Christianshavn
+
+[H. G. F. Holm’s drawing from Gammelholm, about 1840](https://slaegtsbibliotek.dk/2025/946938.pdf#page=108)
+places the [brig](../../assets/BRIG.md) between the spiral spire of Vor Frelsers
+and the two gables of [Brogade 1](../brogade/REFERENCE.md). Farther right,
+Knippelsbro crosses in front of Frederiks Tydske Kirke, now Christians Kirke.
+The [red house on Nybørs](../strand70/REFERENCE.md) marks the nearer landing.
+
+Aligning those landmarks in the model suggests a sightline from inside the yard.
+An unfinished hull blocks part of that view at eye level. **Udsigten fra Gammelholm**
+moves forward onto the quay so the player can pick out both spires and see
+the reflections. The precise vantage point and the ship’s berth remain uncertain.

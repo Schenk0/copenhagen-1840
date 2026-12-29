@@ -82,6 +82,8 @@ import {buildStrandgade,updateStrandgade} from './strandgade/build'
 import {buildGarnison} from './garnison/build'
 import {buildKrudtloeb} from './krudtloeb/build'
 import {buildBatteri,updateBatteri} from './batteri/build'
+import {brogadeQuay} from './brogade/build'
+import {buildStrand70} from './strand70/build'
 import {buildKingsGarden} from './garden/build'
 import {buildKalvebod} from './kalvebod/build'
 import {growCrops} from './glacis/crops'
@@ -319,6 +321,7 @@ async function start(texture:T.Texture) {
   view.prime(areas,opening,relight.attach)
   await stage('Building the ramparts',71)
   buildBatteri(areas)
+  brogadeQuay(areas)
   const turnMills=buildDefence(areas)
   const turnCitadel=buildKastellet(areas)
   const turnSouth=buildSouthWall(areas)
@@ -411,6 +414,7 @@ async function start(texture:T.Texture) {
   const lesson=buildLier(areas)
   const groom=buildHjorter(areas)
   buildPistol(areas)
+  buildStrand70(areas)
   pistolResidents()
   await stage('Setting out the market',91)
   const updateStock = arrangeStock(scene)

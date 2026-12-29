@@ -47,19 +47,31 @@ export function sky(scene: T.Scene, renderer:T.WebGLRenderer,texture:T.Texture) 
           vec2 wind=vec2(1.,-.281)*(.136*sin(skyTime*.011)+.041*sin(skyTime*.032));
           vec3 dir=normalize(d-vec3(wind.x,0.,wind.y)*d.y*(1.-smoothstep(.835,.99,mu)));
           float h=asin(max(0.,dir.y));
-          vec2 uv=vec2(.5998+(atan(dir.z,dir.x)-azimuth)/6.283185, (h+.029*sin(2.*h))*.6366198);
+          // The capture peaks at 48.06 degrees. Bend its elevation
+          // to meet the morning sun, preserving both horizon and zenith.
+          vec2 uv=vec2(.5953+(atan(dir.z,dir.x)-azimuth)/6.283185, (h+.11532*sin(2.*h))*.6366198);
           // At the longitude seam the two neighbouring samples can be
           // a turn apart. Keep the mip footprint the size of one pixel.
           vec2 dx=dFdx(uv),dy=dFdy(uv);
           dx.x-=floor(dx.x+.5);
           dy.x-=floor(dy.x+.5);
           vec3 cloud=(exp(textureGrad(clouds,uv,dx,dy).rgb*5.6664267)-1.)/12.;
+          // Keep the shape of the sun and clouds distinct in the bright
+          // part of the HDR capture. All rays use the same local sun.
+          float scatter=length(d-beam);
+          float disc=1.-smoothstep(.0041,.00525,scatter);
           float y=dot(cloud,vec3(.21,.72,.07));
-          vec3 col=max(vec3(.01),mix(vec3(y),cloud,1.18))*2.29;
-          vec3 dawn=mix(vec3(.843,1.01,1.121),vec3(1.199,1.066,.922),smoothstep(.42,1.25,y));
-          col*=dawn;
-          vec3 horizon=mix(vec3(1.82,1.693,1.441),vec3(3.84,2.94,1.94),pow(mu,4.));
-          col=mix(horizon,col,smoothstep(-.071,.275,d.y));
+          float grey=1.-smoothstep(.066,.581,(cloud.b-cloud.r)/(cloud.b+.015));
+          vec3 tone=mix(vec3(.862,1.051,.91),vec3(1.11,1.044,.969),smoothstep(.22,.795,y));
+          vec3 col=max(vec3(.019),mix(vec3(y),cloud,.983))*tone*2.087;
+          col*=1.-.4*grey*(1.-smoothstep(.284,.81,y));
+          float knee=.394+.562*exp(-2.87*scatter);
+          col/=1.+knee*max(0.,y-.916);
+          vec3 sun=vec3(1.,.945,.799);
+          col+=sun*(16.*disc+.42*exp(-24.4*scatter));
+          float gold=pow(mu,4.);
+          vec3 horizon=mix(vec3(1.63,1.59,1.49),vec3(2.83,2.218,1.758),gold);
+          col=mix(horizon,col,smoothstep(-.041,.235,d.y));
           gl_FragColor=vec4(min(col,vec3(18.)),1.);
         }`,
     })
