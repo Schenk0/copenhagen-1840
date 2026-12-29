@@ -1,0 +1,7 @@
+# Ordinary street fronts in 1840
+
+[Byhusenes arkitekturhistorie, pp. 10–11](https://slks.dk/fileadmin/user_upload/SLKS/Omraader/Kulturarv/Bygningsfredning/Gode_raad_om_vedligeholdelse/1.3_Byhusenes_arkitekturhistorie_1480-1930.pdf#page=10) describes Harsdorff’s emphasis on the outer bays, shallow curved pediments, and the prominent framing of clipped corners after the fire of 1795. Some later houses, particularly in the districts rebuilt after 1807, have exposed red brick over a rendered ground floor. [Nørregade 27, built in 1838–39](https://www.pisserenden.com/ejendomme/norregade-27/), is a precedent for the projecting sill course.
+
+The stucco wave, or *løbende hund*, survives between the first and second floors at [Kronprinsensgade 12](https://www.indenforvoldene.dk/kronprinsensgade-12) and [Admiralgade 19](https://www.indenforvoldene.dk/admiralgade-19-19a). The model adapts the motif to the existing four bays on plots Købmager 35 and Øster 162. The records describe five and six bays respectively. Modern photographs do not establish the exact state of the relief in 1840.
+
+[Historiske huse på Christianshavn](https://slaegtsbibliotek.dk/2025/947231.pdf) records loading shutters at Overgaden neden Vandet 19 and Strandgade 4, and iron anchors on Sankt Annægade. The [street profiles](streetOrders.ts) adapt these details to the existing windows and floor heights. The choice of houses, paint, brick tones, and which shutters are shut is interpretive. The individually studied rows on Ulfeldts Plads, Løvstræde and Gammel Strand keep their own profiles.

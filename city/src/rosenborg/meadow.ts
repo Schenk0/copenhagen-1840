@@ -135,12 +135,15 @@ export function soilMaterial(plan:T.Texture,u:number,n:number,w:number,h:number)
         float path=smoothstep(.22,.71,trample+soilLine+(1.-smoothstep(.66,.814,trample))*(worn-.23));
         float margins=1.-abs(2.*edge.r-1.);
         float scatter=smoothstep(.023,.16,.53*bed+.44*tint.r+.48*mottling+.17*hill);
-        vec3 clump=texture2D(verge,.49*acres+.021*tint).rgb;
+        // Break the fine tile with a second scale of broad, irregular patches.
+        vec2 drift=.053*sin(.846*acres.yx+1.66*tint);
+        vec3 clump=texture2D(verge,.387*acres+drift+.054*tint).rgb;
         vec3 grass=texture2D(map,f*.516).rgb;
         vec3 lawn=mix(grass*vec3(.45,.84,.493),clump*vec3(.476,.823,.488),.286+.468*scatter);
         float stain=clamp(.634*groundPlan.b+.264*edge.b,0.,1.);
         lawn=mix(lawn,lawn*vec3(.553,.403,.332),stain);
-        lawn*=.411+.34*scatter+.345*hill;
+        float lush=smoothstep(.047,.285,.72*clump.g+.45*grass.g);
+        lawn*=mix(vec3(.663,.758,.68),vec3(1.05,1.05,.926),lush)*(.411+.34*scatter+.345*hill);
         // Dry crowns of the bastions, greener gullies and grain left
         // standing along their edges. Use the same coordinates on slopes.
         if(field.w>1000.){

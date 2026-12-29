@@ -93,10 +93,11 @@ export function country(parent:T.Group){
     }
   }
   read()
-  function grassAt(x:number,z:number){
+  function wearAt(x:number,z:number){
     const u=Math.floor(x+x0),v=Math.floor(z+z0)
-    return u>0&&u<columns&&v>0&&v<lines&&margin[v*columns+u]<60
+    return u>0&&u<columns&&v>0&&v<lines?margin[v*columns+u]:255
   }
+  const grassAt=(x:number,z:number)=>wearAt(x,z)<60
   const plants:Bed[]=[]
   const occupied=new Set<number>()
   function tree(at:P,factor:number,tall=false,placed=false){
@@ -212,10 +213,17 @@ export function country(parent:T.Group){
     const [x,z]=pt(u,n)
     if(grassAt(x,z))return grade+elevation(x,z)
   }
+  // Between grazing and beaten earth, leave only tufts of short turf.
+  // This includes the edge of the camp but stops at its tent pitches.
+  grass.fringe=(u:number,n:number)=>{
+    const [x,z]=pt(u,n)
+    const pressure=wearAt(x,z)
+    if(pressure<117)return {y:grade+elevation(x,z),length:.13+.0063*(117-pressure)}
+  }
   function field([x,z]:P){
     if(x> -492&&z> -1130&&x<1017&&z<610&&(x>0||z> -779))return
     for(const dx of [-13,0,13])for(const dz of [-13,0,13]){
-      if(grassAt(x+dx,z+dz))return grass
+      if(wearAt(x+dx,z+dz)<117)return grass
     }
   }
   return {field,plants,update:grassland(parent,grassAt)}

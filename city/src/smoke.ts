@@ -13,7 +13,7 @@ import {schoolFlues} from './rasphus/school/site'
 import {stacks as worksFlues} from './christianshavn/site'
 import {ironworksFlues} from './holmen/yard/routes'
 import * as T from 'three'
-import {roofline} from './attics'
+import {hasPots,roofline} from './attics'
 import {roofForm} from './roofs'
 import {designs} from './designs'
 import {houses} from './world'
@@ -64,11 +64,13 @@ function flues(){
     const lot=address?.lot
     const kitchen=lot===118||lot===119||lot===113||lot===110||lot===106||lot===98
     if(!kitchen && rand()>.239)continue
-    const {stacks}=roofline(front)
+    const form=roofForm(front,houses[i][1])
+    const {stacks}=roofline(front,form)
+    if(!stacks.length)continue
     const j=lot===118?1:lot===113?0:Math.floor(rand()*stacks.length)
     const {x,size,height}=stacks[j]
-    const {u,foot}=roofForm(front,houses[i][1]).chimney(x)
-    const pots=(seed+j)%3===1||lot===118&&j===1
+    const {u,foot}=form.chimney(x)
+    const pots=hasPots(front,j)
     const w=pots?.125:Math.min(.267,size*.223)
     const start=face.pos(u+(pots?.225*size:0),foot+height+(pots?.408:.126),-high)
     hearths.push({

@@ -20,4 +20,6 @@ done
 for card in hedgerow0 hedgerow1; do
     magick "$tmp/$card.png" -strip -quality 93 "$dest/$card.webp"
 done
-gltfpack -i "$tmp/plants.glb" -o "$dest/plants.glb" -kn -km -cc
+# Game materials need UVs even where the source has no material slot.
+# Keep positions in metres so applying the node transform preserves small leaves.
+gltfpack -i "$tmp/plants.glb" -o "$dest/plants.glb" -kn -kv -vpf -vtf -si 0.41 -se 0.008 -cc

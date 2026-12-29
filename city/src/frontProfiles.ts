@@ -9,12 +9,14 @@ import {cornice,openPair,pladsFront,shade} from './pladsFront'
 import {blind} from './shop'
 import {laneProfiles} from './shopfrontLane'
 import {windowRecess} from './windowRecess'
+import {streetOrders,streetWash} from './streetOrders'
+export {empireBrick} from './streetOrders'
 
 // The small panes of Faber's square, Holm's fluted corner and Neubourg's
 // linen screens. The distribution of fittings on individual plots is staged.
 // The limewash on the shop storey is renewed independently of the rooms
 // above it. Carry the change of paint around returns at the same height.
-export const groundWash: Partial<Record<string, number>> = {
+const surveyedWash: Partial<Record<string, number>> = {
   'Frimands:52':0xbb945e, 'Frimands:53':0xb16a47,
   'Frimands:97':0xafa38c, 'Frimands:99':0xb59572,
   'Frimands:106':0xaf7351, 'Frimands:107':0xc28746, 'Frimands:109':0x958566,
@@ -22,6 +24,10 @@ export const groundWash: Partial<Record<string, number>> = {
   'Frimands:119':0xb7af94, 'Frimands:120':0xb78042, 'Frimands:124':0xb99f72,
   'Frimands:125':0x915138, 'Frimands:126':0xa7a090, 'Frimands:129':0xbc966a,
   'Strand:3':0x8c7054, 'Strand:8':0xb9a687,'Strand:13':0xa38669,
+}
+
+export function groundWash(front:Front){
+  return front.address||front.survey?surveyedWash[front.key]:streetWash(front)
 }
 
 const screens: Partial<Record<string, [bay:number, floor:number, drop:number][]>> = {
@@ -131,7 +137,8 @@ export function frontProfiles(stone:Batch,wood:Batch,linen:Batch,front:Front,pri
     if(primary&&front.lane.lot===121)shade(linen,wood,front,1,2,.59)
     laneProfiles(stone,wood,linen,front,primary,panes)
   }
-  if(!(address||survey)||bw<1.46||front.lane?.gate==='central')return
+  if(!(address||survey))return streetOrders(stone,wood,front,primary)
+  if(bw<1.46||front.lane?.gate==='central')return
   const lot=address?.lot
   if(lot!==undefined&&lot>=102&&lot<=111)skyggeside(stone,wood,linen,panes,front,lot,primary)
   if(lot!==undefined&&lot>=106&&lot<=111)return eastFront(stone,wood,linen,panes,front,lot,primary)

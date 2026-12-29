@@ -20,4 +20,6 @@ for i in 0 1; do
       "$tmp/flower_gazania$i.png" "$tmp/periwinkle_plant$i.png" -geometry 384x384+0+0 -tile 2x2 \
       -background none -strip -quality 92 "$dest/border$i.webp"
 done
-gltfpack -i "$tmp/botany.glb" -o "$dest/botany.glb" -kn -km -cc
+# Row applies the node transform in metres. Keep floating point positions
+# and the UVs for the four textures assigned after the export.
+gltfpack -i "$tmp/botany.glb" -o "$dest/botany.glb" -kn -kv -vpf -vtf -cc

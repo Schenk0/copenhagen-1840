@@ -1,9 +1,13 @@
 import type { RoofForm } from './roofs'
 import type { Front } from './designs'
-import { along, type Batch, type V, type P, random } from './geometry'
+import { along, inside, type Batch, type V, type P, random } from './geometry'
 import { fanlight,glass } from './windows'
+import { bonnet,casing,garrets,loadingHatch,roofLights,type Opening } from './tage/dormers'
+import { chimney,fireWalls,seat } from './tage/masonry'
 
-type Opening = {x:number; half:number; base:number; eave:number; peak:number; n:number; count:number; wall:boolean}
+function ordinary({key,address,lane,survey,madeByHand}:Front){
+  return !address&&!lane&&!survey&&!madeByHand&&key.includes(':')
+}
 
 export function hasGesims({address,lane,bays}:Front){
   const lot=address?.lot
@@ -16,7 +20,9 @@ export function hasPots(front:Front,i:number){
 
 // The city silhouette and the street model use the same positions, even
 // as we pass from one side of a square or a canal to the other.
-export function roofline({key,seed,w,bw,bays,survey,gable,address,h,high,rise,face}: Front,form?:RoofForm) {
+export function roofline(front: Front,form?:RoofForm) {
+  const {key,seed,w,bw,bays,survey,gable,address,h,high,rise,face}=front
+  const street=ordinary(front)
   const r=random(8178+seed*2707)
   const no=address?.lot
   const windows:Opening[]=[]
@@ -39,7 +45,8 @@ export function roofline({key,seed,w,bw,bays,survey,gable,address,h,high,rise,fa
       }
     }
   }
-  if(no===7&&gable){
+  if(street&&!gable)windows.push(...garrets(front,form))
+  else if(no===7&&gable){
     windows.push({x:w*.5,half:1.715*bw,n:.073,base:h-.22,eave:h+2.318,
       peak:h+4.551,wall:true,count:3})
     dormers([w*.164,w*.836])
@@ -93,6 +100,7 @@ export function roofline({key,seed,w,bw,bays,survey,gable,address,h,high,rise,fa
   const n=Math.max(1,Math.floor(w/9.334)+(w>10.23&&seed%3===0?1:0))
   const stacks=Array.from({length:n},(_,i)=>{
     const x=(i+.202+.587*r())/n*w
+    if(street&&(seed+i)%5<2)return {x,height:.834+r()*.567,size:1.034+.627*r()}
     return {x,height:.762+r()*1.073,size:.679+.439*r()}
   })
   if(no===112&&gable){
@@ -107,7 +115,7 @@ export function roofline({key,seed,w,bw,bays,survey,gable,address,h,high,rise,fa
   if(no===118){
     stacks.splice(0,stacks.length,{x:w*.185,height:1.15,size:1.522},{x:w*.477,height:1.425,size:1.09},{x:w*.877,height:.913,size:1.242})
   }
-  return {stacks,windows}
+  return {stacks:street&&form?seat(stacks,front,form):stacks,windows}
 }
 
 type Materials = {wood:Batch;stone:Batch;panes:Batch;roof:Batch;walls:Batch}
@@ -155,37 +163,63 @@ function loft(front:Front,site:Opening,{wood,stone}:Materials){
 
 // The broad wall gables of the post-1728 houses grow straight out of
 // the façade. A dormer sits back in its own weatherboarded frame.
-function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
+function opening(front:Front, site:Opening, simple:Batch, form:RoofForm, finish?:Materials){
   const {face,h,high,rise,color,tile,seed,sash,edge}=front
-  const {x,half,n,base,eave,peak,count,wall}=site
+  const {x,half,n,base,eave,peak,count,wall,cap}=site
   const {pos:p}=face
   const l=x-half,r=x+half
-  const coat=wall?color:seed%3===0?0x4b5147:0x665c4d
+  const coat=wall?color:cap==='hoist'?0xa28967:seed%3===0?0x4b5147:0x665c4d
   const body=finish?.walls??simple, top=finish?.roof??simple
   const no=front.address?.lot
   const square=wall&&(no===112||no===113||no===118)
   const curved=!wall&&no===119&&finish
-  const apron=square||no===110?.312:wall?.185:.111
+  const apron=cap==='hoist'?.38:cap==='hip'?.217:square||no===110?.312:wall?.185:.111
   const end=(y:number)=>-(y-h)*high/rise
   const uv:P=[0,0]
+  const crown=peak+.058
+  const hip=eave+(curved?.146:.046)
+  const street=ordinary(front)
+  const spring=street?hip:eave
+  const ridge=n+apron-(cap==='hip'?.68:0)
   if(curved)hood(front,site,curved)
-  else body.tri(coat,p(l,eave,n),p(r,eave,n),p(x,peak,n),uv,uv,uv)
-  body.quad(coat,p(l,base,n),p(l,eave,n),p(r,eave,n),p(r,base,n),0,0)
+  else if(cap==='round')bonnet(finish?.wood??simple,front,site,!!finish)
+  else if(cap==='hip'){
+    const tuck=apron/.68
+    const xInset=half*tuck,shoulder=hip+(crown-hip)*tuck
+    body.quad(coat,p(l,hip,n),p(l+xInset,shoulder,n),p(r-xInset,shoulder,n),p(r,hip,n),0,0)
+    top.tri(tile,p(l,hip,n+apron),p(r,hip,n+apron),p(x,crown,ridge),uv,[half/1.09,0],[half/2.18,Math.hypot(.68,crown-hip)/2.07])
+    if(finish){
+      finish.wood.box(edge,face,x,eave-.013,n+.085,2*half+.042,.121,.297)
+      finish.wood.box(0x574b3f,face,x,eave-.102,n+.048,2*half,.064,.143)
+    }
+  }else body.tri(coat,p(l,spring,n),p(r,spring,n),p(x,street?crown:peak,n),uv,uv,uv)
+  body.quad(coat,p(l,base,n),p(l,spring,n),p(r,spring,n),p(r,base,n),0,0)
   for(const u of [l,r]){
-    const crown=peak+.058
-    const hip=eave+(curved?.146:.046)
-    const a=p(u,hip,n+apron), b=p(u,hip,end(hip)), c=p(x,crown,end(crown)), d=p(x,crown,n+apron)
-    body.tri(coat,p(u,base,n),p(u,hip,n),p(u,hip,end(hip)),uv,uv,uv)
-    if(curved)continue
+    // On skewed plots tuck the rear corner of a broad gable along the
+    // roof intersection. Extend that same edge past the front cornice.
+    let tuck=0
+    if(street&&wall)for(let i=0;i<20;i++){
+      const y=hip+(crown-hip)*tuck
+      const pt=face.point(u+(x-u)*tuck,end(y))
+      if(form.level(pt)>=y-.001&&inside(pt,form.outline))break
+      tuck=(i+1)/20
+    }
+    const rearY=hip+(crown-hip)*tuck
+    const lip=tuck?-tuck*apron/(n-end(rearY)):0
+    const a=p(u+(x-u)*lip,hip+(crown-hip)*lip,n+apron)
+    const b=p(u+(x-u)*tuck,rearY,end(rearY)), c=p(x,crown,end(crown)), d=p(x,crown,ridge)
+    body.tri(coat,p(u,base,n),p(u,hip,n),b,uv,uv,uv)
+    if(curved||cap==='round')continue
     if(!finish){
       top.quad(tile,a,b,c,d,0,0)
       continue
     }
     const slope=Math.hypot(half,peak-eave)/2.07
     const offset=(v:number)=>(n+apron-end(v))/2.18
-    top.tri(tile,a,b,c,uv,[offset(hip),0],[offset(crown),slope])
-    top.tri(tile,a,c,d,uv,[offset(crown),slope],[0,slope])
-    if(hasGesims(front))continue
+    const corner:P=[0,lip*slope]
+    top.tri(tile,a,b,c,corner,[offset(rearY),tuck*slope],[offset(crown),slope])
+    top.tri(tile,a,c,d,corner,[offset(crown),slope],[(n+apron-ridge)/2.18,slope])
+    if(hasGesims(front)||cap==='hip')continue
     // Raking cornice with a darker undercut and a projecting fillet.
     const {stone,wood}=finish
     const mould=wall?stone:wood
@@ -208,11 +242,12 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
     }
   }
 
+  if(cap==='hoist')return loadingHatch(finish?.wood??simple,front,site,!!finish)
   const steep = eave-base<1.292
-  const sw = count===4?.492:wall?Math.min(.549,half*(count===2?.233:.445)):Math.min(.476,half-.124)
+  const sw = count===4?.492:wall?Math.min(.549,half*(count===2?.233:.445)):count===2?.438:Math.min(.476,half-.124)
   const low = no===110?h+.321:count===4?h+.432:wall?h+.173:base+.153
   const highLight = no===110?eave-.583:count===4?eave-.274:wall?Math.min(steep?peak-1.081:eave-.14,low+1.727):eave-.096
-  const pitch=no===110||no===112?front.bw:count===4?half*.438:count===3?half*.588:wall?Math.min(1.71,half*.663):0
+  const pitch=no===110||no===112?front.bw:count===4?half*.438:count===3?half*.588:wall?Math.min(1.71,half*.663):1.079
   const light=(i:number,u:number,sw:number,ll:number,hh:number)=>{
     const at=(d:number,y:number)=>p(u+d,y,n+.043)
     if(!finish){
@@ -220,7 +255,7 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
       return
     }
     const {wood,stone,panes}=finish
-    const paint=wall||no===112?sash:no===118?0x78634e:0xd9d3bb
+    const paint=wall||no===112||cap==='round'?sash:no===118?0x78634e:0xd9d3bb
     const small=!wall&&no!==112&&no!==113&&no!==119
     const id=seed*43+i+41
     // Let in air under the loft vent. Turn the lower leaves on the
@@ -241,12 +276,15 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
         for(const y of [ll,(rail+ll)/2,rail])wood.box(paint,leaf,span/2,y,0,span,.043,.047)
       }
     }else glass(panes,paint,id,at(-sw,ll),at(-sw,hh),at(sw,hh),at(sw,ll),-1,small)
-    for(const s of [-1,1]){
-      const cx=u+s*(sw+.041)
-      wood.box(paint,face,cx,(ll+hh)*.5,n+.064,.083,hh-ll+.085,.111)
+    if(!wall&&street)casing(wood,front,paint,u,n,sw,ll,hh)
+    else{
+      for(const s of [-1,1]){
+        const cx=u+s*(sw+.041)
+        wood.box(paint,face,cx,(ll+hh)*.5,n+.064,.083,hh-ll+.085,.111)
+      }
+      wood.box(paint,face,u,hh+.032,n+.057,sw*2+.145,.081,.099)
+      wood.box(paint,face,u,(hh+ll)/2,n+.094,.04,hh-ll,.044)
     }
-    wood.box(paint,face,u,hh+.032,n+.057,sw*2+.145,.081,.099)
-    wood.box(paint,face,u,(hh+ll)/2,n+.094,.04,hh-ll,.044)
     stone.box(wall?edge:0x5f564d,face,u,ll-.044,n+.088,sw*2+.224,.105,.256)
   }
   if(highLight>low+.264)for(let i=0;i<count;i++)light(i,x+(i-(count-1)*.5)*pitch,sw,low,highLight)
@@ -272,8 +310,17 @@ export function roofFurniture(simple:Batch, front:Front, form:RoofForm, finish?:
   const {face,color,high,seed}=front
   const {stacks,windows}=roofline(front,form)
   const b=finish?.walls??simple
+  const street=ordinary(front)
+  if(street){
+    fireWalls(b,front,form,windows,!!finish)
+    roofLights(finish?.wood??simple,front,form,!!finish)
+  }
   for(const [i,{x,height,size}] of stacks.entries()){
     const {u,foot}=form.chimney(x)
+    if(street){
+      chimney(b,front,u,foot,stacks[i],hasPots(front,i),!!finish)
+      continue
+    }
     const top=foot+height
     const c=seed%7>2?0xa38569:color
     b.box(c,face,u,foot+height/2-.562,-high,size,height+1.124,.704)
@@ -294,7 +341,7 @@ export function roofFurniture(simple:Batch, front:Front, form:RoofForm, finish?:
       }
     }
   }
-  for(const site of windows)opening(front,site,simple,finish)
+  for(const site of windows)opening(front,site,simple,form,finish)
 }
 
 function flashing(wood:Batch,{face,high}:Front,form:RoofForm,u:number,size:number){

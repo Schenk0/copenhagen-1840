@@ -25,13 +25,13 @@ export async function collectBorder(){
   gltf.updateMatrixWorld()
   gltf.traverse(obj=>{
     if(obj instanceof T.Mesh){
-      stems.set(obj.parent?.name||obj.name,obj.geometry.applyMatrix4(obj.matrixWorld))
+      stems.set(obj.name,obj.geometry.applyMatrix4(obj.matrixWorld))
     }
   })
 }
 
 type Grass=(u:number,d:number)=>boolean
-type Root={x:number;d:number;w:number;h:number;kind:number;turn:number;tone:number;gain:number}
+type Root={x:number;d:number;point:P;w:number;h:number;kind:number;turn:number;tone:number;gain:number}
 
 function patches(grass:Grass){
   const rnd=random(18420610)
@@ -39,7 +39,7 @@ function patches(grass:Grass){
     !botanical.sites[0].footprints.some(p=>inside(at(x,d),p))
   const clumps:Root[]=[]
   function sow(x:number,d:number,w:number,h:number,kind:number,tone:number){
-    clumps.push({x,d,w,h,kind,tone,turn:6.283*rnd(),gain:.948+.581*rnd()})
+    clumps.push({x,d,point:park(at(x,d)),w,h,kind,tone,turn:6.283*rnd(),gain:.948+.581*rnd()})
   }
   // Old fruit trees, shrubs and long drifts of shorter plants. Keep
   // openings at the steps, the two gates and the axis of the library.
@@ -127,6 +127,8 @@ function spray(i:number){
 
 export function border(parent:T.Group,grass:Grass){
   const clumps=patches(grass)
+  const near:Root[]=[]
+
   const seed=grassHeads()
   const leavesNear=foliage(leaves,.371)
   const shortGrass=foliage(blades,.333)
@@ -155,24 +157,34 @@ export function border(parent:T.Group,grass:Grass){
     for(const row of rows)row.clear()
     const [u,v]=local(pos)
     if(u> -143&&u<380&&v> -114&&v<320){
-      for(const {x,d,w,h,turn,kind,tone,gain}of clumps){
-        const r2=(x-u)**2+(d-v)**2
+      near.length=0
+      const range=({x,d}:Root)=>(x-u)**2+(d-v)**2
+      for(const root of clumps){
+        const {point:[p,q],w,h,turn,kind,tone,gain}=root
+        const r2=range(root)
         const large=kind<0
         if(r2>(large?53912:9237))continue
-        const [p,q]=park(at(x,d))
-        const scatter=large?woodland:[sprites[0][kind],sprites[1][kind]]
+        const front=large?woodland[0]:sprites[0][kind]
+        const side=large?woodland[1]:sprites[1][kind]
         const tint=large?gain:kind===0?gain*2.881:gain*1.98
         const base=large?.017:.028
-        scatter[0].add(p,q,turn,w,h,tone,tint,base)
-        scatter[1].add(p,q,turn+1.548,w,h,tone,tint,base)
-        if(r2>48)continue
-        const reach=Math.min(1,(6.924-Math.sqrt(r2))*.573)
-        const n=large?2:kind===0?3:6
+        front.add(p,q,turn,w,h,tone,tint,base)
+        side.add(p,q,turn+1.548,w,h,tone,tint,base)
+        if(r2<48)near.push(root)
+      }
+      // The beds are denser than the budget for individual stems.
+      // Keep the closest leaves in full relief whichever gate we enter.
+      near.sort((a,b)=>range(a)-range(b))
+      for(const root of near){
+        const {point:[p,q],w,h,turn,kind,tone,gain}=root
+        const reach=Math.min(1,(6.93-Math.sqrt(range(root)))*.573)
+        const n=kind<0?2:kind===0?3:4
         for(let j=0;j<n;j++){
           const a=turn+j*2.39
-          const row=large?shrubs[j]:cuttings[kind]
-          const size=kind===3?1.57:1.034
-          row.add(p+.291*Math.cos(a),q+.262*Math.sin(a),a,w*size,h*size*reach,tone,gain*2.373,.017)
+          const row=kind<0?shrubs[j]:cuttings[kind]
+          const size=(kind===3?1.52:1.04)*(1+.24*Math.cos(3.21*a))
+          const shift=.156+.077*j
+          row.add(p+shift*Math.cos(a),q+shift*Math.sin(a),a,w*size,h*size*reach,tone,gain*2.12,.012)
         }
       }
       for(let i=Math.floor(u)-12;i<=u+12;i++)for(let j=Math.floor(v)-12;j<=v+12;j++){

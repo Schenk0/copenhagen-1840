@@ -3,18 +3,19 @@ import {loadModel} from '../models'
 import {waterTime} from '../materials'
 import {texture} from '../surfaces'
 import plantFile from '../../assets/rosenborg/plants.glb'
+import swardFile from '../../assets/rosenborg/sward.glb'
 import {pt} from './site'
 
 const cuttings=new Map<string,T.BufferGeometry>()
 
 export async function collectPlants(){
-  const packet=await loadModel(plantFile)
-  packet.updateMatrixWorld()
-  packet.traverse(obj=>{
-    if(!(obj instanceof T.Mesh))return
-    const node=obj.parent?.name||obj.name
-    cuttings.set(node,obj.geometry.applyMatrix4(obj.matrixWorld))
-  })
+  for(const packet of await Promise.all([loadModel(plantFile),loadModel(swardFile)])){
+    packet.updateMatrixWorld()
+    packet.traverse(obj=>{
+      if(!(obj instanceof T.Mesh))return
+      cuttings.set(obj.name,obj.geometry.applyMatrix4(obj.matrixWorld))
+    })
+  }
 }
 export function plant(name:string){
   const cutting=cuttings.get(name)

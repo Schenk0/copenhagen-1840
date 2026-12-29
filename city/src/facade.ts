@@ -5,31 +5,45 @@ import { glass,opened } from './windows'
 import { Batch, type Frame } from './geometry'
 import { texture as scan } from './surfaces'
 export { masonry,timber } from './siding'
-import pantile from '../assets/fronts/pantile.webp'
-import pantileNormal from '../assets/fronts/pantileNormal.webp'
-import pantileArm from '../assets/fronts/pantileArm.webp'
+import weather from '../assets/details/concrete_wall_003.webp'
+import clayColour from '../assets/fronts/vingetegl.webp'
+import relief from '../assets/fronts/vingetegl-n.webp'
+import pockets from '../assets/fronts/vingetegl-arh.webp'
 
-const arm = scan(pantileArm)
-export const tiles = new T.MeshStandardMaterial({
-  vertexColors: true,
-  side: T.DoubleSide,
-  map: scan(pantile, true),
-  normalMap: scan(pantileNormal),
-  normalScale: new T.Vector2(0.93, 0.93),
-  roughnessMap: arm,
-  aoMap: arm,
-  aoMapIntensity: 0.74,
+// All three maps use the same 3.28 m square from Blender. The existing
+// eaves and ridges are drawn in units of one 2.18 by 2.07 m roof sample.
+const map=scan(clayColour,true),normalMap=scan(relief),arh=scan(pockets)
+for(const field of [map,normalMap,arh])field.repeat.set(2.18/3.28,2.07/3.28)
+export const tiles=new T.MeshStandardMaterial({
+  vertexColors:true, side:T.DoubleSide, map, normalMap,
+  normalScale:new T.Vector2(.722,.862),
+  roughnessMap:arh, aoMap:arh, aoMapIntensity:.91,
 })
-// Retain the variation in each fired tile but let the roof colour come from its house.
-tiles.onBeforeCompile = (shader) => {
-  shader.fragmentShader = shader.fragmentShader.replace(
-    '#include <map_fragment>',
-    `
-    vec3 fired=texture2D(map,vMapUv).rgb;
-    float clay=dot(fired,vec3(.30,.58,.12));
-    diffuseColor.rgb*=mix(vec3(clay),fired,.3)*3.95;
-  `
-  )
+
+const firing=scan(weather,true)
+tiles.onBeforeCompile=shader=>{
+  shader.uniforms.weather={value:firing}
+  shader.fragmentShader='uniform sampler2D weather;\n'+shader.fragmentShader
+    .replace('#include <map_fragment>',`
+      vec3 fired=texture2D(map,vMapUv).rgb;
+      vec3 roofPoint=cameraPosition-vViewPosition*mat3(viewMatrix);
+      vec2 patina=roofPoint.xz*vec2(.079,.093)+roofPoint.y*vec2(.022,.035);
+      float soot=texture2D(weather,patina).r;
+      vec3 surface=texture2D(aoMap,vAoMapUv).rgb;
+      float clay=dot(fired,vec3(.30,.58,.12));
+      vec3 colour=mix(vec3(clay),fired,.41)*3.47;
+      float oxide=smoothstep(.094,.369,diffuseColor.r-diffuseColor.g);
+      float age=1.-smoothstep(.131,.778,soot);
+      colour*=mix(vec3(1.),vec3(.368,.452,.519),age*(.66+.23*oxide));
+      float joint=1.-smoothstep(.0,.35,surface.b);
+      colour*=.655+.588*surface.r-.225*joint;
+      colour*=mix(vec3(.94,1.021,1.129),vec3(.944,1.017,1.11),oxide);
+      diffuseColor.rgb*=colour;
+    `)
+    .replace('#include <roughnessmap_fragment>',`
+      #include <roughnessmap_fragment>
+      roughnessFactor=clamp(roughnessFactor*mix(.763,1.111,oxide),.481,1.);
+    `)
 }
 
 // Narrow fire houses put four bays in the width occupied by three on

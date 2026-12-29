@@ -4,7 +4,7 @@ import { basename, dirname, extname, join } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { build } from 'esbuild'
 import sharp from 'sharp'
-import { meshPack, packResidents } from './art/pack_residents.mjs'
+import { meshPack, packResidents, readGLB } from './art/pack_residents.mjs'
 import { packPortable, packStreet, packStatue } from './art/pack_street.mjs'
 
 // Stage less prominent static batches, including the projecting shop
@@ -102,14 +102,24 @@ export async function buildWeb(options, template, views, licenses) {
           return urlModule(emit(kit.starter, '.glb'))
         }
         const url = emit(bytes, extname(path))
-        if (/^(grove|plants|botany)\.glb$/.test(name)) planting.push(url)
+        if (/^(grove|plants|botany|sward)\.glb$/.test(name)) {
+          // Applying node scale in place collapses sub-metre plants if
+          // their positions are integers. The game supplies the textures.
+          const { source } = readGLB(bytes)
+          const channel = name === 'sward.glb' ? 'COLOR_0' : 'TEXCOORD_0'
+          for (const mesh of source.meshes) for (const { attributes } of mesh.primitives) {
+            if (source.accessors[attributes.POSITION].componentType !== 5126 || !(channel in attributes))
+              throw Error(name + ' requires float positions and ' + channel)
+          }
+          planting.push(url)
+        }
         return urlModule(url)
       })
       ctx.onLoad({ filter: /\.(jpg|webp|png)$/ }, async ({path}) => {
         const bytes = await readFile(path)
         const url = emit(bytes, extname(path))
         if (basename(path) === 'june.webp') sky = url
-        if (bytes.length > 42000 && !/^(?:walks|june|auction|brewery|shoes|parasol|sypose|sadel|svane|hoppe|vogn|page[1-6])\.webp$/.test(basename(path))) {
+        if (bytes.length > 42000 && !/^(?:walks|june|sward|auction|brewery|shoes|parasol|sypose|sadel|svane|hoppe|vogn|page[1-6])\.webp$/.test(basename(path))) {
           const paving = /^(?:setts|piksten)(?:-n)?\.webp$/.test(basename(path))
           // Keep the full grid of packed slopes and stone heights. The
           // shader samples these at a specific mip level even at a distance.

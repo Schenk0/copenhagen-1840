@@ -4,7 +4,7 @@ import {passage} from './backyards/passage'
 import {yardPassage} from './backyards/layout'
 import {hasEntry, surround} from './entrances'
 import { roofForm } from './roofs'
-import { frontProfiles, groundWash } from './frontProfiles'
+import { empireBrick, frontProfiles, groundWash } from './frontProfiles'
 import {roofFurniture,roofline} from './attics'
 import {mountGesims} from './gesims'
 import * as T from 'three'
@@ -260,6 +260,9 @@ function build(block: Block, details: boolean) {
     const front=designs[index]
     const {seed,kind,ends,room,floors,color,base,h,sash,door}=front
     const form=roofForm(front,p)
+    // Keep the finish around a corner and across the change to distant walls.
+    const facing=empireBrick(front)
+    const lower=groundWash(front)
     for (let i = 0; i < p.length; i++) {
       const a = p[i],
         b = p[(i + 1) % p.length],
@@ -268,6 +271,8 @@ function build(block: Block, details: boolean) {
       const side = along(a, b)
       const exposed=ends.includes(i)
       const row = i===0 ? front : exposed ? streetSide(front,p,i) : undefined
+      const finish = row ? facing??color : color
+      const ground = row ? lower : undefined
       const n = row?.bays ?? Math.max(1,Math.round(length/2.5))
       const id=row?.seed??seed+i*31
       // Tiny alternating offsets keep shared walls from z-fighting.
@@ -277,9 +282,11 @@ function build(block: Block, details: boolean) {
         const deepSide = exposed || key === 'Strand:16' || (key.startsWith('Frimands:') && dist(a, [-198, -238]) < 54)
         const yard=i===2&&front.entry?.passage?passage(joinery,trim,front,p,side):undefined
         const opening = i === 0 ? door : yard?.x??(deepSide ? -1 : undefined)
-        elevation(walls, panes, side, length, color, sash, base, h, n, floors, id, offset, opening,i===0?room:-1,i===0||exposed?kind:(kind===4||seed%9<3?4:2),yard??row?.entry,row?.address||row?.survey?groundWash[key]:undefined)
+        const cladding = row ? (facing===undefined?kind:5) : (kind===4||seed%9<3?4:2)
+        elevation(walls,panes,side,length,finish,sash,base,h,n,floors,id,offset,opening,
+          i===0?room:-1,cladding,yard??row?.entry,ground)
       } else {
-        distantWall(walls,color,at,length,n,floors,base,h,i===0&&door>=0?door:undefined)
+        distantWall(walls,finish,at,length,n,floors,base,h,i===0&&door>=0?door:undefined,ground)
       }
       if(details && row)drawFront(row,i===0)
       form.walls(walls,i,side,length,offset)

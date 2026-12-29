@@ -3,10 +3,10 @@ import {type V, type Batch,type P} from './geometry'
 import { texture } from './surfaces'
 import aging from '../assets/details/concrete_wall_003.webp'
 
-// One quadrilateral per wall. Carry the true storey pitch and plinth
+// Carry the primary colours, storey pitch and plinth
 // through the block boundary. Unmarked walls and roof gables use UV zero.
 export function distantWall(wall:Batch,c:number,at:(u:number,v:number)=>V,length:number,count:number,
-  floors:number,base:number,high:number,door?:number){
+  floors:number,base:number,high:number,door?:number,ground=c){
   const a=at(0,-.08),b=at(0,high),d=at(length,high),e=at(length,-.08)
   if(length<1.8){
     wall.quad(c,a,b,d,e,0,0)
@@ -16,6 +16,17 @@ export function distantWall(wall:Batch,c:number,at:(u:number,v:number)=>V,length
   const left=door!==undefined? -Math.floor(door*count/length):1
   const level=floors*16
   const x:P=[left,level+low],y:P=[left,level+floors],u:P=[left+count,level+floors],v:P=[left+count,level+low]
+  if(ground!==c&&floors>1){
+    const sill=base+(high-base-.2)/floors
+    const l=at(0,sill),r=at(length,sill)
+    const belt=level+(sill-base)*floors/(high-base)
+    const m:P=[left,belt],n:P=[left+count,belt]
+    wall.tri(ground,a,l,r,x,m,n)
+    wall.tri(ground,a,r,e,x,n,v)
+    wall.tri(c,l,b,d,m,y,u)
+    wall.tri(c,l,d,r,m,u,n)
+    return
+  }
   wall.tri(c,a,b,d,x,y,u)
   wall.tri(c,a,d,e,x,u,v)
 }

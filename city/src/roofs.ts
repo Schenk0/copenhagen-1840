@@ -166,7 +166,7 @@ export function roofForm(front:Front, outline:P[]) {
     u=clamp(u,Math.min(w/2,.44),Math.max(w/2,w-.44))
     return {u,foot:level(face.point(u,-high))}
   }
-  return {level,cover,walls,chimney,ridges}
+  return {outline,level,cover,walls,chimney,ridges}
 }
 
 export type RoofForm = ReturnType<typeof roofForm>

@@ -127,6 +127,8 @@ The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand a
 
 For the harbour skyline, choose [**Udsigten fra Gammelholm**](src/gammelholm/REFERENCE.md#the-view-across-to-christianshavn) and press **V**. Look from the spire of Vor Frelsers past the [brig](assets/BRIG.md) to the twin gables of [Brogade 1](src/brogade/REFERENCE.md). Across the bridge, the [red corner house on Nybørs](src/strand70/REFERENCE.md) has a grocer's shop and a trading office.
 
+For a view over the city choose **Taarnvagten**. Look down the slopes of the [clay roofs](assets/fronts/README.md#vingetegl) for [curved dormers, skylights and raised party walls](src/tage/REFERENCE.md). Back on the ground, follow [the different treatments of corners and upper storeys](src/streetOrders.md) along Nørregade and the narrow streets around Sankt Petri. In **Frugthaven**, look through the [clover and tall summer grass](assets/rosenborg/sward.md) below the orchard trees.
+
 Choose **Knippelsbro** on the map. Walk through the [four carved winds](src/tommerbro.md) towards Slotsholmen. The footways end where the two leaves of the bridge meet. For the other side of the harbour, head to **Højbro**. Follow the [chain from the winch](src/hoejbro.md) over the stone upright to the edge of the deck. Both crossings stay closed to shipping throughout the walk.
 
 Take one of these detours using **M**.
