@@ -8,8 +8,8 @@ import sand from '../../assets/details/dense_sand.webp'
 import dune from '../../assets/details/dense_sand-n.webp'
 import dirt from '../../assets/stone/stony_dirt_path.webp'
 import ridges from '../../assets/stone/stony_dirt_path-n.webp'
-import setts from '../../assets/stone/rounded.webp'
-import chips from '../../assets/stone/rounded-n.webp'
+import setts from '../../assets/stone/piksten.webp'
+import chips from '../../assets/stone/piksten-n.webp'
 import turf from '../../assets/trees/leafy_grass_diff_1k.jpg'
 import {turnings} from '../trinity/carving'
 import {building,court,cp,guards,schoolFrame,schoolLength} from './campusPlan'
@@ -36,7 +36,7 @@ function earth(){
         vec3 sand=texture2D(dust,p*.337).rgb;
         vec3 rock=texture2D(earth,b).rgb;
         vec2 chipUV=turn*turn*p*.317;
-        vec3 chip=texture2D(street,chipUV).rgb;
+        vec3 chip=texture2D(street,chipUV).rgb*vec3(.397,.335,.283);
         float age=textureLod(earth,p*.026,4.7).r;
         float roughnessBed=textureLod(earth,a*.217,3.8).r;
         float grain=smoothstep(.045,.109,.564*age+.436*roughnessBed+1.12*(sand.g-.217));

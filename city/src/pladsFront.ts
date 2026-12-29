@@ -5,6 +5,7 @@ import {along,dist,type Batch,type Frame} from './geometry'
 import {course,rod} from './moulding'
 import {numberedHouses} from './properties'
 import {squareOpening} from './upperBays'
+import {windowRecess} from './windowRecess'
 import {fanlight,glass,opened} from './windows'
 
 // Under the fixed top lights the two sashes turn independently. The
@@ -67,21 +68,26 @@ export function shade(linen:Batch,wood:Batch,front:Front,bay:number,floor:number
 
 // Leave the long shadow below the eaves clear of the loft windows. On
 // the corners, mitre each moulding to the actual bend in the street.
-function cornice(stone:Batch,wood:Batch,front:Front){
-  const {face,h,edge,w,gable,address,ends}=front
+export function cornice(stone:Batch,wood:Batch,front:Front){
+  const {face,h,edge,w,gable,address,ends,lane}=front
   const white=address?.lot===119
   const loft=gable?roofline(front).windows[0]:undefined
-  const reach=white?.502:loft?.395:.443
+  const reach=white?.659:address?.lot===114?.589:lane?.443:loft?.557:.523
   function run(f:Frame,a:number,b:number,left=0,right=0){
+    if(b-a<.08)return
     const mitre={...f,pos:(x:number,y:number,n:number)=>f.pos(x+n*(x===a?-left:right),y,n)}
-    course(stone,0x81694e,mitre,a,b,h,[[-.433,-.025],[-.387,.153],[-.236,.182],[-.212,reach-.075]])
-    course(stone,edge,mitre,a,b,h,[[-.234,.137],[-.204,reach-.1],[-.168,reach-.088],
-      [-.143,reach-.045],[-.101,reach-.012],[-.037,reach-.012],[-.032,.291]])
-    course(wood,0x4a4037,mitre,a,b,h,[[-.044,.269],[-.033,reach],[.054,reach],[.096,.167]])
+    course(stone,edge,mitre,a,b,h,[[-.507,-.014],[-.469,.108],[-.441,.143],[-.397,.144],[-.376,.116]])
+    course(stone,white?0x695a4a:0x81694e,mitre,a,b,h,[[-.38,.096],[-.347,.151],
+      [-.255,.204],[-.212,reach-.088],[-.194,reach-.071]])
+    course(stone,edge,mitre,a,b,h,[[-.209,reach-.109],[-.19,reach-.063],[-.157,reach-.061],
+      [-.114,reach-.036],[-.103,reach-.01],[-.039,reach-.01],[-.036,.281]])
+    course(wood,0x4a4037,mitre,a,b,h,[[-.044,.275],[-.035,reach],[.058,reach],[.111,.119]])
     if(white){
-      const count=Math.round((b-a)/.382)
+      const count=Math.round((b-a)/.412)
       for(let i=0;i<count;i++){
-        stone.box(edge,f,a+(i+.5)*(b-a)/count,h-.287,.217,.172,.158,.24)
+        const x=a+(i+.5)*(b-a)/count
+        stone.box(edge,f,x,h-.299,.293,.177,.176,.409)
+        stone.box(0xd0b992,f,x,h-.226,.318,.226,.069,.439)
       }
     }
   }
@@ -144,6 +150,9 @@ export function pladsFront(stone:Batch,wood:Batch,linen:Batch,panes:Batch,front:
   if(address?.lot===112&&bays!==7)return
   cornice(stone,wood,front)
   if(address?.roof==='hip')partyWall(stone,front)
+  for(let i=0;i<bays;i++)for(let j=1;j<front.floors;j++){
+    if(squareOpening(front.seed,i,j))windowRecess(stone,wood,linen,front,i,j)
+  }
   switch(address?.lot){
     case 112:
       openPair(wood,panes,front,1,2)

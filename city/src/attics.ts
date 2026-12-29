@@ -1,14 +1,22 @@
 import type { RoofForm } from './roofs'
 import type { Front } from './designs'
-import { type Batch, type V, type P, random } from './geometry'
-import { course, rod } from './moulding'
-import { glass } from './windows'
+import { along, type Batch, type V, type P, random } from './geometry'
+import { fanlight,glass } from './windows'
 
 type Opening = {x:number; half:number; base:number; eave:number; peak:number; n:number; count:number; wall:boolean}
 
+export function hasGesims({address,lane,bays}:Front){
+  const lot=address?.lot
+  return !!lane||lot===112&&bays===7||lot===113||lot===114||lot===118||lot===119
+}
+
+export function hasPots(front:Front,i:number){
+  return (front.seed+i)%3===1 || front.address?.lot===118&&i===1
+}
+
 // The city silhouette and the street model use the same positions, even
 // as we pass from one side of a square or a canal to the other.
-export function roofline({key,seed,w,bw,bays,survey,gable,address,h,high,rise}: Front) {
+export function roofline({key,seed,w,bw,bays,survey,gable,address,h,high,rise,face}: Front,form?:RoofForm) {
   const r=random(8178+seed*2707)
   const no=address?.lot
   const windows:Opening[]=[]
@@ -20,6 +28,13 @@ export function roofline({key,seed,w,bw,bays,survey,gable,address,h,high,rise}: 
       const eave=base+(height??(1.414+r()*.187))
       const peak=eave+(no===114?.461:no===119||seed%3===0?.194:.357)
       if(peak<h+rise+.12 && x>wallwidth && x<w-wallwidth){
+        // A hip can cut the supporting slope away. Both rear corners
+        // have to meet the roof before the woodwork or hood is placed.
+        if(form){
+          const rear=-(eave-h)*high/rise
+          const fits=(u:number)=>form.level(face.point(u,rear))>=eave-.063
+          if(!fits(x-wallwidth)||!fits(x+wallwidth))continue
+        }
         windows.push({x,half:wallwidth,n,base,eave,peak,wall:false,count:1})
       }
     }
@@ -106,14 +121,10 @@ function hood({face,h,high,rise}:Front,{x,n,half,eave,peak}:Opening,{wood}:Mater
   }
   for(let i=0;i<8;i++){
     wood.quad(0x505555,at(i,0,n+.288),at(i,0),at(i+1,0),at(i+1,0,n+.288))
-    wood.quad(0x47473d,at(i,0,n+.288),at(i,-.121,n+.254),at(i+1,-.121,n+.254),at(i+1,0,n+.288))
-    wood.quad(0xe4ddca,at(i,-.121,n+.254),at(i,-.162,n+.174),at(i+1,-.162,n+.174),at(i+1,-.121,n+.254))
-    wood.quad(0x695a42,at(i,-.162,n+.174),at(i,-.15,n-.02),at(i+1,-.15,n-.02),at(i+1,-.162,n+.174))
     wood.tri(0x605944,face.pos(x,eave-.101,n+.006),at(i,-.115,n+.006),at(i+1,-.115,n+.006))
   }
   for(const s of [-1,1]){
     wood.box(0xd0c8ac,face,x+s*(half-.084),eave-.677,n+.051,.119,1.395,.185)
-    wood.box(0x473e34,face,x+s*(half-.084),eave-.071,n+.064,.181,.113,.237)
   }
 }
 
@@ -121,14 +132,9 @@ function hood({face,h,high,rise}:Front,{x,n,half,eave,peak}:Opening,{wood}:Mater
 // short returns leave the plaster undivided above the loft windows.
 function loft(front:Front,site:Opening,{wood,stone}:Materials){
   const {face,address,edge}=front
-  const {x,n,half,eave,peak}=site
+  const {x,n,peak}=site
   const winch=address?.lot===112,arch=address?.lot===113
   const p=face.pos
-  if(!arch)for(const s of [-1,1]){
-    const u=x+s*(half-.302)
-    course(stone,edge,face,u-.453,u+.453,eave,[[-.341,n-.026],[-.278,n+.189],
-      [-.161,n+.201],[-.074,n+.326],[.011,n+.326],[.029,n-.026]])
-  }
   const y=peak-(winch?1.438:arch?1.57:.988)
   const point=(i:number,k:number,d:number)=>{
     const a=i*Math.PI/(winch||arch?12:6)
@@ -138,13 +144,7 @@ function loft(front:Front,site:Opening,{wood,stone}:Materials){
     wood.tri(0x231e15,p(x,y,n+.016),point(i,1,.016),point(i+1,1,.016))
     stone.quad(0x746346,point(i,1,.013),point(i,1.119,.09),point(i+1,1.119,.09),point(i+1,1,.013))
   }
-  if(winch){
-    // The short lifting beam and hanging line interpret the dark mark
-    // below the half-round vent, also visible in Riise's later view.
-    wood.box(0x4c3724,face,x,y-.016,n+.417,.157,.148,.968)
-    rod(wood,0x76513a,p(x,y-.431,n+.014),p(x,y-.08,n+.609),.062,5)
-    rod(wood,0x39362b,p(x,y-.071,n+.788),p(x,y-1.773,n+.753),.021,5)
-  }else if(arch){
+  if(arch){
     wood.quad(0x231e15,p(x-.314,y-.662,n+.016),point(12,1,.016),point(0,1,.016),p(x+.314,y-.662,n+.016))
     for(const s of [-1,1])wood.box(0x78604c,face,x+s*.334,y-.334,n+.051,.045,.673,.084)
     wood.box(0x876b4c,face,x,y-.166,n+.064,.052,.968,.079)
@@ -185,6 +185,7 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
     const offset=(v:number)=>(n+apron-end(v))/2.18
     top.tri(tile,a,b,c,uv,[offset(hip),0],[offset(crown),slope])
     top.tri(tile,a,c,d,uv,[offset(crown),slope],[0,slope])
+    if(hasGesims(front))continue
     // Raking cornice with a darker undercut and a projecting fillet.
     const {stone,wood}=finish
     const mould=wall?stone:wood
@@ -221,7 +222,25 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
     const {wood,stone,panes}=finish
     const paint=wall||no===112?sash:no===118?0x78634e:0xd9d3bb
     const small=!wall&&no!==112&&no!==113&&no!==119
-    glass(panes,paint,seed*43+i+41,at(-sw,ll),at(-sw,hh),at(sw,hh),at(sw,ll),-1,small)
+    const id=seed*43+i+41
+    // Let in air under the loft vent. Turn the lower leaves on the
+    // outside of the frame, leaving the high pane and centre post fixed.
+    const air=wall&&(no===112&&i===0||no===113&&i===2||no===121&&i===1||no===122&&i===0)
+    if(air){
+      const rail=ll+.677*(hh-ll)
+      wood.quad(0x261d17,at(-sw,ll),at(-sw,rail),at(sw,rail),at(sw,ll))
+      glass(panes,paint,id,at(-sw,rail),at(-sw,hh),at(sw,hh),at(sw,rail),fanlight)
+      wood.box(paint,face,u,rail,n+.096,sw*2,.074,.061)
+      for(const s of [-1,1]){
+        const a=s<0?.984:1.817
+        const start=u+s*(sw-.025),span=sw-.039
+        const leaf=along(face.point(start,n+.123),face.point(start-s*Math.cos(a),n+.123+Math.sin(a)))
+        const q=leaf.pos
+        glass(panes,paint,id+s,q(0,ll,0),q(0,rail,0),q(span,rail,0),q(span,ll,0),fanlight)
+        for(const x of [0,span])wood.box(paint,leaf,x,(rail+ll)/2,0,.048,rail-ll,.054)
+        for(const y of [ll,(rail+ll)/2,rail])wood.box(paint,leaf,span/2,y,0,span,.043,.047)
+      }
+    }else glass(panes,paint,id,at(-sw,ll),at(-sw,hh),at(sw,hh),at(sw,ll),-1,small)
     for(const s of [-1,1]){
       const cx=u+s*(sw+.041)
       wood.box(paint,face,cx,(ll+hh)*.5,n+.064,.083,hh-ll+.085,.111)
@@ -233,7 +252,7 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
   if(highLight>low+.264)for(let i=0;i<count;i++)light(i,x+(i-(count-1)*.5)*pitch,sw,low,highLight)
   if(no===110)light(4,x,.465,eave-.066,peak-.991)
   if(!finish || !wall||no===107||no===110)return
-  if(no!==112&&no!==111&&(!steep||count===0)){
+  if(!hasGesims(front)&&no!==111&&(!steep||count===0)){
     finish.stone.box(edge,face,x,eave-.077,n+.072,2*half+.069,.143,.212)
     finish.stone.box(0x846e54,face,x,eave-.191,n+.054,2*half+.037,.052,.11)
   }
@@ -251,18 +270,22 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
 
 export function roofFurniture(simple:Batch, front:Front, form:RoofForm, finish?:Materials){
   const {face,color,high,seed}=front
-  const {stacks,windows}=roofline(front)
+  const {stacks,windows}=roofline(front,form)
   const b=finish?.walls??simple
   for(const [i,{x,height,size}] of stacks.entries()){
     const {u,foot}=form.chimney(x)
     const top=foot+height
     const c=seed%7>2?0xa38569:color
     b.box(c,face,u,foot+height/2-.562,-high,size,height+1.124,.704)
+    if(finish&&hasGesims(front)){
+      flashing(finish.wood,front,form,u,size)
+      continue
+    }
     b.box(0x665549,face,u,top+.041,-high,size+.15,.157,.834)
     if(!finish)continue
     b.box(0xc0ad95,face,u,top-.119,-high,size+.083,.15,.779)
     b.box(0x47372e,face,u,top+.122,-high,size*.657,.032,.402)
-    if((seed+i)%3===1 || front.address?.lot===118&&i===1){
+    if(hasPots(front,i)){
       for(const q of [-1,1]){
         const center=face.point(u+size*.225*q,-high)
         b.post(0x92513a,center,top+.033,top+.368,.134,.113,7)
@@ -271,14 +294,23 @@ export function roofFurniture(simple:Batch, front:Front, form:RoofForm, finish?:
       }
     }
   }
-  for(const site of windows){
-    if(!site.wall){
-      // A hip can cut the supporting slope away beneath a dormer.
-      // Its two rear corners must actually meet the roof.
-      const rear=-(site.eave-front.h)*high/front.rise
-      const fits=(x:number)=>form.level(face.point(x,rear))>=site.eave-.063
-      if(!fits(site.x-site.half)||!fits(site.x+site.half))continue
+  for(const site of windows)opening(front,site,simple,finish)
+}
+
+function flashing(wood:Batch,{face,high}:Front,form:RoofForm,u:number,size:number){
+  // Fold a lead apron down either pitch. At a hipped end one of the
+  // corners can stand below its neighbour, so seat them individually.
+  const point=(side:number,t:number,out:number,up:number)=>{
+    const x=u+side*(size*.5+out),n=-high+t*(.352+out)
+    return face.pos(x,form.level(face.point(x,n))+up,n)
+  }
+  for(const s of [-1,1]){
+    const edges=[[s,-1,s,0],[s,0,s,1],[-1,s,1,s]]
+    for(const [a,b,c,d] of edges){
+      wood.quad(0x51493e,point(a,b,.012,.224),point(a,b,.037,.053),
+        point(c,d,.037,.053),point(c,d,.012,.224))
+      wood.quad(0x73685a,point(a,b,.037,.053),point(a,b,.146,.021),
+        point(c,d,.146,.021),point(c,d,.037,.053))
     }
-    opening(front,site,simple,finish)
   }
 }

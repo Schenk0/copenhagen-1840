@@ -19,6 +19,8 @@ const foliageByTile=new WeakMap<Work,Parameters<Row['add']>[]>()
 // One six-triangle plant for the whole quarter. Three leaves from
 // different quadrants of the local spray atlas make a spreading clump.
 // Bias the normals upwards for soft sky light between the stalks.
+// The trees share this texture. Count V from the top of the image
+// here so building a courtyard never flips the other plants.
 function cluster(){
   const points:number[]=[],normals:number[]=[],uv:number[]=[],indices:number[]=[]
   for(let i=0;i<3;i++){
@@ -27,7 +29,7 @@ function cluster(){
       const x=a*(.317+b*.096),z=b*.411-.098
       points.push(x*cos(q)-z*sin(q),b*(.91-.103*i)-.074,x*sin(q)+z*cos(q))
       normals.push(-.594*sin(q),.803,.594*cos(q))
-      uv.push(u+(a>0?.497:.003),v+(b?.497:.003))
+      uv.push(u+(a>0?.497:.003),1-v-(b?.497:.003))
     }
     const l=4*i
     indices.push(l,l+1,l+3,l,l+3,l+2)
@@ -45,7 +47,7 @@ let verdure:ReturnType<typeof foliage>|undefined
 export function finishDomestic(work:Work){
   const plants=foliageByTile.get(work)
   if(!plants?.length)return
-  const row=new Row(work.group,'Køkkenurter',cuttings,verdure??=foliage(spray,.334,true),plants.length)
+  const row=new Row(work.group,'Køkkenurter',cuttings,verdure??=foliage(spray,.334),plants.length)
   for(const cutting of plants)row.add(...cutting)
   row.upload()
   foliageByTile.delete(work)

@@ -153,43 +153,6 @@ function nets(g:Gear){
   }
 }
 
-// A long spar rests in a fork over the bow thwart. The gathered sail
-// hangs in deep folds between the ties, spilling into the boat aft.
-function struck(g:Gear){
-  stripe(g)
-  g.stow('washTub',[-1.891,.173,.013],.865,-.66)
-  catchBasket(g,[.008,.363,.01],1.206,-.219)
-  g.stow('hawser',[1.911,.179,.03],.73,.468)
-  const spar=(u:number):V=>[-2.609+5.33*u,.894+1.371*u,-.128-.069*u]
-  g.line(spar(-.032),spar(1.034),.052,ash,wood,10)
-  // Both guys leave the bare end of the spar beyond the last fold.
-  const [x,y,z]=spar(.896)
-  g.line(spar(.917),spar(.934),.061,tar,rope,10)
-  for(const side of [-1,1]){
-    g.line([x,.487,side*.565],[x,y+.194,z-.082*side],.037,0x91613b,wood,7)
-    g.line(spar(.926),[1.255,.49,side*.861],.011,hemp)
-    g.line([-2.461,.544,.289*side],spar(.022),.017,tar)
-  }
-  const ties=[0,.26,.64,1]
-  const cloth=(u:number,v:number,binding=0):V=>{
-    const [x,y,z]=spar(.018+.854*u)
-    const a=2*PI*v
-    const i=u<ties[1]?0:u<ties[2]?1:2
-    const slack=sin(PI*(u-ties[i])/(ties[i+1]-ties[i]))
-    const length=.128+(.054+.287*u)*slack+.047*u
-    const crinkle=(.31+.69*slack)*(.018*sin(9*a+6*u)+.03*sin(5*a-4*u)+.024*sin(31*u+3*a))
-    const width=.091+.088*slack+crinkle
-    return [x-.081*sin(a)*slack,y+.109+(cos(a)-1)*length+crinkle+cos(a)*binding,z+(width+binding)*sin(a)+.082*slack]
-  }
-  g.panel(50,26,0xe6d4b5,sail,4.552,1.738,cloth)
-  for(const u of ties){
-    g.panel(1,26,0x795335,rope,.043,.865,(t,v)=>cloth(u+(t-.5)*.009,v,.012))
-    const [x,y,z]=cloth(u,.5)
-    g.line([x,y,z],[x+.017,y-.057,z+.023],.025,0x866343)
-    g.line([x+.017,y-.057,z+.023],[x+.028,y-.153,z+.053],.012,hemp)
-  }
-}
-
 function furled(g:Gear){
   stripe(g)
   g.stow('washTub',[1.934,.131,.047],.957,-.19)
@@ -246,7 +209,7 @@ function outfit(range:number,stow:(g:Gear)=>void){
 }
 
 export const strandBoats={
-  struck:outfit(92,struck),furled:outfit(92,furled),nets:outfit(49,nets),
+  furled:outfit(92,furled),nets:outfit(49,nets),
   dip:outfit(24,dip),basket:outfit(24,basket),rope:outfit(24,coil)
 }
 export type Outfit=keyof typeof strandBoats

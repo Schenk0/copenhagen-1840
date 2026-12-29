@@ -6,6 +6,8 @@ Start at the south end of Ulfeldts Plads. Press **2** to try a narrow street, **
 
 Turn left as the [green vegetable wagon](assets/TORVEVOGN.md) passes to see its two tiers of willow baskets. Look above the shop windows for the [locksmith’s key and the bakers’ crowned kringles](src/skyggeside.md).
 
+Cross the [uneven paving](assets/paving/README.md) to the pillar and look back at the [loft hoist, dormers and tiled ridges](src/gesims.md). For a view beneath the [limes](assets/trees/README.md), choose **Kavalergangen** on the map. At **Gammel Strand**, descend to the wooden landing and follow the rail to the [fishing boat with the gathered tan sail](assets/SMAKKE.md).
+
 Look for [**Hos Marskandiseren**](src/ulfeldt.md) beside the pillar. Press **E** to look at the dealer’s picture of the square in 1749. Press **C** to compare it with the surviving photograph from 1840 and **E** to return. Along Løvstræde, follow the sound of the hammer through the open door of [**Hos Skomageren**](src/skomager/REFERENCE.md). Try **Tilskæringen** to see how the leather is cut. These three places also open directly with `#place=hos-marskandiseren`, `#place=hos-skomageren` and `#place=tilskaeringen`.
 
 Try the steps beneath the red gable of [**Sæbekælderen**](src/saebe/REFERENCE.md) on Ulfeldts Plads. Turn on **F** to hear the spoon on the rim of the customer’s pot, then face the light to see the market from below street level. Find the old board beside the back door and use **I** to learn about the rival soap sellers. Jump to the steps with `#place=saebekaelderen` or to the counter with `#place=gron-saebe`.

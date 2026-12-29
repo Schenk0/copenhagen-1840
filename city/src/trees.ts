@@ -27,7 +27,7 @@ export async function buildGarden(){
       meshes.set(obj.name,obj.geometry.applyMatrix4(obj.matrixWorld))
     }
   })
-  // Each tree carries 165 shoots. Reassemble the close model once so
+  // Reassemble the close crowns once when the kit loads so
   // the file contains only four shoots and a short list of transforms.
   branches.forEach((placements,tree)=>{
     for(const [part,name] of [['blade','leaf'],['twig','twigs']]){
@@ -50,15 +50,18 @@ function stir(shader:T.WebGLProgramParametersWithUniforms){
   shader.vertexShader='uniform float seconds;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
     #include <begin_vertex>
     vec3 grove=(instanceMatrix*vec4(position,1.)).xyz;
-    float free=smoothstep(2.15,5.6,position.y);
-    float edge=smoothstep(.15,2.1,length(position.xz));
-    float beat=dot(grove.xz,vec2(.73,.41))-seconds*1.67;
-    float gust=sin(beat)+.43*sin(beat*.516+grove.y*1.23);
-    float quiver=sin(seconds*3.97+dot(grove,vec3(3.21,6.42,5.16)));
-    float amplitude=free*(.012+.019*edge);
-    vec3 shift=vec3(gust,.26*gust+.15*quiver,.49*gust+.19*quiver);
-    transformed+=shift*amplitude*mat3(instanceMatrix);
-    transformed.y+=free*.009*edge*sin(seconds*6.6+dot(grove,vec3(15.,7.,-4.1)));
+    float free=smoothstep(2.06,5.92,position.y);
+    float edge=smoothstep(.22,2.4,length(position.xz));
+    float beat=dot(grove.xz,vec2(.356,.224))-seconds*1.262;
+    float gust=sin(beat)+.44*sin(beat*.536+grove.y*.743);
+    float flutter=sin(seconds*4.185+dot(grove,vec3(3.21,6.42,5.16)));
+    float tip=free*edge;
+    vec3 drift=vec3(1.,.165,.415)*gust*(.024*free+.021*tip);
+    drift+=vec3(.003,.011,.008)*tip*flutter;
+    // Rotate into tree space without applying the scale twice.
+    vec2 axis=normalize(instanceMatrix[0].xz);
+    transformed+=vec3(dot(drift.xz,axis),drift.y,dot(drift.xz,vec2(-axis.y,axis.x)));
+    transformed.y+=tip*.012*sin(seconds*6.6+dot(grove,vec3(15.,7.,-4.1)));
   `)
 }
 
@@ -70,23 +73,28 @@ function canopy(individual:boolean){
   const foliage=new T.MeshLambertMaterial({
     map,side:T.DoubleSide,vertexColors:true,alphaTest:individual?.434:.342
   })
-  // Translucent leaves gather sunlight on the reverse as well. Add a
-  // narrower forward scattering lobe when looking towards the sun.
+  foliage.userData.outdoors=true
+  // Sunlight comes through the reverse of a blade. Restrict the waxy
+  // highlights to individual leaves so a distant spray never flashes.
   const transmitted=T.ShaderChunk.lights_lambert_pars_fragment.replace(
     'vec3 irradiance = dotNL * directLight.color;',`
       float back=max(0.,-dot(geometryNormal,directLight.direction));
       float rim=pow(max(0.,dot(-geometryViewDir,directLight.direction)),6.);
-      vec3 scatter=vec3(1.,.943,.587)*(.082+back*(.394+rim*.893));
+      vec3 scatter=vec3(1.,.933,.589)*(.093+back*(.517+rim*.849));
+      vec3 reflected=reflect(-directLight.direction,geometryNormal);
+      float glint=pow(max(0.,dot(reflected,geometryViewDir)),9.);
+      float close=1.-smoothstep(4.,11.,length(geometryPosition));
+      reflectedLight.directDiffuse+=directLight.color*(.009*glint*close*dotNL);
       vec3 irradiance=(dotNL+scatter)*directLight.color;
     `)
   foliage.onBeforeCompile=shader=>{
     stir(shader)
     shader.fragmentShader=shader.fragmentShader
       .replace('#include <lights_lambert_pars_fragment>',transmitted)
-      .replace('#include <map_fragment>',`
-        #include <map_fragment>
-        diffuseColor.rgb*=vec3(.687,.862,.962)/max(.391,diffuseColor.a);
-        totalEmissiveRadiance+=diffuseColor.rgb*vec3(.125,.151,.167);
+      .replace('#include <color_fragment>',`
+        #include <color_fragment>
+        diffuseColor.rgb*=vec3(.748,.847,1.04)/max(.419,diffuseColor.a);
+        totalEmissiveRadiance+=diffuseColor.rgb*vec3(.293,.349,.431);
       `)
   }
   const silhouette=new T.MeshBasicMaterial({map,side:T.DoubleSide,alphaTest:foliage.alphaTest})
@@ -104,7 +112,15 @@ export function createTrees(points:P[],planted:{at:P;scale:number;height:number}
   const trunk=new T.MeshStandardMaterial({map:texture(bark,true),normalMap:texture(ridges),color:0xd9d4c9,
     normalScale:new T.Vector2(1.11,1.14),vertexColors:true,side:T.DoubleSide})
   const tips=new T.MeshLambertMaterial({color:0x8c7049,vertexColors:true,side:T.DoubleSide})
-  tips.onBeforeCompile=trunk.onBeforeCompile=stir
+  trunk.userData.outdoors=tips.userData.outdoors=true
+  tips.onBeforeCompile=stir
+  trunk.onBeforeCompile=shader=>{
+    stir(shader)
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      totalEmissiveRadiance+=diffuseColor.rgb*vec3(.032,.038,.043);
+    `)
+  }
   const leaf=canopy(true),spray=canopy(false)
   const parts=[
     {stem:trunk,leaf,twigs:tips},
@@ -118,7 +134,7 @@ export function createTrees(points:P[],planted:{at:P;scale:number;height:number}
     const model=new T.Matrix4().makeRotationY(rnd()*Math.PI*2)
     model.scale(new T.Vector3(scale,stretch,scale*(.96+.13*rnd())))
     model.setPosition(at[0],h,at[1])
-    const colour=new T.Color(0xd6e8ed).lerp(new T.Color(0xffefa9),rnd()).multiplyScalar(.96+rnd()*.32)
+    const colour=new T.Color(0xc8e3de).lerp(new T.Color(0xffed9b),rnd()).multiplyScalar(.96+rnd()*.32)
     return {at,model,colour}
   }
   const all=points.map(p=>grow(p)).concat(bourseTrees.map(({point})=>grow(point,true)))

@@ -5,8 +5,8 @@ import * as T from 'three'
 import stones from '../assets/stone/setts.webp'
 import stoneNormal from '../assets/stone/setts-n.webp'
 import stoneBed from '../assets/stone/beds.webp'
-import pebbles from '../assets/stone/rounded.webp'
-import pebbleNormal from '../assets/stone/rounded-n.webp'
+import pebbles from '../assets/stone/piksten.webp'
+import pebbleNormal from '../assets/stone/piksten-n.webp'
 import soil from '../assets/stone/soil.webp'
 import { texture } from './surfaces'
 import { roadUse } from './traffic'
@@ -29,12 +29,12 @@ const shape=`
   vec2 beds(vec2 world) {
     return world+.15*sin(.65*world.yx+.21*world)+.041*cos(2.1*world.yx-.41*world);
   }
-  vec2 small(vec2 bed){return mat2(.443,.286,-.286,.443)*bed;}
+  vec2 small(vec2 bed){return mat2(.28,.154,-.154,.28)*bed;}
   vec2 large(vec2 bed){return mat2(.285,-.162,.162,.285)*bed;}
   vec2 sections(vec2 p,vec3 wear) {
     float q=textureLod(deep,p*.019,4.7).r;
     float r=textureLod(deep,p*.031,5.3).g;
-    float rock=smoothstep(.403,.527,.61*q+.39*r+.081*wear.g);
+    float rock=smoothstep(.37,.478,.61*q+.39*r+.083*wear.g-.04*wear.b);
     float s=textureLod(earth,p*.129,3.8).a;
     float hollows=.46*(q-.46)+.41*(r-.44)+1.4*(s-.56);
     return vec2(rock,hollows);
@@ -102,7 +102,7 @@ surface.onBeforeCompile=(shader)=>{
       // XY normal, diffuse green and height share a single texture.
       vec4 soilData=texture2D(earth,p*.581);
       float grain=soilData.a;
-      vec3 use=usage(p+vec2(.31,-.615)*(grain-.55));
+      vec3 use=usage(p+vec2(.28,-.45)*(grain-.55));
       vec2 section=sections(p,use);
       float metres=length(vViewPosition);
       vec3 eyeRay=normalize(vViewPosition*mat3(viewMatrix));
@@ -149,48 +149,49 @@ surface.onBeforeCompile=(shader)=>{
       // Fine sand sits in the hollows. Only deep tracks and wide
       // accumulations of spoil can fully bury a stone.
       float loose=.461*(stain-.515)+.595*(grain-.537)+.312*(buildup-.44)
-          +.301*rut+.151*use.b+.38*use.g+1.43*(dirt-.548);
+          +.375*rut+.143*use.b+.362*use.g+1.43*(dirt-.548);
       float enclosure=smoothstep(.058,.274,min(use.r,use.g))*(1.-smoothstep(.07,.39,use.b));
-      float mud=smoothstep(-.192,.147,loose+.289-relief+.286*enclosure);
-      float moisture=-section.y+.195*use.b+.118*use.g+.092*rut+.21*smoothstep(-1.85,0.,bank);
-      float damp=smoothstep(.028,.185,moisture+.124*(grain-.56));
+      float mud=smoothstep(-.167,.184,loose+.254-relief+.286*enclosure);
+      float moisture=-section.y+.195*use.b+.118*use.g+.092*rut+.163*smoothstep(-1.85,0.,bank);
+      float damp=smoothstep(.051,.217,moisture+.124*(grain-.56));
       float waterline=moisture-.226*(relief-.41)+.034*(grain-.568);
-      float wet=smoothstep(.262,.298,waterline);
+      float wet=smoothstep(.281,.335,waterline);
       // In an unmixed patch of road only one set of stones can be seen.
       // Keep the gradients from before the branch for stable mip selection.
       vec3 a=vec3(0.),b=vec3(0.);
       vec2 n1=vec2(0.),n2=vec2(0.);
       if(f<1.){
-        a=textureGrad(rocks,sampleA,large(dx),large(dy)).rgb*vec3(.419,.552,.807);
+        a=textureGrad(rocks,sampleA,large(dx),large(dy)).rgb*vec3(.392,.493,.675);
         n1=mat2(.869,.494,-.494,.869)*tilt(rocksN,sampleA,large(dx),large(dy));
       }
       if(f>0.){
-        b=textureGrad(stones,sampleB,small(dx),small(dy)).rgb*vec3(2.54,3.172,4.19);
-        n2=mat2(.84,-.543,.543,.84)*tilt(stonesN,sampleB,small(dx),small(dy));
+        b=textureGrad(stones,sampleB,small(dx),small(dy)).rgb*vec3(.816,.848,.872);
+        n2=mat2(.876,-.483,.483,.876)*tilt(stonesN,sampleB,small(dx),small(dy));
       }
       vec3 cobble=mix(a,b,f);
-      cobble=mix(vec3(dot(cobble,vec3(.31,.56,.13))),cobble,.571);
+      cobble=mix(vec3(dot(cobble,vec3(.31,.56,.13))),cobble,.596);
       float ao=mix(texture2D(deep,sampleA).b,.577+.402*crown,f);
       vec3 soil=pow(max(vec3(.001),soilData.b+vec3(.047,0.,-.048)),vec3(2.2));
-      vec3 grit=vec3(.082,.068,.052)*(.441+grain)+.465*min(vec3(.31),soil);
+      vec3 grit=vec3(.078,.064,.053)*(.441+grain)+.465*min(vec3(.31),soil);
       // Earth raised between the stones coats their sides below the crowns.
       float moss=enclosure*smoothstep(.204,.614,use.g)*smoothstep(.414,.633,
           .46*buildup+.418*grain+.332*broad-.239*crown);
       grit=mix(grit,grit*vec3(.497,.741,.297),moss);
-      vec3 dust=mix(cobble,grit,.318-.2*crown);
+      vec3 dust=mix(cobble,grit,.276-.112*crown);
       vec3 body=mix(dust*(.729+.283*crown)*ao,grit,mud);
+      body*=.792+.208*smoothstep(.179,.612,relief+.381*mud);
       body*=mix(vec3(1.09,1.076,1.04),vec3(.51,.481,.452),damp);
-      body*=.832+.244*grain+.326*(broad-.5)-.121*use.r-.214*rut-.383*use.g;
-      body*=mix(vec3(.81,.784,.737),vec3(1.176,1.172,1.17),smoothstep(.372,.716,dirt));
+      body*=.832+.244*grain+.326*(broad-.5)-.173*use.r-.243*rut-.383*use.g;
+      body*=mix(vec3(.85,.832,.778),vec3(1.149,1.118,1.089),smoothstep(.372,.716,dirt));
       diffuseColor.rgb*=max(vec3(.006),body);
     `)
     .replace('#include <roughnessmap_fragment>',`
-      float polish=clamp(crown*(.328+.413*use.r)+damp*.52,0.,1.);
-      float roughnessFactor=mix(clamp(.908-.449*polish-.118*grain+.168*mud,.34,.96),.132,wet);
+      float polish=clamp(crown*(.283+.591*use.r)+damp*.42,.0,1.);
+      float roughnessFactor=mix(clamp(.907-.367*polish-.118*grain+.168*mud,.34,.96),.132,wet);
     `)
     .replace('#include <normal_fragment_maps>',`
-      vec2 slope=mix(mix(n1*1.344,n2*1.056,f),(soilData.rg*2.-1.)*.895,mud*.81);
-      slope*=.706+.294*nearby;
+      vec2 slope=mix(mix(n1*1.246,n2*.941,f),(soilData.rg*2.-1.)*.727,mud*.786);
+      slope*=(.766+.234*nearby)*(1.-.39*use.r);
       slope=mix(slope,(soilData.xy-.5)*.069,wet);
       normal=normalize(mat3(viewMatrix)*vec3(slope.x,1.,slope.y));
     `)
@@ -260,7 +261,11 @@ export function grid(samples=32,half=64,rings=4){
   return geo
 }
 export const flat=new T.PlaneGeometry(4520,4520).rotateX(-Math.PI/2)
-const relief=grid(44,56,5)
+const samples=44,rings=5
+const relief=grid(samples,56,rings)
+// One step of the outer ring is also a whole number of steps of every
+// inner ring. Keep height samples on that same lattice as the eye moves.
+const snap=samples/2**(rings-1)
 export const paving=new T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>(relief,surface)
 paving.receiveShadow=true
 paving.renderOrder=6
@@ -271,5 +276,5 @@ export function moveGround(pos:P,high:boolean,camera:T.Vector3){
   // Centre the finest rings on the road we see between camera and feet.
   const trail=high?0:.45
   const x=pos[0]+trail*(camera.x-pos[0]),z=pos[1]+trail*(camera.z-pos[1])
-  paving.position.set(Math.round(x*3)/3,0,Math.round(z*3)/3)
+  paving.position.set(Math.round(x*snap)/snap,0,Math.round(z*snap)/snap)
 }

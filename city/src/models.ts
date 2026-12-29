@@ -29,6 +29,8 @@ import basketWagon from '../assets/workshop/torvevogn.glb'
 import wagonSizes from '../assets/workshop/torvevogn.json'
 import produce from '../assets/workshop/groent.glb'
 import produceSizes from '../assets/workshop/groent.json'
+import cornice from '../assets/workshop/gesims.glb'
+import corniceSizes from '../assets/workshop/gesims.json'
 import signwork from '../assets/workshop/signwork.glb'
 import signSizes from '../assets/workshop/signwork.json'
 import wheels from '../assets/workshop/wheels.glb'
@@ -47,7 +49,7 @@ import fittings from '../assets/workshop/fittings.glb'
 import fittingSizes from '../assets/workshop/fittings.json'
 import { type Frame,type P, type V, clamp } from './geometry'
 
-export const dimensions={...stockSizes,...fittingSizes,...marketSizes,...wheelSizes,...wagonSizes,...produceSizes,...signSizes,...stoneSizes,...festoons,...royalSizes,...bourseSizes,...pierSizes,...salonSizes,...shopSizes,...springSizes,...fruitSizes,...shoreSizes,...fishSizes}
+export const dimensions={...stockSizes,...fittingSizes,...marketSizes,...wheelSizes,...wagonSizes,...produceSizes,...corniceSizes,...signSizes,...stoneSizes,...festoons,...royalSizes,...bourseSizes,...pierSizes,...salonSizes,...shopSizes,...springSizes,...fruitSizes,...shoreSizes,...fishSizes}
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 export async function loadModel(source:Bytes|string){
   const bytes=typeof source==='string'?await fetchModel(source):source
@@ -155,7 +157,7 @@ export async function loadWagons(){
 }
 
 export async function finishStock(wagons:ReturnType<typeof loadWagons>){
-  const [goods,...scene]=await Promise.all([wagons,loadModel(classic),loadModel(bourse),loadModel(pier),loadModel(salon),loadModel(shops),loadModel(spring),loadModel(fruit),loadModel(shores),loadModel(fish),loadModel(royal),loadModel(pediments),loadModel(signwork)])
+  const [goods,...scene]=await Promise.all([wagons,loadModel(classic),loadModel(bourse),loadModel(pier),loadModel(salon),loadModel(shops),loadModel(spring),loadModel(fruit),loadModel(shores),loadModel(fish),loadModel(royal),loadModel(pediments),loadModel(signwork),loadModel(cornice)])
   const book=wares(daybook()),cloth=airing()
   const cod=swimming(false),eel=swimming(true)
   for(const kit of scene)kit.traverse(o=>{

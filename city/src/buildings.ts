@@ -6,6 +6,7 @@ import {hasEntry, surround} from './entrances'
 import { roofForm } from './roofs'
 import { frontProfiles, groundWash } from './frontProfiles'
 import {roofFurniture,roofline} from './attics'
+import {mountGesims} from './gesims'
 import * as T from 'three'
 import { Batch, type Frame, type P, along, dist } from './geometry'
 import { matte, paint } from './materials'
@@ -27,6 +28,7 @@ const blocks = new Map<number, Block>()
 for (const [seed, [key, p]] of houses.entries()) {
   const facade=designs[seed]
   if(facade.madeByHand)continue
+  mountGesims(facade,p)
   registerFront(facade)
   if(facade.entry?.passage){
     const through=yardPassage(facade.seed,p)

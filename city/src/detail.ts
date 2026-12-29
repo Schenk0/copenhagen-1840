@@ -1,6 +1,6 @@
 import {isUpstairs} from './upperBays'
 import {hasEntry, joinery} from './entrances'
-import { roofline } from './attics'
+import { hasGesims,roofline } from './attics'
 import { lights, windowWidth } from './facade'
 import * as T from 'three'
 import { along, Batch, type Frame } from './geometry'
@@ -16,10 +16,11 @@ export const casement=new T.MeshStandardMaterial({
 const zinc=0x5d5a50
 const boot=0x373a35
 
-function spout(iron:Batch,{face,h,w,seed,address}:Front,leftEave:number){
+function spout(iron:Batch,front:Front,leftEave:number){
+  const {face,h,w,seed,address}=front
   const lot=address?.lot
-  const east=lot===104||lot!==undefined&&lot>=106&&lot<=111
-  if(east&&leftEave<.1)return
+  const interrupted=lot===104||lot!==undefined&&lot>=106&&lot<=111||hasGesims(front)
+  if(interrupted&&leftEave<.1)return
   const u=lot===111&&leftEave<w?w-.076:lot===108||lot===109?.076:.125
   const p=face.point(u,.182)
   const at=(y:number,n:number)=>face.pos(u,y,n)
@@ -34,7 +35,7 @@ function spout(iron:Batch,{face,h,w,seed,address}:Front,leftEave:number){
   rod(iron,zinc,at(.26,.182),at(.128,.339),.062,9)
   rod(iron,boot,at(.163,.308),at(.126,.342),.069)
   // The wall of a front gable interrupts the run of tiled eaves.
-  const ends=east&&leftEave<w?[[0,leftEave],[w-leftEave,w]]:[[0,w]]
+  const ends=interrupted&&leftEave<w?[[0,leftEave],[w-leftEave,w]]:[[0,w]]
   for(const [l,r] of ends){
     rod(iron,zinc,face.pos(l-.035,h+.041,.329),face.pos(r+.035,h+.041,.329),.077,8)
     for(let a=l+.47;a<r;a+=2.73+seed%5*.03)

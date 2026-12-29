@@ -6,7 +6,7 @@ export const lane={seed:691,bay:1},market={seed:388,bay:3}
 // the masonry, street glass and close joinery as for the two residents.
 export function squareOpening(seed:number,bay:number,floor:number){
   if(floor===0)return seed===582&&bay===2 // 104
-  if(floor===2)return (seed===773||seed===426)&&bay===2 // 103 and 110
+  if(floor===2)return (seed===773||seed===426||seed===lane.seed)&&bay===2||seed===770&&bay===1 // 103, 110, 120, 112
   if(floor===3)return seed===421&&bay===0 // 105
   if(floor!==1)return false
   switch(seed){
@@ -16,6 +16,10 @@ export function squareOpening(seed:number,bay:number,floor:number){
     case 422: return bay===0 // 107
     case 425: return bay===1 // 109
     case 427: return bay===1 // 111
+    case 770: return bay===5 // 112
+    case 859: return bay===6 // 113
+    case 1617: return bay===1||bay===2 // 114
+    case 577: return bay===4 // 118
     default: return false
   }
 }

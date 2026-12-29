@@ -27,12 +27,15 @@ import {strandBoats,type Outfit} from './strandBoats'
 import {navalBerths} from './holmen/yard/berths'
 import data from '../assets/workshop/boats.glb'
 import type catalogue from '../assets/workshop/boats.json'
+import smakke from '../assets/workshop/smakke.glb'
+import type fishing from '../assets/workshop/smakke.json'
 
-type Piece=keyof typeof catalogue
+type Piece=keyof typeof catalogue|keyof typeof fishing
 const pieces={
   box:['hyttefad'],
   open:['livewell'],
   skiff:['jolle'],
+  working:['smakke'],
   tender:['jolle','spar'],
   dipping:['jolle','spar','slack'],
   sailing:['jolle','spar','hoisted'],
@@ -76,7 +79,8 @@ function berths(scene:T.Scene){
     const {reverse=false,gap,angle=0,low=false,rafts}=settings
     const parts=pieces[rig]
     const bowIn=parts[0]==='trader'
-    const small=parts[0]==='jolle',large=parts[0]==='jagt'||parts[0]==='pram'||bowIn
+    const small=parts[0]==='jolle'||parts[0]==='smakke'
+    const large=parts[0]==='jagt'||parts[0]==='pram'||bowIn
     const dir=reverse?-1:1
     const ratio=length/(large?11.3:small?6.38:1.72)
     const span=large?ratio**.72:ratio
@@ -95,6 +99,7 @@ function berths(scene:T.Scene){
     for(const dirX of [-1,1]){
       const head=dirX>0
       const eye:V=bowIn?[4.412,1.296,dirX*1.013]:large?(head?[4.412,1.296,-dir*1.013]:[-4.614,1.466,-dir*1.298])
+        :parts[0]==='smakke'?(head?[2.993,.768,.295]:[-2.997,.706,.343])
         :small?(head?[2.864,.733,0]:[-2.833,.674,0]):[.662*dirX,.321,.023]
       const alongBank=u+length*dir*dirX*(bowIn?.18:.535)
       let end:V
@@ -139,7 +144,7 @@ function berths(scene:T.Scene){
   tie(strand,26.7,'box',1.936,7,{low:true,angle:.094,outfit:'basket'})
   tie(strand,28.91,'open',1.613,3,{low:true,reverse:true,outfit:'dip'})
   tie(strand,31.12,'box',2.08,4,{low:true,angle:-.111,outfit:'rope'})
-  tie(strand,36,'skiff',6.243,3,{low:true,reverse:true,angle:.026,outfit:'struck'})
+  tie(strand,36,'working',6.243,3,{low:true,reverse:true,angle:.026})
   tie(strand,41.08,'box',1.734,3,{low:true,angle:-.182,outfit:'basket'})
   tie(strand,44.931,'open',1.73,2,{low:true,angle:-.034,reverse:true,outfit:'dip'})
   tie(strand,53.42,'dipping',7.41,3,{reverse:true,angle:.007})
@@ -219,8 +224,8 @@ function berths(scene:T.Scene){
 
 const stock=new Map<string,T.BufferGeometry>()
 export async function buildBoats(){
-  const source=await loadModel(data)
-  source.traverse(o=>{if(o instanceof T.Mesh)stock.set(o.name,o.geometry)})
+  const kits=await Promise.all([loadModel(data),loadModel(smakke)])
+  for(const kit of kits)kit.traverse(o=>{if(o instanceof T.Mesh)stock.set(o.name,o.geometry)})
 }
 
 export function rowingHull(){return stock.get('jolle')!}
@@ -279,7 +284,7 @@ export function harbour(scene:T.Scene,strain:(p:P)=>void){
       const heave=time*1.515/Math.sqrt(m)+.71*phase
       // A rising boat tugs on its line. Offer the last part of the lift
       // once per wave and let the mixer choose which hulls to hear.
-      if(s.outfit&&s.fromEye<14&&elapsed>0&&elapsed<.21){
+      if((s.outfit||s.parts[0]==='smakke')&&s.fromEye<14&&elapsed>0&&elapsed<.21){
         const rising=(heave-1.11)%(Math.PI*2)
         if(rising>=0&&rising<elapsed*1.515/Math.sqrt(m))strain(s.origin)
       }

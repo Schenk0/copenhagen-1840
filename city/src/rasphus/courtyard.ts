@@ -17,7 +17,7 @@ function leafage(){
       #include <begin_vertex>
       float wind=sin(dot(position.xz,vec2(.72,.463))-1.91*seconds);
       float gust=sin(dot(position,vec3(3.43,4.51,2.1))+3.74*seconds);
-      float tip=fract(uv.y*2.);
+      float tip=fract((1.-uv.y)*2.);
       transformed+=vec3(.021,.007,.014)*(wind+.625*gust)*tip;
     `)
   }
@@ -34,9 +34,9 @@ function weeds(w:Works){
       const a=i*2.399
       const dx=Math.cos(a)*size,dn=Math.sin(a)*size
       const width=.31+r()*.376,rise=.612+r()*.714,lean=.23+r()*.479
-      const u=Math.floor(r()*2)*.5,v=Math.floor(r()*2)*.5
+      const u=Math.floor(r()*2)*.5,v=1-Math.floor(r()*2)*.5
       const p=(s:number,t:number)=>g.pos(x+dx*(.077+t*lean)-s*dn*width,y+size*(t*rise-.081),n+dn*(.071+t*lean)+s*dx*width)
-      const l:P=[u,v],k:P=[u+.5,v],h:P=[u+.5,v+.499],z:P=[u,v+.499]
+      const l:P=[u,v],k:P=[u+.5,v],h:P=[u+.5,v-.499],z:P=[u,v-.499]
       b.tri(c,p(-1,0),p(-1,1),p(1,1),l,z,h)
       b.tri(c,p(-1,0),p(1,1),p(1,0),l,h,k)
     }

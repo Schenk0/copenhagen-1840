@@ -24,8 +24,8 @@ export function shrubs(work:Work,f:Frame,seed:number){
       const low=.008+rnd()*.067
       const c=rnd()<.42?tones[i%tones.length]:tone
       const pos=(u:number,z:number)=>f.pos(x+dx*(side+z*incline)-dn*width*u,low+z*top,n+dn*(side+z*incline)+dx*width*u)
-      const u=Math.floor(rnd()*2)/2,v=Math.floor(rnd()*2)/2
-      const l:P=[u,v],r:P=[u+.5,v],t:P=[u+.5,v+.5],b:P=[u,v+.5]
+      const u=Math.floor(rnd()*2)/2,v=1-Math.floor(rnd()*2)/2
+      const l:P=[u,v],r:P=[u+.5,v],t:P=[u+.5,v-.5],b:P=[u,v-.5]
       leaves.tri(c,pos(-1,0),pos(-1,1),pos(1,1),l,b,t)
       leaves.tri(c,pos(-1,0),pos(1,1),pos(1,0),l,t,r)
     }

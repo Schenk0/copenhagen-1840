@@ -5,9 +5,10 @@ import type {Batch,Frame} from './geometry'
 import {course,raised} from './moulding'
 import {skyggeside} from './skyggeside'
 import {eastFront} from './eastFront'
-import {pladsFront} from './pladsFront'
+import {cornice,openPair,pladsFront,shade} from './pladsFront'
 import {blind} from './shop'
 import {laneProfiles} from './shopfrontLane'
+import {windowRecess} from './windowRecess'
 
 // The small panes of Faber's square, Holm's fluted corner and Neubourg's
 // linen screens. The distribution of fittings on individual plots is staged.
@@ -24,8 +25,10 @@ export const groundWash: Partial<Record<string, number>> = {
 }
 
 const screens: Partial<Record<string, [bay:number, floor:number, drop:number][]>> = {
-  'Frimands:112': [[2,1,1.08],[3,1,1.34],[6,2,.77]],
-  'Frimands:113': [[1,1,1.83],[2,1,1.66],[7,1,1.11]],
+  'Frimands:112': [[2,1,1.08],[3,1,1.34],[5,2,1.1],[6,2,.77]],
+  'Frimands:113': [[1,1,1.83],[2,1,1.66],[7,1,1.11],[8,1,1.42]],
+  'Frimands:114': [[0,2,.89],[1,2,1.16]],
+  'Frimands:120': [[1,2,1.12]],
   'Frimands:97': [[2,1,1.21],[3,1,1.47],[4,2,.98]],
   'Frimands:126': [[0,1,.97],[2,1,1.65]],
   'Frimands:129': [[2,2,.89],[3,2,1.13]],
@@ -119,7 +122,15 @@ function gateway(stone:Batch,{entry,face,edge}:Front){
 
 export function frontProfiles(stone:Batch,wood:Batch,linen:Batch,front:Front,primary:boolean,panes:Batch){
   const {face,key,address,survey,h,base,bw,floors,bays,w,edge,entry}=front
-  if(front.lane)laneProfiles(stone,wood,linen,front,primary,panes)
+  if(front.lane){
+    if(primary&&front.lane.lot!==7)cornice(stone,wood,front)
+    if(primary&&front.lane.lot===120){
+      windowRecess(stone,wood,linen,front,2,2)
+      openPair(wood,panes,front,2,2,1.42,2.1)
+    }
+    if(primary&&front.lane.lot===121)shade(linen,wood,front,1,2,.59)
+    laneProfiles(stone,wood,linen,front,primary,panes)
+  }
   if(!(address||survey)||bw<1.46||front.lane?.gate==='central')return
   const lot=address?.lot
   if(lot!==undefined&&lot>=102&&lot<=111)skyggeside(stone,wood,linen,panes,front,lot,primary)

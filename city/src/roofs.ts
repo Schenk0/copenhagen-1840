@@ -95,18 +95,35 @@ export function roofForm(front:Front, outline:P[]) {
     }
   }
 
-  function cover(tiles:Batch,capSeams=true) {
-    const {tile}=front
+  function slopeParts(plane:Plane) {
     // At Vester 235 the rounded survey doubles back on itself, missing
     // the same line by 1.7 mm. Collapse the spur for the roof alone.
     const footprint=front.key==='Vester:235'?outline.filter(([x,z])=>x!==-95||z!==428.9):outline
-    for(const [index,plane] of planes.entries()){
-      let parts=[footprint]
-      for(const check of planes){
-        if(check===plane) continue
-        parts=parts.flatMap(p=>clipped(p,q=>check.height(q)-plane.height(q)))
+    let parts=[footprint]
+    for(const check of planes){
+      if(check===plane) continue
+      parts=parts.flatMap(p=>clipped(p,q=>check.height(q)-plane.height(q)))
+    }
+    return parts
+  }
+
+  // Place the half-rounds on the same clipped edges as the roof cover.
+  // A hip shortens the ridge and a recessed wing can interrupt it.
+  function ridges(){
+    const runs:[P,P][]=[]
+    for(const plan of slopeParts(planes[0])){
+      for(let j=1;j<=plan.length;j++){
+        const a=plan[j-1],b=plan[j%plan.length]
+        if(level(a)>h+rise-.003&&level(b)>h+rise-.003&&dist(a,b)>.26)runs.push([a,b])
       }
-      for(const part of parts)if(part.length>=3)coverPart(part,plane,index)
+    }
+    return runs
+  }
+
+  function cover(tiles:Batch,capSeams=true) {
+    const {tile}=front
+    for(const [index,plane] of planes.entries()){
+      for(const part of slopeParts(plane))if(part.length>=3)coverPart(part,plane,index)
     }
 
     function coverPart(plan:P[],plane:Plane,index:number){
@@ -149,7 +166,7 @@ export function roofForm(front:Front, outline:P[]) {
     u=clamp(u,Math.min(w/2,.44),Math.max(w/2,w-.44))
     return {u,foot:level(face.point(u,-high))}
   }
-  return {level,cover,walls,chimney}
+  return {level,cover,walls,chimney,ridges}
 }
 
 export type RoofForm = ReturnType<typeof roofForm>

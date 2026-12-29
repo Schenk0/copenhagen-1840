@@ -11,6 +11,7 @@ import { packPortable, packStreet, packStatue } from './art/pack_street.mjs'
 // signs. Drivers and traders clone their loads directly and need them now.
 // Keep the plaice on the scales and the swimming cod detailed on arrival.
 const distant = {
+  'smakke.glb': ['smakke'],
   'wheels.glb': ['kuglepost'],
   'market.glb': ['cheese', 'herring'],
   'signwork.glb': ['klenzKringle','klenzBread','smedKey','faberKringle'],
@@ -99,7 +100,7 @@ export async function buildWeb(options, template, views, licenses) {
         const url = emit(bytes, extname(path))
         if (basename(path) === 'june.webp') sky = url
         if (bytes.length > 42000 && !/^(?:walks|june|auction|brewery|shoes|parasol|sypose|sadel|svane|hoppe|vogn|page[1-6])\.webp$/.test(basename(path))) {
-          const paving = /^(?:setts|rounded)(?:-n)?\.webp$/.test(basename(path))
+          const paving = /^(?:setts|piksten)(?:-n)?\.webp$/.test(basename(path))
           // Keep the full grid of packed slopes and stone heights. The
           // shader samples these at a specific mip level even at a distance.
           const relief = /^(beds|soil)\.webp$/.test(basename(path))
