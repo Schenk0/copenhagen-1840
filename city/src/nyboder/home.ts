@@ -46,10 +46,10 @@ export function cottage(w:YardWork,r:Row){
   const wash=trim.get('whitewash')
   const put=dress(f),set=stand(f)
   trim.get('floorboards').quad(0xc39669,p(l,.024,0),p(l,.024,-deep),p(right,.024,-deep),p(right,.024,0),2.6,2.4)
-  wash.box(lime,f,u,2.453,-deep/2,span-.108,.121,deep)
+  wash.box(lime,f,u,2.453,-deep/2,span-.108,.121,deep-.07)
   for(const x of [l,right]){
-    wash.box(red?0xffebc8:0xe6dbbf,f,x,1.226,-deep*.5,.176,2.472,deep)
-    wood.box(pine,f,x,.166,-deep*.5,.227,.324,deep)
+    wash.box(red?0xffebc8:0xe6dbbf,f,x,1.226,-deep*.5,.176,2.472,deep-.07)
+    wood.box(pine,f,x,.166,-deep*.5,.227,.324,deep-.07)
   }
   for(const n of [-.136,.136-deep]){
     wood.box(red?0x834935:0x37534a,f,-.646,1.002,n< -1?n+.617:n-.617,.067,1.963,1.192)

@@ -1,3 +1,4 @@
+import {path as navyStreet,rows as navyHouses} from './nyboder/site'
 import {kultorvTracks} from './kultorv/site'
 import {printRoad, resolution, span} from './roadPrint'
 import {yardMarks} from './backyards/traces'
@@ -34,7 +35,22 @@ const tracks:P[][]=[
   dockPath([22.334,-68.912],[23.41,-52],[21.553,-34.844],[23.053,-5.631],[21.472,12.201],[24.511,23.467],[33.243,24.361],[49.162,18.483]),
   dockPath([46.095,-27.86],[33.64,-36.531],[24.56,-46.11],[20.676,-46.512],[5.015,-41.412],[-13.441,-42.01],[-19.804,-32.432],[-17.42,-20.713],[-18.243,-10.65]),
   dockPath([21.078,-32.26],[33.359,-18.462],[42.05,-6.041],[44.462,3.519],[43.643,21.379]),
-  ...wildersTracks,...orlogTracks,...quintusTracks,...kalvebodTracks,...batteriTracks,...strandgadeTracks,...kalleTracks,...kultorvTracks
+  ...wildersTracks,...orlogTracks,...quintusTracks,...kalvebodTracks,...batteriTracks,...strandgadeTracks,...kalleTracks,...kultorvTracks,
+  // Light traffic between the rows, with turns onto the two arms
+  // of Adelgade. The figures follow the registered plate in nyboder/site.
+  navyStreet([133,581],[163,574],[326,511],[464,452],[625,388],[762,341],[859,337]),
+  navyStreet([139,781],[310,777],[557,779],[775,777],[826,774],[861,754]),
+  navyStreet([232,333],[233,500],[230,636],[227,767],[237,812]),
+  navyStreet([312,287],[310,518],[308,680],[307,777]),
+  navyStreet([388,279],[389,405],[385,494],[386,666],[386,765],[401,777]),
+  navyStreet([470,256],[468,404],[465,453],[466,609],[464,778],[466,983]),
+  navyStreet([546,226],[545,408],[541,426],[546,625],[545,774],[544,975]),
+  navyStreet([625,178],[622,318],[625,388],[624,517],[621,754],[625,819],[623,957]),
+  navyStreet([702,151],[703,361],[704,657],[701,791],[703,904]),
+  navyStreet([781,169],[781,348],[778,559],[782,773],[781,861]),
+  navyStreet([858,178],[859,337],[858,598],[861,754]),
+  navyStreet([939,234],[936,426],[939,692]),
+  navyStreet([1019,301],[1021,458],[1019,596])
 ]
 const groundContacts:{x:number,z:number,angle:number,a:number,b:number,strength:number}[]=[]
 /** Elliptical area blocked from skylight by a crate, cask, or other street furniture. */
@@ -68,17 +84,21 @@ function roadPlan(){
     const margin=span/2+2.1
     return {wheels,left:x0-margin,right:x1+margin,top:z0-margin,bottom:z1+margin}
   })
-  const edges=houses.flatMap(([, p])=>[0,...(cornerStreets.get(p)??[])].map(i=>({a:p[i],b:p[(i+1)%p.length],gutter:true})))
+  const edges=houses.flatMap(([, p])=>[0,...(cornerStreets.get(p)??[])].map(i=>({a:p[i],b:p[(i+1)%p.length],gutter:1.39})))
   for(const s of [-1,1]){
-    edges.push({a:exchangeAxis.point(-63*s,9.5*s),b:exchangeAxis.point(63*s,9.5*s),gutter:true})
+    edges.push({a:exchangeAxis.point(-63*s,9.5*s),b:exchangeAxis.point(63*s,9.5*s),gutter:1.39})
   }
   for(const {footprints} of precincts){
     for(const p of footprints){
-      p.forEach((a,i)=>edges.push({a,b:p[(i+1)%p.length],gutter:false}))
+      p.forEach((a,i)=>edges.push({a,b:p[(i+1)%p.length],gutter:0}))
     }
   }
-  for(const {p:[a,b]} of [post.house,post.wing,post.stalls])edges.push({a,b,gutter:true})
-  edges.push({a:brew.point(0,0),b:brew.point(12.38,0),gutter:true})
+  for(const {p:[a,b]} of [post.house,post.wing,post.stalls])edges.push({a,b,gutter:1.39})
+  edges.push({a:brew.point(0,0),b:brew.point(12.38,0),gutter:1.39})
+  // The gutter of a naval house runs 1.233 m outside the front wall.
+  for(const {f,width} of navyHouses){
+    edges.push({a:f.point(0,0),b:f.point(width,0),gutter:1.233})
+  }
   return {yards,paths,edges,runnels,groundContacts}
 }
 

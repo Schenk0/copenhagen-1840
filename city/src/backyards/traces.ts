@@ -1,4 +1,5 @@
 import {along,dist,type P,random} from '../geometry'
+import {rows as navalRows,door} from '../nyboder/site'
 import {courts,fruitTrees,gardens,ranges,stores} from './layout'
 
 // Red carries wheel wear and green the sheltered edges of buildings.
@@ -42,6 +43,29 @@ export function yardMarks(){
         stamp(at,angle,1.08+1.53*r(),.611+1.074*r(),0)
         stamp(at,angle,1.117+r(),.318+r()*.732,1)
         stamp(at,angle,.848+r(),.284+r()*.401,r()<.52?2:3)
+      }
+    }
+  }
+  // In Nyboder the old fill settled under the paving. Leave uneven
+  // patches of sand in the hollows and runs of wear at the thresholds.
+  for(const row of navalRows){
+    const {f,width,count,deep}=row
+    const angle=Math.atan2(f.dz,f.dx)
+    for(let i=0;i<count;i++){
+      const u=door(row,i)
+      stamp(f.point(u,.419),angle+.25-r()*.5,.414+r()*.727,.816+r()*.562,4)
+      if(r()<.48){
+        const p=f.point(u+r()*1.367,1.97+r()*1.431)
+        const a=angle+r()*.634-.312
+        const l=.81+2.436*r(),w=.431+r()*.781
+        stamp(p,a,l*1.22,w*1.2,0)
+        stamp(p,a,l,w,1)
+        stamp(p,a,l*(.4+.42*r()),w*.76,r()<.45?2:4)
+      }
+    }
+    for(const x of [0,width]){
+      for(let j=0;j<4;j++){
+        stamp(f.point(x+(r()-.5)*1.433,-deep*r()),angle,.597+r(),1.72+r()*1.25,j)
       }
     }
   }

@@ -1,7 +1,7 @@
 import type {District} from '../district'
 import {box} from '../faelled/site'
 import {look,position} from '../gates/site'
-import {back,deck,entry,face,fence,fenceLength,gate,grille,leaves,lodge,passage,shed,through,underCover,atWater,willow} from './site'
+import {back,deck,entry,face,fence,fenceLength,gate,grille,leaves,lodge,passage,shed,through,underCover,atWater,willow,shore} from './site'
 
 const panel=(l:number,r:number,n:number)=>box(shed,(l+r)/2,n,r-l,.159)
 
@@ -29,7 +29,9 @@ export const peblinge:District={
     look('Druknehuset',underCover,shed.point(-1.776,-2.685),1.413,
       'Ladders and ropes stood ready at the bridge. The lifesaving society kept its equipment in a wooden shed beside the house. The arrangement here and the work this morning are imagined.',deck),
     look('Laagen ved Peblinge Sø',atWater,[-678,-585],4.947,
-      'Look across the reeds to Copenhagen. The paths on this bank were normally locked. Otto Wroblewski recalled his childhood pride that his father had a key to the path towards Østerbro.')
+      'Look across the reeds to Copenhagen. The paths on this bank were normally locked. Otto Wroblewski recalled his childhood pride that his father had a key to the path towards Østerbro.'),
+    look('Pilene ved Peblinge Sø',shore.point(42.15,-1.088),[-1028.263,-846.402],3.794,
+      'Follow the line of willows back to the little house at the bridge. Otto Wroblewski remembered the trees leaning over reeds on this bank. Their positions and the cutting of the branches are imagined.')
   ],
   passages:[passage,through],
   blocked(p,y){

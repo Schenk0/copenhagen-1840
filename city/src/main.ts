@@ -156,6 +156,7 @@ import { updateCraft } from './mason'
 import { backGates } from './passage'
 import { reflectedLight } from './bounce'
 import {daylight} from './sun'
+import {outerRoadstead} from './reden'
 import { morningSky, sky, streetView } from './light'
 import { streetWork } from './yard'
 import { square } from './square'
@@ -217,7 +218,7 @@ async function start(texture:T.Texture) {
   const plate=daguerreotype(camera,renderer,el,audio.slide)
   const view=streetView(renderer,scene,camera,relight.uniforms,plate.render)
   const scope=eyepiece(camera,el('lens'),cut,plate)
-  const tide=canals(renderer,scene,camera,view.visibility)
+  const tide=canals(renderer,scene,camera,view.visibility,dome.skyUniforms)
   const detail=graphics(el('graphics'),el('setting'),view.resize)
   let crowdLift=0, clearFor=2
   function cut(){
@@ -287,6 +288,7 @@ async function start(texture:T.Texture) {
   view.prime(areas,opening,relight.attach)
   await streetModels
   const ships=harbour(scene,audio.strain)
+  const roadstead=outerRoadstead(scene)
   const boat=hireBoat(scene)
   liveHorses(areas)
   await stage('Fitting out Nyhavn',52)
@@ -1199,6 +1201,7 @@ async function start(texture:T.Texture) {
     const rangeLimit=681+1512*reach
     const zoom=scope.using()?scope.zoom():overhead||!firstPerson?1:Math.abs(camera.zoom-focus)<.001?focus:
       T.MathUtils.lerp(camera.zoom,focus,1-Math.exp(-dt*12))
+    roadstead(clock,pos,reach)
     ships(clock,pos,reach,plate.using()?Math.min(3,zoom):1)
     if(camera.far!==rangeLimit||camera.zoom!==zoom){
       camera.zoom=zoom
@@ -1209,7 +1212,6 @@ async function start(texture:T.Texture) {
     moveGround(pos,overhead||player.root.position.y>3.7,camera.position)
     view.adapt(dt,pos,firstPerson||overhead||scope.using()?0:.743*indoors)
     dome.time.value=clock
-    dome.position.copy(camera.position)
     // Move both axes at once, keeping a short overlap between cells.
     const prior=sun.target.position
     const shift=Math.max(Math.abs(pos[0]-prior.x),Math.abs(pos[1]-prior.z))>=2.57

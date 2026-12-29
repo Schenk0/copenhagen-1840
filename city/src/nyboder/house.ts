@@ -49,10 +49,12 @@ function passage(w:Work,{f,l,r}:typeof rooms[number]){
   const width=r-l,m=(r+l)/2,half=depth*.5
   const wash=w.get('whitewash'),wood=w.wood
   w.get('red').box(0xb48461,f,m,floor-.064,-half,width,.128,depth-2*wall)
-  wash.box(bone,f,m,ceiling+.072,-half,width+.151,.144,depth)
+  // Terminate room surfaces within the masonry so the flanks and
+  // ceiling never show through the street limewash at grazing angles.
+  wash.box(bone,f,m,ceiling+.072,-half,width+.151,.144,depth-.07)
   for(const x of [l,r]){
     const s=x===l?-1:1
-    wash.box(f===axis?0xe7d9ba:0xd9cdae,f,x+s*.078,ceiling*.5,-half,.156,ceiling,depth)
+    wash.box(f===axis?0xe7d9ba:0xd9cdae,f,x+s*.078,ceiling*.5,-half,.156,ceiling,depth-.07)
     wood.box(sea,f,x,floor+.116,-half,.071,.232,depth-2*wall)
   }
   for(const d of [.65,2.36,4.09,5.82,7.53]){

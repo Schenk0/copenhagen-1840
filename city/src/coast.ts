@@ -12,7 +12,11 @@ for(const polygon of water){
     if(!edges.delete(key))edges.set(key,{a,b})
   })
 }
-export const banks=[...edges.values()]
+// These two edges just close the offshore polygon. Include them in
+// the fill but never build quay walls across the Sound.
+const east=2500
+export const banks=[...edges.values()].filter(({a,b})=>
+  !(a[0]===east&&b[0]===east||a[1]===-2500&&b[1]===-2500))
 
 // Build a narrow signed distance field from the same metres as the
 // collision polygons. Interpolation gives sub-texel precision along quays.
@@ -22,10 +26,12 @@ const data=new Uint8Array(size*size)
 function coastField(){
   const rows:number[][]=Array.from({length:size},()=>[])
   const index=(x:number)=>Math.max(0,Math.min(size,Math.ceil(x-.5)))
-  for(const {a:[x,z],b:[u,v]} of banks){
+  for(const {a:[x,z],b:[u,v]} of edges.values()){
     const end=index(Math.max(z,v)-north)
     for(let i=index(Math.min(z,v)-north);i<end;i++){
-      rows[i].push(index(x-west+(u-x)*(north+i+.5-z)/(v-z)))
+      // Fill through the last texel so the clamp continues the sea
+      // beyond the mapped area when looking from the northern forts.
+      rows[i].push(x===east&&u===east?size:index(x-west+(u-x)*(north+i+.5-z)/(v-z)))
     }
   }
   for(const [i,row] of rows.entries()){

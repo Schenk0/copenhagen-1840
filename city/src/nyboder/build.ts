@@ -1,5 +1,6 @@
 import type {Group} from 'three'
 import {Batch,dist,type P} from '../geometry'
+import {finishDomestic} from '../backyards/domesticPlants'
 import {Work} from '../mason'
 import {home,hospital,post,pt,rows,school,stores,watch,yards} from './site'
 import {attach,terrace} from './terrace'
@@ -26,6 +27,7 @@ export function buildNyboder(parent:Group){
       cottage(w,home.r)
     }
     attach(numbers,w.trim)
+    finishDomestic(w.trim)
     const points=houses.flatMap(({f,width,deep})=>[f.point(0,-deep/2),f.point(width,-deep/2)])
     const centre:P=[0,0]
     for(const [x,z] of points){

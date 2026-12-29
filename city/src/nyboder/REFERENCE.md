@@ -7,9 +7,15 @@
 - [Kend København](https://www.hovedstadshistorie.dk/ny-koebenhavn/nyboder/) distinguishes the older rows from the taller eighteenth-century construction and reproduces William Henriksen’s much later view of the watch. [Gammel Vagt 6](https://www.indenforvoldene.dk/gammel-vagt-6) gives another view and identifies Peter Meyn’s 1787 building. The steep hip, recessed bay, engine doors, wooden frame and bell follow these views.
 - [Lex](https://lex.dk/Nyboder), [Thorvaldsens Museum](https://fotoarkivet.thorvaldsensmuseum.dk/letters/pdf/41022/Medd._1998_Lange.pdf#page=2) and Kend København give context for the finishes. The familiar strong yellow is associated with a later period. Here warm, weathered limewash, oxblood and green joinery and red tile predominate.
 
+[H. D. Lind, pp. 27–28](https://slaegtsbibliotek.dk/927540.pdf#page=34) describes the paving settling on the soft fill, occasional carts and the need to relay Ulvegade in 1827. The areas of exposed earth, positions of wheel tracks and damp channels outside the thresholds are estimates.
+
 ## Interpretation
 
 The numbered parcels determine the rhythm along each row. Grouping by height, the roof profiles, chimneys, window patterns and the appearance of the institutions are estimates. The guardhouse ensemble borrows features from later pictures, including the flag. The walking passage links two inhabited cottages through a planted washing yard. It illustrates how a family might have used the space. The open doors, furniture, yard divisions, household activities and individual residents are invented for this morning.
+
+[Kend København’s photographs](https://www.hovedstadshistorie.dk/ny-koebenhavn/nyboder/) show cross ties, paired windows and a shuttered loft on the surviving low range. The taller ranges have plainer gable ends and some twin chimney hoods. On the watch, the round chimney cover, rooflight, bell frame, benches and rusticated lintels follow William Henriksen’s later painting on the same page. Its orientation differs from the model. The two engine doors follow the existing site layout. The stove flue is placed to leave the bell visible from Adelgade.
+
+[Marinehistorisk Selskab, p. 23](https://www.marinehist.dk/MHS-udgivelser/MHS18.pdf#page=13) quotes a much later description of ivy and creepers above the little windows. The vines, potted flowers and summer casements are staged. The exact divisions of the panes, number plates, rooflights and chimney covers in June 1840 remain uncertain.
 
 ## Elephantgade No. 29 to Elsdyrgade
 

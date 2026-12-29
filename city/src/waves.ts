@@ -59,6 +59,11 @@ export function windRipples(){
 export const windShader=`
   uniform sampler2D waveField;
   uniform float seconds;
+  float openWater(vec2 p){
+    float mouth=smoothstep(1191.,1503.,-p.y)*smoothstep(923.,1330.,p.x);
+    float east=smoothstep(1820.,2196.,p.x)*smoothstep(324.,963.,-p.y);
+    return max(mouth,east);
+  }
   vec3 swell(vec2 p){
     vec4 a=textureLod(waveField,p/9.63,1.27);
     vec4 b=textureLod(waveField,mat2(.042,.057,-.057,.042)*p+vec2(.6),1.04);

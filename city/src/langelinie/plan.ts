@@ -37,7 +37,9 @@ export const langelinie:District={
     look('Islands Batteri',[1219.874,-1731.776],[1234.129,-1714.142],2.024,
       'The bank bends around a battery looking out to sea. The timber platforms and number of guns are estimates.',height([1219.874,-1731.776])),
     look('Toldbodens Pynt',[1337.198,-1253.891],[1195.163,-1197.68],6.869,
-      'From this narrow spur look south along the warehouses, then turn inland to find the start of Langelinie. The shoreline would shift with later infilling.')
+      'From this narrow spur look south along the warehouses, then turn inland to find the start of Langelinie. The shoreline would shift with later infilling.'),
+    look('Skibene i Sundet',[1247.1,-1570.13],[1373,-1597.74],.591,
+      'Look past the flag on Quarantainebroen. The ships closer to shore ride at anchor while others cross the Sound. The hulls and rigs follow period views. Their names, numbers and movements that morning are unknown.')
   ],
   passages:[
     avenue,approach,east,west,ridge,westCrest,green,lower,strand,faceRoute,moor,coast,

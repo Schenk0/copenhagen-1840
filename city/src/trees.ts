@@ -12,6 +12,10 @@ import {waterTime} from './materials'
 import { loadModel } from './models'
 import { bourseTrees,rampLevel } from './boursePlan'
 import trees from '../assets/trees/grove.glb'
+import pollard from '../assets/pil/pil.glb'
+import wands from '../assets/pil/pil.json'
+import willowSpray from '../assets/pil/spray.webp'
+import {willowAngle} from './pil/site'
 import bark from '../assets/trees/lime.webp'
 import ridges from '../assets/trees/lime-n.webp'
 import leaf from '../assets/trees/leaf.webp'
@@ -20,20 +24,23 @@ import sprig from '../assets/trees/spray.webp'
 const meshes=new Map<string,T.BufferGeometry>()
 
 export async function buildGarden(){
-  const gltf=await loadModel(trees)
-  gltf.updateMatrixWorld()
-  gltf.traverse(obj=>{
-    if(obj instanceof T.Mesh){
-      meshes.set(obj.name,obj.geometry.applyMatrix4(obj.matrixWorld))
-    }
-  })
+  for(const gltf of await Promise.all([loadModel(trees),loadModel(pollard)])){
+    gltf.updateMatrixWorld()
+    gltf.traverse(obj=>{
+      if(obj instanceof T.Mesh){
+        meshes.set(obj.name,obj.geometry.applyMatrix4(obj.matrixWorld))
+      }
+    })
+  }
   // Reassemble the close crowns once when the kit loads so
-  // the file contains only four shoots and a short list of transforms.
-  branches.forEach((placements,tree)=>{
+  // each kit contains four shoots and a short list of transforms.
+  const crowns=[...branches,wands]
+  crowns.forEach((placements,tree)=>{
+    const prefix=placements===wands?'pil':''
     for(const [part,name] of [['blade','leaf'],['twig','twigs']]){
       const shoots=placements.map(([id,x,y,z,ax,ay,az,bx,by,bz,cx,cy,cz,r,g,b])=>{
         const m=new T.Matrix4().set(ax,bx,cx,x,ay,by,cy,y,az,bz,cz,z,0,0,0,1)
-        const geo=meshes.get(part+id)!.clone().applyMatrix4(m)
+        const geo=meshes.get(prefix+part+id)!.clone().applyMatrix4(m)
         const c=geo.getAttribute('color')
         for(let i=0;i<c.count;i++)c.setXYZ(i,r*c.getX(i),g*c.getY(i),b*c.getZ(i))
         return geo
@@ -50,8 +57,10 @@ function stir(shader:T.WebGLProgramParametersWithUniforms){
   shader.vertexShader='uniform float seconds;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
     #include <begin_vertex>
     vec3 grove=(instanceMatrix*vec4(position,1.)).xyz;
-    float free=smoothstep(2.06,5.92,position.y);
-    float edge=smoothstep(.22,2.4,length(position.xz));
+    float radius=length(position.xz);
+    // Outer whips can hang well below the crown, almost to the lake.
+    float free=max(smoothstep(2.06,5.92,position.y),smoothstep(2.91,4.37,radius));
+    float edge=smoothstep(.22,2.4,radius);
     float beat=dot(grove.xz,vec2(.356,.224))-seconds*1.262;
     float gust=sin(beat)+.44*sin(beat*.536+grove.y*.743);
     float flutter=sin(seconds*4.185+dot(grove,vec3(3.21,6.42,5.16)));
@@ -65,8 +74,8 @@ function stir(shader:T.WebGLProgramParametersWithUniforms){
   `)
 }
 
-function canopy(individual:boolean){
-  const map=texture(individual?leaf:sprig,true)
+function canopy(individual:boolean,spray=sprig){
+  const map=texture(individual?leaf:spray,true)
   map.flipY=false
   map.wrapS=map.wrapT=T.ClampToEdgeWrapping
   map.anisotropy=2
@@ -103,7 +112,7 @@ function canopy(individual:boolean){
   return foliage
 }
 
-type Tree={at:P;model:T.Matrix4;colour:T.Color}
+type Tree={at:P;model:T.Matrix4;colour:T.Color;willow:boolean}
 
 export function createTrees(points:P[],planted:{at:P;scale:number;height:number}[] = []) {
   const group=new T.Group()
@@ -121,30 +130,36 @@ export function createTrees(points:P[],planted:{at:P;scale:number;height:number}
       totalEmissiveRadiance+=diffuseColor.rgb*vec3(.032,.038,.043);
     `)
   }
-  const leaf=canopy(true),spray=canopy(false)
-  const parts=[
-    {stem:trunk,leaf,twigs:tips},
-    {wood:trunk,spray},
-    {post:trunk,crown:spray}
-  ]
+  const leaf=canopy(true),lime=canopy(false),willow=canopy(false,willowSpray)
   function grow(at:P,avenue=false,specimen?:{scale:number;height:number}):Tree{
     const h=rampLevel(at)??bankLevel(at)??voldLevel(at)??southLevel(at)??shoreLevel(at)??countryLevel(at)??0
     const scale=specimen?.scale??(avenue?.894+.187*rnd():1.21+.811*rnd())
     const stretch=specimen?.height??(avenue?.869+.149*rnd():scale*(.78+rnd()*.29))
-    const model=new T.Matrix4().makeRotationY(rnd()*Math.PI*2)
+    const angle=rnd()*Math.PI*2
+    const lean=specimen&&willowAngle(at)
+    const model=new T.Matrix4().makeRotationY(lean===undefined?angle:lean+(angle-Math.PI)*.202)
     model.scale(new T.Vector3(scale,stretch,scale*(.96+.13*rnd())))
     model.setPosition(at[0],h,at[1])
     const colour=new T.Color(0xc8e3de).lerp(new T.Color(0xffed9b),rnd()).multiplyScalar(.96+rnd()*.32)
-    return {at,model,colour}
+    if(lean!==undefined){
+      colour.g*=1.082
+      colour.b*=1.962
+    }
+    return {at,model,colour,willow:lean!==undefined}
   }
   const all=points.map(p=>grow(p)).concat(bourseTrees.map(({point})=>grow(point,true)))
   for(const t of planted)all.push(grow(t.at,false,t))
-  const batches=[0,1].map(id=>{
-    const plants=all.filter((_,i)=>i%2===id)
+  const batches=[lime,lime,willow].map((spray,id)=>{
+    const plants=all.filter((t,i)=>t.willow?spray===willow:i%2===id)
+    const parts=[
+      {stem:trunk,leaf,twigs:tips},
+      {wood:trunk,spray},
+      {post:trunk,crown:spray}
+    ]
     const levels=parts.map((list,level)=>{
       const meshesAtLevel=Object.entries(list).map(([name,material])=>{
         const mesh=new T.InstancedMesh(meshes.get(name+id)!,material,plants.length)
-        mesh.name='Lindetræ '+name+id
+        mesh.name=(spray===willow?'Pil ':'Lindetræ ')+name+id
         // The close canopies also cast off-screen shadows through layer 1.
         mesh.userData.streetInstances=level===2
         if(material.userData.silhouette){

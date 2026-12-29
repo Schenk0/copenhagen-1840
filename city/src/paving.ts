@@ -211,11 +211,11 @@ surface.onBeforeCompile=(shader)=>{
 // Fine geometry around the shoes, with progressively wider spacing into the
 // distance. Keep samples locked to world positions as the walker advances.
 export function grid(samples=32,half=64,rings=4){
-  const stride=2**(rings-1),edge=half*stride,far=624*samples
+  const stride=2**(rings-1),edge=half*stride,far=2260*samples
   const vertices:number[]=[],triangles:number[]=[]
   const ids=new Map<number,number>()
   function vertex(x:number,z:number){
-    const key=x*65536+z
+    const key=x*(2*far+1)+z
     const saved=ids.get(key)
     if(saved!==undefined)return saved
     const index=vertices.length/3

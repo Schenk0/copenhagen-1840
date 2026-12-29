@@ -246,7 +246,13 @@ const channel:P[]=[[-112,691],[287,422],[671,146],[869,-231],[1159,-908],[1401,-
 export function harbourView(p:P){
   let d=Infinity
   for(let i=1;i<channel.length;i++)d=Math.min(d,dist(p,nearest(p,channel[i-1],channel[i])))
-  return .465*(1-T.MathUtils.smoothstep(d,131,262))
+  const inner=.465*(1-T.MathUtils.smoothstep(d,131,262))
+  // North of the customs house and over the bastions the roadstead
+  // extends well past the end of the merchant harbour.
+  const north=T.MathUtils.smoothstep(-p[1],972,1231)
+  const east=T.MathUtils.smoothstep(p[0],885,1174)
+  const mouth=T.MathUtils.smoothstep(p[0],1530,1990)*T.MathUtils.smoothstep(-p[1],207,872)
+  return Math.max(inner,north*east,.874*mouth)
 }
 
 export function harbour(scene:T.Scene,strain:(p:P)=>void){

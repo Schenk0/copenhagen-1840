@@ -15,64 +15,32 @@ import { capture, type reflectedLight } from './bounce'
 import skyMap from '../assets/sky/june.webp'
 
 import {daylight} from './sun'
+import {daySky} from './daySky'
 
 export const morningSky = new T.TextureLoader().loadAsync(skyMap)
 export function sky(scene: T.Scene, renderer:T.WebGLRenderer,texture:T.Texture) {
   texture.wrapS=T.RepeatWrapping
   texture.needsUpdate=true
   const breeze={value:0}
+  const skyUniforms={skyTime:breeze,daySky:{value:texture},azimuth:{value:Math.atan2(daylight.z,daylight.x)}}
   const sphere = new T.Mesh(
     new T.SphereGeometry(430, 36, 24),
     new T.ShaderMaterial({
-      uniforms: { skyTime:breeze, clouds: { value: texture }, azimuth: { value: Math.atan2(daylight.z, daylight.x) } },
+      uniforms:skyUniforms,
       side: T.BackSide,
       depthWrite: false,
       vertexShader: `
         varying vec3 skyDirection;
         void main() {
           skyDirection=position;
-          gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+          // The sky is at infinity for the eye and the reflected camera.
+          gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);
           gl_Position.z=gl_Position.w;
         }`,
-      fragmentShader: `
-        uniform sampler2D clouds;
-        uniform float azimuth,skyTime;
+      fragmentShader: daySky+`
         varying vec3 skyDirection;
         void main(){
-          vec3 d=normalize(skyDirection);
-          // Move the high clouds slowly across the light, with the
-          // astronomical sun held fixed over the roofs to the south-east.
-          vec3 beam=normalize(vec3(85.,81.,34.));
-          float mu=max(0.,dot(d,beam));
-          vec2 wind=vec2(1.,-.281)*(.136*sin(skyTime*.011)+.041*sin(skyTime*.032));
-          vec3 dir=normalize(d-vec3(wind.x,0.,wind.y)*d.y*(1.-smoothstep(.835,.99,mu)));
-          float h=asin(max(0.,dir.y));
-          // The capture peaks at 48.06 degrees. Bend its elevation
-          // to meet the morning sun, preserving both horizon and zenith.
-          vec2 uv=vec2(.5953+(atan(dir.z,dir.x)-azimuth)/6.283185, (h+.11532*sin(2.*h))*.6366198);
-          // At the longitude seam the two neighbouring samples can be
-          // a turn apart. Keep the mip footprint the size of one pixel.
-          vec2 dx=dFdx(uv),dy=dFdy(uv);
-          dx.x-=floor(dx.x+.5);
-          dy.x-=floor(dy.x+.5);
-          vec3 cloud=(exp(textureGrad(clouds,uv,dx,dy).rgb*5.6664267)-1.)/12.;
-          // Keep the shape of the sun and clouds distinct in the bright
-          // part of the HDR capture. All rays use the same local sun.
-          float scatter=length(d-beam);
-          float disc=1.-smoothstep(.0041,.00525,scatter);
-          float y=dot(cloud,vec3(.21,.72,.07));
-          float grey=1.-smoothstep(.066,.581,(cloud.b-cloud.r)/(cloud.b+.015));
-          vec3 tone=mix(vec3(.862,1.051,.91),vec3(1.11,1.044,.969),smoothstep(.22,.795,y));
-          vec3 col=max(vec3(.019),mix(vec3(y),cloud,.983))*tone*2.087;
-          col*=1.-.4*grey*(1.-smoothstep(.284,.81,y));
-          float knee=.394+.562*exp(-2.87*scatter);
-          col/=1.+knee*max(0.,y-.916);
-          vec3 sun=vec3(1.,.945,.799);
-          col+=sun*(16.*disc+.42*exp(-24.4*scatter));
-          float gold=pow(mu,4.);
-          vec3 horizon=mix(vec3(1.63,1.59,1.49),vec3(2.83,2.218,1.758),gold);
-          col=mix(horizon,col,smoothstep(-.041,.235,d.y));
-          gl_FragColor=vec4(min(col,vec3(18.)),1.);
+          gl_FragColor=vec4(radiance(normalize(skyDirection),-1.),1.);
         }`,
     })
   )
@@ -87,7 +55,7 @@ export function sky(scene: T.Scene, renderer:T.WebGLRenderer,texture:T.Texture) 
     scene.environmentIntensity=.138
     pmrem.dispose()
   }
-  return {position:sphere.position,time:breeze}
+  return {time:breeze,skyUniforms}
 }
 
 const vertex = `

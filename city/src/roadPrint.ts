@@ -71,9 +71,9 @@ export function printRoad(ctx:Ink,{yards,paths:tracks,edges,runnels,groundContac
       ridge(0,1.35,'#00a000')
       ridge(0,.52,'#00ff00')
       if(!gutter)continue
-      ridge(1.39,1.35,'#00004c')
-      ridge(1.39,.94,'#000083')
-      ridge(1.39,.59,'#0000ff')
+      ridge(gutter,1.35,'#00004c')
+      ridge(gutter,.94,'#000083')
+      ridge(gutter,.59,'#0000ff')
     }
     for(const points of runnels) {
       if(Math.abs(points[0][0]-cx)>span||Math.abs(points[0][1]-cz)>span)continue
