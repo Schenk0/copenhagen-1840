@@ -9,6 +9,7 @@ import {redBrick} from './siding'
 import {bridge} from './world'
 import {rod} from './moulding'
 import {groundContact} from './traffic'
+import {oven,neden,canalEnd} from './rasphus/berths'
 
 const iron=0x594d3f
 const tar=0x3f332a
@@ -166,6 +167,8 @@ function landing(d:Docks,g:T.Group){
 export function harbourWalls(g:T.Group){
   const r=random(2953828)
   const dock=random(18400522)
+  const canal=random(18400610)
+  const southBanks=[oven,neden,canalEnd]
   const areas=new Map<string,Docks>()
   const zone=([x,z]:P)=>{
     const key=Math.floor(x/93)+','+Math.floor(z/93)
@@ -176,6 +179,7 @@ export function harbourWalls(g:T.Group){
   for(const {a,b} of banks){
     if(moat.includes(a)||pond.includes(a))continue
     const len=dist(a,b),f=along(b,a)
+    const south=southBanks.some(bank=>bank.x===f.x&&bank.z===f.z)
     const point=f.point(len*.5,0)
     if(len<.01)continue
     if(dist(point,strand.point(39,0))<39.36&&Math.abs((point[0]-strand.x)*strand.dz-(point[1]-strand.z)*strand.dx)<.014)continue
@@ -186,9 +190,10 @@ export function harbourWalls(g:T.Group){
         p[0]>463&&p[0]<841&&p[1]>73&&p[1]<333
       const next=Math.min(i+48,len),mid=(i+next)*.5
       const d=zone(p)
+      if(south)front(d,f,i,next,canal,true)
       // Run a continuous timber cap past the ways and the battery.
       // On Bradbænken the ship lies alongside a braced plank face.
-      if(p[0]>1602&&p[0]<1826&&p[1]<-1006&&p[1]>-1416)
+      else if(p[0]>1602&&p[0]<1826&&p[1]<-1006&&p[1]>-1416)
         front(d,f,i,next,dock,p[0]<1664&&p[1]<-1160&&p[1]>-1370)
       else if(detailed||p[0]>.23*p[1]-140&&p[0]<1250&&p[1]<490&&p[1]>-927)
         front(d,f,i,next,r,detailed)

@@ -13,6 +13,12 @@
 
 [Villads Christensen’s account of Copenhagen in 1840–57](https://www.kb.dk/e-mat/dod/130018785952-bw.pdf#page=97) describes unsuccessful requests for opening bridges. Low craft lie alongside the canal here and near the Naval Hospital. Their berths, loads and crews are illustrative. No historical image is embedded in the game.
 
+## South from Torvegade
+
+The [Christianshavn archive’s account of the canal](https://www.chrarkiv.dk/wp-content/uploads/2020/06/Kend-Christianshavn-8-sider-2020.pdf#page=2) describes access for barges in the original plan. The [surveyed banks](../../data/waters.json) run for about 320 m from the bridge to the closed end at Langebrogade. We continued the low craft from the prison reach, leaving the middle of the water clear.
+
+The twelve skiffs and five timber lighters use the [open boat](../../scripts/art/boats.py) and [loaded pram](../../scripts/art/cargo.py) models. Four stacks of timber stand on the broader quay, three near [W. F. Ihle’s house and shop](../overgade/REFERENCE.md). The loads, stacks, ladders, posts, lines and positions of the boats are staged. There is no record here of a delivery to Ihle that morning.
+
 ## Den Kongelige Veterinairskole
 
 - [Christianshavns Kvarter 283 in the 1806 plot data](../../../research/1806.geojson) sets the boundaries. The school faces the western church portal across Sankt Annægade. [Sterm’s 1841 plan](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object88624/da/) shows the enclosed yard.

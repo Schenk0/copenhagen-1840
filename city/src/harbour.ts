@@ -11,7 +11,7 @@ import {arsenalBerths} from './toejhus/berths'
 import {orlogBerths} from './orlog/berths'
 import {companyBerths} from './asiatisk/quay'
 import {nearest} from './world'
-import {rasphusBerths} from './rasphus/berths'
+import {rasphusBerths,southCanalBerths} from './rasphus/berths'
 import {wildersBerths} from './wilders/berths'
 import {nyhavnBerths} from './nyhavn/berths'
 import * as T from 'three'
@@ -222,6 +222,7 @@ function berths(scene:T.Scene){
   // The brig in Holm's view from Gammelholm lies just short of Brogade.
   // The hull is already modelled at its full length of 28 metres.
   tie(along([671,215],[600.92,273.87]),40,'merchant',28,2,{gap:6.42})
+  southCanalBerths(tie)
   for(const [id,wharf] of posts){
     const group=new T.Group()
     group.name='Fortøjningspæle '+id
