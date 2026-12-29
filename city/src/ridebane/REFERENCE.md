@@ -15,6 +15,8 @@ The marble bridge follows the bank crossings on the 1860 survey. The bridge in t
 
 From **Christiansborg Ridebane**, face the colonnade. The high building on your left is the riding school. Across the sand, the court theatre sits above the stables. You can follow the covered arcades on either side from the low wings at the palace end, beneath the tall ranges and around the two bends at the bridge.
 
+The map opens on the centre line of the ring. Compare the view through the two wings with [this engraving of the second Christiansborg, dated 1830–42](https://commons.wikimedia.org/wiki/File:Christiansborg_by_C._F._Hansen.png). The camera stands closer to the bridge so the court and the church dome fit at walking height.
+
 - [Indenforvoldene](https://www.indenforvoldene.dk/christiansborg-ridebane) documents the sequence of buildings and the 1766–67 theatre. [The Royal Danish Collection](https://denkongeligesamling.dk/christiansborg-slot/sale-rum/de-kongelige-stalde/) describes the riding display at the 1740 opening. [The Royal Mews anniversary publication](https://www.kongehuset.dk/media/wchj3c2y/den_kongelige_stald_etat_.pdf) gives the history of the horses and their care.
 - The [court theatre’s account](https://hofteatret.dk/sites/default/files/2025-06/Det%20skjulte%20Slotsholmen-Ridebanen.pdf#page=7) recalls how people walked under these arches to cross the island. The game places pairs of walkers in the covered passages and three riders on the sand. The exercise, clothing, horses and their tracks are imagined. The statue of Christian IX, gas lamps and modern event enclosures are absent.
 - The [elevations and aerial photograph](https://www.indenforvoldene.dk/christiansborg-ridebane) show the thirteen tall bays with six dormers. The arcade piers, window wall and street wall follow separate curves at the canal end. The vault profiles, the inside transitions between ranges, slate and copper colours, the sand boundary and local surfaces are estimates. The road and footways run on either side of the exercise ground.
@@ -30,3 +32,15 @@ Walk through the middle gate of each of the tall wings. You can cross the riding
 - [The Royal Danish Collection](https://denkongeligesamling.dk/christiansborg-slot/sale-rum/de-kongelige-stalde/) describes the marble mangers. [The vaults and aisle](https://commons.wikimedia.org/wiki/File:De_Kongelige_Stalde_p%C3%A5_Christiansborg.jpg) and [the dividers](https://commons.wikimedia.org/wiki/File:Stalls_in_the_royal_stables.jpg) inform the forms of the polished columns, feed racks and small urns. The game places the horses in earlier open stalls. Modern lighting and services are omitted.
 
 The open gates, attendants, horse lesson and visitor access are staging choices for the walk. There is no evidence for these individual encounters on 10 June.
+
+## Sand under the horses
+
+The [Blender study](../../scripts/art/schooling.py) presses 184 shoes of different depths into a 4.8 metre square of sand. The edges rise where the hoof displaces loose earth. Cycles projects the height and pressure of 1,638,400 subdivided faces onto a single tile. Its red and green channels hold the surface slope. Blue carries local shade. Each riding surface mixes that relief with its own pattern of wear, so the prints keep the same scale in the ring, the covered school and the veterinary yard. The marks suggest recent activity and stay in place as the horses move.
+
+To reproduce the tile with Blender, Cycles and ImageMagick, run these commands from `city`.
+
+```sh
+bake=$(mktemp -d)
+blender --background --factory-startup --threads 4 --python-exit-code 1 --python scripts/art/schooling.py -- "$bake"
+cp "$bake/hovspor.webp" assets/details/hovspor.webp
+```

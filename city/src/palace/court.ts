@@ -1,13 +1,14 @@
+import {finishStone,shaft,soffit,spandrel} from './dressed'
+import {casement} from './sashes'
 import type {Group} from 'three'
 import {along, type Frame} from '../geometry'
 import {archFace, arch, shifted, sides, wall, Work} from '../mason'
 import {course, raised, rod} from '../moulding'
-import {balustrade} from '../order'
 import {overheadGate} from '../world'
 import type {YardWork} from '../wing'
 import {axis, point, rectangle} from './plan'
 import {arcade, courtColumns, mid, palace, screen} from './castlePlan'
-import {ash, beds, casement, column, copper, lead, pale, pediment, pierced, plinth, sandstone, type Hole} from './masonry'
+import {ash, beds, column, copper, lead, pale, pediment, pierced, plinth, sandstone, type Hole} from './masonry'
 import {casements, ceiling, cordon, eaves, giant, lime, marble, portland, stringCourse} from './elevation'
 import {gateSpring} from './portal'
 
@@ -23,7 +24,7 @@ function doorway(work:YardWork){
   const arc=archFace(main,0,gateSpring,r,r)
   for(let i=0;i<32;i++){
     const a=arc(i*PI/32,0,0),b=arc((i+1)*PI/32,0,0)
-    body.stone.quad(0xdac6a6,a,b,[b[0],gateSpring+r,b[2]],[a[0],gateSpring+r,a[2]])
+    spandrel(body.stone,0xdac6a6,a,b,gateSpring+r)
   }
   arch(body.stone,portland,arc,0,.306,-.041,.124,17)
   const low:Hole[]=[{x:half,w:2*r,y:-.094,h:gateSpring+r+.094}],upper:Hole[]=[]
@@ -42,12 +43,12 @@ function doorway(work:YardWork){
     casement(work,f,b,118+i,'plain')
     casement(work,f,c,127+i,'attic')
   }
-  pierced(body.get('render'),f,w,0xd7c6a9,cordon,low)
-  pierced(body.get('render'),f,w,lime,eaves,upper,cordon)
+  pierced(body.get('render'),f,w,0xb7a391,cordon,low)
+  pierced(body.get('render'),f,w,0xb9ac96,eaves,upper,cordon)
   beds(work,f,w,low,.43,.514,15)
   ceiling(work,f,w)
   stringCourse(work,f,w,cordon,0)
-  for(const x of courtColumns)column(work,main,x,1.81,.048,8.48,.561,marble)
+  for(const x of courtColumns)column(work,main,x,1.81,.048,8.48,.561,marble,true)
   body.stone.box(portland,main,0,8.946,1.311,14.427,.953,2.822)
   course(body.stone,pale,main,-7.329,7.329,8.483,[
     [-.043,2.245],[-.04,2.541],[.287,2.683],[.416,2.826],[.469,2.843],[.506,2.67],
@@ -83,7 +84,14 @@ function inward(work:YardWork){
     wall(work.body.stone,0xd4c19e,flank,0,court-back,-.086,cordon+.351)
     plinth(work,flank,court-back)
     beds(work,flank,court-back,[],.953,.57,18)
-    wall(work.body.get('render'),lime,flank,0,court-back,cordon+.351,eaves)
+    // Both ends of the low connecting roof have one centred opening
+    // on Hansen's plan of the king's floor (9343 c).
+    const light={x:(court-back)/2,w:2.609,y:13.896,h:3.71}
+    pierced(work.body.get('render'),flank,court-back,lime,eaves,[light],cordon+.351)
+    casement(work,flank,light,851+s,'upper')
+    course(work.body.stone,portland,flank,0,court-back,25.678,[
+      [-.194,-.024],[-.185,.12],[.037,.23],[.064,.362],[.131,.361],[.14,-.069]
+    ])
     ceiling(work,flank,court-back)
   }
   doorway(work)
@@ -104,6 +112,25 @@ function returning(work:YardWork){
   }
 }
 
+// Divide the rail into actual bays so no balusters grow through piers.
+function parapet({body,trim}:YardWork,f:Frame,y:number){
+  const posts=[-throat+.17,...screen.map(u=>u-mid),throat-.17]
+  for(const [h,depth,t] of [[.096,.494,.193],[.224,.371,.086],[1.013,.366,.133],[1.122,.517,.123]])
+    body.stone.box(h===.224?0xa38f75:pale,f,0,y+h,-.25,2*throat,t,depth)
+  for(const [i,x] of posts.entries()){
+    const w=i===0||i===posts.length-1?.34:.707
+    body.stone.box(portland,f,x,y+.589,-.262,w,1.163,.561)
+    if(!i)continue
+    const left=posts[i-1]+(i===1?.17:.354),span=x-w*.5-left
+    const count=Math.floor(span/.342)
+    for(let j=0;j<count;j++){
+      const u=left+span*(j+.5)/count
+      shaft(trim.stone,marble,f.point(u,-.266),[[y+.25,.091],[y+.307,.078],
+        [y+.503,.117],[y+.577,.099],[y+.775,.052],[y+.903,.091],[y+.958,.087]],7)
+    }
+  }
+}
+
 // The riding court was open to the inner yard through thirty-two
 // Doric columns, four ranks of eight. Each rank carries a deep beam.
 function screenWall(work:YardWork){
@@ -116,29 +143,31 @@ function screenWall(work:YardWork){
     for(const x of screen){
       const u=x-mid
       const origin=point(x,n), neck=top-.675
-      body.stone.box(0xb5a794,f,u,.127,0,1.61,.297,1.609)
-      body.stone.post(0xcfc3ab,origin,.264,neck,.762,.597,32)
-      for(const [a,b,y,h] of [[.583,.614,0,.081],[.642,.658,.081,.145],[.617,.679,.142,.239],[.68,.806,.239,.351],[.804,.819,.351,.405]]){
-        trim.stone.post(pale,origin,neck+y,neck+h,a,b,32)
-      }
-      body.stone.post(sandstone,origin,neck-.036,top-.226,.581,.709,24)
+      body.stone.box(0x9c8b73,f,u,.127,0,1.61,.297,1.609)
+      shaft(body.stone,0xdfd1b8,origin,[[.269,.763],[3.854,.72],[neck,.597],[neck+.418,.792]],28)
+      shaft(trim.stone,marble,origin,[[neck-.074,.597],[neck,.634],[neck+.059,.636],
+        [neck+.077,.671],[neck+.142,.691],[neck+.271,.768],[neck+.365,.817],[neck+.418,.817]],28)
       body.stone.box(pale,f,u,top-.136,0,1.751,.28,1.747)
     }
     body.stone.box(sandstone,f,0,top+.482,0,span,.976,1.704)
     trim.stone.box(portland,f,0,top+.104,0,span,.215,1.908)
+    for(const s of sides)trim.stone.box(0x968570,f,0,top+.246,s*.855,span,.069,.178)
   }
   for(const x of screen){
     body.stone.box(portland,plate,x-mid,top+.544,-depth/2,1.761,.673,depth)
     trim.stone.box(pale,plate,x-mid,top+.3,-depth/2,1.884,.194,depth)
   }
   body.stone.box(sandstone,plate,0,(top+.947+crown)/2,-depth/2,span,crown-top-.947,depth)
+  for(let i=1;i<arcade.length;i++)for(let j=1;j<screen.length;j++){
+    const n=(arcade[i]+arcade[i-1])*.5-court,x=(screen[j]+screen[j-1])*.5-mid
+    soffit(trim.stone,plate,x,top+.947,n,3.376,3.45)
+  }
   const behind=along(point(mid,back),point(mid-1,back))
   for(const f of [plate,behind]){
     body.stone.box(pale,f,0,11.115,-.501,span,.913,1.13)
     course(body.stone,portland,f,-throat,throat,11.643,[[-.161,-.215],[-.158,.061],[-.029,.146],
       [.137,.159],[.191,.298],[.303,.372],[.354,.492],[.441,.489],[.465,.076],[.783,.091],[.881,.148],[.902,-.144]])
-    balustrade(body,trim,f,0,span,-.259,crown+.04,pale)
-    for(const x of screen)body.stone.box(portland,f,x-mid,crown+.583,-.249,.724,1.187,.472)
+    parapet(work,f,crown+.04)
     for(let j=0;j<57;j++)trim.stone.box(pale,f,(j-28)*.704,11.847,.146,.271,.194,.226)
     const b=body.get('sheet')
     b.quad(copper,f.pos(-throat,crown+.021,-.231),f.pos(-throat,crown+1.068,-depth/2),
@@ -155,4 +184,5 @@ export function buildCourt(parent:Group){
   screenWall(work)
   work.body.finish(parent,'Slotsgaard and the Doric screen',point(mid,-89),638)
   work.trim.finish(parent,'Court masonry',point(mid,-71),131)
+  finishStone(work)
 }

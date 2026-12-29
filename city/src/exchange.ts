@@ -6,7 +6,7 @@ import * as T from 'three'
 import { frame,type Frame } from './geometry'
 import { Work,wall,sides,shifted,archFace,bead } from './mason'
 import {course,rod,raised} from './moulding'
-import {light,cargoDoor,herm,shield,curl,ashlar,cream,umber,red,sill} from './renaissance'
+import {light,cargoDoor,herm,shield,ashlar,cream,umber,red,sill} from './renaissance'
 import {pediment} from './order'
 import {dress} from './models'
 import {type YardWork} from './wing'
@@ -14,9 +14,8 @@ import {bay as spacing,bourse,exchangeAxis,westEnd,eastEnd} from './boursePlan'
 import {lantern} from './bourseTower'
 import {endWall} from './bourseEnds'
 import {approach} from './ramp'
-
-const metal=0x75797c
-const eave=10.034, ridge=18.855
+import {crossRoof,roof,eave,ridge} from './bourseRoof'
+import {shoulder} from './bourseStone'
 
 
 function warehouse(work:YardWork,f:Frame,door:boolean,index:number){
@@ -85,9 +84,8 @@ function louvres(work:YardWork,f:Frame,x:number,h:number,w:number,rise:number){
 function dormer(work:YardWork,f:Frame,big:boolean,high:number,index:number){
   const {body,trim}=work
   const w=big?4.493:1.591
-  const p=f.pos
   const brick=body.get('red')
-  const courses=big?[w,3.117,2.074,1.24]:[w,1.167,.879,.514]
+  const courses=big?[w,3.117,2.074,1.24]:[w,1.07,.766,.423]
   const e=high+3.474
   wall(brick,red,f,-w,w,high,e)
   if(big){
@@ -99,17 +97,9 @@ function dormer(work:YardWork,f:Frame,big:boolean,high:number,index:number){
   }
   louvres(work,f,0,high+.728,1.108,2.201)
   louvres(work,f,0,e+.336,.912,1.971)
+  crossRoof(body,f,w,e,big)
   for(const s of sides){
     const x=w*s
-    brick.tri(red,p(x,high-.066,.011),p(x,e,.011),p(x,e,-3.913))
-    // Valley running into the main lead roof.
-    for(const [a,b] of [[0,3.715],[3.715,9.63]]){
-      const base=(n:number)=>Math.max(e,eave+(ridge-eave)*(n/9.5))
-      const half=(n:number)=>Math.max(.018,(ridge-base(n))*w/(ridge-e))
-      const z=big?0:.428
-      body.get('sheet').quad(metal,p(s*half(a),base(a),-a+.095),p(0,ridge-z,-a+.095),
-        p(0,ridge-z,-b+.095),p(s*half(b),base(b),-b+.095),b-a,Math.hypot(w,ridge-e))
-    }
     for(let i=0;i<6;i++)body.stone.box(ashlar,f,x-s*.106,high+(i+.5)*.568,.04,
        i%2?.269:.442,.559,.183)
   }
@@ -122,12 +112,7 @@ function dormer(work:YardWork,f:Frame,big:boolean,high:number,index:number){
     for(const s of sides){
       const x=s*half
       body.stone.box(ashlar,f,x,(a+b)*.5,.008,.154,b-a,.509)
-      if(i){
-        const r=(courses[i-1]-half)*.438
-        const u=(half+r)*s
-        rod(body.stone,ashlar,p(u,a+r,-.177),p(u,a+r,.077),r,10)
-        curl(trim,f,u,a+r,.101,s,r)
-      }
+      if(i)shoulder(work,f,s,half,courses[i-1],a)
     }
   }
   shield(trim,f,0,e+2.986,.046,1.391,.859)
@@ -158,10 +143,7 @@ function avenue(parent:T.Group,body:Work,north:boolean){
     course(body.stone,cream,f,-63.181,63.181,h,sill)
   }
   body.stone.box(umber,f,0,eave-.221,.033,126.059,.489,.194)
-  const {pos}=f
-  const roof=body.get('sheet')
-  roof.quad(metal,pos(-63,eave,.187),pos(-63,ridge,-9.5),pos(63,ridge,-9.5),pos(63,eave,.187),
-    126,Math.hypot(9.687,ridge-eave))
+  roof(body,f,north)
   for(let j=0;j<5;j++){
     const trim=new Work()
     for(let i=j*8;i<Math.min(39,j*8+8);i++){
@@ -177,12 +159,6 @@ function avenue(parent:T.Group,body:Work,north:boolean){
   for(const i of positions){
     const x=i*spacing
     dormer({body,trim},shifted(f,x,.041),north&&i===0,eave,i+41)
-  }
-  if(north)for(let i=-16;i<=16;i+=4){
-    const x=i*spacing+.52
-    if(Math.abs(x)<4.51)continue
-    body.iron.quad(0x514739,pos(x-.497,12,-1.876),pos(x-.497,12.911,-2.899),
-      pos(x+.497,12.911,-2.899),pos(x+.497,12,-1.876))
   }
   trim.finish(parent,face+' roof carving',f.point(0,0),139)
 }

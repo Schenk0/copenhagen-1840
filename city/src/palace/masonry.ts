@@ -4,11 +4,12 @@ import {course, raised, rod} from '../moulding'
 import {dress} from '../models'
 import {fanlight, glass, mezzanine, stateRoom} from '../windows'
 import type {YardWork} from '../wing'
+import {shaft,spandrel} from './dressed'
 
 export const mortar=0xe6d7b8, pink=0xd2a889, sandstone=0xc4b698, pale=0xe1d6be
 export const ash=0x8c8275, lead=0x474644, smoke=0x303338, oak=0x52392a
 export const copper=0x626b65
-const {PI, sin, cos, sqrt}=Math
+const {PI, sin, sqrt}=Math
 
 export type Hole={x:number; y:number; w:number; h:number}
 
@@ -116,7 +117,7 @@ export function lunette(work:YardWork,f:Frame,o:Hole,id:number,colour:number,cle
   for(let k=0;k<42;k++){
     const a=step*k,b=a+step
     const u=p(a,0,0),v=p(b,0,0)
-    body.stone.quad(colour,u,v,[v[0],y+h,v[2]],[u[0],y+h,u[2]])
+    spandrel(body.stone,colour,u,v,y+h)
     body.stone.quad(0xad9d89,p(a,0,recess),p(b,0,recess),v,u)
   }
   const l=f.pos(x-radius,y,recess),a=f.pos(x-radius,y+h,recess)
@@ -187,7 +188,7 @@ export function pediment(work:YardWork,f:Frame,x:number,h:number,width:number,ri
 
 // The porch has plain shafts with a slight swelling. The column heads
 // use the carved Ionic model shared with the Ved Stranden houses.
-export function column(work:YardWork,f:Frame,x:number,n:number,bottom:number,top:number,r:number,c:number){
+export function column(work:YardWork,f:Frame,x:number,n:number,bottom:number,top:number,r:number,c:number,dressed=false){
   const {body,trim}=work
   const k=r/.393
   const plinth=2.52*r,origin=f.point(x,n)
@@ -195,14 +196,16 @@ export function column(work:YardWork,f:Frame,x:number,n:number,bottom:number,top
   body.stone.box(pale,f,x,bottom+.093*k,n,plinth,.186*k,plinth)
   const levels=[[.182,.455],[.209,.482],[.241,.493],[.273,.478],[.304,.427],[.342,.414],[.368,.391],
     [.401,.416],[.43,.451],[.45,.446],[.516,.394]]
-  for(let i=1;i<levels.length;i++){
+  if(dressed)shaft(trim.stone,c,origin,levels.map(([h,a])=>[bottom+h*k,a*k]),32)
+  else for(let i=1;i<levels.length;i++){
     const [y,a]=levels[i-1],[t,b]=levels[i]
     trim.stone.post(c,origin,bottom+y*k,bottom+t*k,a*k,b*k,32)
   }
   const low=bottom+.509*k
   body.stone.post(sandstone,origin,bottom+.177*k,low,.419*k,.389*k,24)
   const profile=(s:number)=>r*(1-.149*s+.03*sin(PI*s))
-  for(let j=0;j<7;j++){
+  if(dressed)shaft(body.stone,c,origin,Array.from({length:8},(_,j)=>[low+(neck-low)*j/7,profile(j/7)]),44)
+  else for(let j=0;j<7;j++){
     const a=j/7,b=(j+1)/7
     body.stone.post(c,origin,low+(neck-low)*a,low+(neck-low)*b,profile(a),profile(b),44)
   }

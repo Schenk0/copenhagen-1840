@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {Batch,type Frame} from '../geometry'
 import {texture} from '../surfaces'
+import {impressions,shoePrints} from './impressions'
 import lining from '../../assets/details/raked_dirt.webp'
 import fibre from '../../assets/details/raked_dirt-n.webp'
 import earth from '../../assets/details/dirt_floor.webp'
@@ -17,10 +18,11 @@ const soil=new T.MeshStandardMaterial({
   vertexColors:true,roughness:.913
 })
 soil.onBeforeCompile=shader=>{
+  shader.uniforms.impressions=impressions
   shader.uniforms.imprint={value:texture(tread)}
   shader.uniforms.loam={value:texture(earth,true)}
   shader.uniforms.groundGrain={value:texture(grit)}
-  shader.fragmentShader='uniform sampler2D imprint,loam,groundGrain;\n'+shader.fragmentShader
+  shader.fragmentShader=shoePrints+'uniform sampler2D imprint,loam,groundGrain;\n'+shader.fragmentShader
     .replace('#include <map_fragment>',`
       vec2 t=vMapUv;
       vec2 p=t*.49;
@@ -37,10 +39,11 @@ soil.onBeforeCompile=shader=>{
       vec2 stepMark=texture2D(imprint,trace).rg;
       float rut=stepMark.r+.296*course;
       float printDepth=stepMark.g-.502;
+      vec3 turn=hoofRelief(t+vec2(.45*skin,.27*dint))*(.23+.625*course+.26*hoof);
       float clay=clamp(.19+.836*skin+.17*course+.16*dint,.07,.63);
       diffuseColor.rgb*=mix(straw*vec3(1.529,1.08,.987),earth*vec3(.622,.573,.565),clay);
       diffuseColor.rgb*=1.931-.63*course-.42*hoof-.57*dint;
-      diffuseColor.rgb*=vec3(.937,1.08,1.19)*(.998-.331*rut+2.493*printDepth);
+      diffuseColor.rgb*=vec3(.937,1.08,1.19)*(.998-.331*rut+1.585*printDepth+1.731*turn.z);
       float strawLine=sin(32.3*t.y+.461*t.x+7.13*dint+1.64*sin(.617*t.x+.467*t.y))*(1.-smoothstep(.62,2.25,fwidth(32.3*t.y)));
       diffuseColor.rgb*=1.+.031*strawLine*(1.-course);
     `)
@@ -50,7 +53,7 @@ soil.onBeforeCompile=shader=>{
       vec2 ds=vec2(.00033,0.);
       float du=texture2D(imprint,trace-ds.yx).g-texture2D(imprint,trace+ds.yx).g;
       float dv=texture2D(imprint,trace-ds).g-texture2D(imprint,trace+ds).g;
-      normal=normalize(tbn*vec3(2.37*tilt+2.267*lumps+1.844*vec2(du,dv),1.));
+      normal=normalize(tbn*vec3(2.37*tilt+2.267*lumps+1.67*vec2(du,dv)+2.02*turn.xy,1.));
     `)
 }
 

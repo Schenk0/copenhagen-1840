@@ -1,3 +1,4 @@
+import {finishStone} from './dressed'
 import {courtiers} from './life'
 import {buildCourt} from './court'
 import type {Group} from 'three'
@@ -93,4 +94,5 @@ export function buildCastle(parent:Group){
   buildCourt(parent)
   outside.body.finish(parent,'Second Christiansborg',point(mid,-52),804)
   outside.trim.finish(parent,'Palace stonework',point(mid,-51),165)
+  finishStone(outside)
 }

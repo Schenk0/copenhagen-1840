@@ -1,3 +1,5 @@
+import {finishStone,spandrel,soffit} from './dressed'
+import {casement} from './sashes'
 import type {Group} from 'three'
 import {along, type Frame, type P, type V} from '../geometry'
 import {Work, archFace, shifted, sides, wall} from '../mason'
@@ -6,7 +8,7 @@ import {dress} from '../models'
 import {overheadGate} from '../world'
 import type {YardWork} from '../wing'
 import {axis, chapel, columns, point, rectangle} from './plan'
-import {ash, casement, column, copper, entablature, lead, lintel, lunette,
+import {ash, column, copper, entablature, lead, lintel, lunette,
   mortar, oak, pale, pediment, pierced, pink, plinth, recess, sandstone, type Hole} from './masonry'
 
 const {sin,cos,PI}=Math
@@ -15,8 +17,9 @@ const width=2*r,length=face-rear,eaves=20.546
 const centre=point(c,(face+rear)/2)
 const front=axis(c,face)
 const n=porch-face
-const lime=0xe6d6ad
+const lime=0xead8af
 const band=0xcab79a
+const cotta=0xd4d0c4
 
 // Fourteen years after the opening, the copper had little time to turn
 // green. The rounded crown stops at the low lantern in Hansen's section.
@@ -92,17 +95,23 @@ function belt({body,trim}:YardWork,f:Frame,length:number,width=.31){
   const y=11.869
   course(body.stone,band,f,0,length,y,[[-.275,-.012],[-.273,.143],[-.209,.208],
     [.134,.211],[.18,.236],[.226,width],[.302,width],[.338,-.056]])
-  // The Greek key is continuous all the way around the plaster.
-  const count=Math.floor(length/.439)
-  const pitch=length/count
+  // A continuous meander, with its bed set in shadow below the overhang.
+  // Only the two returns and the face of each stroke are exposed.
+  const count=Math.floor(length/.496),unit=length/(4*count),p=f.pos
+  body.stone.quad(0x937d61,p(0,y-.139,.215),p(0,y+.137,.215),p(length,y+.137,.215),p(length,y-.139,.215))
+  const key=[[0,0],[0,3],[3,3],[3,1],[2,1],[2,2],[1,2],[1,0],[4,0]]
   for(let j=0;j<count;j++){
-    const x=(j+.5)*pitch
-    for(const s of sides){
-      trim.stone.box(sandstone,f,x+.166*s,y,.21,.044,.251,.061)
-      trim.stone.box(pale,f,x-.03*s,y+.101*s,.21,.263,.039,.061)
+    for(let i=1;i<key.length;i++){
+      const [a,h]=key[i-1],[b,v]=key[i],along=h===v
+      const l=(4*j+Math.min(a,b))*unit-.022,r=(4*j+Math.max(a,b))*unit+.022
+      const lo=y+(Math.min(h,v)-1.5)*.069+(along?-.022:.022)
+      const hi=y+(Math.max(h,v)-1.5)*.069+(along?.022:-.022)
+      trim.stone.quad(pale,p(l,lo,.263),p(l,hi,.263),p(r,hi,.263),p(r,lo,.263))
+      if(along)for(const z of [lo,hi])
+        trim.stone.quad(band,p(l,z,.212),p(l,z,.263),p(r,z,.263),p(r,z,.212))
+      else for(const u of [l,r])
+        trim.stone.quad(band,p(u,lo,.212),p(u,lo,.263),p(u,hi,.263),p(u,hi,.212))
     }
-    trim.stone.box(pale,f,x-.078,y+.04,.21,.036,.141,.058)
-    trim.stone.box(pale,f,x+.06,y-.059,.21,.034,.127,.057)
   }
 }
 
@@ -162,8 +171,13 @@ function stairs({body,trim}:YardWork){
       const height=from+h*(i+1)/k
       const t=d+(k-1-i)*tread
       const w=half+(k-1-i)*tread
-      body.stone.box(0xae8f7a,y,0,height-.13,t*.5,2*w,.26,t)
-      trim.stone.box(0xd0bea8,y,0,height-.029,t,2*w+.035,.061,.092)
+      body.stone.box(0xb47c65,y,0,height-.13,t*.5,2*w,.26,t)
+      trim.stone.box(0xebe1ca,y,0,height-.029,t,2*w+.035,.061,.092)
+      const step=tread*.934
+      for(let u=-w+1.414+(i%2)*.807;u<w-.087;u+=1.771){
+        trim.stone.box(0x796452,y,u,height-.074,t,.012,.145,.012)
+        trim.stone.box(0x796452,y,u,height,t-step/2,.017,.007,step)
+      }
       for(const s of sides)trim.stone.box(0xc8b69d,y,s*w,height-.029,t*.5,.087,.059,t)
     }
   }
@@ -187,7 +201,7 @@ function entrance(work:YardWork){
   const niches=sides.map(s=>({x:s*3.921,y:2.331,w:1.186,h:2.713}))
   const lower=shifted(f,-6.198,0)
   const openings=[door,fan,...niches]
-  pierced(body.stone,lower,12.396,pink,11.609,openings.map(o=>({...o,x:o.x+6.198})),.805)
+  pierced(body.stone,lower,12.396,0xc1896c,11.609,openings.map(o=>({...o,x:o.x+6.198})),.805)
   for(const s of sides){
     body.stone.box(pink,f,6.192*s,6.137,-.19,.137,10.909,.382)
     const niche=niches[s<0?0:1]
@@ -200,9 +214,10 @@ function entrance(work:YardWork){
       const at=(u:number,z:number,v:number)=>p(x+z*cos(u),v,-z*sin(u))
       body.stone.quad(ash,at(a,rad,y),at(a,rad,spring),at(b,rad,spring),at(b,rad,y))
       const q=arc(a,0,0),v=arc(b,0,0)
-      body.stone.quad(pink,q,v,[v[0],y+h,v[2]],[q[0],y+h,q[2]])
+      spandrel(body.stone,0xc1896c,q,v,y+h)
       const cap=(u:number,j:number)=>at(u,rad*cos(j*PI/12),spring+rad*sin(j*PI/12))
-      for(let j=0;j<6;j++)body.stone.quad(0xad9981,cap(a,j),cap(b,j),cap(b,j+1),cap(a,j+1))
+      for(let j=0;j<5;j++)body.stone.quad(0xad9981,cap(a,j),cap(b,j),cap(b,j+1),cap(a,j+1))
+      body.stone.tri(0xad9981,cap(a,5),cap(b,5),cap(b,6))
     }
     trim.stone.box(pale,f,x,y-.067,.062,w+.208,.139,.24)
   }
@@ -245,9 +260,9 @@ function entrance(work:YardWork){
 function porchRoof(work:YardWork){
   const {body,trim}=work
   const roof=shifted(front,0,n+.902)
-  for(const x of columns)column(work,front,x,n,1.004,10.174,.582,0xd0c7b5)
-  body.stone.box(sandstone,roof,0,10.856,-(n+.944)/2,13.027,1.39,n+.944)
-  body.stone.box(pale,roof,0,11.741,-(n+.944)/2,13.581,.393,n+1.037)
+  for(const x of columns)column(work,front,x,n,1.004,10.174,.582,cotta,true)
+  body.stone.box(0xbab5a8,roof,0,10.856,-(n+.944)/2,13.027,1.39,n+.944)
+  body.stone.box(cotta,roof,0,11.741,-(n+.944)/2,13.581,.393,n+1.037)
   for(const f of [roof,...sides.map(s=>along(roof.point(6.52*s,s<0?-n-.943:0),roof.point(6.52*s,s<0?0:-n-.943)))]){
     const start=f===roof?-6.65:0,end=f===roof?6.65:n+1.08
     course(body.stone,pale,f,start,end,10.174,[[0,-.076],[0,.067],[.317,.101],[.38,.141],[.472,.211],[.554,.169],[.633,.102],[1.258,.106],[1.371,.341],[1.578,.343],[1.656,.475],[1.766,.466],[1.821,-.375]])
@@ -255,11 +270,9 @@ function porchRoof(work:YardWork){
   }
   for(let i=-1;i<=1;i++)for(let j=0;j<2;j++){
     const x=i*3.773,z=1.326+j*2.351
-    trim.stone.box(0xad9d87,front,x,10.154,z,3.453,.038,2.185)
-    trim.stone.box(0xdbcdb0,front,x,10.119,z,3.251,.04,1.983)
-    trim.stone.box(0xc8bca7,front,x,10.073,z,3.013,.051,1.806)
+    soffit(trim.stone,front,x,10.162,z,3.453,2.185)
   }
-  pediment(work,roof,0,11.941,13.639,2.714,n+1.135,pale)
+  pediment(work,roof,0,11.941,13.639,2.714,n+1.135,cotta)
 }
 
 function ends(work:YardWork){
@@ -313,4 +326,5 @@ export function buildChapel(parent:Group){
   overheadGate(rectangle(c-6.64,c+6.64,face,porch+1.12),10.067)
   work.body.finish(parent,'Christiansborg Slotskirke',centre,676)
   work.trim.finish(parent,'Portico and cornices',centre,151)
+  finishStone(work)
 }

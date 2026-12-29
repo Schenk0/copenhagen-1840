@@ -10,7 +10,10 @@ import {houses} from './world'
 import {atVedStranden} from './designs'
 import {canvas} from './shop'
 import {glass} from './windows'
-import {course,rod} from './moulding'
+import {course,rod,raised} from './moulding'
+import {pediment} from './order'
+import {square} from './hoejbrofront/square'
+import {bills,cellars,hallander,royalOrder,sunshades} from './hoejbrofront/canal'
 
 // A single cadastral number can own more than one front or rear wing.
 // Use the original outline for collision and for each street corner.
@@ -21,27 +24,27 @@ function footprint(n:number){
 }
 
 const ploug:Frontage={
-  id:47,pigment:0xd9b478,base:0xb88661,trim:0xe9d6af,sash:0xeeebdf,
-  levels:[[1.491,3.825],[5.143,7.646],[8.741,10.994],[11.873,13.358]],roof:14.93,tile:0x514d49
+  id:47,pigment:0xc99673,base:0xa86c4d,trim:0xf3d397,sash:0xeeebdf,
+  levels:[[1.491,3.825],[5.143,7.646],[8.741,10.994],[11.873,13.358]],roof:14.93,tile:0x393a42
 }
 const royal:Frontage={
-  id:152,pigment:0xe0ce9f,base:0xd8c092,trim:0xe2d5b9,sash:0x5d5b4b,
-  levels:[[1.484,3.589],[5.019,7.521],[8.783,11.636]],roof:13.448,tile:0x55514b
+  id:152,pigment:0xe0c486,base:0xd3be96,trim:0xe2d5b9,sash:0x5d5b4b,
+  levels:[[1.484,3.589],[5.019,7.521],[8.783,11.636]],roof:13.448,tile:0x373a40
 }
 const hansen:Frontage={
-  id:153,pigment:0xd6ac7d,base:0xc39b75,trim:0xe5d3b3,sash:0x736047,
-  levels:[[1.773,3.891],[5.281,7.889],[9.403,11.978]],roof:13.186,tile:0x524e4b
+  id:153,pigment:0xd89a5c,base:0xc5844e,trim:0xe5d3b3,sash:0x736047,
+  levels:[[1.773,3.891],[5.281,7.889],[9.403,11.978]],roof:13.186,tile:0x613a31
 }
 const gustmeyer:Frontage={
-  id:154,pigment:0xd6c6a9,base:0xcfbb99,trim:0xe7d8bd,sash:0xeee9db,
+  id:154,pigment:0xedd4a7,base:0xdbc699,trim:0xe7d8bd,sash:0xeee9db,
   levels:[[2.302,4.542],[5.977,8.514],[9.925,12.112],[13.149,13.85]],roof:15.107,tile:0x5c6358
 }
 const solle:Frontage={
-  id:155,pigment:0xd3be91,base:0xc5ac84,trim:0xe8dbc2,sash:0xede6d9,
+  id:155,pigment:0xe5bc74,base:0xb88e55,trim:0xe8dbc2,sash:0xede6d9,
   levels:[[1.689,3.728],[5.076,7.417],[8.944,10.987]],roof:12.474,tile:0x76513f
 }
 const sundorph:Frontage={
-  id:156,pigment:0xc9947c,base:0xb18568,trim:0xe4ccae,sash:0xe9e5d6,
+  id:156,pigment:0xbd775e,base:0xa15d43,trim:0xe4ccae,sash:0xe9e5d6,
   levels:[[1.693,3.775],[5.088,7.538],[8.998,11.104]],roof:12.659,tile:0x8c4a34
 }
 
@@ -67,8 +70,14 @@ function merchant(work:Elevation){
   const p=footprint(47)
   const [a,b,c,d]=p
   const canal=townhouse(work,a,b,ploug,{bays:7,style:'hallander',gate:1,lamp:3.31})
-  townhouse(work,b,c,ploug,{bays:1,style:'hallander',corner:true})
+  const corner=townhouse(work,b,c,ploug,{bays:1,style:'hallander',corner:true})
   const square=townhouse(work,c,d,ploug,{bays:6,style:'hallander',lamp:1.034})
+  bills(work,square,canal)
+  cellars(body,canal,dist(a,b),7,1,1.031,1.403)
+  cellars(body,square,dist(c,d),6,-1,1.031,1.403)
+  hallander(work,canal,dist(a,b),7)
+  hallander(work,square,dist(c,d),6)
+  pediment(body,corner,dist(b,c)*.5,7.931,.156,1.128,.437,ploug.trim)
   const h=ploug.roof
   const stack=hip(body,p,[[120.482,-50.525],[104.241,-46.707],[102.249,-55.837]],[0,1,1,2,2,1,0,0,0,0],
     h,4.872,ploug.tile)
@@ -84,6 +93,7 @@ function hotel(work:Elevation){
   const canal=townhouse(work,a,b,royal,{bays:9,style:'hotel',gate:7,lamp:22.3,openGate:true,openUpper:[2,3,4]})
   const corner=townhouse(work,b,c,royal,{bays:1,corner:true,style:'hotel'})
   const lane=townhouse(work,c,d,royal,{bays:9,style:'hotel',gate:6,flat:true,lamp:4.03})
+  royalOrder(work,canal,dist(a,b))
   const h=royal.roof
   const stack=hip(body,p,[[149.77,-22.197],[137.731,-40.741],[150.6,-49.493]],[0,1,1,2,2,2,2,1,0],
     h,4.631,royal.tile)
@@ -104,6 +114,7 @@ function hotel(work:Elevation){
 function fourBays(work:Elevation){
   const p=footprint(153),{body}=work
   const f=townhouse(work,p[0],p[1],hansen,{bays:4,style:'hansen',gate:3,flat:true,lamp:8.427})
+  cellars(body,f,dist(p[0],p[1]),4,3,1.313)
   rear(work,p,hansen,1,[2])
   const h=hansen.roof
   const stack=hip(body,p,[[158.41,-10.574],[152.701,-17.678]],[0,1,1,0],h,4.78,hansen.tile)
@@ -111,6 +122,11 @@ function fourBays(work:Elevation){
   // Two adjoining loft lights behind a low pediment.
   const u=dist(p[0],p[1])*.5
   const at=f.pos
+  for(const s of [-1,1]){
+    const x=u+s*u*.25
+    pediment(body,f,x,8.169,.197,.996,.313,0xf5dfb2)
+    raised(body.stone,0xecc587,f,x,4.857,-.01,1.523,.42,.134,.043)
+  }
   const t=h+1.974
   wall(body.get('render'),hansen.pigment,f,u-2.669,u+2.669,h,t,-.112)
   body.stone.tri(hansen.pigment,at(u-2.7,t,-.112),at(u,t+1.378,-.112),at(u+2.7,t,-.112))
@@ -129,8 +145,9 @@ function fourBays(work:Elevation){
 
 function columns(work:Elevation){
   const p=footprint(154),{body}=work
-  const f=townhouse(work,p[0],p[1],gustmeyer,{bays:7,style:'gustmeyer',gate:0,
-    awnings:[[1,0,1.661],[2,0,1.711],[3,0,1.504],[4,0,1.726],[5,0,1.598],[1,1,1.289],[5,1,1.451]]})
+  const f=townhouse(work,p[0],p[1],gustmeyer,{bays:7,style:'gustmeyer',gate:0})
+  cellars(body,f,dist(p[0],p[1]),7,0,1.842,1.372)
+  sunshades(work,f,dist(p[0],p[1]))
   rear(work,p,gustmeyer,1,[2])
   const h=gustmeyer.roof
   const stack=hip(body,p,[[170.866,5.641],[158.342,-9.097]],[0,1,1,0],h,3.754,gustmeyer.tile)
@@ -148,10 +165,20 @@ function columns(work:Elevation){
 function nearBoldhusgade(work:Elevation){
   const {body}=work
   let p=footprint(155)
-  townhouse(work,p[0],p[1],solle,{bays:4,style:'plain',gate:0,flat:true})
+  const short=townhouse(work,p[0],p[1],solle,{bays:4,style:'plain',gate:0,flat:true})
   rear(work,p,solle,1,[2])
   const stack=hip(body,p,[[177.611,11.768],[172.25,6.759]],[0,1,1,0],solle.roof,4.091,solle.tile)
   stack(0,.329,.938,.726)
+  const w=dist(p[0],p[1])
+  // The shallow hip needs longer dormer cheeks to reach the tiles.
+  const loft={...short,pos:(u:number,y:number,n:number)=>short.pos(u,y,n+.25*Math.min(0,n+.185))}
+  for(const s of [-1,1])dormer(body,loft,w*(.5+s*.22),solle.roof,-.185,863+s,true,solle.tile)
+  raised(body.stone,solle.trim,short,w*.5,8.193,-.026,3.546,.622,.162,.043)
+  for(let i=-3;i<=3;i++)raised(work.trim.stone,0xb58a5b,short,w*.5+i*.434,8.193,.123,.264,.316,.132,.093)
+  for(let i=0;i<4;i++){
+    const u=w*(i+.5)/4
+    course(body.stone,solle.trim,short,u-.884,u+.884,7.589,[[-.073,-.015],[-.016,.246],[.086,.278],[.108,-.015]])
+  }
   p=footprint(156)
   const main=townhouse(work,p[2],p[3],sundorph,{bays:3,style:'plain',lamp:2.748})
   townhouse(work,p[1],p[2],sundorph,{bays:1,style:'plain',corner:true})
@@ -173,6 +200,7 @@ export function canalHouses(){
     body.finish(group,name,centre)
     trim.finish(group,name+' joinery',centre,59)
   }
+  district('Højbro Plads 15–19',[93,-73],square)
   district('Højbro Plads 21',[104,-49],merchant)
   district('Hotel Royal',[139,-34],hotel)
   district('Ved Stranden',[164,-1],work=>{

@@ -9,6 +9,7 @@ import {dress} from './models'
 import {ionicColumn,pediment} from './order'
 import {porticoHeight} from './boursePlan'
 import {paint} from './materials'
+import {cornerFlue,shoulder} from './bourseStone'
 
 const marble=0x6a726f
 const bronze=0xac8548
@@ -145,7 +146,23 @@ function portal(work:YardWork,f:Frame,west:boolean){
   }
   c.box(ashlar,f,0,top-.099,.281,6.311,.242,1.596)
   course(c,cream,f,-3.304,3.304,top+.018,[[0,-.183],[0,1.072],[.099,1.156],[.182,1.156],[.224,-.017]])
-  if(!west)return
+  if(!west){
+    // Koch's 1830s stair leaves a light in the old first-floor opening.
+    // Return the jambs to the window and close the gap above its lintel.
+    for(const [a,d] of [[top,6.137],[8.693,10.034]])wall(body.get('red'),red,f,-1.041,1.041,a,d)
+    for(const s of sides){
+      const x=2.274*s
+      c.box(ashlar,f,x,5.63,.304,.897,.908,.813)
+      raised(trim.stone,cream,f,x,5.634,.673,.632,.581,.121,.043)
+      ionicColumn(body,trim,f,x,.455,6.074,3.271,ashlar,.661)
+      c.box(ashlar,f,x,9.49,.324,.944,.374,.932)
+    }
+    c.box(ashlar,f,0,9.71,.222,5.832,.176,.861)
+    course(c,cream,f,-3.024,3.024,9.849,sill)
+    pediment(trim,f,0,8.805,.212,1.811,.499,ashlar)
+  }
+  c.box(ashlar,f,0,10.122,.421,4.661,.424,.887)
+  course(c,cream,f,-2.433,2.433,10.364,[[-.093,-.035],[-.086,.874],[-.018,.967],[.049,.975],[.077,.059]])
   c.box(cream,f,0,11.44,.274,4.212,2.541,.543)
   for(const s of sides){
     ionicColumn(body,trim,f,s*1.907,.732,10.42,2.249,marble,.454)
@@ -165,24 +182,27 @@ function portal(work:YardWork,f:Frame,west:boolean){
   }
   arch(trim.stone,ashlar,a,0,.172,.291,.419,11)
   bead(trim.stone,cream,a,.154,.521,.183)
-  inscription(trim,f)
-}
-
-function leafGable(work:YardWork,f:Frame,s:number,l:number,r:number,h:number){
-  const {body,trim}=work
-  const c=body.stone
-  const w=r-l
-  const radius=w*.51
-  const x=s*(l+radius*.824)
-  const a=archFace(f,x,h,radius,.803*radius)
-  for(let i=0;i<15;i++){
-    body.get('red').tri(red,f.pos(x,h,0),a(i*Math.PI/15,0,0),a((i+1)*Math.PI/15,0,0))
+  // Keep the side ornaments in relief even in the shade of the trees.
+  for(const s of sides){
+    const x=s*1.903
+    c.box(cream,f,x,13.139,.591,.466,.242,.55)
+    c.post(ashlar,f.point(x,.598),13.227,13.817,.186,.061,4)
+    c.post(cream,f.point(x,.598),13.808,13.936,.106,.064,8)
+    c.box(umber,f,s*1.255,11.522,.564,.049,1.697,.057)
+    c.box(ashlar,f,s*1.301,11.522,.562,.052,1.761,.094)
+    c.box(ashlar,f,0,11.522+s*.864,.564,2.638,.077,.098)
+    for(let i=0;i<5;i++){
+      const u=s*(1.584-i*.128)
+      c.box(cream,f,u,13.038,.638,.123,.19,.175)
+    }
   }
-  bead(c,ashlar,a,0,-.154,.271,16)
-  curl(trim,f,x,h+.298,.16,s,.287)
-  c.box(ashlar,f,s*l,h+.213,-.047,.161,.87,.537)
-  c.post(cream,f.point(s*(r-.151),-.042),h,h+.297,.109,.212,9)
-  c.post(cream,f.point(s*(r-.151),-.042),h+.297,h+.622,.213,.043,9)
+  if(west)inscription(trim,f)
+  else {
+    // The inscription on this face is uncertain. Retain the framed
+    // tablet without repeating the west dedication.
+    raised(c,umber,f,0,11.522,.553,2.46,1.598,.088,.038)
+    raised(c,0x645f56,f,0,11.522,.639,2.313,1.452,.037,.016)
+  }
 }
 
 export function endWall(work:YardWork,f:Frame,west:boolean,eave:number){
@@ -246,7 +266,7 @@ export function endWall(work:YardWork,f:Frame,west:boolean,eave:number){
       const x=s*(w-.141)
       if(i<3)herm(work,shifted(f,0,.019),x,y+.039,t-y-.224,i)
       else edge.box(ashlar,f,x,(t+y)*.5,.052,.273,t-y,.281)
-      if(i>0)leafGable(work,f,s,w,span[i-1],y)
+      if(i>0)shoulder(work,f,s,w,span[i-1],y)
       if(i<2){
         const u=(span[i+1]+w)*.5*s
         shield(trim,f,u,(y+t)*.5,.074,2.216,1.276)
@@ -259,13 +279,7 @@ export function endWall(work:YardWork,f:Frame,west:boolean,eave:number){
       dress(f)('urn',0,t-.063,-.192,0,2.19)
     }
   }
-  // A pair of narrow chimney stacks was retained at each end.
-  for(const s of sides){
-    const x=s*8.574
-    body.stone.box(ashlar,f,x,12.224,-1.707,.616,4.422,.561)
-    body.stone.box(cream,f,x,14.479,-1.707,.736,.161,.749)
-    body.iron.post(0x525554,f.point(x,-1.707),14.562,15.054,.369,.073,8)
-  }
+  for(const s of sides)cornerFlue(work,f,s)
   portal(work,f,west)
   if(!west){
     const l=1.671,b=6.137,t=8.693,p=f.pos

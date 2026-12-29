@@ -8,6 +8,7 @@ import {footingPose} from '../posture'
 import {line,under} from '../wain'
 import {local} from '../orlog/site'
 import {texture} from '../surfaces'
+import {impressions,shoePrints} from '../ridebane/impressions'
 import sand from '../../assets/details/gravelly_sand.webp'
 import grain from '../../assets/details/gravelly_sand-n.webp'
 import {cavalry as f,ring} from './site'
@@ -46,6 +47,19 @@ function going(parent:T.Group){
     map:texture(sand,true),normalMap:texture(grain),
     vertexColors:true,transparent:true,depthWrite:false,roughness:.966
   }))
+  mesh.material.onBeforeCompile=shader=>{
+    shader.uniforms.impressions=impressions
+    shader.fragmentShader=shoePrints+shader.fragmentShader
+      .replace('#include <map_fragment>',`
+        #include <map_fragment>
+        vec3 tracks=hoofRelief(vMapUv/.41);
+        diffuseColor.rgb*=1.+1.72*tracks.z;
+      `)
+      .replace('#include <normal_fragment_maps>',`
+        #include <normal_fragment_maps>
+        normal=normalize(normal+1.92*(tracks.x*tbn[0]+tracks.y*tbn[1]));
+      `)
+  }
   mesh.renderOrder=-2
   mesh.receiveShadow=true
   parent.add(mesh)

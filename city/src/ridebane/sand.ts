@@ -7,6 +7,8 @@ import fine from '../../assets/details/dense_sand-n.webp'
 import flint from '../../assets/details/gravelly_sand.webp'
 import coarse from '../../assets/details/gravelly_sand-n.webp'
 import tread from '../../assets/details/hoofmarks.webp'
+import {impressions,shoePrints} from './impressions'
+import furrows from '../../assets/details/raked_dirt.webp'
 
 function going(){
   const m=new T.MeshStandardMaterial({
@@ -17,9 +19,10 @@ function going(){
   m.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{
       field:{value:texture(tread)},gravel:{value:texture(flint,true)},gravelFace:{value:texture(coarse)},
+      impressions,harrow:{value:texture(furrows,true)},
       line:{value:new T.Vector2(lane.dx,lane.dz)}
     })
-    shader.fragmentShader='uniform sampler2D field,gravel,gravelFace; uniform vec2 line;\n'+shader.fragmentShader
+    shader.fragmentShader=shoePrints+'uniform sampler2D field,gravel,gravelFace,harrow; uniform vec2 line;\n'+shader.fragmentShader
       .replace('#include <map_fragment>',`
         vec2 p=vMapUv;
         vec2 extent=abs(p-vec2(0.,199.57));
@@ -33,6 +36,18 @@ function going(){
         vec2 trail=texture2D(field,tracks).rg;
         float old=trail.r,hoof=trail.g-.502;
         float damp=smoothstep(.223,.455,tone.r-.26*old);
+        // The large map records where each rider works. A second,
+        // much finer impression holds the shoe and the raised fringe.
+        vec3 beds=texture2D(harrow,vec2(p.y*.078,p.x*.102)).rgb;
+        vec2 drift=vec2(tone.r-.302,beds.r-.161);
+        // Keep the footprint close to a metre as the full map streams in.
+        float metre=log2(float(textureSize(field,0).x)/96.);
+        float wear=textureLod(field,tracks+.057*drift,metre).r;
+        float depth=smoothstep(.015,.237,old*.628+.734*wear);
+        vec3 mark=hoofRelief(p+.686*drift);
+        vec3 scuff=texture2D(harrow,vec2(p.y*.361,p.x*.297)+tone.rg*.16).rgb;
+        float broken=smoothstep(.156,.361,scuff.r+grit.r*.372+.88*drift.y);
+        float track=smoothstep(.011,.134,wear)*(.24+.78*broken);
         float loose=smoothstep(.225,.406,bed.r*.496+tone.r*.431+grit.r*.263);
         float shingle=clamp(.19+.367*loose+.413*smoothstep(-3.,.43,outside)-.24*old,.06,.837);
         vec3 dirt=mix(bed*vec3(.767,.753,.71),grit*vec3(.833,.937,1.321),shingle);
@@ -40,9 +55,13 @@ function going(){
         dirt*=mix(vec3(.678,.596,.526),vec3(1.),damp);
         // Faint parallel ridges left by the drag break up where the
         // horses have circled. Fade them before they start to alias.
-        float angle=p.y*18.62+sin(p.x*.317+p.y*.044)*.784+8.81*grit.b;
-        float rake=(1.-old)*sin(angle)*(1.-smoothstep(.41,2.4,fwidth(angle)));
-        dirt*=1.-.272*old+1.774*hoof+.037*rake;
+        float angle=p.y*36.82+sin(p.x*.317+p.y*.044)*1.527+5.33*grit.b;
+        float rake=(1.-depth)*sin(angle)*(1.-smoothstep(.52,3.8,fwidth(angle)));
+        float scoured=clamp(.06+.212*broken+.391*track+.615*depth,0.,.908);
+        vec3 looseSand=mix(dirt,scuff*vec3(1.289,1.25,1.185),.48*scoured);
+        dirt=mix(looseSand,dirt*vec3(.509,.521,.545),.58*scoured);
+        dirt*=clamp(.98+drift.x*1.72+drift.y*1.195,.821,1.227);
+        dirt*=1.-.266*old+1.563*hoof+.069*rake+1.43*mark.z*scoured;
         diffuseColor.rgb*=dirt*vec3(.851,.936,1.143);
       `)
       .replace('#include <normal_fragment_maps>',`
@@ -52,7 +71,8 @@ function going(){
         vec2 s=vec2(1./3072.,0.),t=vec2(0.,1./3840.);
         float slopeU=texture2D(field,tracks-s).g-texture2D(field,tracks+s).g;
         float slopeV=texture2D(field,tracks-t).g-texture2D(field,tracks+t).g;
-        vec2 slope=grain+vec2(.0,.053*rake)+1.543*vec2(slopeU,slopeV);
+        vec2 slope=grain+vec2(.0,.059*rake)+1.556*vec2(slopeU,slopeV)
+             +mark.xy*(scoured*2.15);
         vec2 xz=mat2(line.y,-line.x,line.x,line.y)*slope;
         normal=normalize(mat3(viewMatrix)*vec3(xz.x,1.,xz.y));
       `)

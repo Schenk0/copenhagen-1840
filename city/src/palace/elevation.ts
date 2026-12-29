@@ -1,13 +1,14 @@
+import {casement} from './sashes'
 import {type Frame, type P} from '../geometry'
 import {archFace, bead, shifted, sides} from '../mason'
 import {dress} from '../models'
 import {course, raised} from '../moulding'
 import {balustrade} from '../order'
 import type {YardWork} from '../wing'
-import {ash, beds, casement, column, lead, pale, pediment, pierced, plinth, sandstone, type Hole} from './masonry'
+import {ash, beds, column, lead, pale, pediment, pierced, plinth, sandstone, type Hole} from './masonry'
 
 export const eaves=27.93, cordon=12.21, ridge=35.294
-export const lime=0xe6d7b8, courses=0xd4bea1, portland=0xd1c3ab, marble=0xe0d5c0
+export const lime=0xc6b69e, courses=0xbf9e83, portland=0xdecfb7, marble=0xece5d5
 const stone=0xbaa890
 
 export function stringCourse({body,trim}:YardWork,f:Frame,w:number,y=cordon,base=2.431){
@@ -27,6 +28,7 @@ export function ceiling({body,trim}:YardWork,f:Frame,w:number,high=eaves,deep=fa
     [-.142,.912],[-.028,1.016],[.071,1.015],[.11,-.247]
   ])
   body.iron.box(lead,f,w/2,high+.11,.407,w+2*span+.039,.066,1.36)
+  body.stone.box(0x887661,f,w/2,high-.6,.404,w+.19,.372,.16)
   const n=Math.max(2,Math.round(w/.81))
   for(let i=0;i<n;i++){
     const u=w*(i+.467)/n
@@ -102,10 +104,12 @@ export function casements(work:YardWork,f:Frame,w:number,count:number,style:Wing
     const second={x,y:end?12.743:13.373,w:end?2.357:2.191,h:end?4.583:4.021}
     lower.push(basement(work,f,x,id),first,middle)
     upper.push(high,second)
-    casement(work,f,first,id+1,'lower')
+    const sun=style==='palace',screen=inner||style==='side'
+    casement(work,f,first,id+1,'lower',0xe8e0cb,screen&&id%17<2)
     casement(work,f,middle,id+2,'attic')
-    casement(work,f,high,id+3,'plain')
-    casement(work,f,second,id+4,end?'plain':framed?'pediment':'upper')
+    casement(work,f,high,id+3,'plain',0xf3ebd7,(sun||screen)&&i>0&&i<3&&seed%3===0)
+    casement(work,f,second,id+4,end?'plain':framed?'pediment':'upper',0xf2e6cf,
+      (sun&&i>=(seed===33?1:3)&&i<=(seed===33?2:5))||(screen&&(i+seed)%11<3))
     if(end)balcony(work,f,second)
     if(!end){
       const o={x,y:26.176,h:.852,w:1.825}
@@ -117,8 +121,8 @@ export function casements(work:YardWork,f:Frame,w:number,count:number,style:Wing
       upper.push(o)
     }
   }
-  pierced(body.get('render'),f,w,end?lime:courses,cordon,lower)
-  pierced(body.get('render'),f,w,lime,eaves,upper,cordon)
+  pierced(body.get('render'),f,w,end?lime:inner?0xb7a391:courses,cordon,lower)
+  pierced(body.get('render'),f,w,inner?0xb9ac96:lime,eaves,upper,cordon)
   if(end){
     quoins(work,f,0,w)
     quoins(work,f,w,w)
@@ -142,7 +146,7 @@ export function giant({body,trim}:YardWork,f:Frame,x:number){
   const low=cordon+.31, top=25.449
   const crest=top-1.719
   body.stone.box(pale,f,x,low,.241,1.93,.607,.582)
-  body.stone.box(portland,f,x,(low+crest)/2,.122,1.524,crest-low,.42)
+  body.stone.box(portland,f,x,(low+crest)/2,.166,1.524,crest-low,.524)
   body.stone.box(portland,f,x,crest+.753,.109,1.639,1.64,.581)
   body.stone.box(pale,f,x,top-.061,.391,2.343,.337,.936)
   course(body.stone,portland,f,x-.878,x+.878,low,[
@@ -151,8 +155,10 @@ export function giant({body,trim}:YardWork,f:Frame,x:number){
   dress(f)('acanthus',x,crest,.035,0,[2.662,2.582,2.416])
   for(let i=0;i<7;i++){
     const u=x+(i-3)*.199
-    const v=(j:number,y:number)=>f.pos(u+(j-2)*.0498,y,.403-.058*Math.sin(j*Math.PI/4))
-    for(let j=0;j<4;j++)trim.stone.quad(pale,v(j,low+.847),v(j,crest),v(j+1,crest),v(j+1,low+.847))
-    for(const y of [low+.857,crest])trim.stone.box(portland,f,u,y,.342,.199,.073,.116)
+    const v=(j:number,y:number)=>f.pos(u+(j-2)*.043,y,.508-.072*Math.sin(j*Math.PI/4))
+    for(let j=0;j<4;j++)trim.stone.quad(j===1||j===2?0xbfb39f:marble,
+      v(j,low+.847),v(j,crest),v(j+1,crest),v(j+1,low+.847))
+    trim.stone.box(marble,f,u-.098,((low+crest)/2)+.424,.465,.027,crest-low-.841,.09)
+    for(const y of [low+.857,crest])trim.stone.box(portland,f,u,y,.447,.199,.073,.141)
   }
 }

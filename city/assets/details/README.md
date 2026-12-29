@@ -26,3 +26,7 @@
 | [Wood Peeling Paint Weathered](https://polyhaven.com/a/wood_peeling_paint_weathered) | Rob Tuytel and Dimitrios Savva |
 | [Worn Brick Wall](https://polyhaven.com/a/worn_brick_wall) | Amal Kumar |
 | [Yellow Brick](https://polyhaven.com/a/yellow_brick) | Rob Tuytel |
+
+## Original relief
+
+The [riding sand](../../src/ridebane/REFERENCE.md#sand-under-the-horses) in `hovspor.webp` comes from a Blender model built for this project.

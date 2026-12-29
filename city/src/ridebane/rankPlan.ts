@@ -30,7 +30,7 @@ export const arcadePaths=[-1,1].flatMap(s=>{
 })
 
 export const rideVisits=[
-  visit('Christiansborg Ridebane',[5,254],[-25,176],6.176,
+  visit('Christiansborg Ridebane',[0,254],[0,124],12.83,
     'The riding ground led from the canal to C. F. Hansen’s colonnade. These symmetrical ranges survived the fire of 1794. On the right, the court theatre sits directly over the stables.'),
   visit('Ridehuset',[-33.131,169.4],[-57.627,197.926],7.721,
     'The high northern building enclosed a single indoor riding school. The palace celebrated its opening in 1740 with a riding display.'),

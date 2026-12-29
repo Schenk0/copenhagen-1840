@@ -1,10 +1,12 @@
+import {casement} from './sashes'
+import {shaft,spandrel} from './dressed'
 import {type Frame} from '../geometry'
 import {arch, archFace, bead, shifted, sides} from '../mason'
 import {dress} from '../models'
 import {course, raised, rod} from '../moulding'
 import {balustrade} from '../order'
 import type {YardWork} from '../wing'
-import {ash,beds,casement,lead,pale,pediment,pierced,sandstone,type Hole} from './masonry'
+import {ash,beds,pale,pediment,pierced,sandstone,type Hole} from './masonry'
 import {ceiling,cordon,eaves,lime,marble,portland,stringCourse} from './elevation'
 import {mid,palace} from './castlePlan'
 import {axis} from './plan'
@@ -26,11 +28,13 @@ function niche({body,trim}:YardWork,f:Frame,o:Hole){
   for(let i=0;i<24;i++){
     const a=PI*i/24,b=PI*(i+1)/24
     body.stone.tri(ash,f.pos(x,y,0),p(a,y),p(b,y))
-    body.stone.quad(0xb19478,p(a,y),p(a,spring),p(b,spring),p(b,y))
+    const tint=i<4||i>19?0xbda991:i<8||i>15?0x9b8270:0x88715d
+    body.stone.quad(tint,p(a,y),p(a,spring),p(b,spring),p(b,y))
     const cap=(u:number,k:number)=>p(u,spring,k*PI/16)
-    for(let j=0;j<8;j++)body.stone.quad(0xb59b81,cap(a,j),cap(b,j),cap(b,j+1),cap(a,j+1))
+    for(let j=0;j<7;j++)body.stone.quad(tint,cap(a,j),cap(b,j),cap(b,j+1),cap(a,j+1))
+    body.stone.tri(tint,cap(a,7),cap(b,7),cap(b,8))
     const q=p(a,spring),v=p(b,spring)
-    body.stone.quad(portland,q,v,[v[0],y+h,v[2]],[q[0],y+h,q[2]])
+    spandrel(body.stone,portland,q,v,y+h)
   }
   arch(trim.stone,0xd1b795,arc,-.015,.329,-.034,.073,9)
   bead(trim.stone,sandstone,arc,.005,.034,.048)
@@ -64,7 +68,7 @@ function face(work:YardWork){
     }
   }
   impost(work,start,width)
-  pierced(body.stone,square,width,0xd4b89a,cordon,cuts)
+  pierced(body.stone,square,width,0xddcbb0,cordon,cuts)
   beds(work,square,width,cuts,.385,.514,23)
   for(let row=0;row<22;row++){
     const h=.389+.514*row
@@ -76,7 +80,7 @@ function face(work:YardWork){
   const arc=archFace(portal,0,gateSpring,r,r)
   for(let i=0;i<34;i++){
     const a=arc(i*PI/34,0,0),b=arc((i+1)*PI/34,0,0)
-    body.stone.quad(sandstone,a,b,[b[0],gateSpring+r,b[2]],[a[0],gateSpring+r,a[2]])
+    spandrel(body.stone,sandstone,a,b,gateSpring+r)
   }
   arch(body.stone,marble,arc,-.015,.266,-.064,.156,17)
   bead(trim.stone,pale,arc,.218,.088,.081,34)
@@ -118,15 +122,11 @@ function order(work:YardWork){
     const levels=[[.354,.935],[.41,.954],[.492,.976],[.564,.947],[.591,.843],[.619,.862],
       [.676,.857],[.733,.828],[.767,.871],[.817,.909],[.863,.902],[.946,.834],[.984,.8]]
     body.stone.post(portland,centre,start+.278,base,.912,.795,32)
-    for(let k=1;k<levels.length;k++){
-      const [y,a]=levels[k-1],[t,b]=levels[k]
-      trim.stone.post(marble,centre,start+y,start+t,a,b,40)
-    }
-    const shaft=(a:number)=>.808-.109*a+.028*sin(PI*a)
-    for(let k=0;k<8;k++){
-      const step=(capital-base)/8
-      body.stone.post(0xd6c6a9,centre,base+step*k,base+step*(k+1),shaft(k/8),shaft((k+1)/8),48)
-    }
+    shaft(trim.stone,marble,centre,levels.map(([h,r])=>[start+h,r]),36)
+    shaft(body.stone,0xe6d9bf,centre,Array.from({length:9},(_,k)=>{
+      const t=k/8
+      return [base+(capital-base)*t,.808-.109*t+.028*sin(PI*t)]
+    }),48)
     dress(cap)('corinthian',x,capital,n,0,1.851)
     body.stone.post(portland,centre,capital-.021,top,.669,.886,32)
     body.stone.box(portland,cap,x,top-.12,n,2.182,.272,2.184)

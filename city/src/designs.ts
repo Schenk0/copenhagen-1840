@@ -1,4 +1,5 @@
 import {openShops} from './shopfront'
+import {squareRow} from './hoejbrofront/palette'
 import {throughHouse} from './backyards/layout'
 import {threshold} from './thresholds'
 import {kringleOutset,laneHouse} from './loevstraede'
@@ -123,7 +124,8 @@ export const designs=houses.map(([key,p,seed])=>{
     const gable = address?address.roof==='gable':survey?false:
       w < 10 && w > 5 && r() < 0.28
     const ends=cornerStreets.get(p)??[]
-    return {key,seed,ends,address,lane,kind,madeByHand,survey,counter,trade,awning,fitting,portico,shutter,commerce,entry,hasBay,room,w,face,floors,color,tile,y,base,h,edge,sash,join,high,rise,bays,bw,door,gable}
+    return {key,seed,ends,address,lane,kind,madeByHand,survey,counter,trade,awning,fitting,portico,shutter,commerce,entry,hasBay,room,w,face,floors,color,tile,y,base,h,edge,sash,join,high,rise,bays,bw,door,gable,
+      ...squareRow(key,w,base)}
 })
 
 export function fittings(){

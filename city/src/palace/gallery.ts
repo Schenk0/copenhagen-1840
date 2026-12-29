@@ -1,10 +1,12 @@
+import {finishStone,spandrel} from './dressed'
+import {casement} from './sashes'
 import type {Group} from 'three'
 import {along, type Frame} from '../geometry'
 import {arch, archFace, bead, sides, Work} from '../mason'
 import {course, raised, rod} from '../moulding'
 import {overheadGate} from '../world'
 import type {YardWork} from '../wing'
-import {ash, beds, casement, copper, lead, pale, pink, pierced, sandstone, type Hole} from './masonry'
+import {ash, beds, copper, lead, pale, pink, pierced, sandstone, type Hole} from './masonry'
 import {axis, gallery as g, point, rectangle} from './plan'
 
 const w=g.right-g.left, span=g.near-g.far
@@ -68,7 +70,7 @@ function face(work:YardWork,f:Frame,x:number,offset:number){
   pierced(body.get('render'),f,w,paint,eaves,holes)
   for(let i=0;i<30;i++){
     const a=arc(i*Math.PI/30,0,0),b=arc((i+1)*Math.PI/30,0,0)
-    body.stone.quad(paint,a,b,[b[0],crown,b[2]],[a[0],crown,a[2]])
+    spandrel(body.stone,paint,a,b,crown)
   }
   arch(body.stone,0xd6b899,arc,-.026,.488,-.044,.207,17)
   bead(trim.stone,pale,arc,.46,.107,.081,34)
@@ -105,4 +107,5 @@ export function buildGallery(parent:Group){
   passage(work)
   work.body.finish(parent,'Nordre Løngang',point(g.x,g.near),620)
   work.trim.finish(parent,'Vault and windows',point(g.x,g.near),126)
+  finishStone(work)
 }
