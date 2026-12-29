@@ -1,3 +1,7 @@
+// The last sunlit surface fades to the same light as the dome. Keep the
+// expression independent of the HDR sampler on texture-heavy materials.
+export const horizonLight='mix(vec3(1.257,1.377,1.547),vec3(2.15,1.797,1.567),pow(forwardScatter,4.))'
+
 // Water and the dome share the same HDR capture, sun and cloud motion.
 // The sky uses screen derivatives. A reflected ray samples the broader
 // footprint of the ripples it represents, even in a distant view.
@@ -8,9 +12,9 @@ export const daySky=`
     // Move the high clouds slowly across the light, with the
     // astronomical sun held fixed over the roofs to the south-east.
     vec3 beam=normalize(vec3(85.,81.,34.));
-    float mu=max(0.,dot(d,beam));
+    float forwardScatter=max(0.,dot(d,beam));
     vec2 wind=vec2(1.,-.281)*(.136*sin(skyTime*.011)+.041*sin(skyTime*.032));
-    vec3 dir=normalize(d-vec3(wind.x,0.,wind.y)*d.y*(1.-smoothstep(.835,.99,mu)));
+    vec3 dir=normalize(d-vec3(wind.x,0.,wind.y)*d.y*(1.-smoothstep(.835,.99,forwardScatter)));
     float h=asin(clamp(dir.y,0.,1.));
     // The capture peaks at 48.06 degrees. Bend its elevation
     // to meet the morning sun, preserving both horizon and zenith.
@@ -39,8 +43,7 @@ export const daySky=`
     col/=1.+knee*max(0.,y-.916);
     vec3 sun=vec3(1.,.945,.799);
     col+=sun*(16.*disc+.42*exp(-24.4*scatter));
-    float gold=pow(mu,4.);
-    vec3 horizon=mix(vec3(1.257,1.377,1.547),vec3(2.15,1.797,1.567),gold);
+    vec3 horizon=${horizonLight};
     col=mix(horizon,col,smoothstep(-.063,.206,d.y));
     return min(col,vec3(18.));
   }

@@ -24,16 +24,16 @@ export const breezeShader = `
   }
 `
 
-type UpdateBreeze = (time:number, dt:number, pos:P, camera:T.PerspectiveCamera, hound?:P)=>void
+type UpdateBreeze = (time:number, dt:number, pos:P, camera:T.PerspectiveCamera, reach:number, hound?:P)=>void
 
 export function breeze(scene:T.Scene, light:ReturnType<typeof reflectedLight>['uniforms'], people:ReturnType<typeof neighbours>['people'],traffic:Obstacle[],flush:Flush):UpdateBreeze {
   const smoke=fires(scene,light,windTime)
   const wash=lines(scene)
   const fly=flights(scene)
   const doves=pigeons(scene,people,traffic,flush)
-  return (time,dt,pos,camera,hound) => {
+  return (time,dt,pos,camera,reach,hound) => {
     windTime.value = time
-    smoke(camera)
+    smoke(camera,reach)
     wash(time,dt,pos)
     fly(time,camera.position)
     doves(time,dt,pos,hound)

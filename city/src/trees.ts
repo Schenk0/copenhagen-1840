@@ -20,6 +20,7 @@ import bark from '../assets/trees/lime.webp'
 import ridges from '../assets/trees/lime-n.webp'
 import leaf from '../assets/trees/leaf.webp'
 import sprig from '../assets/trees/spray.webp'
+import elevations from '../assets/treeline/crowns.webp'
 
 const meshes=new Map<string,T.BufferGeometry>()
 
@@ -114,6 +115,71 @@ function canopy(individual:boolean,spray=sprig){
 
 type Tree={at:P;model:T.Matrix4;colour:T.Color;willow:boolean}
 
+const lastCrown=643
+
+// One static buffer for the open harbour and roof views. Each row of the
+// Blender sheet shows one of the existing crowns from four directions.
+// Opposite views have the same silhouette mirrored about the trunk.
+function treeline(all:Tree[]){
+  const map=texture(elevations,true)
+  map.wrapS=map.wrapT=T.ClampToEdgeWrapping
+  map.anisotropy=1
+  const material=new T.MeshLambertMaterial({map,alphaTest:.274})
+  material.userData.outdoors=true
+  const geometry=new T.PlaneGeometry()
+  const mesh=new T.InstancedMesh(geometry,material,all.length)
+  const rows=new Float32Array(all.length)
+  all.forEach((tree,i)=>{
+    rows[i]=tree.willow?2:i%2
+    mesh.setMatrixAt(i,tree.model)
+    mesh.setColorAt(i,tree.colour)
+  })
+  geometry.setAttribute('species',new T.InstancedBufferAttribute(rows,1))
+  mesh.name='Lind og pil · skyline'
+  mesh.visible=false
+  mesh.frustumCulled=false
+  // Match the distance test to the last update of the 3D crowns, including
+  // when rendering the water from its separate reflection camera.
+  const range=new T.Vector3()
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.treeRange={value:range}
+    shader.vertexShader='attribute float species; uniform vec3 treeRange;\n'+shader.vertexShader
+      .replace('#include <project_vertex>',`
+        vec3 root=instanceMatrix[3].xyz;
+        float radius=distance(root.xz,treeRange.xy);
+        vec4 mvPosition=vec4(0.,0.,1.,1.);
+        if(radius>${lastCrown}. && radius<treeRange.z){
+          vec2 eye=normalize(cameraPosition.xz-root.xz);
+          vec2 right=vec2(eye.y,-eye.x);
+          vec2 a=instanceMatrix[0].xz, b=instanceMatrix[2].xz;
+          float angle=atan(dot(eye,normalize(a)),dot(eye,normalize(b)));
+          float slot=mod(floor(angle*4./PI+.5),8.);
+          vec2 tile=vec2(mod(slot,4.),2.-species);
+          vec2 p=vec2(slot<4.?uv.x:1.-uv.x,uv.y);
+          vMapUv=(tile+p)/vec2(4.,3.);
+          float width=length(vec2(dot(right,a),dot(right,b)));
+          root.xz+=right*width*position.x*11.6;
+          root.y+=(position.y*11.6+4.)*instanceMatrix[1].y;
+          mvPosition=modelViewMatrix*vec4(root,1.);
+          vec2 sun=normalize(vec2(85.,34.));
+          vColor.rgb*=.91+.49*position.y+.22*dot(eye,sun)+.62*position.x*dot(right,sun);
+        }
+        gl_Position=projectionMatrix*mvPosition;
+      `)
+    // The shoots already carry sky exposure. Retain the city's fog and
+    // photographic pass, but don't light the plane as a flat wall.
+    shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+      outgoingLight=diffuseColor.rgb*vec3(1.56,1.63,1.46)/(.38+.62*diffuseColor.a);
+      #include <opaque_fragment>
+    `)
+  }
+  function horizon(reach:number){
+    mesh.visible=reach>0
+    range.z=lastCrown+(2193-lastCrown)*reach
+  }
+  return {mesh,range,horizon}
+}
+
 export function createTrees(points:P[],planted:{at:P;scale:number;height:number}[] = []) {
   const group=new T.Group()
   group.name='Garden avenues'
@@ -149,6 +215,8 @@ export function createTrees(points:P[],planted:{at:P;scale:number;height:number}
   }
   const all=points.map(p=>grow(p)).concat(bourseTrees.map(({point})=>grow(point,true)))
   for(const t of planted)all.push(grow(t.at,false,t))
+  const far=treeline(all)
+  group.add(far.mesh)
   const batches=[lime,lime,willow].map((spray,id)=>{
     const plants=all.filter((t,i)=>t.willow?spray===willow:i%2===id)
     const parts=[
@@ -182,11 +250,12 @@ export function createTrees(points:P[],planted:{at:P;scale:number;height:number}
   function update(at:P){
     if(dist(last,at)<1.17)return
     last=[...at]
+    far.range.set(at[0],at[1],far.range.z)
     for(const {plants,levels} of batches){
       for(const {members} of levels)members.length=0
       for(const tree of plants){
         const d=dist(at,tree.at)
-        if(d>643)continue
+        if(d>lastCrown)continue
         levels[d<9.43?0:d<87?1:2].members.push(tree)
       }
       for(const {members,meshesAtLevel} of levels){
@@ -205,5 +274,5 @@ export function createTrees(points:P[],planted:{at:P;scale:number;height:number}
       }
     }
   }
-  return {group,update}
+  return {group,update,horizon:far.horizon}
 }

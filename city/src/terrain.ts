@@ -179,7 +179,7 @@ export function terrain() {
   const groves=[...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees,...nikolajTrees,...frelsersTrees,...christiansTrees,...soelvgadeTrees,...oestervoldTrees]
   const trees=createTrees(groves,planted)
   g.add(trees.group)
-  return {group:g,avenues:[...groves,...planted.map(t=>t.at),...bourseTrees.map(t=>t.point)],update(p:P){
+  return {group:g,horizon:trees.horizon,avenues:[...groves,...planted.map(t=>t.at),...bourseTrees.map(t=>t.point)],update(p:P){
     trees.update(p)
     updateGrass(p)
     updateBanks(p)

@@ -79,6 +79,7 @@ function flues(){
       heading:-.306+(rand()-.5)*.352,distance:0
     })
   }
+  const kitchens=hearths.length
   for(const [i,start] of [...ironworksFlues,...worksFlues,...schoolFlues,millChimney,steamStack].entries()){
     const chimney=i<2||i>=ironworksFlues.length
     hearths.push({
@@ -88,7 +89,7 @@ function flues(){
     })
   }
   for(const fire of [...wildersFires,...nyboderFires,...orlogFires,...kalvebodFires,...lakebankFires,...strandgadeFires,...pitchFires,...fladerneFires,...parkFires])hearths.push({...fire,distance:0})
-  return hearths
+  return {hearths,kitchens}
 }
 
 // Convex envelope around a rising stream. Local Z follows the wind, Y
@@ -138,8 +139,19 @@ const vertex=vary+`
     gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
   }`
 
-const volume=vary+`
+// Both views advect the same centreline, including the initial turn
+// out of the pot, so a wisp crosses the transition without jumping.
+const wind=`
   uniform float clock;
+  float drift(float z,float seed){return z-clock*(1.37+.66*seed);}
+  vec2 plume(float tick,float seed,float width,float lag){
+    vec2 shift=vec2(sin(tick*1.117+seed*47.),sin(tick*.763-seed*34.));
+    float gust=cos(tick*.49+seed*21.);
+    return vec2(.236*gust,2.073+.182*gust)*lag+shift*width*.467*lag;
+  }
+`
+
+const volume=vary+wind+`
   uniform highp sampler3D currents;
   uniform vec3 sunDirection;
   uniform mat4 sunSpace;
@@ -160,11 +172,9 @@ const volume=vary+`
     float z=p.z;
     float width=params.y+z*.168;
     float percent=z/params.x;
-    float tick=z-clock*(1.37+.66*params.z);
+    float tick=drift(z,params.z);
     float lag=1.-exp(-z*.861);
-    vec2 shift=vec2(sin(tick*1.117+params.z*47.),sin(tick*.763-params.z*34.));
-    float gust=cos(tick*.49+params.z*21.);
-    vec2 centre=vec2(.236*gust,2.073+.182*gust)*lag+shift*width*.467*lag;
+    vec2 centre=plume(tick,params.z,width,lag);
     vec2 delta=p.xy-centre;
     vec3 uvw=vec3(delta,tick)*vec3(.078,.078,.061)+params.z*13.2;
     vec4 swirl=texture(currents,uvw);
@@ -210,12 +220,90 @@ const volume=vary+`
     gl_FragColor=vec4(colour,alpha);
   }`
 
+// Beyond the ray-marched hearths one tapered strip samples the same noise
+// field. Concentrate its bends at the pot where the stream turns fastest.
+function skyline(){
+  const geo=new T.BufferGeometry(),points:number[]=[],faces:number[]=[]
+  for(let i=0;i<=12;i++){
+    const t=(i/12)**1.51,j=2*i
+    points.push(-1,t,0,1,t,0)
+    if(i)faces.push(j-2,j-1,j,j,j-1,j+1)
+  }
+  geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
+  geo.setIndex(faces)
+  return geo
+}
+
+const haze=`
+  varying vec4 wisp, tint;
+`
+const rise=haze+wind+`
+  uniform float range;
+  uniform vec3 sunDirection;
+  void main(){
+    vec3 anchor=instanceMatrix[3].xyz;
+    vec3 look=anchor-cameraPosition;
+    float d=length(look);
+    if(d<=113.||d>=range){
+      gl_Position=vec4(0.,0.,-2.,1.);
+      return;
+    }
+    look/=d;
+    vec3 side=instanceMatrix[0].xyz,up=instanceMatrix[1].xyz,axis=instanceMatrix[2].xyz;
+    float run=length(axis),power=instanceColor.g,seed=instanceColor.b;
+    axis/=run;
+    float farView=smoothstep(133.,342.,d);
+    float fire=smoothstep(.26,.94,fract(127.61*seed));
+    float t=position.y,z=t*run*(1.+farView*(-.37+.66*seed+.283*fire));
+    float tick=drift(z,seed),lag=1.-exp(-z*.861);
+    float width=instanceColor.r+z*(.168+.052*farView);
+    vec2 offset=plume(tick,seed,width,lag);
+    offset+=farView*lag*width*.334*vec2(sin(tick*.592+seed*34.),cos(tick*.472-seed*78.));
+    vec3 centre=anchor+axis*z+side*offset.x+up*offset.y;
+    // At distance the solid stack outline stops 17 cm below the pots.
+    // Bury only the strip's root so the rest still follows the volume.
+    if(t==0.)centre.y-=.19*smoothstep(165.,245.,d);
+    vec3 across=normalize(cross(look,axis+up*(1.785*(1.-lag)))+side*.0001);
+    float u=position.x*1.94;
+    gl_Position=projectionMatrix*viewMatrix*vec4(centre+across*u*width,1.);
+
+    float fade=smoothstep(113.,165.,d)*(1.-smoothstep(.76*range,range,d));
+    float draft=.918+.284*sin(tick*.584+seed*62.);
+    float path=power*width*draft*(1.-smoothstep(.021,1.,t))/(1.+.341*z);
+    // Let a few well-fed fires carry across a valley of much fainter
+    // smoke. Intermittent draughts travel with each plume.
+    float pulse=.682+.318*sin(tick*.395+seed*91.);
+    path*=mix(1.,(.188+.872*fire*fire)*pulse*exp(-d*.000617),farView);
+    wisp=vec4(u,tick,seed,lag);
+    float sun=max(0.,dot(look,sunDirection));
+    vec3 beam=vec3(1.,.86,.673);
+    vec3 nearSmoke=vec3(.062,.076,.114)+beam*(.12+4.16*pow(sun,8.94));
+    float soot=smoothstep(.57,1.01,power+.13*(seed-.5));
+    vec3 air=mix(vec3(.378,.433,.505),vec3(.113,.14,.181),soot)
+      +beam*(.062+2.67*pow(sun,11.)+.068*sin(42.*seed));
+    tint=vec4(mix(nearSmoke,air,farView),path*fade);
+  }`
+const wisps=haze+`
+  uniform highp sampler3D currents;
+  uniform float strength;
+  void main(){
+    vec3 p=vec3(wisp.x*.039,wisp.y*.061,wisp.y*.027)+wisp.z*13.2;
+    vec3 swirl=texture(currents,p).rgb;
+    float u=wisp.x+(swirl.x-.5)*1.47*wisp.w;
+    float soot=mix(.81,.133+.865*smoothstep(.156,.82,swirl.z),wisp.w);
+    float edge=1.-smoothstep(1.34,1.94,abs(wisp.x));
+    float density=soot*exp2(-1.84*u*u)*edge;
+    float alpha=(1.-exp(-4.1*density*tint.a))*strength;
+    gl_FragColor=vec4(tint.rgb*(.776+.449*swirl.y),alpha);
+  }`
+
 export function fires(scene:T.Scene, light:Light, clock:{value:number}){
+  const shared={clock,sunDirection:{value:daylight.clone().normalize()},currents:{value:turbulence()}}
   const material=new T.ShaderMaterial({
-    uniforms:{...light,clock,sunDirection:{value:daylight.clone().normalize()},currents:{value:turbulence()}},
+    uniforms:{...light,...shared},
     vertexShader:vertex,fragmentShader:volume,transparent:true,depthWrite:false,
   })
-  const hearths=flues()
+  const {hearths,kitchens}=flues()
   const smoke=new T.InstancedMesh(funnel(),material,hearths.length)
   smoke.name='Hearth smoke'
   smoke.renderOrder=23
@@ -224,8 +312,31 @@ export function fires(scene:T.Scene, light:Light, clock:{value:number}){
   scene.add(smoke)
   const axis=new T.Vector3(),side=new T.Vector3(),up=new T.Vector3(),vertical=new T.Vector3(0,1,0)
   const model=new T.Matrix4(),ink=new T.Color()
+  function place(mesh:T.InstancedMesh,i:number,{start,heading,length,height,size,power,phase}:Hearth){
+    axis.set(Math.cos(heading)*length,height,Math.sin(heading)*length)
+    side.crossVectors(vertical,axis).normalize()
+    up.crossVectors(axis,side).normalize()
+    model.makeBasis(side,up,axis).setPosition(...start)
+    mesh.setMatrixAt(i,model)
+    mesh.setColorAt(i,ink.setRGB(size,power,phase))
+  }
+  const range={value:0},strength={value:0}
+  const distant=new T.InstancedMesh(skyline(),new T.ShaderMaterial({
+    uniforms:{...shared,range,strength},vertexShader:rise,fragmentShader:wisps,
+    transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
+  }),kitchens)
+  distant.name='Kitchen smoke above the roofs'
+  distant.renderOrder=22
+  distant.userData.moving=true
+  distant.frustumCulled=false
+  for(let i=0;i<kitchens;i++)place(distant,i,hearths[i])
+  scene.add(distant)
   const near:Hearth[]=[]
-  return (camera:T.PerspectiveCamera)=>{
+  return (camera:T.PerspectiveCamera,reach:number)=>{
+    // The distant roofs and their smoke share the same sight line.
+    distant.visible=reach>0
+    range.value=287+691*reach
+    strength.value=T.MathUtils.smoothstep(reach,0,.19)
     const eye=camera.position
     for(const hearth of hearths){
       const [x,y,z]=hearth.start
@@ -236,14 +347,7 @@ export function fires(scene:T.Scene, light:Light, clock:{value:number}){
     }
     near.sort((a,b)=>b.distance-a.distance)
     smoke.count=near.length
-    for(const [i,{start,heading,length,height,size,power,phase}] of near.entries()){
-      axis.set(Math.cos(heading)*length,height,Math.sin(heading)*length)
-      side.crossVectors(vertical,axis).normalize()
-      up.crossVectors(axis,side).normalize()
-      model.makeBasis(side,up,axis).setPosition(...start)
-      smoke.setMatrixAt(i,model)
-      smoke.setColorAt(i,ink.setRGB(size,power,phase))
-    }
+    for(let i=0;i<near.length;i++)place(smoke,i,near[i])
     near.length=0
     smoke.instanceMatrix.needsUpdate=true
     if(smoke.instanceColor)smoke.instanceColor.needsUpdate=true

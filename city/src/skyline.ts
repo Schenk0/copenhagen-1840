@@ -97,3 +97,30 @@ distant.onBeforeCompile=shader=>{
     .replace('void main() {',sash+'\nvoid main() {')
     .replace('#include <color_fragment>','diffuseColor.rgb=frontage();')
 }
+
+// A small sash still reads as a dark opening across the harbour. The
+// distant walls retain their bay spacing and the roofs keep their patina.
+export function roofHaze(focus:{value:T.Vector2},reach:number,fittings=false){
+  const clay=new T.MeshLambertMaterial({color:fittings?0xdbdbdb:0xffffff,vertexColors:true,side:T.DoubleSide,userData:{outdoors:true}})
+  clay.customProgramCacheKey=()=>fittings?'distant-lofts':'distant-houses'
+  clay.onBeforeCompile=shader=>{
+    shader.uniforms.streetFocus=focus
+    shader.uniforms.streetRange={value:reach}
+    shader.vertexShader=`
+      uniform vec2 streetFocus;
+      uniform float streetRange;
+      ${fittings?'':'attribute vec2 district; varying vec2 bays; varying vec3 worldPos; varying float firing;'}
+    `+shader.vertexShader.replace('#include <project_vertex>',`
+      #include <project_vertex>
+      ${fittings?'':'bays=abs(normal.y)>.05?vec2(0.):uv; worldPos=position; firing=abs(normal.y)>.05?.587:.74;'}
+      if(distance(streetFocus,${fittings?'uv':'district'})<streetRange)gl_Position=vec4(0.,0.,-2.,1.);`)
+    if(fittings)return
+    shader.uniforms.plaster={value:texture(aging,true)}
+    shader.fragmentShader='varying float firing;\n'+shader.fragmentShader
+      .replace('void main() {',sash+'\nvoid main() {')
+      .replace('#include <color_fragment>',`
+        diffuseColor.rgb=frontage()*firing;
+      `)
+  }
+  return clay
+}

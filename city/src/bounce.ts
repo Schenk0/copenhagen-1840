@@ -1,6 +1,7 @@
 import {trinityLight} from './trinity/radiance'
 import type {SkyUniforms} from './light'
 import {overcast} from './airlight'
+import {horizonLight} from './daySky'
 import {roomUniforms,interiorLight} from './indoorLight'
 import * as T from 'three'
 import {span,skylight,sampleSkylight} from './skylight'
@@ -167,7 +168,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
             ${indoor?'fogAmount*=1.-.94*(roomType>1?probeShelter(roomLocation(streetPoint)):inRoom);':''}
             vec3 wind=normalize(-vViewPosition*mat3(viewMatrix));
             float forwardScatter=max(.0,dot(wind,normalize(vec3(85.,81.,34.))));
-            vec3 morning=mix(vec3(1.97,1.85,1.76),vec3(2.84,2.38,1.96),pow(forwardScatter,4.));
+            vec3 morning=${horizonLight};
             vec3 veil=mix(vec3(.276,.343,.473),vec3(.466,.581,.749),highView)
               +vec3(.326,.238,.163)*pow(forwardScatter,4.);
             vec3 distantLight=mix(gl_FragColor.rgb,veil,fogAmount);

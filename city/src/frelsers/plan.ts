@@ -14,7 +14,7 @@ function visit(name:string,pos:P,at:P,y:number,detail:string,height?:number):Vis
     pitch:Math.atan2(1.62+(height??0)-y,dist(pos,at)),detail,height}
 }
 
-const turn=.829
+const turn=.878
 const bearing=angleAt(turn),radius=middleAt(turn)
 
 export const frelsers:District={
@@ -33,7 +33,7 @@ export const frelsers:District={
     visit('Taarnuhret',shaft.point(2.981,-.661),shaft.point(-.399,1.692),31.559,
       'Johann Mercki made this clock around 1699. Its two outer dials were added in 1744. Each still has just an hour hand. The works and their placement are reconstructed.',clockFloor),
     {name:'Vor Frelsers Kirkes Spir',pos:shaft.point(radius*Math.cos(bearing),radius*Math.sin(bearing)),
-      height:heightAt(turn),angle:-1.741,pitch:.126,
+      height:heightAt(turn),angle:-1.715,pitch:.117,
       detail:'Look across the canal and harbour to the spires of Copenhagen. The stair winds four times anticlockwise and narrows as it climbs towards the gilded globe.'},
     visit('Vor Frelsers Kirkegaard',pt(74.249,17.521),pt(2,.128),22.228,
       'Christianshavn still buried its dead around this church in 1840. The gates, timber fences and small fire-engine house follow accounts of the grounds. Individual graves are interpreted.'),

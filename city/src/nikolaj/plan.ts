@@ -55,7 +55,7 @@ export const nikolaj: District={
       'Look for the low passage through the nearest buttress. It gave pedestrians a way past the tower when this street was even narrower. Its twin on the other side still had a solid foot in 1840.'),
     visit('Taarnvagten',pt(2.669,-4.59),pt(32.74,-86),17.886,
       'The city listed four beds, two benches and a table for the watchmen. By day they signalled a fire with flags. The way up is open for this walk. Its stairs and fittings are reconstructed.',watch),
-    visit('Over St. Nicolai',pt(-5.178,-3.976),pt(-65,-41),32.14,
+    visit('Over St. Nicolai',pt(-5.178,-3.976),pt(-82.61,-24.082),41.434,
       'Here the tower ended in battlements. The copper spire had fallen in 1795. Rainwater from this roof fed two cisterns in the fire watch.',roof),
   ],
   passages:[

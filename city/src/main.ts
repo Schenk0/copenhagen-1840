@@ -1194,13 +1194,14 @@ async function start(texture:T.Texture) {
     northBank(clock)
     animateKongens(clock,pos)
     turnSouth(clock)
-    animateBreeze(clock,dt,pos,camera,dog(clock,dt,pos))
     // From the open quays the eye can follow the harbour to the far bank.
     // Extend the same sight line for the ships and the skyline behind them.
     const aboveRoofs=T.MathUtils.smoothstep(camera.position.y,8.5,34.8)
     const reach=Math.max(aboveRoofs,harbourView(pos))
+    animateBreeze(clock,dt,pos,camera,reach,dog(clock,dt,pos))
     updateHouses(scene,pos,camera.position.y,reach)
     spires(reach)
+    land.horizon(reach)
     const rangeLimit=681+1512*reach
     const zoom=scope.using()?scope.zoom():overhead||!firstPerson?1:Math.abs(camera.zoom-focus)<.001?focus:
       T.MathUtils.lerp(camera.zoom,focus,1-Math.exp(-dt*12))
