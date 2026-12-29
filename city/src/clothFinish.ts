@@ -41,6 +41,11 @@ export function residentCloth(){
           float silver=smoothstep(.66,.86,vColor.b/max(.04,vColor.r));
           dye*=mix(1.+tips*vec3(.23,.18,.11),vec3(.971,1.012,1.113),silver);
           thread*=.69;
+          // A coil pinned behind the crown, visible under the bonnet.
+          float knot=smoothstep(.101,.125,-cut.z);
+          vec2 lock=(cut.xy-vec2(.008,1.647))*vec2(14.,16.);
+          float spiral=2.41*length(lock)+atan(lock.y,lock.x+.0001)/6.283;
+          dye*=1.+knot*(.179-.55*lineAt(spiral,.163));
         }else if(role==4.||(role==5.&&part>=19.)){
           // The atlas has men in its upper row and women below, with
           // the two elder skins in column three. Match the neck dyes.
@@ -74,14 +79,14 @@ export function residentCloth(){
       `)
       .replace('#include <transmission_fragment>',`
         #include <transmission_fragment>
-        if(role==0.||role==10.||role==12.){
+        if(role==0.||role==10.||role==12.||role==13.){
           // Short fibres scatter a broad lobe across the folds. Use
           // light already received by the cloth, including room shadows.
           float edge=1.-saturate(dot(normal,geometryViewDir));
           float along=abs(dot(tbn[1],geometryViewDir));
           float sheen=edge*(.29+.71*edge)*(.69+.49*along);
           float pile=part==1.?.84:.56+velvet*.87;
-          if(role==10.)pile=.32;
+          if(role==10.||role==13.)pile=.32;
           if(role==12.)pile=.41;
           vec3 fibre=sqrt(max(dye,vec3(0.)));
           totalSpecular*=.62+.31*edge;

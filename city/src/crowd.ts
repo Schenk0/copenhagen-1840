@@ -88,7 +88,8 @@ function conversations(){
   return pairs
 }
 
-export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof teams>,camera:T.Vector3){
+export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof teams>,view:T.PerspectiveCamera){
+  const camera=view.position,facing=new T.Vector3()
   for(const [i,[x,z,a]] of locals.entries()){
     const sailor=i>=15&&i<23
     const costume=sailor?[4,3,5,8,3,2,11,3][i-15]:outfits[(i*13+2)%outfits.length]
@@ -124,17 +125,30 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
   function greetHound(p:P|undefined){
     hound=p&&[p[0],p[1]]
   }
+  // Look a few steps ahead as well as down the camera arm. Give the
+  // camera time to clear a hat before it passes across the lens.
+  function inCrowd(p:P,dx:number,dz:number,reach:number,ground:number){
+    for(const {person,p:q} of people.values()){
+      if(!person.root.visible||Math.abs(person.root.position.y-ground)>.88)continue
+      const x=q[0]-p[0],z=q[1]-p[1]
+      const along=x*dx+z*dz
+      if(along> -2.63&&along<reach+1.15&&Math.abs(x*dz-z*dx-.17*along)<1.33)return true
+    }
+    return false
+  }
   let frame=0
+  let greeted=-Infinity
 
   function update(clock:number,dt:number,eye:P,footstep:(p:P,v:number)=>void,splash:(p:P)=>void,
-    hear:(p:P,ground:number,action:Activity,localTime:number,speaker?:number)=>void,mount?:P[],focus=eye){
+    hear:(p:P,ground:number,action:Activity,localTime:number,speaker?:number)=>void,
+    greet:(p:P)=>void,mount?:P[],focus=eye){
     frame++
     nearby.length=standing.length=meeting.length=0
     if(hound&&dist(hound,eye)<4.2)meeting.push({p:hound,id:-1,eye:.754,ground:footing(hound)})
     nearby.push(eye)
     pairs.clear()
     if(mount)for(const at of mount){nearby.push(at);pairs.add(at)}
-    function show(i:number,p:P,a:number,costume:number,action:Activity,speed=0,exchange=0,elevation?:number){
+    function show(i:number,p:P,a:number,costume:number,action:Activity,speed=0,exchange=0,greets=false,elevation?:number){
       // A plate taken across the canal sees people on the opposite quay.
       // Anchor their visibility there but keep attention and audio at the player.
       const dx=p[0]-focus[0],dz=p[1]-focus[1]
@@ -231,12 +245,30 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       // than the player. Aim detail at the actual viewpoint.
       const sight=Math.hypot(camera.x-p[0],camera.y-person.root.position.y-1.11,camera.z-p[1])
       const other=close&&separation<1.91&&action==='walk'?eye:undefined
-      const motion=person.update(clock,speed,dt,sight,actor.gaze,exchange,hound,other)
+      // One man in the sunlit aisle recognises the walker. Only answer
+      // when the two actually meet, even if his circuit comes round again.
+      let address=0
+      if(greets){
+        const age=clock-actor.noticed
+        if(notice&&age>.156&&age<1.38&&separation>1.23&&separation<3.36&&clock-greeted>173){
+          facing.set(0,0,-1).applyQuaternion(view.quaternion)
+          if((p[0]-eye[0])*facing.x+(p[1]-eye[1])*facing.z>.55*separation){
+            greet(p)
+            greeted=clock
+          }
+        }
+        const t=clock-greeted
+        if(t<.61){
+          const vowel=(at:number,width:number)=>1-T.MathUtils.smoothstep(Math.abs(t-at),0,width)
+          address=.51*vowel(.155,.12)+.89*vowel(.383,.204)
+        }
+      }
+      const motion=person.update(clock,speed,dt,sight,actor.gaze,exchange,hound,other,address)
       if(distance<24)hear(p,ground,action,motion.localTime,motion.speaker)
       if(motion.step)footstep(p,speed)
       if(motion.splash&&actor.stamp>1&&distance<7)splash(p)
     }
-    for(const [i,{p,a,costume,action,elevation}] of cast.entries())show(i,p,a,costume,action,0,0,elevation)
+    for(const [i,{p,a,costume,action,elevation}] of cast.entries())show(i,p,a,costume,action,0,0,false,elevation)
     company(clock,focus,firstGroup,show)
     for(let i=0;i<moving;i++){
       const speed=1.006+(i%7)*.069
@@ -266,5 +298,5 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       people.delete(id)
     }
   }
-  return {update,people,cast,circuits,pass,greetHound,meeting}
+  return {update,people,cast,circuits,pass,greetHound,meeting,inCrowd}
 }

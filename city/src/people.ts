@@ -6,7 +6,7 @@ import {kneading} from './bager/knead'
 import {playing,stature} from './garden/play'
 import {shoeing} from './rasphus/school/shoeing'
 import {motion as gait,landing,carryingArms,drape} from './stride'
-import {skirtEdge,marketBasket,foldedHands,footingPose,greeting,marketPose,survey,sling,passerBy,shapeFingers,type Meeting} from './posture'
+import {skirtEdge,marketBasket,foldedHands,atEase,footingPose,greeting,marketPose,survey,sling,passerBy,shapeFingers,type Meeting} from './posture'
 import {sell,dip} from './seller'
 import {fetchWater} from './waterwork'
 import * as T from 'three'
@@ -19,6 +19,7 @@ import {demonstrate} from './kongens/study/demonstrator'
 import {pavingStones} from './kongens/rammer'
 import {draughtsman} from './nyhavn/academy/pencil'
 import {dressed} from './costume'
+import {fitClothes} from './wardrobe'
 
 const {sin,cos,hypot,atan2,acos,PI}=Math
 const tau=2*PI
@@ -61,8 +62,13 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const trade=activity==='browse'||activity==='stoop'
   const easel=activity==='paint'
   const matched=playingBall||activity==='splice'||activity==='keys'||activity==='grind'||activity==='coif'||activity==='knead'||activity==='forge'||activity==='ram'||activity==='demonstrate'||easel||boy||trade||player||sitting||watch||activity==='brew'||seated||activity==='write'||activity==='pump'
-  const scale=playingBall?stature[participant]:boy?(atCart?.756:.697+.112*rand()):matched?1:(.937+(rand()-.5)*.084+(dress?-.018:.026))
-  const {actor,pose,detail,face}=dressed(id,player||atCart||watch||seed%3===0?0:1+seed%5)
+  const scale=playingBall?stature[participant]:boy?(atCart?.756:.697+.112*rand()):matched?1:(.937+(rand()-.5)*.116+(dress?-.018:.026))
+  // Neighbours often have consecutive numbers. Mix high and low bits so
+  // every third shopper on the same street doesn't repeat a costume.
+  const lot=Math.imul(seed+95,0x9e3779b1)
+  const style=player||atCart||watch?0:((lot^(lot>>>20))>>>0)%6
+  const {actor,pose,detail,face}=dressed(id,style)
+  if(player||dress||!matched)fitClothes(pose,id,style)
   root.add(actor)
   const catchBall=playingBall?playing(pose,participant):null
   const casting=activity==='net'?dip(root,pose):null
@@ -79,9 +85,16 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
     activity==='demonstrate'?demonstrate(pose):
     activity==='write'?accounts(root,pose):watch?sentryPose(pose):
     activity==='brew'?brewWork(root,pose):activity==='haul'?carryTimber(root,pose):null
-  root.scale.set(scale*(matched?1:.95+rand()*.138),scale,scale)
+  // A heavier build adds more depth through the waist than width at
+  // the temples. Preserve the reach of every worker fitted to a tool.
+  const build=matched?0:rand()-.406
+  root.scale.set(scale*(1+.233*build),scale,scale*(1+.274*build))
+  if(!matched)pose.head.bone.scale.set(1-.136*build,1+.045*build,1-.181*build)
   const driver=seated?driveTeam(pose):null
-  const hold=id===10&&!trade?foldedHands(pose):null
+  const free=!partner&&(activity==='walk'||activity==='wait'||activity==='watch')
+  const hold=!trade&&(id===10||free&&id===6&&style%2===0)?foldedHands(pose):null
+  const stroll=free&&((id===2||id===5)&&style%2===0||(id===8||id===9)&&style%2===1)?
+    atEase(pose,dress):null
   const vendor=trade?marketPose(pose,activity==='stoop',seed,carry):null
   const plant=footingPose(pose)
   const adjust=player?sling(pose):null
@@ -99,7 +112,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const limbs=pose.sides.map(side=>({...side,lift:.093,forward:0,pitch:0,target:{x:0,z:0,lift:.093,pitch:0}}))
   const age=id===2||id===9||id===14||id===18||id===23
   const brush=dress&&!sitting&&!trade&&!hold?skirtEdge(pose):null
-  const basket=carry?marketBasket(pose,id===11):null
+  const basket=carry?marketBasket(pose,id===11,free&&style%2===0):null
   const offset=rand()*11,period=2.78+rand()*2.9
   const gesture=rand(),attention=.047+rand()*.365
   let phase=rand(),pace=0
@@ -115,9 +128,11 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const lead=carry||gesture<.66?-1:1
   const sellingRate=.119+rand()*.058
   const speech=!!partner||sitting&&!sketch||activity==='talk'||activity==='tend'
+  const lean=(age?.037:0)+(gesture-.476)*.153
+  const shoulderLoad=player?.057:carry?-.076:.038*lead
   let striding=false,lastYaw=0,bank=0,entering=true,restTime=player?0:offset,passing=0
 
-  function update(time:number,speed:number,dt:number,distance=0,look=0,exchange=0,hound?:P,other?:P){
+  function update(time:number,speed:number,dt:number,distance=0,look=0,exchange=0,hound?:P,other?:P,address=0){
     detail(distance)
     const t=time+offset
     // Pedestrians enter the visible neighbourhood already mid-stride.
@@ -296,6 +311,19 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
       chest.bone.rotation.y+=.237*passing
       head.bone.rotation.y-=.302*passing
     }
+    // Let the shoulders balance a basket or sling while the head stays
+    // level. Between encounters, walkers also look across the street.
+    if(player||!matched&&loose){
+      const bearing=(1-run)*(1-weight)
+      const incline=bearing*(player?.018:lean)
+      const scan=free&&!player?glanceAt*flat*(1-T.MathUtils.smoothstep(Math.abs(look)+Math.abs(exchange),0,.41)):0
+      spine.bone.rotation.x+=incline
+      chest.bone.rotation.z+=bearing*shoulderLoad
+      chest.bone.rotation.y+=.23*scan
+      head.bone.rotation.x-=.718*incline
+      head.bone.rotation.y+=.791*scan
+      head.bone.rotation.z-=.64*bearing*shoulderLoad
+    }
     const salute=encounter?.(time,pace,dt,near)??0
     for(const [i,{s,hip,knee,shoe,shoulder,elbow,hand,knuckle,tips,hem,train,forward,lift,pitch}] of limbs.entries()){
       // Inverse kinematics for the planted heel and the lifted toe.
@@ -356,8 +384,9 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
       brush?.(i)
     }
     hold?.(t,partner?lead*talk:exchange)
+    if(!exchange)stroll?.(t)
     vendor?.(t,partner?talk:0,attentionTo)
-    basket?.(t,a,walk,bank,dt)
+    const both=basket?.(t,a,walk,bank,dt,exchange)
     welcome?.(t,dt,hound)
     if(rest>0){
       for(const [i,limb] of limbs.entries()){
@@ -382,7 +411,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
     work?.(t)
     pump?.(time,distance)
     catchBall?.(time)
-    if(face.visible)flex(t,speech?0:talk,speech?lead*talk:exchange)
+    if(face.visible)flex(t,speech?0:talk,speech?lead*talk:exchange,both)
     const weights=face.morphTargetInfluences
     if(face.visible&&weights){
       // A glance settles before the head. Longer rests alternate with a
@@ -402,7 +431,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
       // Shape key order in expression.py, identical at both distances.
       weights[0]=blink
       weights[1]=clamp(smile,0,.931)
-      weights[2]=clamp(talk*syllable*1.36+greet*.193,0,1)
+      weights[2]=clamp(Math.max(address,talk*syllable*1.36+greet*.193),0,1)
       weights[3]=Math.min(1,.12+.53*talk+.74*greet+.39*Math.max(0,sin(t*1.38+glance))**6)
     }
     const speaker=speech&&!casting?talk:undefined

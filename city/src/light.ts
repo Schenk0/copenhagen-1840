@@ -236,12 +236,20 @@ const resolve = `
       lo=min(lo,q);
       hi=max(hi,q);
     }
-    vec3 margin=vec3(.014,.004,.004)+abs(opponent(current))*.112;
+    // A fixed tolerance on a face in shade can exceed the entire range
+    // from skin to hair. Keep this allowance relative to the local light.
+    vec3 margin=moving?vec3(.00082,.00032,.00032):vec3(.014,.004,.004);
+    margin+=abs(opponent(current))*(moving?.056:.112);
     vec3 filtered=rgb(clamp(opponent(old.rgb-haze),lo*occlusion-margin,hi*occlusion+margin))+haze;
-    float delta=abs(opponent(filtered-current).x);
-    float change=delta/(.1+opponent(current).x);
-    if(moving)history*=1.-.91*smoothstep(.083,.384,change);
-    else history*=1.-.52*smoothstep(.05,.46,change)*smoothstep(1.,7.,movement);
+    if(moving){
+      // Camera reprojection alone misses motion across the frame. Test
+      // the original sample, before clamping can mask that difference.
+      float change=opponent(abs(old.rgb-current)).x/(.007+opponent(current).x);
+      history*=1.-.966*smoothstep(.078,.346,change);
+    }else{
+      float change=abs(opponent(filtered-current).x)/(.1+opponent(current).x);
+      history*=1.-.52*smoothstep(.05,.46,change)*smoothstep(1.,7.,movement);
+    }
     gl_FragColor=vec4(mix(current,max(filtered,0.),history),moving?0.:log2(1.-p.z)/10.);
   }`
 

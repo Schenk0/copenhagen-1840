@@ -5,7 +5,7 @@ import * as T from 'three'
 import { along, Batch, type Frame } from './geometry'
 import { course, raised,rod } from './moulding'
 import {projecting, type Front} from './designs'
-import {mansionFront} from './klareboderne'
+import {laneJoinery} from './shopfrontLane'
 import { opened } from './windows'
 
 export const casement=new T.MeshStandardMaterial({
@@ -61,7 +61,7 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
   if(!wall&&(kind===3||seed%4===0)){
     for(let t=.159;t<w-.09;t+=.252)ashlar.box(edge,face,t,h-.181,.164,.137,.102,.136)
   }
-  if(front.lane?.gate==='central')mansionFront(ashlar,iron,front)
+  if(front.lane&&front.entry)laneJoinery(wood,iron,front)
   if(portico){
     for(const x of [.37,w-.32]){
       raised(ashlar,edge,face,x,h*.5,.014,.39,h-.38,.107,.024)
@@ -74,7 +74,13 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
   for(let i=0;i<bays;i++){
     const u=(i+.5)*bw
     const entrance=hasEntry(front.entry,u)
-    if(!entrance && base>.68){
+    if(!entrance&&front.lane?.gate==='central'&&front.entry){
+      for(const s of [-1,1])for(let i=-6;i<=6;i++){
+        const x=i*.154,l=Math.max(-.361,-half-x),r=Math.min(.361,half-x)
+        const end=(v:number,d:number)=>pos(u+x+v,base*.57+s*v+d,.077+s*.004)
+        iron.quad(0x73664d,end(l,-.013),end(l,.013),end(r,.013),end(r,-.013))
+      }
+    }else if(!entrance && base>.68){
       const size=bw*.385
       for(const v of [-1,1]){
         ashlar.box(0x736855,face,u+v*size*.509,base*.5,.049,.048,.395,.098)

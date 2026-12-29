@@ -282,17 +282,22 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     v.src.playbackRate.value=.397+.061*rng()
     v.src.start(ctx.currentTime,0,.142)
   }
+  let longFlight=true
   function flush(q:P,to:P,delay:number){
     const power=near(q,20)
     if(power<.018)return
     const pitch=.921+rng()*.179
-    const v=voice(steps[feather])
+    // Both recordings contain a group lifting off. Follow the first
+    // bird across the aisle, with one recording per flock.
+    const [start,duration]=clips[longFlight?'takeoff':'flurry']
+    longFlight=!longFlight
+    const v=voice(bank,behind(q))
     const t=ctx.currentTime+delay
-    v.level.value=.276*power
+    v.level.value=.211*power
     v.pan.setValueAtTime(bearing(q),t)
-      .linearRampToValueAtTime(bearing([(q[0]+to[0])*.5,(q[1]+to[1])*.5]),t+.69/pitch)
+      .linearRampToValueAtTime(bearing(to),t+duration/pitch)
     v.src.playbackRate.value=pitch
-    v.src.start(t)
+    v.src.start(t,start,duration)
   }
 
   // This is fed by the cast already in earshot. No extra walk through
@@ -643,12 +648,12 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     if(tick-c.last<.084&&tick>=c.last&&!step)return
     const gain=near(q,34)/(1+.147*d)
     if(tick-c.last>.084||tick<c.last){
-      if(i>=0)c.rumble(gain*.417*pace,bearing(q),.48+pace*.416)
+      if(i>=0)c.rumble(gain*.334*pace,bearing(q),.48+pace*.416)
       c.last=tick
     }
     if(step){
       c.heel=(c.heel+1)%8
-      hit(hooves[c.heel],gain*(.341+rng()*.173),bearing(q),.875+rng()*.192,d/343)
+      hit(hooves[c.heel],gain*(.252+rng()*.136),bearing(q),.875+rng()*.192,d/343)
       if(c.heel%3===0)hit('buckle',gain*.067,bearing(q),.8+rng()*.377,.07+d/343)
     }
     if(tick>c.creak){
@@ -733,11 +738,16 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   function splash(q:P){
     hit('swirl',.142*near(q,7),bearing(q),1.346+rng()*.23)
   }
+  function greet(q:P){
+    hit('goddag',.521*near(q,9),bearing(q),1,0,q)
+    reply=tick+2.1
+    response=undefined
+  }
   function slide(open:boolean){
     hit('board',open?.213:.157,-.216,open?.967:1.174)
     hit('buckle',.084,.159,open?1.216:.964,.082)
   }
-  return {step,wheel,update,splash,hear,call,hoof,millStep,flush,wingBeat,slide}
+  return {step,wheel,update,splash,hear,greet,call,hoof,millStep,flush,wingBeat,slide}
 }
 
 // Decode only after a gesture. Suspend the whole graph while hidden or
@@ -791,6 +801,9 @@ export function footsteps(button:HTMLElement){
     },
     hear(p:P,ground:number,action:Activity,localTime?:number,speaker?:number){
       if(enabled)sound?.hear(p,ground,action,localTime,speaker)
+    },
+    greet(p:P){
+      if(enabled)sound?.greet(p)
     },
     millStep(p:P){
       if(enabled)sound?.millStep(p)

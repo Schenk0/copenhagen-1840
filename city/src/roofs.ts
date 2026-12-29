@@ -12,12 +12,22 @@ function pitch(face:Frame, slope:number, lift=0): Plane {
 }
 
 type Cut = (p:P) => number
-function clipped(p:P[],distance:Cut) {
+function clipped(p:P[],cut:Cut) {
   const part:P[]=[]
-  let a=p[p.length-1], x=distance(a)
+  // Keep a vertex on the hip in both planes. A tiny negative roundoff
+  // drops that corner when the endpoint crossing is skipped below.
+  const distance=(q:P)=>{
+    const d=cut(q)
+    return Math.abs(d)<1e-8?0:d
+  }
+  let a=p[p.length-1], x=distance(a),first=-1,second=-1
   for(const b of p) {
     const y=distance(b)
     if((x<0)!==(y<0)){
+      if(x<0){
+        if(first<0)first=part.length
+        else second=part.length
+      }
       const f=x/(x-y)
       if (f>.000001 && f<.999999) part.push([a[0]+(b[0]-a[0])*f, a[1]+(b[1]-a[1])*f])
     }
@@ -25,7 +35,17 @@ function clipped(p:P[],distance:Cut) {
     a=b
     x=y
   }
-  return part
+  // A ridge can cross two wings of a recessed rear wall. Opposing
+  // cut edges would join them across the recess, so tile them apart.
+  if(second>=0){
+    const a=part[first], b=part[second-1]
+    const c=part[second], d=part[first?first-1:part.length-1]
+    if((a[0]-d[0])*(c[0]-b[0])+(a[1]-d[1])*(c[1]-b[1])<0){
+      const wing=part.splice(first,second-first)
+      return [part,wing]
+    }
+  }
+  return part.length>=3?[part]:[]
 }
 
 export function roofForm(front:Front, outline:P[]) {
@@ -77,14 +97,19 @@ export function roofForm(front:Front, outline:P[]) {
 
   function cover(tiles:Batch,capSeams=true) {
     const {tile}=front
+    // At Vester 235 the rounded survey doubles back on itself, missing
+    // the same line by 1.7 mm. Collapse the spur for the roof alone.
+    const footprint=front.key==='Vester:235'?outline.filter(([x,z])=>x!==-95||z!==428.9):outline
     for(const [index,plane] of planes.entries()){
-      let plan=outline
+      let parts=[footprint]
       for(const check of planes){
         if(check===plane) continue
-        plan=clipped(plan,q=>check.height(q)-plane.height(q))
-        if(plan.length<3)break
+        parts=parts.flatMap(p=>clipped(p,q=>check.height(q)-plane.height(q)))
       }
-      if(plan.length<3)continue
+      for(const part of parts)if(part.length>=3)coverPart(part,plane,index)
+    }
+
+    function coverPart(plan:P[],plane:Plane,index:number){
       const f=plane.face, scale=Math.hypot(1,plane.slope)
       const origin=plane.slope<0?high*2:0
       const direction=Math.sign(plane.slope)
@@ -92,7 +117,7 @@ export function roofForm(front:Front, outline:P[]) {
         direction*((x-f.x)*f.dx+(z-f.z)*f.dz)/2.18,
         direction*((z-f.z)*f.dx-(x-f.x)*f.dz-origin)*scale/2.07
       ])
-      if(!capSeams)continue
+      if(!capSeams)return
       for(let j=1;j<=plan.length;j++) {
         const a=plan[j-1], b=plan[j%plan.length]
         if(dist(a,b)<.26)continue

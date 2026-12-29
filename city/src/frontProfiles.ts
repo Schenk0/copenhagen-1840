@@ -3,15 +3,18 @@ import {hasEntry} from './entrances'
 import {lights,windowWidth} from './facade'
 import type {Batch,Frame} from './geometry'
 import {course,raised} from './moulding'
+import {pladsFront} from './pladsFront'
 import {blind} from './shop'
+import {laneProfiles} from './shopfrontLane'
 
 // The small panes of Faber's square, Holm's fluted corner and Neubourg's
 // linen screens. The distribution of fittings on individual plots is staged.
 // The limewash on the shop storey is renewed independently of the rooms
 // above it. Carry the change of paint around returns at the same height.
 export const groundWash: Partial<Record<string, number>> = {
+  'Frimands:52':0xbb945e, 'Frimands:53':0xb16a47,
   'Frimands:97':0xafa38c, 'Frimands:99':0xb59572, 'Frimands:110':0x8c4a31,
-  'Frimands:112':0xb4844d, 'Frimands:113':0xb77a4b, 'Frimands:114':0xc6b89e,
+  'Frimands:112':0xb4844d, 'Frimands:113':0x994e36, 'Frimands:114':0xc6b89e,
   'Frimands:119':0xb7af94, 'Frimands:120':0xb78042, 'Frimands:124':0xb99f72,
   'Frimands:125':0x915138, 'Frimands:126':0xa7a090, 'Frimands:129':0xbc966a,
   'Strand:3':0x8c7054, 'Strand:8':0xb9a687,'Strand:13':0xa38669,
@@ -111,10 +114,12 @@ function gateway(stone:Batch,{entry,face,edge}:Front){
   }
 }
 
-export function frontProfiles(stone:Batch,wood:Batch,linen:Batch,front:Front,primary:boolean){
+export function frontProfiles(stone:Batch,wood:Batch,linen:Batch,front:Front,primary:boolean,panes:Batch){
   const {face,key,address,survey,h,base,bw,floors,bays,w,edge,entry}=front
+  if(front.lane)laneProfiles(stone,wood,linen,front,primary,panes)
   if(!(address||survey)||bw<1.46||front.lane?.gate==='central')return
   const lot=address?.lot
+  if(primary&&(lot===112||lot===113||lot===114||lot===118||lot===119))pladsFront(stone,wood,linen,panes,front)
   const pitch=(h-base)/floors,half=windowWidth(bw)
   const formal=lot===97||lot===99||lot===114||lot===126||lot===129
   const stepped=lot===112||lot===113||lot===124||lot===125||key==='Strand:3'||key==='Strand:8'

@@ -44,6 +44,10 @@ export function textiles() {
       .replace('#include <uv_vertex>',`
         #include <uv_vertex>
         textile=floor(uv1.y*128./10.);
+        #ifdef USE_COLOR_ALPHA
+          // A dyed piece may use another weave on the same pattern.
+          if(color.a<.99)textile=floor(color.a*255.+.5);
+        #endif
         cut=vec4(position,floor(uv1.x*32.));
       `)
     shader.fragmentShader=`
@@ -182,7 +186,7 @@ export function textiles() {
           float ageing=clamp((leather.b-.341)*5.21+.215*fleck,-.47,.47);
           dye*=vec3(.825,.79,.78)+ageing*vec3(.96,1.08,1.18);
           dye=mix(dye,vec3(.124,.093,.062),dust*.153);
-        }else if(role==0.||role==10.){
+        }else if(role==0.||role==10.||role==13.){
           float felt=1.-step(.5,abs(part-1.));
           // Let the herringbone read across a coat at walking distance.
           // Hat felt retains its finer, more even surface.
@@ -197,7 +201,15 @@ export function textiles() {
             thread+=tufts.xy*1.72;
             dye*=.924+.591*tufts.z;
           }
-          if(role==10.){
+          if(role==13.){
+            // Pairs of narrow pale threads on a wider dark warp stripe.
+            // The skirt UVs follow the gathers down from the waistband.
+            float warp=st.x*11.;
+            float bar=lineAt(warp,.203);
+            float pair=lineAt(warp+.136,.024)+lineAt(warp-.136,.024);
+            dye*=1.162-.641*bar;
+            dye+=pair*vec3(.114,.077,.046);
+          }else if(role==10.){
             // Blue warp, madder weft and two narrow pale checks, after
             // the 1840 hvergarn dress at the National Museum.
             vec2 sett=st*vec2(18.,16.8);
@@ -233,6 +245,14 @@ export function textiles() {
             roughnessValue=.659+.097*fleck;
             thread*=.678;
             dye*=.968+.15*lineAt(st.x*107.,.066);
+          }
+          if(role==14.){
+            // A folded square crosses the shoulders on the bias.
+            vec2 sett=vec2(st.x+st.y,st.x-st.y)*10.8;
+            float over=lineAt(sett.x,.147)+lineAt(sett.y,.147);
+            float pin=max(lineAt(sett.x+.303,.033),lineAt(sett.y+.303,.033));
+            dye*=1.1-.384*over;
+            dye+=pin*vec3(.122,.091,.058);
           }
         }
         diffuseColor.rgb=dye;
@@ -281,7 +301,9 @@ export function textiles() {
           float sky=dot(reflect(-eyeDir,normal),viewMatrix[1].xyz);
           float glimmer=pow(max(0.,dot(normal,opening)),192.)+.041*smoothstep(-.08,.67,sky);
           float light=dot(irradiance,vec3(.83));
-          reflectedLight.indirectSpecular+=glimmer*min(2.16,light*2.33)*vec3(.96,.979,1.);
+          float nearEye=1.-smoothstep(1.63,5.74,vViewPosition.z);
+          reflectedLight.indirectSpecular+=glimmer*nearEye*min(1.74,light*2.33)*vec3(.96,.979,1.);
+          reflectedLight.directSpecular*=.29+.71*nearEye;
         }
       `)
   }

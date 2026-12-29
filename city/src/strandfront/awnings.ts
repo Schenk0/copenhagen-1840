@@ -48,13 +48,20 @@ export function awnings(iron:Batch,cloth:MarketCloth,front:Front){
   if(front.door>=0)shade(front,cloth,iron)
   const pull=(i:number,j:number,drop:number)=>screen(iron,cloth,front,i,j,drop)
   switch(front.key){
-    case 'Strand:4':pull(4,3,.89);break
-    case 'Strand:7':pull(4,2,.61);break
+    case 'Strand:4':
+      pull(4,3,.89)
+      pull(3,0,1.38)
+      pull(4,0,1.021)
+      break
+    case 'Strand:7':pull(4,2,.61);pull(2,0,1.194);break
     case 'Strand:9':pull(1,1,1.51);pull(1,2,1.63);break
     case 'Strand:11':
       for(let i=0;i<2;i++){
         pull(i,2,1.54-i*.136)
         pull(i,3,1.39+i*.089)
       }
+      break
+    case 'Strand:12':pull(0,1,1.346);pull(1,1,1.571);break
+    case 'Strand:14':pull(4,0,1.51);pull(5,0,1.285);break
   }
 }

@@ -7,8 +7,9 @@ type Party={
   at:number
   clothes:[number]|[number,number]
   pause?:[metres:number,seconds:number]
+  greets?:boolean
 }
-type Visit=(i:number,p:P,heading:number,costume:number,action:Activity,speed:number,exchange:number)=>void
+type Visit=(i:number,p:P,heading:number,costume:number,action:Activity,speed:number,exchange:number,greets?:boolean)=>void
 
 export function walkingLine(points:P[]){
   const path=new T.CatmullRomCurve3(points.map(([x,z])=>new T.Vector3(x,0,z)),true)
@@ -26,7 +27,7 @@ function outing(points:P[],seconds:number,parties:Party[]){
   const count=parties.reduce((n,party)=>n+party.clothes.length,0)
   return function pass(clock:number,[x,z]:P,id:number,visit:Visit){
     if(!area.containsPoint(here.set(x,0,z)))return id+count
-    for(const {at,clothes,pause} of parties){
+    for(const {at,clothes,pause,greets} of parties){
       const ramp=.93
       const pace=length/(seconds-(pause?pause[1]+ramp:0))
       let distance=clock*pace+at,speed=pace
@@ -62,7 +63,7 @@ function outing(points:P[],seconds:number,parties:Party[]){
         const reply=Math.sin(t*1.107+side*1.617+.85*Math.sin(t*.45))
         const interest=T.MathUtils.smoothstep(reply,-.526,.624)*T.MathUtils.smoothstep(Math.sin(t*.39),-.985,-.32)
         const exchange=-side*(.13+.84*interest+.026*rest)
-        visit(id++,place,yaw-side*(.05+rest*.889),outfit,'walk',speed,exchange)
+        visit(id++,place,yaw-side*(.05+rest*.889),outfit,'walk',speed,exchange,greets)
       }
     }
     return id
@@ -83,7 +84,7 @@ const square=outing([
   {at:19.2,clothes:[8,7],pause:[69.52,4.7]},
   {at:42.9,clothes:[3]},
   {at:70.3,clothes:[9]},
-  {at:87.4,clothes:[2]}
+  {at:87.4,clothes:[2],greets:true}
 ])
 
 // A single-file path round the plinth and behind the narrower booths.

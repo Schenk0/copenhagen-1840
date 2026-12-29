@@ -1,7 +1,8 @@
 import {openShops} from './shopfront'
 import {throughHouse} from './backyards/layout'
 import {threshold} from './thresholds'
-import {laneHouse} from './loevstraede'
+import {kringleOutset,laneHouse} from './loevstraede'
+import {lights} from './facade'
 import { entrance } from './entrances'
 import { ulfeldtHouse } from './ulfeldt'
 import { along,clamp,dist, random,type P } from './geometry'
@@ -111,7 +112,7 @@ export const designs=houses.map(([key,p,seed])=>{
     const awning=counter?counter.canvas:lane?!!lane.canopy:survey?['Strand:2','Strand:6','Strand:8','Strand:11'].includes(key):(commerce||face.x>566&&face.x<827&&face.z<-306&&face.z>-429)&&w>6&&seed%5<2
     const fitting: 'keySign'|'baker'|'oil'|'boardSign'|null =key==='Frimands:124'?'baker':lane?(lane.lamp?'oil':null):key==='Frimands:101'?'keySign':key==='Frimands:108'||seed%131===21?'baker':
       key==='Frimands:123'?'oil':trade>=0?'boardSign':seed%9<3&&w>4?'oil':null
-    const room=counter?(counter.trade===3?6:seed%2?4:5):lane?.sign?(lane.lot===53?6:lane.lot===126?7:4):key==='Frimands:123'?8:key==='Frimands:118'?7:key==='Strand:16'?6:commerce&&seed%5===1?4:seed%7===2?5:-1
+    const room=counter?(counter.trade===3?6:seed%2?4:5):lane?.sign||lane?.bay?(lane.lot===53?6:lane.lot===126?7:4):key==='Frimands:123'?8:key==='Frimands:118'?7:key==='Strand:16'?6:commerce&&seed%5===1?4:seed%7===2?5:-1
     const portico=lane?false:survey?key==='Strand:4':classical&&bays>=4&&seed%5<2
     const gable = address?address.roof==='gable':survey?false:
       w < 10 && w > 5 && r() < 0.28
@@ -120,13 +121,19 @@ export const designs=houses.map(([key,p,seed])=>{
 })
 
 export function fittings(){
-  for(const {key,face,seed,y,base,bw,w,door,entry,fitting,madeByHand} of designs){
+  for(const {key,face,seed,y,base,bw,w,door,entry,fitting,madeByHand,h:height,floors,lane} of designs){
     if(madeByHand)continue
     if(!entry||entry.passage)continue
     const {depth,half,width,bottom,gate,single}=entry
     const set=dress(face)
-    if(!entry.walkIn)set('latch',door+(single?half-.164:.082),bottom+1,.072-depth)
-    if(!entry.walkIn&&seed%4!==1)set('knocker',door-(single?0:half*.48),bottom+1.49,.095-depth,0,.92)
+    if(lane?.lot===53&&gate){
+      const wicket=door-half*.5
+      set('latch',wicket+.453,1.149,.171-depth)
+      set('knocker',wicket,1.726,.214-depth,0,1.16)
+    }else if(!entry.walkIn){
+      set('latch',door+(single?half-.164:.082),bottom+1,.072-depth)
+      if(seed%4!==1)set('knocker',door-(single?0:half*.48),bottom+1.49,.095-depth,0,.92)
+    }
     if(w>3&&seed%3&&!gate) {
       const side=door>w*.5?-1:1
       set('scraper',door+(width+.259)*side,.006,.596,side*.12)
@@ -147,7 +154,24 @@ export function fittings(){
     const x=door+direction*Math.max(bw*.5,width+.013)
     const h=base+y-.14
     if(key==='Frimands:118')set('oil',door-bw*.5,h-.969,.134,0,.865)
-    else if(fitting)set(fitting,x,h,.078,0,fitting==='oil'?.92:1)
+    else if(fitting)set(fitting,x,h,lane?.lot===124?kringleOutset:.078,0,fitting==='oil'?.92:1)
+    if(!lane)continue
+    const sill=lights(base,(height-base)/floors,0,floors).y
+    if(lane.lot===124){
+      const u=3.5*bw+.224
+      set('plantpot',u,sill+.024,.181,.17,1.35)
+      set('posy',u,sill+.272,.181,.413,1.37)
+      set('pitcher',u-.366,sill+.029,.159,.626,1.26)
+    }else if(lane.lot===53&&gate){
+      set('daisies',1.5*bw-.137,sill+.024,.14,-.097,[1.09,1.18,.748])
+      set('plantpot',1.5*bw+.399,sill+.024,.168,.272,.931)
+    }else if(lane.lot===52&&!lane.sign){
+      for(const [offset,size,glass] of [[-.36,1.073,0xc0daa5],[-.139,.871,0x809977],[.189,1.23,0xffeeee],[.378,.935,0xc0daa5]]){
+        set('decanter',2.5*bw+offset,sill,.434,.529,size,0,0,glass)
+      }
+    }else if(lane.gate==='central'){
+      for(const s of [-1,1])set('oil',door+s*(width-.042),entry.top-entry.rise-.362,.179,-s*.386,.979)
+    }
   }
 }
 
@@ -172,8 +196,5 @@ export function streetSide(front: Front, p: P[], i: number): Front {
 // a single repeated display all the way down a long commercial frontage.
 export function projecting({hasBay,bays,lane}:Front,i:number){
   if(!hasBay||i===0||i===bays-1)return false
-  if(lane?.lot===52)return i===2||i===3||i===5
-  if(lane?.lot===53)return i===2||i===4
-  if(lane?.lot===128)return i===2||i===3
-  return true
+  return lane?.bay?.includes(i)??true
 }

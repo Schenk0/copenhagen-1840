@@ -291,7 +291,9 @@ While walking, a background worker paints the next patch of wheel tracks, gutter
 
 On a quiet machine with hardware WebGL 2 and Playwright installed, run `python scripts/check-motion.py --route` after building. It measures the first 65 seconds of a guided sprint with sound at 1920 × 1080, including the first bend out of the market. Append a URL to measure the web edition. A stall is a gap between drawn frames of at least 90 ms and at least 2.15 times the median on that run.
 
-With Bun installed, `bun scripts/check.ts` compares the landmark geometry with its saved outlines and tests the walk, six starting points, interior paths, the Round Tower and St. Nicolai stairs in both directions and every bridge centre line against the base collision map. Run `bun scripts/check-streets.ts` to sample the interpolated pedestrian paths and the extra space required by pairs of walkers.
+Use `python scripts/check-audio.py --seconds 25 -o /tmp/walk.wav` to listen to the opening walk and check levels and repeated footfalls in the offline edition.
+
+With Bun installed, `bun scripts/check.ts` compares the landmark geometry with its saved outlines and tests the walk, six starting points, interior paths, the Round Tower and St. Nicolai stairs in both directions and every bridge centre line against the base collision map. Run `bun scripts/check-streets.ts` to sample the interpolated pedestrian paths and the extra space required by pairs of walkers. Run `bun scripts/check-roofs.ts` to compare each roof’s projected area with its building footprint.
 
 The X and Z coordinates are metres east and south of (725000, 6176000) in ETRS89 / UTM zone 32N, EPSG:25832. Y is height above the street. The gameplay coordinate conversion is x = easting − 725000 and z = 6176000 − northing.
 

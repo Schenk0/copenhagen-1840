@@ -31,11 +31,13 @@ const square: Record<number, House> = {
   110: [4, 3, 10.11, 1.03, 0x9e4228, 0x973b23, 0, 'gable', 4.57],
   111: [4, 3, 10.32, 1.04, 0xdbad57, 0x984522, 3, 'gable', 4.93],
   112: [7, 3, 10.67, 1.18, 0xe5c284, 0x904629, 0, 'gable', 5.38],
-  113: [9, 2, 8.94, 1.14, 0xc5915b, 0x79402c, 7, 'gable', 5.23],
-  114: [6, 3, 11.37, 1.21, 0xf1dfbf, 0x62382b, 1, 'hip', 4.74],
+  // The loft over the two storeys of No. 113 did not become a full
+  // third floor until 1852. Its gable and red ochre are conjectural.
+  113: [9, 2, 8.94, 1.14, 0xb76e47, 0x75392a, 7, 'gable', 5.54],
+  114: [6, 3, 11.37, 1.21, 0xf1dfbf, 0x603a30, 1, 'hip', 4.74],
   117: [11, 3, 10.88, 1.08, 0xc0ad8e, 0x795044, 2, 'dormers', 4.59],
   118: [8, 3, 12.21, 1.035, 0xd3a05b, 0x823822, 3, 'gable', 4.54],
-  119: [5, 4, 13.45, 1.13, 0xe9e5d7, 0x56372e, -1, 'hip', 4.74],
+  119: [5, 4, 13.45, 1.13, 0xf1ecdc, 0x46322d, -1, 'hip', 4.74],
 }
 
 // Two of the wider plots return into a side street and two others have

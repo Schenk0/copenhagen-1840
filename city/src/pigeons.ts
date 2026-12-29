@@ -160,7 +160,7 @@ export function pigeons(scene:T.Scene,people:ReturnType<typeof neighbours>['peop
       bird.aloft=true
       bird.delay=.084+.052*dist(bird.at,lead.at)+.09*rand()
       bird.home=perch(site,patch,bird.i)
-      if(bird.i<3)flush(bird.at,bird.home,bird.delay)
+      if(bird===lead)flush(bird.at,bird.home,bird.delay)
       const [x,z]=places[bird.i],{dx,dz}=marketAxis
       const u=bird.home[0]-bird.at[0],v=bird.home[1]-bird.at[1]
       // Fan out to the same side of the flock in either direction.

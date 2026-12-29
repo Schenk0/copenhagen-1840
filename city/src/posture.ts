@@ -169,21 +169,48 @@ export function foldedHands(pose:Rig){
   }
 }
 
+/** A hand at the waist or a pair clasped behind the coat. Keep the
+ * contact in the frame of the pelvis as the shoulders turn above it. */
+export function atEase(pose:Rig,dress:boolean){
+  const reach=reaching(pose)
+  const hip=pose.pelvis.bone
+  const hand=new T.Vector3(),wrist=new T.Euler(),grip=new T.Quaternion()
+  return (time:number)=>{
+    const shift=.009*sin(time*1.67)
+    for(const [i,{s,knuckle,tips}] of pose.sides.entries()){
+      if(dress){
+        if(s<0)continue
+        hand.set(.144,.119+shift,.112)
+        wrist.set(-.143,.74,-1.013,'YXZ')
+      }else{
+        hand.set(-s*.013+shift,.097+.028*s,-.193-.021*s)
+        wrist.set(.237,.308*s,-s*.978,'ZXY')
+      }
+      hand.applyQuaternion(hip.quaternion).add(hip.position)
+      reach(i,hand,grip.setFromEuler(wrist).premultiply(hip.quaternion))
+      knuckle.bone.rotation.z=-s*(dress?.18:.317)
+      tips.bone.rotation.z=-s*.252
+    }
+  }
+}
+
 /** Let the weight pull the arm down. The load swings around the wicker
  * handle under gravity, with a shorter arc when held high by the elbow. */
-export function marketBasket(pose:Rig,high:boolean){
+export function marketBasket(pose:Rig,high:boolean,steady:boolean){
   const reach=reaching(pose)
   const {pelvis,sides}=pose
   const {parcel,knuckle,tips}=sides[1]
   const target=new T.Vector3(),wrist=new T.Euler(),grip=new T.Quaternion()
   const handle=new T.Vector3(-.018,-.016,0)
+  const arc=new T.Vector3()
   const anchor=parcel.bone.position.clone().add(new T.Vector3(-.024,-.007,.003))
   const pendulum=spring(1.087,.531),lateral=spring(1.121,.684)
-  return (time:number,phase:number,walk:number,bank:number,dt:number)=>{
+  return (time:number,phase:number,walk:number,bank:number,dt:number,exchange:number)=>{
     const adjust=.015*sin(time*1.77)
     const advance=walk*cos(phase-.54)
-    const height=high?.051:-.053
-    const x=high?.207:.361
+    const both=steady&&high&&!exchange
+    const height=both?.108:high?.051:-.053
+    const x=both?.035:high?.207:.361
     const z=(high?.444:.372)+.018*advance+adjust
     target.set(x-.024*advance-.011*bank,height+.009*sin(2*phase)*walk,z)
     target.add(pelvis.bone.position)
@@ -194,8 +221,17 @@ export function marketBasket(pose:Rig,high:boolean){
     tips.bone.rotation.z=-.332
     const along=pendulum((high?.107:.163)*advance-.034,dt)
     const roll=lateral(.143*bank-.038*advance+.011,dt)
-    parcel.bone.quaternion.setFromEuler(wrist.set(along,yaw,roll,'YXZ')).premultiply(grip.invert())
+    parcel.bone.quaternion.setFromEuler(wrist.set(along,yaw,roll,'YXZ'))
+    if(both)target.add(arc.set(0,-.022,.081).applyQuaternion(parcel.bone.quaternion))
+    parcel.bone.quaternion.premultiply(grip.invert())
     parcel.bone.position.copy(handle).applyQuaternion(parcel.bone.quaternion).negate().add(anchor)
+    if(both){
+      // The second hand catches the far side of the curved willow handle.
+      reach(0,target,grip.setFromEuler(wrist.set(-.17,1.84,-1.13,'YXZ')))
+      sides[0].knuckle.bone.rotation.z=.316
+      sides[0].tips.bone.rotation.z=.333
+    }
+    return both
   }
 }
 
@@ -213,7 +249,7 @@ export function skirtEdge({pelvis,spine,chest,sides}:Rig){
       palm.applyQuaternion(joint.bone.quaternion).add(joint.bone.position)
     }
     const height=palm.y+pelvis.position.y
-    const radius=.305+.311*(.738-height)
+    const radius=.305+.311*(.738-height)+.251*(sides[i].hem.bone.scale.x-1)
     const gap=radius-Math.hypot(palm.x,palm.z+.011)
     const out=s*.5*(gap+sqrt(gap*gap+.000379))
     shoulder.bone.rotation.z+=out*.996
@@ -226,9 +262,9 @@ export function skirtEdge({pelvis,spine,chest,sides}:Rig){
  * sooner, and the thumb turns inward when closing around a handle. */
 export function shapeFingers({sides}:Rig,carry:boolean,driver:boolean){
   const bend=[.733,.92,1.037,1.133]
-  return function flex(t:number,emphasis:number,reply:number){
+  return function flex(t:number,emphasis:number,reply:number,both=false){
     for(const {s,knuckle,tips,digits,thumb,pad} of sides){
-      const grasp=driver||carry&&s>0
+      const grasp=driver||carry&&(s>0||both)
       const curl=grasp?.96:-s*knuckle.bone.rotation.z
       const end=grasp?1.06:-s*tips.bone.rotation.z
       const active=grasp?0:reply*s>0?abs(reply):s<0?emphasis:0

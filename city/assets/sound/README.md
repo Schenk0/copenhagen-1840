@@ -2,7 +2,9 @@ The four footfalls are from [Different steps on wood, stone, leaves, gravel and 
 
 ## The city
 
-[The field recording register](../../scripts/art/foley.json) lists the creators, original Freesound pages, download URLs and file hashes for the CC0 recordings in the mono bank. The new layers draw on blaukreuz’s market, bruno.auzet’s passing cart, craigsmith’s ship timbers, Johnmode’s hens, Raphael.Malfliet’s pigeons and Filipe Chagas’s dock. The voices are indistinct mixtures of modern field recordings. No intelligible historical dialogue is intended.
+[The field recording register](../../scripts/art/foley.json) lists the creators, original Freesound pages, download URLs and file hashes for the CC0 recordings in the mono bank. The layers draw on blaukreuz’s market, bruno.auzet’s passing cart, craigsmith’s ship timbers, Johnmode’s hens, Raphael.Malfliet’s pigeons and Filipe Chagas’s dock.
+
+The man who greets the player on Ulfeldts Plads says “Goddag”, from [Danish words and phrases.wav](https://freesound.org/people/itinerantmonk108/sounds/553900/) by itinerantmonk108. The [stalls and shops](life/README.md) mix other short exchanges with sounds of trade. The voices are modern. The encounters are imagined.
 
 [foley.py](../../scripts/art/foley.py) cuts the loops and renders the individual clock toll, rammer, mallet, buckle and sail effects. Run `python scripts/art/foley.py /path/to/cache` from the city directory with NumPy, SciPy and FFmpeg. Use an external cache for the source recordings.
 
@@ -10,4 +12,6 @@ The ewes use zachrau’s sheep recordings. A shorter call from emilyws is pitche
 
 The game places sounds at the listener’s height, screens them behind masonry, and varies the reflections with the street width and room shape. The gestures of the smith and paver, rowing strokes and mill rotations supply timing. Distant wagons, the bell, household work and yard activity suggest sounds from out of view. The placement and timing are artistic interpretations.
 
-In the street performances, individual claps by parkersenk follow visible hand movements. Two gasps by jayfrosting, laughter by snakebarney and a second laugh from Freesound 324894 accompany the balancing act and puppets. The public domain source pages and exact files are in the register. The wooden board, ball catches, knife against the grindstone and the beats of the pigeons’ wings are synthesized for the scene.
+In the street performances, individual claps by parkersenk follow visible hand movements. Two gasps by jayfrosting, laughter by snakebarney and a second laugh from Freesound 324894 accompany the balancing act and puppets. The public domain source pages and exact files are in the register. The wooden board, ball catches, knife against the grindstone and individual beats of the larger birds’ wings are synthesized for the scene.
+
+When pigeons rise together, the sound follows the flock. It alternates between [Pigeons flying](https://freesound.org/people/mcmikai/sounds/532180/) by mcmikai and [pigeons flying wings noise.wav](https://freesound.org/people/5ro4/sounds/701283/) by 5ro4.

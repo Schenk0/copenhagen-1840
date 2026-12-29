@@ -229,7 +229,7 @@ function build(block: Block, details: boolean) {
       }
     }
     if(entry)surround(joinery,trim,front)
-    frontProfiles(trim,joinery,linen,front,primary)
+    frontProfiles(trim,joinery,linen,front,primary,panes)
     if(!primary)return
     const board=front.lane?.sign??ads[key]
     if (board && (front.address || key==='Strand:16')) {

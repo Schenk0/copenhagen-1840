@@ -61,21 +61,20 @@ function paint({rgb}: Editable, c: number) {
   rgb.push(r, g, b, r, g, b, r, g, b)
 }
 
-// The fourth word keeps each triple on an 8-byte stride. Expose RGB as
-// three components so Three does not enable per-vertex alpha.
-function triple(data: Int16Array | Uint16Array) {
-  const buffer = new T.InterleavedBuffer(data, 4)
-  return new T.InterleavedBufferAttribute(buffer, 3, 0, true)
-}
-
 // Keep just the face normals and weld decisions between passes. A small
 // index also needs scratch space until we narrow it to 16 bits.
 const frameFloats = new Float32Array(pageSize * 9)
 const faceScratch = new Int16Array(4 * 131072)
 const indexScratch = new Uint32Array(65535)
 
+// For signed 16-bit normals, round in half steps and shift. This matches
+// Math.round at both positive and negative ties and is faster in V8.
+function normalInt(x: number) {
+  return (Math.floor(x * 2) + 1) >> 1
+}
+
 // Use the same rounded positions as the GPU, including on thin details.
-function faceNormal(xyz: Float32Array, j: number): V {
+function writeFaceNormal(xyz: Float32Array, j: number, dst: Int16Array, i: number) {
   const ax = xyz[j], ay = xyz[j + 1], az = xyz[j + 2]
   const bx = xyz[j + 3], by = xyz[j + 4], bz = xyz[j + 5]
   const x = xyz[j + 6] - bx, y = xyz[j + 7] - by, z = xyz[j + 8] - bz
@@ -84,7 +83,9 @@ function faceNormal(xyz: Float32Array, j: number): V {
   const b = Math.fround(z * u - x * w)
   const c = Math.fround(x * v - y * u)
   const norm = 32767 / (Math.sqrt(a * a + b * b + c * c) || 1)
-  return [Math.round(a * norm), Math.round(b * norm), Math.round(c * norm)]
+  dst[i] = normalInt(a * norm)
+  dst[i + 1] = normalInt(b * norm)
+  dst[i + 2] = normalInt(c * norm)
 }
 
 // Editable batches have a distinct colour per corner and never weld.
@@ -98,16 +99,15 @@ function packEditable(raw: Editable, count: number, cornerNormals?: number[]) {
   geom.setAttribute('position', new T.BufferAttribute(xyz, 3))
   if (cornerNormals) geom.setAttribute('normal', new T.Float32BufferAttribute(cornerNormals, 3))
   else {
-    const normals = new Int16Array(count * 4)
+    const normals = new Int16Array(count * 3)
     for (let face = 0; face < count / 3; face++) {
-      const j = face * 9
-      const [nx, ny, nz] = faceNormal(xyz, j)
-      const i = face * 12
-      normals[i] = normals[i + 4] = normals[i + 8] = nx
-      normals[i + 1] = normals[i + 5] = normals[i + 9] = ny
-      normals[i + 2] = normals[i + 6] = normals[i + 10] = nz
+      const i = face * 9
+      writeFaceNormal(xyz, i, normals, i)
+      normals[i + 3] = normals[i + 6] = normals[i]
+      normals[i + 4] = normals[i + 7] = normals[i + 1]
+      normals[i + 5] = normals[i + 8] = normals[i + 2]
     }
-    geom.setAttribute('normal', triple(normals))
+    geom.setAttribute('normal', new T.BufferAttribute(normals, 3, true))
   }
   const colors = new T.Float32BufferAttribute(raw.rgb.length, 3)
   colors.array.set(raw.rgb)
@@ -124,10 +124,11 @@ function pack(pages: Page[], count: number, unitUV: boolean, raw?: Editable, cor
   let used = 0, first = 0, n = 0
   for (const {xyz: p, uv, count: size, dye} of pages) {
     // Keep the original doubles for the exact shared-edge test.
-    frameFloats.set(p)
+    frameFloats.set(size === pageSize ? p : p.subarray(0, size * 9))
     for (let face = 0; face < size; face++, first += 3) {
       const j = face * 9, t = face * 6
-      const [nx, ny, nz] = faceNormal(frameFloats, j)
+      writeFaceNormal(frameFloats, j, normals, n)
+      const nx = normals[n], ny = normals[n + 1], nz = normals[n + 2]
       const shade = dye[face]
       // Consecutive triangles often form a quad. Reuse its diagonal only
       // when the second face really has the same normal, tint and mapping.
@@ -147,9 +148,6 @@ function pack(pages: Page[], count: number, unitUV: boolean, raw?: Editable, cor
         used += 2
       }
       index[first + 2] = used++
-      normals[n] = nx
-      normals[n + 1] = ny
-      normals[n + 2] = nz
       normals[n + 3] = start
       n += 4
     }
@@ -158,10 +156,11 @@ function pack(pages: Page[], count: number, unitUV: boolean, raw?: Editable, cor
   // Allocate exact-size attributes once. The fourth word of each face
   // records how many corners its predecessor already supplied.
   const positions = new Float32Array(used * 3)
-  const packed = new Int16Array(used * 4)
-  const colors = new Uint16Array(used * 4)
-  const coords = unitUV ? new Uint16Array(used * 2) : new Float32Array(used * 2)
-  const scale = unitUV ? 65535 : 1
+  const packed = new Int16Array(used * 3)
+  const colors = new Uint16Array(used * 3)
+  // The default UVs use only 0 and 1, both exact in a normalized byte.
+  const coords = unitUV ? new Uint8Array(used * 2) : new Float32Array(used * 2)
+  const scale = unitUV ? 255 : 1
   let dst = 0
   n = 0
   for (const {xyz, uv, count: size, dye} of pages) {
@@ -174,12 +173,12 @@ function pack(pages: Page[], count: number, unitUV: boolean, raw?: Editable, cor
         positions[dst * 3] = xyz[src * 3]
         positions[dst * 3 + 1] = xyz[src * 3 + 1]
         positions[dst * 3 + 2] = xyz[src * 3 + 2]
-        packed[dst * 4] = nx
-        packed[dst * 4 + 1] = ny
-        packed[dst * 4 + 2] = nz
-        colors[dst * 4] = r
-        colors[dst * 4 + 1] = g
-        colors[dst * 4 + 2] = blue
+        packed[dst * 3] = nx
+        packed[dst * 3 + 1] = ny
+        packed[dst * 3 + 2] = nz
+        colors[dst * 3] = r
+        colors[dst * 3 + 1] = g
+        colors[dst * 3 + 2] = blue
         coords[dst * 2] = uv[src * 2] * scale
         coords[dst * 2 + 1] = uv[src * 2 + 1] * scale
       }
@@ -192,8 +191,8 @@ function pack(pages: Page[], count: number, unitUV: boolean, raw?: Editable, cor
     geom.setIndex(new T.BufferAttribute(compact, 1))
   }
   geom.setAttribute('position', new T.BufferAttribute(positions, 3))
-  geom.setAttribute('normal', cornerNormals ? new T.Float32BufferAttribute(cornerNormals, 3) : triple(packed))
-  geom.setAttribute('color', triple(colors))
+  geom.setAttribute('normal', cornerNormals ? new T.Float32BufferAttribute(cornerNormals, 3) : new T.BufferAttribute(packed, 3, true))
+  geom.setAttribute('color', new T.BufferAttribute(colors, 3, true))
   geom.setAttribute('uv', new T.BufferAttribute(coords, 2, unitUV))
   return geom
 }

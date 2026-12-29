@@ -17,7 +17,7 @@ const finishes:Partial<Record<number,Finish>>={
   118:[0x243b35,0xa08657,0x446257],
   120:[0x4c352a,0xb68758,0x714b31],
   121:[0x254338,0x9aa77f,0x3e6156],
-  124:[0x304438,0xcfac68,0x58705a],
+  124:[0x334a3d,0xe3b970,0x65836a],
   125:[0x572e28,0xbd8b60,0x764035],
   126:[0x333f48,0xb7af90,0x51616a],
   128:[0x3e3931,0xb09572,0x745942],
@@ -146,12 +146,46 @@ function windowCase(wood:Batch,letters:Batch,front:Front,i:number,[paint,edge,fi
   }
 }
 
+// Two separate, splayed windows under one rain hood. The back of the
+// little canopy is built into the brick pier between the glass returns.
+function pairedCases(wood:Batch,front:Front,centre:number,[paint,edge,field]:Finish){
+  const {face,bw,base,h,floors}=front
+  const {y,head}=lights(base,(h-base)/floors,0,floors)
+  const half=windowWidth(bw)
+  const span=bw*.5+half+.173
+  const post=bw-2*half-.158
+  const top=head+(front.lane?.lot===124?.061:.219)
+  wood.box(paint,face,centre,top,.186,2*span,.141,.464)
+  course(wood,paint,face,centre-span,centre+span,top,[
+    [-.044,.327],[.021,.441],[.052,.493],[.107,.488],[.172,-.008]
+  ])
+  wood.box(edge,face,centre,top+.036,.474,2*span+.018,.025,.054)
+  wood.box(paint,face,centre,(top+base)/2,.048,post,top-base,.129)
+  for(const s of [-1,1]){
+    const u=centre+s*(post-.121)*.5
+    raised(wood,field,face,u,(top+base)/2,.092,.107,top-base,.085,.025)
+    for(const v of [base+.144,y-.101,top-.182]){
+      wood.box(paint,face,u,v,.147,.162,.179,.215)
+      wood.box(edge,face,u,v+.061,.253,.17,.021,.022)
+    }
+  }
+  raised(wood,field,face,centre,(base+y)/2,.101,post-.291,y-base-.158,.046,.026)
+}
+
 export function shopTrim(front:Front,letters:Batch,wood:Batch){
   const {address,lane,face,w,base,y,bw,bays,entry}=front
   if(!address||!entry||!front.key.startsWith('Frimands:'))return false
   const {lot}=address
   const palette=finishes[lot]
-  if(!palette||lane&&!lane.sign)return false
+  if(!palette)return false
+  if(lane&&!lane.sign){
+    if(!lane.bay)return false
+    const [a,b]=lane.bay
+    for(const i of lane.bay)windowCase(wood,letters,front,i,palette)
+    pairedCases(wood,front,(a+b+1)*bw*.5,palette)
+    return false
+  }
+  if(lane?.lot===124)pairedCases(wood,front,2*bw,palette)
   doorCase(wood,front,palette)
   hangingTrade(front,letters,wood)
   const [paint,edge]=palette

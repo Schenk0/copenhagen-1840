@@ -15,6 +15,8 @@ The checked cloth and sleeves in [dress.py](../../scripts/art/dress.py) draw on 
 
 The Met’s [silk bonnet](https://www.metmuseum.org/art/collection/search/104217), [gathered cotton dress](https://www.metmuseum.org/art/collection/search/108095) and [American frock coat](https://www.metmuseum.org/art/collection/search/84364), all dated to about 1840, helped with the construction of the clothes. These are visual references. The game uses original geometry and textile patterns.
 
+[wardrobe.ts](../../src/wardrobe.ts) fits the clothes to individual residents. Some women go without a bonnet or kerchief, exposing their pinned hair or the bodice underneath. Others wear the short cape on its own. The coloured caps, pairs of narrow stripes and small checks on the folded scarves are interpretations.
+
 The hatless church visitors in [barber.py](../../scripts/art/barber.py) wear styles suggested by two Danish portraits at SMK. C.A. Jensen’s [C.W. Eckersberg (1832)](https://open.smk.dk/artwork/image/KMS1762) informed the elder’s swept silver hair and high collar. Christen Købke’s [Wilhelm Marstrand (1836)](https://open.smk.dk/artwork/image/KMS1348) informed the student’s dark forelock and neckcloth.
 
 The young walker’s stance and short wrapped neckcloth also draw on the Købke portrait and Constantin Hansen’s [Et selskab af danske kunstnere i Rom (1837)](https://open.smk.dk/artwork/image/KMS3236). The Met’s [fur and silk hat from about 1835](https://www.metmuseum.org/art/collection/search/168293) informed the crown and bound brim. The satchel and its handling, including how he catches the shoulder strap, are interpretations.
@@ -35,7 +37,7 @@ gltfpack -i "$CACHE/saddle.glb" -o assets/cast/saddle.glb -kn -kv -vpf -vtf -cc
 
 ## Expressions
 
-[expression.py](../../scripts/art/expression.py) fits four poses from the same [CC0 MakeHuman data](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units). The two closest detail levels keep the face on a separate mesh so clothing colours share the facial geometry. The game animates blinking, smiles, speech, brows and gaze. Mouth movements accompany gestures without matching specific words.
+[expression.py](../../scripts/art/expression.py) fits four poses from the same [CC0 MakeHuman data](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data/targets/expression/units). The two closest detail levels keep the face on a separate mesh so clothing colours share the facial geometry. The game animates blinking, smiles, speech, brows and gaze. Mouth movements follow the two beats of a passer-by’s greeting. Elsewhere they accompany gestures.
 
 At the two closest levels a joint chain for each bare finger follows the wearer’s grip. Hands respond to the reins, market baskets, conversation and the weight of the bag. The mounted figures use pre-shaped riding grips. Nearby walkers sometimes glance or nod to one another.
 

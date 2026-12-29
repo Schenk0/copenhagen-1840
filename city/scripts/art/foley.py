@@ -171,6 +171,11 @@ slow = sosfilt(butter(2, 26, fs=rate, output='sos'), grain)
 rub = np.clip(.569+4.9*slow+.182*np.cos(t*2*np.pi/.3625), .082, 1)
 spark = (.44*blade + 2.21*chatter) * rub
 sound('grind', spark, fade=.103, end=.226)
+# Just the greeting. Street reflections and the passing man's direction
+# come from the listener in the game.
+sound('goddag', cut(553900, .406, .737, 123, 6870), fade=.021, end=.105)
+sound('takeoff', cut(532180, .927, 2.329, 125, 9620), fade=.039, end=.264)
+sound('flurry', cut(701283, .01, 1.079, 154, 7950), fade=.014, end=.217)
 
 subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-f', 'f32le',
     '-ar', str(rate), '-ac', '1', '-i', '-', '-codec:a', 'libmp3lame', '-b:a', '112k',

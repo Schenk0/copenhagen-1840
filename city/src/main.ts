@@ -214,7 +214,10 @@ async function start(texture:T.Texture) {
   const scope=eyepiece(camera,el('lens'),cut,plate)
   const tide=canals(renderer,scene,camera,view.visibility)
   const detail=graphics(el('graphics'),el('setting'),view.resize)
+  let crowdLift=0, clearFor=2
   function cut(){
+    crowdLift=0
+    clearFor=2
     detail.transition()
     refreshPortraits()
     view.cut()
@@ -431,7 +434,7 @@ async function start(texture:T.Texture) {
   addPerson(player.root)
   const horses=teams(scene)
   const stable=ridingSchool(scene,areas,horses)
-  const crowd = neighbours(addPerson,horses,camera.position)
+  const crowd = neighbours(addPerson,horses,camera)
   const dog=marketHound(scene,crowd,horses,camera)
   const animateBreeze=breeze(scene,relight.uniforms,crowd.people,horses.obstacles,audio.flush)
   releasePages()
@@ -1089,7 +1092,14 @@ async function start(texture:T.Texture) {
       const close=indoors*(1-onSteps)
       const reach=range+onSteps*(Math.min(2.773,range)-range)
         +close*(1.953+.408*(range-defaultRange)-range)
-      const tilt=pitch+downhill*Math.max(0,.576-pitch)*clamp(1+pitch*1.617,0,1)
+      // Rise gently above passing shoulders, staying on the same point
+      // on the player's back. Hold through gaps between groups. Return
+      // to the low composition at rest or when looking up at the roofs.
+      clearFor=speed>.12&&crowd.inCrowd(pos,dx,dz,reach,ground)?0:clearFor+dt
+      const elevated=clearFor<(speed>.12?1.69:.38)
+      crowdLift+=((elevated?.184:0)-crowdLift)*(1-Math.exp(-dt*(elevated?2.45:1.55)))
+      const lift=saddle?0:crowdLift*(1-close)*(1-onSteps)*(1-T.MathUtils.smoothstep(Math.abs(pitch),.078,.34))
+      const tilt=pitch+lift+downhill*Math.max(0,.576-pitch)*clamp(1+pitch*1.617,0,1)
       const back=reach*Math.cos(Math.max(-.57,tilt))
       const shoulder=Math.min(.806+.238*close,back*(.186+.347*close))*(1-.442*onSteps)
       const length = Math.hypot(back, shoulder)
@@ -1114,7 +1124,7 @@ async function start(texture:T.Texture) {
     }
     crowd.update(clock,dt,pos,(p,v)=>{
       if(!overhead)audio.play(p,false,v)
-    },audio.splash,audio.hear,stable.body,plate.crowdAt())
+    },audio.splash,audio.hear,audio.greet,stable.body,plate.crowdAt())
     animateNyhavn(clock,pos)
     goodbye(clock,pos)
     shoeWheel(clock,pos)

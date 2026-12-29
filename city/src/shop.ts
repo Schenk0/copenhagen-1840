@@ -3,7 +3,8 @@ import {postings} from './notices/plan'
 import type {MarketCloth,ClothPoint} from './marketCloth'
 import * as T from 'three'
 import { type Front,trades } from './designs'
-import { Batch,type V,type Frame } from './geometry'
+import {along,Batch,type V,type Frame} from './geometry'
+import {lights} from './facade'
 import { paint } from './materials'
 import { texture } from './surfaces'
 import { rod } from './moulding'
@@ -172,11 +173,57 @@ export function notice(g:T.Group,key:string,wood:Batch,iron:Batch){
   sheet.mesh(g,printers[edition])
 }
 
+// The directory puts Haase on this plot. The choice of windows and
+// the colours of the cloth hung outside them are an interpretation.
+function clothMerchant(front:Front,linen:MarketCloth,metal:Batch){
+  const {face,bw,base,h,floors}=front
+  const {y,head}=lights(base,(h-base)/floors,0,floors)
+  const x=bw*6
+  const rack=along(face.point(x,0),face.point(x,1))
+  const v=head-.208
+  const iron=0x433730
+  metal.box(iron,face,x,v+.17,.161,.102,.626,.118)
+  rod(metal,iron,rack.pos(.163,v,0),rack.pos(1.386,v,0),.029)
+  rod(metal,iron,rack.pos(.147,v+.426,0),rack.pos(1.032,v,0),.018)
+  rod(metal,0xb18a42,rack.pos(1.31,v,0),rack.pos(1.384,v,0),.059,8)
+  // A length of madder cloth faces the walk down the alley. Its lower
+  // edge clears the footway, the shorter pieces lie against the cases.
+  linen.hanging(rack,.807,v-.013,0,1.08,1.534,0)
+  for(const [bay,dye,drop] of [[5,0x354e6a,.837],[6,0xe3c799,.68]]){
+    const u=(bay+.5)*bw
+    const h=y+.442
+    rod(metal,0x806041,face.pos(u-.643,h,.451),face.pos(u+.643,h,.451),.023)
+    for(const s of [-1,1]){
+      const a=u+s*.573
+      rod(metal,iron,face.pos(a,h,.316),face.pos(a,h,.489),.021)
+    }
+    // Two rows around the dowel hold the fold still. Leave the hem
+    // loose enough to flutter without entering the window glass.
+    for(const [dx,width,length,field] of [[-.23,.676,drop,dye],[.368,.406,drop-.221,bay===5?0xefe2c4:0xb47737]]){
+      const trim=field===0x354e6a?0xf9eccd:0x743c31
+      linen.patch(18,8,width,{field,trim,braid:4},(s,t)=>{
+        const arc=Math.min(1,4*t)*Math.PI
+        const hang=Math.max(0,(4*t-1)/3)
+        const fold=Math.sin(18*s+.66*hang+bay)+.43*Math.sin(29*s-1.6*hang)
+        const n=.451-.031*Math.cos(arc)+hang*(.055+.039*fold)
+        const y=h+.031*Math.sin(arc)-hang*(length+.021*fold)
+        return {p:face.pos(u+dx+width*(s-.5),y,n),grain:[s*width,arc*.031+hang*length],
+          hem:length*(1-hang),slack:.395*hang*hang}
+      })
+    }
+  }
+}
+
 // The rod at the front stays straight. Wind can lift the belly of the
 // cloth and catch the valance below it. A projecting box needs a return
 // over its roof so the shade clears the glass and the wooden cornice.
 export function shade(front:Front,linen:MarketCloth,metal:Batch){
   const {w,bays,bw,base,y,seed,face,door,awning,hasBay,lane}=front
+  if(lane?.lot===53&&front.entry?.gate)clothMerchant(front,linen,metal)
+  if(lane?.lot===124){
+    const sill=lights(base,(front.h-base)/front.floors,0,front.floors).y
+    linen.throw(face,3.5*bw-.341,sill+.026,.108,.607,.526,3)
+  }
   // Faber's view of Ulfeldts Plads shows a striped shade below Wahl's
   // inscription. Carry it over the entrance and four display windows.
   const books=front.address?.lot===118
@@ -194,8 +241,8 @@ export function shade(front:Front,linen:MarketCloth,metal:Batch){
   const tints=[0x8a4d38,0x32475b,0x94642f,0x465947,0x813e34]
   const spec={
     field:books?0xf3e7c7:[0xe8dbc4,0xe6d4b0,0xdfd5c3,0xeee0c4][seed%4],
-    trim:books?0x183939:shop===124?0x913826:tints[seed%tints.length],
-    braid:books||shop===124?2:shop===52?3:seed%5===1?2:seed%2,
+    trim:books?0x183939:shop===124?0x9d4833:tints[seed%tints.length],
+    braid:books?2:shop===124?6:shop===52?3:seed%5===1?2:seed%2,
   }
   const {sin,cos,PI}=Math
   for(const x of [l,l+width]){

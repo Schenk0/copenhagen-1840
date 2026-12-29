@@ -1,6 +1,7 @@
 import type { RoofForm } from './roofs'
 import type { Front } from './designs'
 import { type Batch, type V, type P, random } from './geometry'
+import { course, rod } from './moulding'
 import { glass } from './windows'
 
 type Opening = {x:number; half:number; base:number; eave:number; peak:number; n:number; count:number; wall:boolean}
@@ -11,13 +12,13 @@ export function roofline({key,seed,w,bw,bays,survey,gable,address,h,high,rise}: 
   const r=random(8178+seed*2707)
   const no=address?.lot
   const windows:Opening[]=[]
-  function dormers(xs:number[]) {
+  function dormers(xs:number[], half?:number, height?:number) {
     for(const x of xs) {
-      const wallwidth=no===119?.711:.602+r()*.13
+      const wallwidth=half??(.602+r()*.13)
       const n=-.493-r()*.23
       const base=h-n*rise/high-.147
-      const eave=base+1.414+r()*.187
-      const peak=eave+(no===119||seed%3===0?.194:.357)
+      const eave=base+(height??(1.414+r()*.187))
+      const peak=eave+(no===114?.461:no===119||seed%3===0?.194:.357)
       if(peak<h+rise+.12 && x>wallwidth && x<w-wallwidth){
         windows.push({x,half:wallwidth,n,base,eave,peak,wall:false,count:1})
       }
@@ -32,18 +33,35 @@ export function roofline({key,seed,w,bw,bays,survey,gable,address,h,high,rise}: 
     windows.push({x:w*.5,half,n:.062,base:h-.276,eave:h+(no===54?2.36:.063),
       peak:h+(no===54?4.314:3.58),wall:true,count:no===54?3:0})
     if(no===53)dormers([w*.169,w*.831])
+  }else if(no===112&&gable){
+    // Stilling, March 1842 (Berner p.153), looking back across the booths.
+    // Three windows below the high vent, with a little dormer on each wing.
+    windows.push({x:w*.5,half:1.602*bw,n:.044,base:h-.142,eave:h+1.726,
+      peak:h+rise-.137,wall:true,count:3})
+    dormers([w*.143,w*.857],.624,1.316)
+  }else if(no===113){
+    // The full third floor in Riise's later view is too late here. Take
+    // the low row of lights and flanking dormers from Rach and Eegberg.
+    windows.push({x:w*.5,half:1.894*bw,n:.071,base:h-.166,eave:h+2.031,
+      peak:h+rise-.133,wall:true,count:4})
+    dormers([w*.15,w*.85],.683,1.444)
+  }else if(no===118){
+    // Centre the bookseller's through-gable on the middle four bays.
+    windows.push({x:w*.5,half:2*bw,n:.092,base:h-.175,eave:h+.51,
+      peak:h+rise-.121,wall:true,count:2})
+    dormers([w*.128,w*.872],.552,1.213)
   }else if(gable||address?.roof==='pediment'){
     const pediment=address?.roof==='pediment'
-    const half=pediment?w*.5:no===118?bw*2.08:no===110?w*.491:no===107?bw*1.155:
-      no===113?bw*1.711:no===112?bw*1.547:no===111||no===108?w*.443:Math.min(3.43,w*.38)
-    const steep=no===118||no===110||no===108||no===111
+    const half=pediment?w*.5:no===110?w*.491:no===107?bw*1.155:
+      no===111||no===108?w*.443:Math.min(3.43,w*.38)
+    const steep=no===110||no===108||no===111
     const peak=h+Math.min(rise-.11,pediment?half*.472:steep?half*1.41:half*.822+1.98)
     const eave=pediment?h+.014:steep?h+.603:Math.min(peak-.364,h+2.434)
-    const x=no===118?bw*4.5:w*.5
-    windows.push({x,half,n:.019,base:h-.152,eave,peak,wall:true,count:pediment?0:half>1.973?2:1})
+    windows.push({x:w*.5,half,n:.019,base:h-.152,eave,peak,wall:true,count:pediment?0:half>1.973?2:1})
   }else if(no===52)dormers([w*.193,w*.482,w*.756])
-  else if(no===119 && address?.roof==='hip')dormers([w*.325,w*.723])
-  else if(no===99 || no===114)dormers([w*.268,w*.671])
+  else if(no===119 && address?.roof==='hip')dormers([w*.325,w*.708],.741,1.579)
+  else if(no===114)dormers([w*.254,w*.718],.67,1.642)
+  else if(no===99)dormers([w*.268,w*.671])
   else if(survey&&key==='Strand:7')dormers([2.81,7.287,11.71])
   else if(survey&&['Strand:10','Strand:4'].includes(key))dormers([w*.289,w*.727])
   else if(!['Strand:14','Strand:12'].includes(key)&&address?.roof!=='plain'&&rise>2.66&&(survey||r()<.743)){
@@ -56,7 +74,13 @@ export function roofline({key,seed,w,bw,bays,survey,gable,address,h,high,rise}: 
     const x=(i+.202+.587*r())/n*w
     return {x,height:.762+r()*1.073,size:.679+.439*r()}
   })
-  if(no===119&&address?.roof==='hip'){
+  if(no===112&&gable){
+    stacks.splice(0,stacks.length,{x:w*.166,height:1.11,size:1.322},{x:w*.893,height:.92,size:.844})
+  }else if(no===113){
+    stacks.splice(0,stacks.length,{x:w*.184,height:1.367,size:1.066},{x:w*.801,height:.834,size:1.561})
+  }else if(no===114){
+    stacks.splice(0,stacks.length,{x:w*.376,height:.905,size:1.468},{x:w*.897,height:1.203,size:.935})
+  }else if(no===119&&address?.roof==='hip'){
     stacks.splice(0,stacks.length,{x:w*.492,height:.838,size:1.829})
   }
   if(no===118){
@@ -67,6 +91,62 @@ export function roofline({key,seed,w,bw,bays,survey,gable,address,h,high,rise}: 
 
 type Materials = {wood:Batch;stone:Batch;panes:Batch;roof:Batch;walls:Batch}
 
+// On the end house the little hoods in Faber's plate are curved. The
+// back of every strip of lead dies into the actual pitch of the hip.
+function hood({face,h,high,rise}:Front,{x,n,half,eave,peak}:Opening,{wood}:Materials){
+  const at=(i:number,dy:number,depth?:number)=>{
+    const t=i*.25-1,y=peak+.098-(peak-eave)*t*t+dy
+    return face.pos(x+t*(half+.129),y,depth??-(y-h)*high/rise)
+  }
+  for(let i=0;i<8;i++){
+    wood.quad(0x505555,at(i,0,n+.288),at(i,0),at(i+1,0),at(i+1,0,n+.288))
+    wood.quad(0x47473d,at(i,0,n+.288),at(i,-.121,n+.254),at(i+1,-.121,n+.254),at(i+1,0,n+.288))
+    wood.quad(0xe4ddca,at(i,-.121,n+.254),at(i,-.162,n+.174),at(i+1,-.162,n+.174),at(i+1,-.121,n+.254))
+    wood.quad(0x695a42,at(i,-.162,n+.174),at(i,-.15,n-.02),at(i+1,-.15,n-.02),at(i+1,-.162,n+.174))
+    wood.tri(0x605944,face.pos(x,eave-.101,n+.006),at(i,-.115,n+.006),at(i+1,-.115,n+.006))
+  }
+  for(const s of [-1,1]){
+    wood.box(0xd0c8ac,face,x+s*(half-.084),eave-.677,n+.051,.119,1.395,.185)
+    wood.box(0x473e34,face,x+s*(half-.084),eave-.071,n+.064,.181,.113,.237)
+  }
+}
+
+// The three high vents have different profiles. On Nos. 112 and 118
+// short returns leave the plaster undivided above the loft windows.
+function loft(front:Front,site:Opening,{wood,stone}:Materials){
+  const {face,address,edge}=front
+  const {x,n,half,eave,peak}=site
+  const winch=address?.lot===112,arch=address?.lot===113
+  const p=face.pos
+  if(!arch)for(const s of [-1,1]){
+    const u=x+s*(half-.302)
+    course(stone,edge,face,u-.453,u+.453,eave,[[-.341,n-.026],[-.278,n+.189],
+      [-.161,n+.201],[-.074,n+.326],[.011,n+.326],[.029,n-.026]])
+  }
+  const y=peak-(winch?1.438:arch?1.57:.988)
+  const point=(i:number,k:number,d:number)=>{
+    const a=i*Math.PI/(winch||arch?12:6)
+    return p(x+Math.cos(a)*k*(winch?.497:.314),y+Math.sin(a)*k*(winch?.337:arch?.314:.143),n+d)
+  }
+  for(let i=0;i<12;i++){
+    wood.tri(0x231e15,p(x,y,n+.016),point(i,1,.016),point(i+1,1,.016))
+    stone.quad(0x746346,point(i,1,.013),point(i,1.119,.09),point(i+1,1.119,.09),point(i+1,1,.013))
+  }
+  if(winch){
+    // The short lifting beam and hanging line interpret the dark mark
+    // below the half-round vent, also visible in Riise's later view.
+    wood.box(0x4c3724,face,x,y-.016,n+.417,.157,.148,.968)
+    rod(wood,0x76513a,p(x,y-.431,n+.014),p(x,y-.08,n+.609),.062,5)
+    rod(wood,0x39362b,p(x,y-.071,n+.788),p(x,y-1.773,n+.753),.021,5)
+  }else if(arch){
+    wood.quad(0x231e15,p(x-.314,y-.662,n+.016),point(12,1,.016),point(0,1,.016),p(x+.314,y-.662,n+.016))
+    for(const s of [-1,1])wood.box(0x78604c,face,x+s*.334,y-.334,n+.051,.045,.673,.084)
+    wood.box(0x876b4c,face,x,y-.166,n+.064,.052,.968,.079)
+    wood.box(0x876b4c,face,x,y,n+.068,.658,.047,.079)
+    stone.box(edge,face,x,y-.703,n+.067,.801,.096,.289)
+  }
+}
+
 // The broad wall gables of the post-1728 houses grow straight out of
 // the façade. A dormer sits back in its own weatherboarded frame.
 function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
@@ -76,16 +156,21 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
   const l=x-half,r=x+half
   const coat=wall?color:seed%3===0?0x4b5147:0x665c4d
   const body=finish?.walls??simple, top=finish?.roof??simple
-  const apron=wall?.185:.111
+  const no=front.address?.lot
+  const square=wall&&(no===112||no===113||no===118)
+  const curved=!wall&&no===119&&finish
+  const apron=square?.312:wall?.185:.111
   const end=(y:number)=>-(y-h)*high/rise
   const uv:P=[0,0]
-  body.tri(coat,p(l,eave,n),p(r,eave,n),p(x,peak,n),uv,uv,uv)
+  if(curved)hood(front,site,curved)
+  else body.tri(coat,p(l,eave,n),p(r,eave,n),p(x,peak,n),uv,uv,uv)
   body.quad(coat,p(l,base,n),p(l,eave,n),p(r,eave,n),p(r,base,n),0,0)
   for(const u of [l,r]){
     const crown=peak+.058
-    const hip=eave+.046
+    const hip=eave+(curved?.146:.046)
     const a=p(u,hip,n+apron), b=p(u,hip,end(hip)), c=p(x,crown,end(crown)), d=p(x,crown,n+apron)
     body.tri(coat,p(u,base,n),p(u,hip,n),p(u,hip,end(hip)),uv,uv,uv)
+    if(curved)continue
     if(!finish){
       top.quad(tile,a,b,c,d,0,0)
       continue
@@ -98,15 +183,15 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
     const {stone,wood}=finish
     const mould=wall?stone:wood
     const rim=wall?edge:0xc2b79e
-    const height=wall?.23:.134
-    const course=(paint:number,low:number,back:number,upper:number,front:number)=>{
+    const height=square?.326:wall?.23:.134
+    const rake=(paint:number,low:number,back:number,upper:number,front:number)=>{
       mould.quad(paint,p(u,hip+low,n+back),p(u,hip+upper,n+front),
         p(x,crown+upper,n+front),p(x,crown+low,n+back))
     }
-    course(0x675341,-height-.04,-.006,-height,.051)
-    course(rim,-height,.051,-height*.5,.087)
-    course(0x9c8468,-height*.5,.087,-height*.463,apron-.018)
-    course(rim,-height*.463,apron-.018,-.003,apron)
+    rake(0x675341,-height-.04,-.006,-height,.051)
+    rake(rim,-height,.051,-height*.5,.087)
+    rake(0x9c8468,-height*.5,.087,-height*.463,apron-.018)
+    rake(rim,-height*.463,apron-.018,-.003,apron)
     mould.quad(0x5e493a,p(u,hip-.06,n),a,d,p(x,crown-.06,n))
     if(wall){
       stone.box(rim,face,u,eave-.174,n+.055,.17,.236,.227)
@@ -117,10 +202,10 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
   }
 
   const steep = eave-base<1.292
-  const sw = wall?Math.min(.549,half*(count===2?.233:.445)):.476
-  const ll = wall?h+.173:base+.153
-  const hh = wall?Math.min(steep?peak-1.081:eave-.14,ll+1.727):eave-.096
-  const pitch=count===3?half*.588:wall?Math.min(1.71,half*.663):0
+  const sw = count===4?.492:wall?Math.min(.549,half*(count===2?.233:.445)):Math.min(.476,half-.124)
+  const ll = count===4?h+.432:wall?h+.173:base+.153
+  const hh = count===4?eave-.274:wall?Math.min(steep?peak-1.081:eave-.14,ll+1.727):eave-.096
+  const pitch=no===112?front.bw:count===4?half*.438:count===3?half*.588:wall?Math.min(1.71,half*.663):0
   if(hh>ll+.264)for(let i=0;i<count;i++){
     const u=x+(i-(count-1)*.5)*pitch
     const at=(d:number,y:number)=>p(u+d,y,n+.043)
@@ -129,8 +214,9 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
       continue
     }
     const {wood,stone,panes}=finish
-    const paint=wall?sash:0xd9d3bb
-    glass(panes,paint,seed*43+i+41,at(-sw,ll),at(-sw,hh),at(sw,hh),at(sw,ll),-1,!wall)
+    const paint=wall||no===112?sash:no===118?0x78634e:0xd9d3bb
+    const small=!wall&&no!==112&&no!==113&&no!==119
+    glass(panes,paint,seed*43+i+41,at(-sw,ll),at(-sw,hh),at(sw,hh),at(sw,ll),-1,small)
     for(const s of [-1,1]){
       const cx=u+s*(sw+.041)
       wood.box(paint,face,cx,(ll+hh)*.5,n+.064,.083,hh-ll+.085,.111)
@@ -140,10 +226,11 @@ function opening(front:Front, site:Opening, simple:Batch, finish?:Materials){
     stone.box(wall?edge:0x5f564d,face,u,ll-.044,n+.088,sw*2+.224,.105,.256)
   }
   if(!finish || !wall)return
-  if(!steep||count===0){
+  if(no!==112&&(!steep||count===0)){
     finish.stone.box(edge,face,x,eave-.077,n+.072,2*half+.069,.143,.212)
     finish.stone.box(0x846e54,face,x,eave-.191,n+.054,2*half+.037,.052,.11)
   }
+  if(square)return loft(front,site,finish)
   if((peak-hh>.92&&count>0||front.lane?.lot===53) && (front.address || seed%3===1)){
     const large=front.lane?.gate==='central'||front.lane?.lot===53
     const centre=peak-(large?1.311:.77)

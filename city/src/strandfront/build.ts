@@ -7,8 +7,10 @@ import {MarketCloth} from '../marketCloth'
 import {Work} from '../mason'
 import {course,raised} from '../moulding'
 import {houses} from '../world'
+import {auctionHouse} from './auction'
 import {awnings} from './awnings'
 import {roofs} from './roofs'
+import {street} from './street'
 
 // The scale of the mouldings matters most in the oblique view from the
 // hotel. Keep them on the actual openings, including beyond the change
@@ -101,18 +103,24 @@ function openings(b:Batch,front:Front){
   }
 }
 
-/** One permanent set of profiles and one wind-driven linen mesh along
- * Gammel Strand. No extra ground footprints or changes to the doors. */
+/** Keep the street fittings near the walk, the profiles and moving
+ * linen in the longer view across the water. */
 export function buildStrandfront(parent:T.Group){
-  const work=new Work(),cloth=new MarketCloth()
+  const work=new Work(),near=new Work(),cloth=new MarketCloth()
   for(const [i,front] of designs.entries()){
     if(!front.survey)continue
     awnings(work.stone,cloth,front)
-    if(front.key==='Strand:1'||front.key==='Strand:16')continue
+    if(front.key==='Strand:1')continue
+    if(front.key==='Strand:16'){
+      auctionHouse(near,cloth,front,houses[i][1])
+      continue
+    }
+    street(near,cloth,front)
     courses(work.stone,front)
     openings(work.stone,front)
     roofs(work.stone,front,houses[i][1])
   }
   cloth.mesh(work.group)
   work.finish(parent,'Gammel Strand · 1840',[-9,-19],318)
+  near.finish(parent,'Gammel Strand · shops',[-27,-8],168)
 }

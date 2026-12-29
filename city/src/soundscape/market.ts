@@ -20,13 +20,13 @@ type Place={points:P[],range:number,volume:number,voices:Cut[],goods:Cut[]}
 const square:Place={
   points:[[-204.31,-225.12],[-208.88,-232.11],[-196.45,-239.48],[-186.74,-235.9],
     [-189.31,-247.09],[-181.74,-258.15],[-177.82,-246.68]],
-  range:32,volume:.28,voices:['greeting','woman','bargain','question','family','aside','buyers','exchange'],
+  range:32,volume:.31,voices:['nearby','woman','bargain','question','family','crowd','buyers','exchange'],
   goods:['change','pot','coins','bundle','pitcher','cloth']
 }
 const lane:Place={
   points:[[-147.4,-276.2],vaertshuus.pt(vaertshuus.entry.x,1.4),[-125.1,-306.5],
     [-119.7,-314.3],faber.pt(faber.entry.x,1.4),[-105.86,-330.98]],
-  range:21,volume:.174,voices:['company','doorway','parting','passers','answer','woman','aside'],
+  range:21,volume:.212,voices:['company','doorway','parting','passers','answer','woman','aside','greeting'],
   goods:['pitcher','bundle','pot','cloth']
 }
 const quay:Place={
