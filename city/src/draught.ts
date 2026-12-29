@@ -144,8 +144,9 @@ export function draught(variant:number,tack:boolean|'saddle'|'sidesaddle'=true,g
   const mounted=typeof tack==='string'
   const type=mounted?tack:'harness'
   const trot=gait==='trot'
-  const seat=tack==='sidesaddle'?2:mounted?1:0
-  const key=variant*3+seat
+  // Only the working harness uses the fitted contact shadow in horses.glb.
+  const seat=tack===true?-1:tack==='sidesaddle'?2:mounted?1:0
+  const key=variant*4+seat
   if(!coats.has(key))coats.set(key,horsecoat(variant,seat))
   const paint=coats.get(key)!
   const root=new T.Group()

@@ -115,31 +115,26 @@ def eyes(p,skin,s):
     normal=x.cross(y)*s
     def surface(a,b,w):
         return center+x*a+y*b+normal*w
-    ring=[]
-    for j in range(14):
-        angle=-.2+j*1.712/13
-        r=cos(angle)
-        ring.append([surface(.027*r*cos(tau*i/32),.020*r*sin(tau*i/32),.022*sin(angle)) for i in range(32)])
-    p.seam(ring,'211816',SKULL,GLINT,cap=True,reverse=s<0)
-    rows=[]
-    for j,r in enumerate([1.,.945,.84,.63,.4,.06]):
-        level=[]
-        for i in range(30):
-            a=.016*r*cos(i*tau/30)
-            b=.0137*r*sin(i*tau/30)
-            depth=.022*sqrt(max(.03,1-(a/.027)**2-(b/.020)**2))+.00018
-            level.append(surface(a,b,depth))
-        rows.append(level)
-    p.seam(rows,'673e21',SKULL,GLINT,cap=True,reverse=s<0,
-           shades=[k for k in [.47,.729,.737,.607,.514,.421] for _ in range(30)])
-    for i in range(26):
-        a=i*tau/26+p.random.uniform(-.076,.046)
-        ray=[]
-        for r in [.86,.58,.26]:
-            u=.0156*r*cos(a);h=.013*r*sin(a)
-            ray.append(surface(u,h,.022*sqrt(1-(u/.027)**2-(h/.02)**2)+.00031))
-        p.tube(ray,[.00028,.00049,.00007],'331a0d',SKULL,GLINT,3)
-    p.bead(surface(.0007,0,.0224),(.0119,.0049,.0015),'0d0a09',SKULL,GLINT,16,6)
+    # Fit the iris, radial fibres and horizontal pupil to one corneal
+    # surface. A separate, flat pupil cut through the eye in profile.
+    ring=[];dye=[]
+    spokes=[p.random.uniform(.73,1.14) for _ in range(26)]
+    for w,h,c in [(.0264,.0196,'1e1715'),(.027,.02,'251c19'),(.026,.0193,'211915'),
+                  (.023,.017,'1e1715'),(.018,.0142,'1b1411'),(.0164,.013,'382217'),
+                  (.0156,.0119,'51311a'),(.0144,.0096,'452819'),(.0135,.0054,'502e1a'),
+                  (.0125,.0044,'100d0b'),(.0112,.0038,'0c0a09'),(.006,.002,'0c0b09'),
+                  (.00073,.00051,'0d0b0a')]:
+        row=[]
+        for i,k in enumerate(spokes):
+            a=w*cos(i*tau/len(spokes))
+            b=h*sin(i*tau/len(spokes))
+            depth=-.0044 if not ring else .022*sqrt(max(.0,1-(a/.027)**2-(b/.020)**2))
+            row.append(surface(a,b,depth))
+            dye.append((*tint(rgb(c),k if .013<w<.017 else 1.),1.))
+        ring.append(row)
+    start=len(p.pos)
+    p.seam(ring,eye,SKULL,GLINT,cap=True,reverse=s<0)
+    p.rgba[start:]=dye
     for d in sides:
         lid=LID if d>0 else SKULL
         def arc(j,k):
@@ -221,19 +216,22 @@ def hoof(p,s,fore):
     for i in range(5):
         a=(i-2)*.49
         p.bead((x+.08*cos(a),.044,z+.067*sin(a)),(.0034,.0051,.0042),'5d5044',FOOT,IRON,6,4)
+    # Short coronet hairs lie against the hoof. The longer fetlock
+    # feather follows the pastern down, curling back towards the heel.
     for i in range(89):
         theta=p.random.uniform(0,tau)
         t=Vector((cos(theta),0,sin(theta)))
-        length=.014+p.random.random()**2*.041
-        start=Vector((x-.017,.111+.018*t.x,z))+t*.049
-        p.tube([start,start+t*.011+Vector((-.003,-.004,0)),start+t*.015+Vector((-.006,-length,0))],
-            [.00258,.002,.00029],p.random.choice(['29221d','332721','392c25']),ANKLE,FRINGE,3)
+        length=.011+p.random.random()**2*.027
+        start=Vector((x-.017,.115+.018*t.x,z))+t*.047
+        p.tube([start,start+t*.011+Vector((.001,-.009,0)),start+t*.015+Vector((.006,-length,0))],
+            [.0038,.0021,.00023],p.random.choice(['29221d','332721','392c25']),ANKLE,FRINGE,3)
     for i in range(41):
-        a=p.random.uniform(2.211,4.072)
-        length=p.random.uniform(.037,.087)
-        q=Vector((x-.054+.049*cos(a),.216+p.random.random()*.033,z+.048*sin(a)))
-        p.tube([q,q+Vector((-.031,-length*.53,.009*sin(a))),q+Vector((-.024,-length,.004*sin(a)))],
-               [.0034,.0022,.00018],'352820',ANKLE,FRINGE,3)
+        a=p.random.uniform(1.717,4.565)
+        length=p.random.uniform(.041,.084)
+        q=Vector((x-.05+.05*cos(a),.21+p.random.random()*.038,z+.046*sin(a)))
+        p.tube([q,q+Vector((-.015,-length*.39,.011*sin(a))),
+                q+Vector((-.008,-length*.75,.013*sin(a))),q+Vector((.004,-length,.01*sin(a)))],
+               [.0044,.004,.0021,.00018],'352820',ANKLE,FRINGE,3)
 
 
 def build(p,src,include=True):

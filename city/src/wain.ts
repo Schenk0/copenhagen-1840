@@ -90,15 +90,15 @@ function loadGoods(fit:ReturnType<typeof box>['fit'],cargo:Load){
     fit('bundle',-.771,1.489,-.243,2.273,1.194)
     fit('case',-.289,1.504,.239,.028,.834)
   }else{
-    for(const s of [-1,1]){
-      for(let i=0;i<2;i++){
-        const x=-.82+i*.827,z=.242*s
-        fit('case',x,.889,z,.01)
-        fit('case',x,1.239,z,.046)
-        fit('roots',x-.086,1.581,z,.106)
-        fit('cabbage',x+.181,1.581,z+.04,.07)
-      }
-    }
+    // The lower row of covered hampers is part of the wagon mesh.
+    const y=1.529
+    fit('pilekurv',-.82,y,-.242,-.019)
+    fit('pilekurv',.007,y,.242,Math.PI+.107,.91)
+    fit('roekurv',-.953,y,.242,.067,.974)
+    fit('spidskaal',-.577,y,.248,-1.384,.914)
+    fit('spidskaal',-.189,y,-.218,.17,1.05)
+    fit('spidskaal',.098,y,-.193,-2.61,.948)
+    fit('radisebundt',.134,y,-.401,.021,.924)
     fit('sack',.594,.889,.167,1.867,1.178)
     fit('bundle',.583,.887,-.286,.445,1.02)
   }
@@ -112,7 +112,8 @@ export function wagon(seed:number,variant:number,load:Load){
   root.add(rack,pivot)
   pivot.position.set(axle,0,0)
   const wagon=box(rack),steering=box(pivot)
-  wagon.fit('wain',0,0,0)
+  const greens=load==='greens'
+  wagon.fit(greens?'torvevogn':'wain',0,0,0)
   loadGoods(wagon.fit,load)
   steering.fit('shafts',0,0,0)
   const wheels=[true,false].map(front=>{
@@ -133,11 +134,11 @@ export function wagon(seed:number,variant:number,load:Load){
   animal.root.position.x=lead
   under(animal.root,0,0,2.647,1.078)
   pivot.add(animal.root)
-  const driver=createPerson(603+seed,load==='greens'?4:3,'drive')
+  const driver=createPerson(603+seed,greens?4:3,greens?'carter':'drive')
   driver.root.position.set(1.015,.711,.054)
   driver.root.rotation.y=Math.PI/2
   rack.add(driver.root)
-  const reins=[-1,1].map(s=>({s,trace:line(pivot,3,.023,true),rein:line(root,4,.013)}))
+  const reins=[-1,1].map(s=>({s,trace:line(pivot,3,.021,true),rein:line(root,4,.013,true)}))
   const head=animal.head
   const hand=driver.driver!
   const grip=new T.Vector3()
@@ -179,8 +180,8 @@ export function wagon(seed:number,variant:number,load:Load){
         const [from,ring,loop,bit]=rein.points
         grip.copy(hand.hands[Number(s===-1)])
         from.copy(grip).applyMatrix4(driver.root.matrix).applyMatrix4(rack.matrix)
-        ring.set(.111,1.415-1.146,.255*s)
-        loop.set(.364,1.349-1.146,.388*s)
+        ring.set(.111,1.434-1.146,.291*s)
+        loop.set(.591,1.361-1.146,.418*s)
         bit.set(.206,-.354,.111*s).applyMatrix4(head.matrix).applyMatrix4(animal.neck.matrix)
         for(const v of [bit,ring,loop])v.applyMatrix4(body).applyMatrix4(animal.root.matrix).applyMatrix4(pivot.matrix)
         rein.update(.022+.009*Math.sin(time*2.6+s))

@@ -55,6 +55,17 @@ export function wares(pages?:T.Texture){
             float rings=length(st*vec2(.81,1.1))*640.+faint*2.;
             dye*=.884+.113*sin(rings);
           }
+        }else if(id==31.){
+          // Oil paint follows the timber grain. Scuffs let the warm wood
+          // show through where the brush coat has worn away.
+          vec2 uv0=vec2(localPos.x+.61*localPos.z,localPos.y)*vec2(.34,.673);
+          vec3 grain=texture2D(map,uv0).rgb;
+          vec2 fibre=texture2D(normalMap,uv0).xy-.5;
+          float scuff=smoothstep(.71,.848,mottling+1.23*fibre.y+.373*faint);
+          dye*=.807+grain*1.553;
+          dye=mix(dye,grain*vec3(1.47,1.23,.846),.48*scuff);
+          polish=.534+.26*scuff+.113*wear;
+          bumps=fibre*(.616+scuff);
         }else if(id==16.){
           vec2 v=st*1.63;
           dye*=vec3(.39)+texture2D(bark,v).rgb*vec3(4.,4.7,6.1);

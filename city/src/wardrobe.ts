@@ -13,6 +13,17 @@ const coats=[
   [0x4b332e,0x9a784e,0x433b37,0x895234,0x493b32],
   [0x232226,0x473b30,0x3f4852,0x455462,0x37302a],
 ]
+// Linen shirtsleeves, hvergarn waistcoat, trousers, neckcloth and cap.
+// Dagligliv i Danmark 1790–1870, pp. 30–34, on the younger farmhands.
+const carters=[
+  [0xdfd5c0,0x914837,0x4a535b,0x373c44,0x3f5061],
+  [0xced3cf,0x415d66,0x605246,0x873930,0x4d3e33],
+  [0xdec59e,0x654b3f,0x3e4543,0x994934,0x3f4652],
+  [0xe1cfac,0x894637,0x373537,0x36434b,0x493c34],
+  [0xdacdb6,0x7d5e41,0x403f38,0x704635,0x3f3430],
+  [0xe4d9ba,0x384e63,0x7b6a54,0x873f2a,0x635342],
+]
+const aprons=[0,0xe4dbc3,0x62808b,0xc0ad8e,0x64786b,0xcdbea5]
 const dresses=[
   [0x923f34,0xd4c9ae,0x414937,0xebdaba,0x745443],
   [0x395374,0xd9ccb1,0x42413c,0x993f2e,0xeee1c8],
@@ -96,9 +107,9 @@ export function separateLayers(g:T.BufferGeometry,id:number){
 }
 
 const peaks=new WeakMap<T.BufferGeometry,Float32Array>()
-export function tint(source:T.BufferGeometry,id:number,style:number){
+export function tint(source:T.BufferGeometry,id:number,style:number,carter=false){
   const dress=id>=6&&id<=11||id>=14&&id<=18
-  const palette=id===0?[0x344c6d,0,0xaa967b]:id===25?[0x2d475b,0,0x4a606b]:
+  const palette=carter?carters[style]:id===0?[0x344c6d,0,0xaa967b]:id===25?[0x2d475b,0,0x4a606b]:
     dress?dresses[(id-6+style-1)%6]:coats[(id+style-1)%6]
   const {array:col,count,itemSize}=source.getAttribute('color')
   const ids=source.getAttribute('uv1')
@@ -134,7 +145,24 @@ export function tint(source:T.BufferGeometry,id:number,style:number){
       dye=hair
       t*=1.178
     }
-    if(dress){
+    if(carter){
+      if(part===0&&code===2&&(style===0||style===4))weave=13
+      if(code===124&&style%2)weave=14
+      if(part===3&&code===10){
+        dye=slots[1]
+        t*=1.034
+      }
+    }else if(id===1||id===3){
+      if(part===0&&code===2){
+        if(style===1||style===5)weave=10
+        if(style===3)weave=8
+      }
+      if(code===124&&(style===2||style===4))weave=14
+      if(id===1&&code===10&&(part===8||part===0&&source.attributes.position.getY(i)<1.2)){
+        dye=aprons[style]
+        if(style===3||style===5)weave=11
+      }
+    }else if(dress){
       // The caul and the white frill share cotton in the original bake.
       // Keep the paler frill and chin ties when the caul takes colour.
       if(part===1&&code===10&&b<r*.857)dye=slots[5]

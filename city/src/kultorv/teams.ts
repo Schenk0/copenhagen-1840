@@ -67,7 +67,7 @@ export function team(parent:Group,f:Frame,coat:number){
   const tack=new Group()
   cart.add(tack)
   const cords=sides.map(s=>{
-    const trace=line(tack,3,.023,true),rein=line(tack,4,.013)
+    const trace=line(tack,3,.021,true),rein=line(tack,4,.013,true)
     trace.points[0].set(1.798,.72,.533*s)
     rein.points[0].set(1.127,1.515,s*.596)
     for(const x of [3.624+.044*s,2.403-.044*s])

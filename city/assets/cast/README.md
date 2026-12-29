@@ -1,5 +1,7 @@
 # People, clothing and harness
 
+The [vegetable wagon](../TORVEVOGN.md) has a working driver in a short waistcoat, linen shirtsleeves, loose trousers and boots. [*Dagligliv i Danmark 1790–1870*](https://slaegtsbibliotek.dk/923267.pdf#page=32) and [the National Museum’s rural costume collection](https://natmus.dk/historisk-viden/temaer/landbohistorie/bondedragter-paa-frilandsmuseet/) informed the outfit. The cap, combinations of garments and colours are imagined. See also the [working horse and harness](HARNESS.md).
+
 The artist scripts fit faces and hands from the [CC0 MakeHuman core](https://www.makehumancommunity.org/content/license.html). [humans.py](../../scripts/art/humans.py) obtains the mesh, morphs, eye and skin sources. [cast.py](../../scripts/art/cast.py) builds the dressed characters in Blender. The figures, patterns and colours interpret a crowd in 1840. They are fictional people.
 
 [Poly Haven, CC0](https://polyhaven.com/license) provides the surface scans. The runtime samples packed OpenGL normal components, fibre or hide density and, for the satchel, roughness.

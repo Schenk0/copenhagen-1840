@@ -33,7 +33,7 @@ function smith(parent:Group){
   print(b,street,number.x,number.y,.106,.318,.218,[.719,0,1,1])
   b.mesh(signs.group,new MeshStandardMaterial({map,side:DoubleSide,roughness:.677}),false)
   const show=dress(street)
-  show('keySign',width*.5,floor-.14,.131)
+  show('smedKey',width*.5,floor-.14,.131)
   show('sorrel',width*.773,.004,.094,-.126,.641)
   signs.finish(parent,'Kleinsmed',front(2,0),37)
 }

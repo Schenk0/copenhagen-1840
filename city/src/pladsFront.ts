@@ -4,6 +4,7 @@ import {lights,windowWidth} from './facade'
 import {along,dist,type Batch,type Frame} from './geometry'
 import {course,rod} from './moulding'
 import {numberedHouses} from './properties'
+import {squareOpening} from './upperBays'
 import {fanlight,glass,opened} from './windows'
 
 // Under the fixed top lights the two sashes turn independently. The
@@ -13,20 +14,36 @@ export function openPair(wood:Batch,panes:Batch,front:Front,bay:number,floor:num
   if(front.entry&&opened(seed,bay,floor))return
   const {y,head}=lights(base,(h-base)/floors,floor,floors)
   const x=(bay+.5)*bw,half=windowWidth(bw)
-  const low=y+.052,rail=y+.632*(head-y),height=rail-low
+  const low=y+.052,rail=y+.632*(head-y),height=rail-low,p=face.pos
+  const room=front.entry&&squareOpening(seed,bay,floor)
+  const small=room&&seed%5===3
+  if(room){
+    // Glaze just the top lights. The transom and the two stiles carry
+    // on across the opening, with a solid board at elbow height.
+    const n=-.089
+    glass(panes,sash,seed*43+bay*7+floor,p(x-half,rail,n),p(x-half,head,n),p(x+half,head,n),p(x+half,rail,n),fanlight)
+    for(const s of [-1,1])wood.box(sash,face,x+s*(half-.033),(head+y)/2,n,.066,head-y,.169)
+    wood.box(sash,face,x,(head+y)/2,n,.067,head-y,.113)
+    wood.box(sash,face,x,y+.026,-.149,2*half,.052,.552)
+    wood.box(sash,face,x,rail+.042,n,2*half,.084,.173)
+    wood.box(sash,face,x,head-.034,n,2*half,.068,.134)
+    if(small)wood.box(sash,face,x,(rail+head)/2,n,2*half,.027,.049)
+  }
   for(const s of [-1,1]){
     const angle=s<0?left:right
     const hinge=x+s*(half-.071),width=half-.092
     const edge=x+s*.031,side=x+s*(half-.041)
     // The opening eclipses the reflection on the closed pane behind it.
-    const p=face.pos
-    wood.quad(0x261d17,p(edge,low,-.117),p(edge,rail,-.117),p(side,rail,-.117),p(side,low,-.117))
-    const leaf=along(face.point(hinge,-.04),face.point(hinge-s*Math.cos(angle),Math.sin(angle)-.04))
+    if(!room)wood.quad(0x261d17,p(edge,low,-.117),p(edge,rail,-.117),p(side,rail,-.117),p(side,low,-.117))
+    // Swing clear of the deep outer moulding on projecting pintles.
+    const pivot=room&&angle>Math.PI/2?.038:-.04
+    if(pivot>0)for(const v of [low+.137,rail-.151])wood.box(0x754f34,face,hinge,v,.013,.043,.115,.076)
+    const leaf=along(face.point(hinge,pivot),face.point(hinge-s*Math.cos(angle),Math.sin(angle)+pivot))
     const q=leaf.pos
     const a=s*Math.cos(angle)>0?width:0,b=width-a
     glass(panes,sash,seed*43+bay*7+floor+s,q(a,low,0),q(a,rail,0),q(b,rail,0),q(b,low,0),fanlight)
     for(const u of [0,width])wood.box(sash,leaf,u,low+height*.5,0,.056,height,.068)
-    for(const t of [0,.5,1])wood.box(sash,leaf,width*.5,low+t*height,0,width+.046,t===.5?.028:.061,.063)
+    for(const t of small?[0,1/3,2/3,1]:[0,.5,1])wood.box(sash,leaf,width*.5,low+t*height,0,width+.046,t>0&&t<1?.028:.061,.063)
     rod(wood,0x514330,p(hinge-s*.175,y+.027,.045),q(width*.787,low,0),.012,4)
   }
 }
@@ -43,8 +60,8 @@ export function shade(linen:Batch,wood:Batch,front:Front,bay:number,floor:number
   }
   wood.box(0xa58b68,face,x,low,n+.011,2*half,.036,.023)
   wood.box(sash,face,x,(y+head)*.5,n+.056,.068,head-y,.043)
-  for(const t of [.342,.658]){
-    wood.box(sash,face,x,y+(head-y)*t,n+.066,2*half,t<.5?.025:.077,.038)
+  for(const t of seed%5===3?[.226,.441,.658,.82]:[.342,.658]){
+    wood.box(sash,face,x,y+(head-y)*t,n+.066,2*half,t===.658?.077:.025,.038)
   }
 }
 

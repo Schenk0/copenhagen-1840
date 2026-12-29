@@ -125,8 +125,8 @@ function build(block: Block, details: boolean) {
     }
     const plinth=entry?[[0,door-entry.width],[door+entry.width,w]]:[[0,w]]
     for(const [a,b] of plinth)if(b-a>.001)box(0x95816e, (a+b)/2, base, .01, b-a, .12, .13)
-    // The belt at No. 110 was only added around 1860.
-    if (floors > 2 && front.address?.lot !== 110) {
+    // No. 105 has exposed iron anchors. No. 110 gained its belt around 1860.
+    if (floors > 2 && front.address?.lot !== 105 && front.address?.lot !== 110) {
       box(edge, w / 2, base + y, 0.04, w, 0.14, 0.21)
       box(0x907c63, w / 2, base + y - 0.091, 0.035, w, 0.051, 0.14)
     }

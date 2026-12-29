@@ -3,6 +3,7 @@ import {hasEntry} from './entrances'
 import {lights,windowWidth} from './facade'
 import type {Batch,Frame} from './geometry'
 import {course,raised} from './moulding'
+import {skyggeside} from './skyggeside'
 import {eastFront} from './eastFront'
 import {pladsFront} from './pladsFront'
 import {blind} from './shop'
@@ -121,6 +122,7 @@ export function frontProfiles(stone:Batch,wood:Batch,linen:Batch,front:Front,pri
   if(front.lane)laneProfiles(stone,wood,linen,front,primary,panes)
   if(!(address||survey)||bw<1.46||front.lane?.gate==='central')return
   const lot=address?.lot
+  if(lot!==undefined&&lot>=102&&lot<=111)skyggeside(stone,wood,linen,panes,front,lot,primary)
   if(lot!==undefined&&lot>=106&&lot<=111)return eastFront(stone,wood,linen,panes,front,lot,primary)
   if(primary&&(lot===112||lot===113||lot===114||lot===118||lot===119))pladsFront(stone,wood,linen,panes,front)
   const pitch=(h-base)/floors,half=windowWidth(bw)

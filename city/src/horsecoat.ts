@@ -142,6 +142,7 @@ const coat=`
     colour*=.85+.097*daub+.38*detail+.295*dirt+.527*line+.117*speck;
     float road=1.-smoothstep(.094,.32,p.y);
     colour=mix(colour,vec3(.102,.063,.029),road*clamp(.17+.16*dirt,.07,.29));
+    if(mounted<0.)colour*=vColor.a;
     polish=.612+.074*line+.144*dirt+.112*detail+.157*road;
     polish-=.149*nose;
     bumps=vec2(.057*dirt+.116*speck,.048*detail+.218*line);
@@ -151,11 +152,11 @@ const coat=`
     bumps=vec2(.089*speck,.161*dirt);
     polish=.652+dirt*.141;
   }else if(t==2.){
-    colour*=1.23;
-    polish=.094;
+    colour*=1.08;
+    polish=.183;
     eyelight=1.;
   }else if(t==4.||t==5.||t==13.||t==14.){
-    float striation=texture2D(filaments,vec2(st.x*.256,st.y*(breed.x==3.?.115:.83))).g;
+    float striation=texture2D(filaments,vec2(st.x*.219,st.y*.071)).g;
     float depth=st.x+.009*cos(16.*st.y);
     float aa=fwidth(depth);
     float streak=sin(depth*139.)*(1.-smoothstep(.007,.022,aa))
@@ -167,9 +168,13 @@ const coat=`
     }
     if(breed.x==3.){
       if(t==4.||t==5.){
-        float strand=smoothstep(.53,.922,striation+.081*streak);
-        colour+=vec3(.064,.066,.071)*(.154+strand)*smoothstep(.046,.793,st.y);
-      }else if(t==13.&&p.x>0.&&p.z<0.)colour=mix(colour,vec3(.39,.362,.326),.79);
+        float lock=texture2D(filaments,vec2(st.x*.038+.08*p.x,.013*st.y)).g;
+        float strand=smoothstep(.47,.897,.51*striation+.49*lock+.091*streak);
+        colour+=vec3(.064,.066,.071)*(.112+strand)*smoothstep(.016,.68,st.y);
+      }else if(t==13.&&p.x>0.&&p.z<0.){
+        float feather=1.-smoothstep(.119,.229,p.y);
+        colour=mix(colour,vec3(.39,.362,.326),.664*feather);
+      }
       else if(t==14.)colour*=.414;
     }else if(t==13.)colour=mix(colour,vec3(.43,.39,.33),breed.y>.5&&p.z>0.?.78:0.);
     colour*=.92+.19*streak+.81*(striation-.45)+.59*dirt;
@@ -180,9 +185,9 @@ const coat=`
       float root=1.-smoothstep(.014,.49,st.y);
       colour=flax*(.611+.083*streak+.308*striation+.526*dirt-.19*root);
     }
-    polish=.645+.121*(striation-.5)+.041*streak;
+    polish=.543+.121*(striation-.5)+.041*streak;
     bumps=vec2(streak*.089,.145*(striation-.5));
-    nap=.1;
+    nap=.189;
   }else if(t==7.){
     colour*=.82+.74*dirt+.32*speck;
     polish=.496+.194*dirt;
@@ -190,12 +195,18 @@ const coat=`
   }else if(t==8.||t==9.){
     colour*=.64+grain.b*.917+.27*dirt;
     bumps=(grain.rg-.5)*1.21;
-    polish=.396+.154*dirt+.17*grain.b;
+    polish=(t==9.?.533:.402)+.154*dirt+.17*grain.b;
   }else if(t==10.||t==11.){
     colour*=1.074+.624*dirt+.48*detail;
     steel=t==10.?.87:.74;
     polish=(t==10.?.322:.501)+dirt*.18;
     bumps=vec2(dirt*.227,speck*.34);
+  }else if(t==15.){
+    // Oiled wood with long fibres following the bend of each stave.
+    float fibre=texture2D(filaments,vec2(st.x*1.58+.014*detail,st.y*.212)).g-.5;
+    colour*=.844+.581*dirt+.571*detail+.783*fibre;
+    polish=.547+.144*dirt-.078*fibre;
+    bumps=vec2(.164*fibre,.091*speck);
   }else {
     colour*=.85+.45*dirt+.27*speck;
     polish=.782;
@@ -253,10 +264,17 @@ export function horsecoat(variant:number,mounted=0) {
         totalEmissiveRadiance+=nap*edge*diffuseColor.rgb*2.381;
         if(eyelight>.5){
           vec3 sky=reflect(-normalize(vViewPosition),normal);
-          float gleam=smoothstep(.916,.99,dot(sky,vec3(-.263,.684,.68)));
-          totalEmissiveRadiance+=vec3(.109,.132,.16)*(.59*smoothstep(.08,.52,sky.y)+2.96*gleam);
+          float gleam=smoothstep(.967,.997,dot(sky,vec3(-.263,.684,.68)));
+          totalEmissiveRadiance+=vec3(.109,.132,.16)*(.118*smoothstep(.11,.61,sky.y)+1.85*gleam);
         }
         #include <lights_fragment_begin>
+      `)
+      .replace('#include <lights_fragment_end>',`
+        #include <lights_fragment_end>
+        if(eyelight>.5){
+          reflectedLight.directSpecular*=.24;
+          reflectedLight.indirectSpecular*=.46;
+        }
       `)
   }
   return m

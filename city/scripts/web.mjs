@@ -7,12 +7,13 @@ import sharp from 'sharp'
 import { meshPack, packResidents } from './art/pack_residents.mjs'
 import { packPortable, packStreet, packStatue } from './art/pack_street.mjs'
 
-// These goods first appear well beyond the square. Only stage static
-// batches, never props cloned directly by the drivers or traders.
+// Stage less prominent static batches, including the projecting shop
+// signs. Drivers and traders clone their loads directly and need them now.
 // Keep the plaice on the scales and the swimming cod detailed on arrival.
 const distant = {
   'wheels.glb': ['kuglepost'],
   'market.glb': ['cheese', 'herring'],
+  'signwork.glb': ['klenzKringle','klenzBread','smedKey','faberKringle'],
   'morning.glb': ['barrelBasket'],
   'classic.glb': ['acanthus', 'ionic', 'urn'],
   'pier.glb': ['nested', 'roundwood', 'utensils', 'washTub'],

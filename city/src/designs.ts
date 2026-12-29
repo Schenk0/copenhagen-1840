@@ -111,10 +111,12 @@ export const designs=houses.map(([key,p,seed])=>{
     const narrow = key==='Nyboder'||key==='Kastellet'||key==='Holmen'
     const display=threshold(seed)
     const counter=display&&display.trade>=0?display:undefined
-    const hasSign=!lane&&key!=='Frimands:118'&&w>4.5&&!narrow && ((commerce && seed%4===0) || seed%14===3 || key==='Frimands:109'||key==='Frimands:124')
+    const hasSign=!lane&&address?.lot!==103&&key!=='Frimands:118'&&w>4.5&&!narrow && ((commerce && seed%4===0) || seed%14===3 || key==='Frimands:109'||key==='Frimands:124')
     const trade=counter?.trade??(hasSign?(key==='Frimands:109'?2:(Math.imul(seed,25513)>>>3)%trades.length):-1)
     const awning=counter?counter.canvas:lane?!!lane.canopy:survey?['Strand:2','Strand:6','Strand:8','Strand:11'].includes(key):(commerce||face.x>566&&face.x<827&&face.z<-306&&face.z>-429)&&w>6&&seed%5<2
-    const fitting: 'keySign'|'baker'|'oil'|'boardSign'|null =key==='Frimands:124'?'baker':lane?(lane.lamp?'oil':null):key==='Frimands:101'?'keySign':key==='Frimands:108'||seed%131===21?'baker':
+    const fitting: 'faberKringle'|'klenzKringle'|'baker'|'oil'|'boardSign'|null =
+      key==='Frimands:124'?'faberKringle':address?.lot===103?'klenzKringle':
+      lane?(lane.lamp?'oil':null):key==='Frimands:108'||seed%131===21?'baker':
       key==='Frimands:123'?'oil':trade>=0?'boardSign':seed%9<3&&w>4?'oil':null
     const room=counter?(counter.trade===3?6:seed%2?4:5):lane?.sign||lane?.bay?(lane.lot===53?6:lane.lot===126?7:4):key==='Frimands:123'?8:key==='Frimands:118'?7:key==='Strand:16'?6:commerce&&seed%5===1?4:seed%7===2?5:-1
     const portico=lane?false:survey?key==='Strand:4':classical&&bays>=4&&seed%5<2
@@ -159,6 +161,7 @@ export function fittings(){
     const h=base+y-.14
     if(key==='Frimands:118')set('oil',door-bw*.5,h-.969,.134,0,.865)
     else if(fitting)set(fitting,x,h,lane?.lot===124?kringleOutset:.078,0,fitting==='oil'?.92:1)
+    if(fitting==='klenzKringle')set('klenzBread',2*bw,lights(base,(height-base)/floors,0,floors).y,.008)
     if(!lane)continue
     const sill=lights(base,(height-base)/floors,0,floors).y
     if(lane.lot===124){

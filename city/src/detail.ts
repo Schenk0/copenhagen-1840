@@ -18,7 +18,7 @@ const boot=0x373a35
 
 function spout(iron:Batch,{face,h,w,seed,address}:Front,leftEave:number){
   const lot=address?.lot
-  const east=lot!==undefined&&lot>=106&&lot<=111
+  const east=lot===104||lot!==undefined&&lot>=106&&lot<=111
   if(east&&leftEave<.1)return
   const u=lot===111&&leftEave<w?w-.076:lot===108||lot===109?.076:.125
   const p=face.point(u,.182)

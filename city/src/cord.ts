@@ -5,11 +5,16 @@ const local=new T.Vector3()
 const normal=new T.Vector3()
 const left=new T.Vector3()
 const right=new T.Vector3()
+// Face and eased edge of a strip of leather, in units of half its width.
+const strap=[[.208,.862],[.141,1],[-.141,1],[-.208,.862],
+  [-.208,-.862],[-.141,-1],[.141,-1],[.208,-.862]]
+const round=Array.from({length:5},(_,i)=>[Math.cos(i*2*Math.PI/5),Math.sin(i*2*Math.PI/5)])
 
 // Sweep a rein or a round cord along moving control points. Allow
 // some slack between each pair of supports without moving the knots.
 export function line(parent:T.Group,n:number,radius:number,flat=false,material:T.Material=leather){
-  const section=5, steps=6
+  const profile=(flat?strap:round).map(([v,w])=>({v:v*radius,w:w*radius}))
+  const section=profile.length, steps=6
   const samples=(n-1)*steps+1
   const points=Array.from({length:n},()=>new T.Vector3())
   const cord=new T.CatmullRomCurve3(points,false,'catmullrom',.211)
@@ -37,9 +42,7 @@ export function line(parent:T.Group,n:number,radius:number,flat=false,material:T
       normal.crossVectors(axis,left)
       local.y-=sag*Math.sin(Math.PI*(i%steps)/steps)
       for(let j=0;j<section;j++){
-        const a=j*2*Math.PI/section
-        const w=Math.sin(a)*radius
-        const v=Math.cos(a)*radius*(flat?.448:1)
+        const {v,w}=profile[j]
         attribute.setXYZ(i*section+j,local.x+left.x*v+normal.x*w,local.y+left.y*v+normal.y*w,local.z+left.z*v+normal.z*w)
       }
     }

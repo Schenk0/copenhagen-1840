@@ -4,6 +4,7 @@ import {clamp} from './geometry'
 import {residentCloth} from './clothFinish'
 import {separateLayers,tint} from './wardrobe'
 import {comb} from './coiffureMen'
+import {marketSuit} from './workclothes'
 import assets from '../assets/cast/residents.glb'
 
 type Joint={bone:T.Bone;position:T.Vector3;index:number}
@@ -235,13 +236,14 @@ export async function makeCostumes(){
 }
 
 const dyed=new Map<string,T.BufferGeometry>()
-function garment(id:number,detail:string,variant:number,uncovered:boolean){
+function garment(id:number,detail:string,variant:number,cut:'street'|'uncovered'|'carter'){
   let name='person'+(id===25?12:id)+detail
   let mesh=pieces.get(name)
   if(!mesh)throw new Error('Missing resident '+name)
-  if(uncovered){
-    name+='_uncovered'
-    if(!pieces.has(name))pieces.set(name,comb(mesh,id))
+  if(cut!=='street'){
+    name+='_'+cut
+    if(!pieces.has(name))pieces.set(name,
+      cut==='carter'?marketSuit(mesh,pieces.get('person1'+detail)!,detail):comb(mesh,id))
     mesh=pieces.get(name)!
   }
   if(!mesh.hasAttribute('skinIndex')){
@@ -251,19 +253,25 @@ function garment(id:number,detail:string,variant:number,uncovered:boolean){
   // Indigo for the walker and blue with red sleeves for Rørbye’s sentry.
   // Keep the other uniforms in their original colours, even on patrol.
   if(id===0||id===25)variant=0
-  else if(!variant||id===12||id===13||id>=20)return mesh
+  else if((!variant&&cut!=='carter')||id===12||id===13||id>=20)return mesh
   const key=name+'_'+id+'_'+variant
-  if(!dyed.has(key))dyed.set(key,tint(mesh,id,variant))
+  if(!dyed.has(key))dyed.set(key,tint(mesh,id,variant,cut==='carter'))
   return dyed.get(key)!
 }
 
-export function dressed(id:number,variant=0,uncovered=false){
+export function dressed(id:number,variant=0,uncovered=false,carter=false){
   const pose=armature(id===19)
   const bare=uncovered&&(id===2||id===4||id===5)
-  const actor=new T.SkinnedMesh(garment(id,'_far',variant,bare),material)
+  const cut=carter?'carter':bare?'uncovered':'street'
+  const actor=new T.SkinnedMesh(garment(id,'_far',variant,cut),material)
   actor.name='Copenhagen resident '+id
   actor.add(pose.pelvis.bone)
   actor.bind(new T.Skeleton(pose.bones))
+  if(carter){
+    pose.hat.bone.rotation.set(-.084+.014*variant,0,.052-.027*variant)
+    pose.hat.bone.scale.y=1-.031*variant
+    pose.brim.bone.scale.z=.933+.028*variant
+  }
   // Only the silhouette is used by the moving shadow map. Reuse the
   // exact bone transforms but omit the face, weave and fine trimmings.
   const shade=new T.SkinnedMesh(actor.geometry,material)
@@ -316,14 +324,14 @@ export function dressed(id:number,variant=0,uncovered=false){
     }
     // Choose a portrait on approach. A late download must never replace a
     // face mid-conversation. Both close tiers share the same expressions.
-    const finest=distance<3.19&&(near?current==='':pieces.has(portraitName))
+    const finest=distance<3.19&&(near?current==='':pieces.has(portraitName)&&(!carter||pieces.has('person1')))
     near=distance<3.19
     const close=distance<7.5&&(within?current==='_close'||current==='':pieces.has(closeName))
     within=distance<7.5
     const level=finest?'':close?'_close':distance<20?'_mid':'_far'
     if(level!==current){
-      actor.geometry=garment(id,level,variant,bare)
-      shade.geometry=garment(id,level===''?'_mid':'_far',variant,bare)
+      actor.geometry=garment(id,level,variant,cut)
+      shade.geometry=garment(id,level===''?'_mid':'_far',variant,cut)
       const portrait=pieces.get(portraitName+level)
       if(face.visible!==!!portrait)fingers(!!portrait)
       face.visible=!!portrait

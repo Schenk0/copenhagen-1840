@@ -1,6 +1,6 @@
 import * as T from 'three'
 import gaits from '../assets/cast/gaits.json'
-import {clamp} from './geometry'
+import {clamp,random} from './geometry'
 import type {armature} from './costume'
 
 type Rig=ReturnType<typeof armature>
@@ -10,9 +10,24 @@ const {sin,cos,min,max}=Math
 const {lerp,smoothstep}=T.MathUtils
 const count=gaits.walk.sway.length
 
+type Walker=ReturnType<typeof walkStyle>
+
+// Two people can keep abreast with different cadences. Change the
+// length of the step and the corresponding carriage, never the path.
+export function walkStyle(seed:number,id:number,depth:number){
+  const n=Math.imul(seed+31,0x45d9f3b)
+  const rand=random(n^(n>>>16))
+  const player=id===0,carrying=id===7||id===11
+  const drive=player?.673:rand()
+  const ease=player?.313:rand()
+  const stride=player?1:(.919+.152*drive)*Math.sqrt(depth)
+  const arm=player?.057:(rand()-.5)*.255
+  return {depth,stride,drive,ease,arm,carrying}
+}
+
 /** Sample the averaged gait for this pace. Positive X is the left side.
  * Angles and lengths are packed in 1/10000 radians and metres. */
-export function motion(phase:number,pace:number,run:number) {
+export function motion(phase:number,pace:number,run:number,walker?:Walker) {
   const position=count*phase
   const whole=Math.floor(position),f=position-whole
   const brisk=smoothstep(pace,.82,1.67)
@@ -23,21 +38,48 @@ export function motion(phase:number,pace:number,run:number) {
     const amble=lerp(slow[i],slow[j],f)
     const stride=lerp(walk[i],walk[j],f)
     const sprint=lerp(fast[i],fast[j],f)
-    return lerp(lerp(amble,stride,brisk),sprint,run)*.0001
+    let v=lerp(amble,stride,brisk)*.0001
+    if(walker){
+      const {drive,ease,arm,carrying}=walker
+      switch(key){
+        case 'yaw':case 'twist':v*=.783+.589*drive;break
+        case 'sway':case 'roll':v*=.807+.432*ease;break
+        case 'slant':case 'side':v*=.733+.523*ease;break
+        case 'lean':v+=.068*(drive-.5)-.034*(ease-.5);break
+        case 'head':v+=.127*(ease-.5);break
+        case 'upper':case 'lower':{
+          // A loaded hand draws the opposite elbow forward for balance.
+          const scale=.619+.497*drive+arm*side
+          v*=scale
+          if(key==='lower')v-=.195*ease+(carrying&&side<0?.149:0)
+          break
+        }
+      }
+    }
+    return lerp(v,sprint*.0001,run)
   }
 }
 
 /** Heel, sole and toe describe a rigid shoe rolling across the street.
  * Use the measured swing on recovery, exact distance travelled under load. */
-export function landing(sample:Sample,s:number,step:number,stride:number,run:number,dress:boolean){
+export function landing(sample:Sample,s:number,step:number,stride:number,run:number,dress:boolean,walker?:Walker){
   const pitch=clamp(sample('foot',s)*(.723+run*.07),-.33,1.38)
   const c=cos(pitch),k=sin(pitch)
-  const height=max(.093*c-.052*k,.083*c+.188*k,.073*c+.198*k)
+  // The dress shoe has a shorter sole. Use the actual heel, ball and toe
+  // profiles so the ankle follows the part now bearing weight.
+  const length=dress?.91:1
+  const height=walker?max(.092*c-.051*k*length,.092*c+.018*k*length,
+    .083*c+.154*k*length,.078*c+.18*k*length,.069*c+.197*k*length)
+    :max(.093*c-.052*k,.083*c+.188*k,.073*c+.198*k)
+  if(walker)stride/=walker.depth
   const recovery=smoothstep(step,.528-.319*run,.679-.329*run)*(1-smoothstep(step,.92,1))
   const lift=height+max(.013,.094+sample('lift',s)*(1+.123*run)-height)*recovery
   const travel=sample('forward',s)*min(1.013,stride/(1.512+1.221*run))
-  const pressure=smoothstep(step,0,.068)*(1-smoothstep(step,.431-.254*run,.58-.251*run))
-  const sole=stride*(.243-.176*run-step)+.093*k+(pitch>0?.186:-.052)*(1-c)
+  const phase=walker&&step>.9?step-1:step
+  const pressure=walker?
+    smoothstep(phase,-.028,.028)*(1-smoothstep(phase,.489-.312*run,.619-.3*run)):
+    smoothstep(step,0,.068)*(1-smoothstep(step,.431-.254*run,.58-.251*run))
+  const sole=stride*(.243-.176*run-phase)+.093*k+(pitch>0?.186:-.052)*(1-c)
   const z=lerp(travel,sole,pressure)
   const spacing=dress?.015:.021
   const width=max(.021,spacing+sample('track',s)*.914)
@@ -96,34 +138,42 @@ export function spring(frequency:number,damping:number) {
  * The satchel's sling anchors it to the left hip. */
 export function drape({sides,bag,pelvis}:Rig,dress:boolean,player:boolean) {
   const laps=sides.map(()=>({front:spring(dress?2.36:3.85,.645),back:spring(dress?2.26:3.12,.698)}))
+  const swingOut=spring(dress?1.57:2.55,.621)
   const leather=spring(2.36,.588),turn=spring(2.068,.669),bounce=spring(2.421,.59)
   return function settle(phase:number,walk:number,run:number,bank:number,t:number,dt:number){
     const breeze=.56*sin(t*2.35)+.34*sin(t*3.23)
+    // Let the lower edge follow the last weight shift. The two sides
+    // hang together even when the feet are travelling in opposition.
+    const tilt=pelvis.bone.rotation.z
+    const lag=walk*(swingOut(tilt,dt)-tilt)*(dress?.71:.37)
     for(const [i,{s,hip,hem,train}] of sides.entries()){
       const {front,back}=laps[i]
       const side=s*walk
       const knee=max(0,-hip.bone.rotation.x)
       const heel=max(0,hip.bone.rotation.x)
-      const billow=.037*breeze+.075*side*sin(phase-.61)-.149*bank
-      const leading=(dress?.482:.963)*knee
-      const trailing=(dress?.47:.711)*heel
+      const swing=dress?.031*side*sin(phase-.61)+.057*walk*sin(phase+.51):.075*side*sin(phase-.61)
+      const billow=.037*breeze+swing-.149*bank
+      const leading=(dress?lerp(.482,.385,walk):.963)*knee
+      const trailing=(dress?lerp(.47,.415,walk):.711)*heel
       const fold=front(leading+.046*walk-.093*billow,dt)
       const slip=back(trailing+(.095+.118*run)*walk+.145*billow,dt)
       hem.bone.rotation.x=-max(leading+.024*walk,fold)
       train.bone.rotation.x=max(.022,trailing+.016,slip)
       const kneeOut=dress?0:max(0,s*hip.bone.rotation.z-.027)
-      hem.bone.rotation.z=s*(.012+.027*walk+.042*run+kneeOut)+billow*.27
-      train.bone.rotation.z=s*(.015+.009*walk+.046*run+.423*kneeOut)+billow*.54
+      hem.bone.rotation.z=s*(.012+.027*walk+.042*run+kneeOut)+billow*.27+lag
+      train.bone.rotation.z=s*(.015+.009*walk+.046*run+.423*kneeOut)+billow*.54+lag
       train.bone.rotation.y=.034*side*sin(phase-.44)+.026*breeze
     }
     if(!player)return
     const drag=max(sides[1].train.bone.rotation.x,sides[0].train.bone.rotation.x*.64)
     const swing=leather(drag,dt)
-    const lap=turn(pelvis.bone.rotation.y+.221*bank,dt)
+    const yaw=pelvis.bone.rotation.y
+    const lap=turn(yaw+.221*bank,dt)
+    const drift=walk*(lap-yaw)
     const lift=bounce(pelvis.bone.position.y-.916,dt)
     const kick=clamp(lift+.916-pelvis.bone.position.y,-.038,.052)
-    bag.bone.rotation.set(.052+.43*drag+.16*swing+.73*kick,-.41*lap,.46*lap-.09*swing)
-    bag.bone.position.x=bag.position.x-pelvis.position.x+.018*lap
+    bag.bone.rotation.set(.052+.43*drag+.16*swing+.73*kick,-.41*lap+.51*drift,.46*lap-.09*swing+lag)
+    bag.bone.position.x=bag.position.x-pelvis.position.x+.018*lap-.062*drift
     bag.bone.position.y=bag.position.y-pelvis.position.y+.683*kick+.022*swing
     bag.bone.position.z=bag.position.z-pelvis.position.z-.017-.079*drag-.014*swing-.037*run
   }

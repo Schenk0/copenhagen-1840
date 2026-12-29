@@ -161,7 +161,7 @@ export function foldedHands(pose:Rig){
       const gesture=s*converse>0?smooth(abs(converse),.26,.981):0
       hand.set(-s*.013+shift+s*gesture*.183,.028+.033*s+.227*gesture,.267+.018*s+.104*gesture)
       hand.applyQuaternion(shoulder).add(origin)
-      wrist.set(-.96-.158*gesture,-s*(.918-.531*gesture),-s*(.681-.545*gesture),'YXZ')
+      wrist.set(-1.327-.618*gesture,-s*(.644-.311*gesture),-s*(.479-.363*gesture),'YXZ')
       reach(i,hand,turn.setFromEuler(wrist).premultiply(shoulder))
       knuckle.bone.rotation.z=-s*(.234+.148*sin(time*1.3+s))
       tips.bone.rotation.z=-s*.266
@@ -175,7 +175,18 @@ export function atEase(pose:Rig,dress:boolean){
   const reach=reaching(pose)
   const hip=pose.pelvis.bone
   const hand=new T.Vector3(),wrist=new T.Euler(),grip=new T.Quaternion()
-  return (time:number)=>{
+  // Both syllables of the spoken greeting belong to the same bow.
+  let greeted=-Infinity
+  return (time:number,address=0)=>{
+    if(address>0&&(time-greeted>1.2||time<greeted))greeted=time
+    const age=time-greeted
+    if(age>=0&&age<1){
+      const bow=smooth(age,0,.332)*(1-smooth(age,.398,.964))
+      pose.spine.bone.rotation.x+=.068*bow
+      pose.chest.bone.rotation.x+=.048*bow
+      pose.head.bone.rotation.x+=.151*bow
+      pose.head.bone.rotation.z-=.043*bow
+    }
     const shift=.009*sin(time*1.67)
     for(const [i,{s,knuckle,tips}] of pose.sides.entries()){
       if(dress){
@@ -204,23 +215,30 @@ export function marketBasket(pose:Rig,high:boolean,steady:boolean){
   const handle=new T.Vector3(-.018,-.016,0)
   const arc=new T.Vector3()
   const anchor=parcel.bone.position.clone().add(new T.Vector3(-.024,-.007,.003))
-  const pendulum=spring(1.087,.531),lateral=spring(1.121,.684)
+  const pendulum=spring(1.087,.531),lateral=spring(1.121,.684),elbow=spring(1.72,.736)
   return (time:number,phase:number,walk:number,bank:number,dt:number,exchange:number)=>{
     const adjust=.015*sin(time*1.77)
     const advance=walk*cos(phase-.54)
     const both=steady&&high&&!exchange
-    const height=both?.108:high?.051:-.053
-    const x=both?.035:high?.207:.361
-    const z=(high?.444:.372)+.018*advance+adjust
-    target.set(x-.024*advance-.011*bank,height+.009*sin(2*phase)*walk,z)
+    // Take the load up towards the waist, then let the arm lengthen
+    // again. The wrist leads the swing and the willow follows behind.
+    const age=(time+.414*sin(.776*time))%8.78
+    const lift=smooth(age,1.411,2.035)*(1-smooth(age,3.349,4.501))
+    const hold=elbow(walk*Math.max(lift,smooth(abs(exchange),.43,.93)),dt)
+    const low=high?0:walk
+    const height=(both?.108:high?.051:-.053)+.021*walk+(high?.061:.125)*hold
+    const x=(both?.035:high?.207:.361)+.049*low-(high?.041:.108)*hold
+    const z=(high?.444+.024*walk:.372-.069*walk)+(high?.009:.098)*hold+adjust
+    const stride=advance*(1-.63*hold)
+    target.set(x+(.06*low-.024)*stride-.011*bank,height+.013*sin(2*phase)*walk,z+(high?.024:-.063)*stride)
     target.add(pelvis.bone.position)
     const yaw=-Math.atan2(z,x)
-    wrist.set(-.171,yaw,high?1.13:.693,'YXZ')
+    wrist.set(-.171-.326*hold,yaw-.104*hold,(high?1.13:.693)+.189*hold,'YXZ')
     reach(1,target,grip.setFromEuler(wrist))
     knuckle.bone.rotation.z=-.307
     tips.bone.rotation.z=-.332
-    const along=pendulum((high?.107:.163)*advance-.034,dt)
-    const roll=lateral(.143*bank-.038*advance+.011,dt)
+    const along=pendulum((high?.107:.252)*stride-.034-.057*hold,dt)
+    const roll=lateral(.143*bank-.062*stride+.011,dt)
     parcel.bone.quaternion.setFromEuler(wrist.set(along,yaw,roll,'YXZ'))
     if(both)target.add(arc.set(0,-.022,.081).applyQuaternion(parcel.bone.quaternion))
     parcel.bone.quaternion.premultiply(grip.invert())

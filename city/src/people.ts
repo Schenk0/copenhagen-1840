@@ -9,7 +9,7 @@ import {grinding} from './svane/grind'
 import {kneading} from './bager/knead'
 import {playing,stature} from './garden/play'
 import {shoeing} from './rasphus/school/shoeing'
-import {motion as gait,landing,carryingArms,drape} from './stride'
+import {motion as gait,landing,carryingArms,drape,walkStyle} from './stride'
 import {skirtEdge,marketBasket,foldedHands,atEase,footingPose,greeting,marketPose,survey,sling,passerBy,shapeFingers,type Meeting} from './posture'
 import {sell,dip,makePosy} from './seller'
 import {framedView} from './picture'
@@ -36,7 +36,7 @@ const tau=2*PI
 const thigh=hypot(.429,.035),shin=hypot(.415,.036)
 const upperRest=atan2(-.035,.429),lowerRest=atan2(.036,.415)
 
-export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'bookkeeper'|'paint'|'draw'|'forge'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'offer'|'choose'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'splice'|'keys'|'grind'|'coif'|'knead'|'sweep'|'sip'|'listen'|'weigh'|'wave'|'shade'|'cobble'|'portion'|'showPicture'|'seePicture'
+export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'carter'|'haul'|'sentry'|'write'|'bookkeeper'|'paint'|'draw'|'forge'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'offer'|'choose'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'splice'|'keys'|'grind'|'coif'|'knead'|'sweep'|'sip'|'listen'|'weigh'|'wave'|'shade'|'cobble'|'portion'|'showPicture'|'seePicture'
 
 export type Partner={start:number;rate:number;turn:number;side:1|-1}
 
@@ -62,7 +62,8 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   root.renderOrder=-4
   const dress=(id>=6&&id<=11)||(id>=14&&id<=18)
   const watch=activity==='sentry'
-  const seated=activity==='drive'
+  const carter=activity==='carter'
+  const seated=carter||activity==='drive'
   const sketch=activity==='draw'
   const breakfast=activity==='sip'||activity==='listen'
   const cobbler=activity==='cobble'
@@ -83,7 +84,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   // every third shopper on the same street doesn't repeat a costume.
   const lot=Math.imul(seed+95,0x9e3779b1)
   const style=player||atCart||watch?0:((lot^(lot>>>20))>>>0)%6
-  const {actor,pose,detail,face}=dressed(id,style,activity==='bookkeeper'||activity==='sip'||activity==='shade'||cobbler)
+  const {actor,pose,detail,face}=dressed(id,style,activity==='bookkeeper'||activity==='sip'||activity==='shade'||cobbler,carter)
   if(player||dress||!matched)fitClothes(pose,id,style)
   root.add(actor)
   if(cobbler)apron(actor,pose)
@@ -115,6 +116,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   // the temples. Preserve the reach of every worker fitted to a tool.
   const build=matched?0:rand()-.406
   root.scale.set(scale*(1+.233*build),scale,scale*(1+.274*build))
+  const walker=activity==='walk'?walkStyle(seed,id,root.scale.z/scale):undefined
   if(!matched)pose.head.bone.scale.set(1-.136*build,1+.045*build,1-.181*build)
   const driver=seated?driveTeam(pose):null
   const free=!partner&&(activity==='walk'||activity==='wait'||activity==='watch')
@@ -182,7 +184,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
     lastYaw=heading
     const along=stairs?sin(heading)*stairs.dx+cos(heading)*stairs.dz:0
     const across=stairs?cos(heading)*stairs.dx-sin(heading)*stairs.dz:0
-    const planar=stepLength*(dress?.817+.283*pace:1.02+.29*pace+Math.max(0,pace-1.6)*.208)
+    const planar=stepLength*(walker?.stride??1)*(dress?.817+.283*pace:1.02+.29*pace+Math.max(0,pace-1.6)*.208)
     const stride=planar+weight*(Math.min(1.021,2*(stairs?.depth??0)/scale)-planar)
     // Start from the foot now bearing the weight. On braking, keep
     // whichever foot is ahead so the knees never cross on the final step.
@@ -214,7 +216,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
     const support=stance*(1-2*transfer)
     const shift=support*(.901+.096*sin(t*.71)+.13*sin(.394*t+1.9))
     const flat=walk*(1-weight)
-    const sample=gait(phase,pace,run)
+    const sample=gait(phase,pace,run,walker)
     const twist=T.MathUtils.lerp(-swing*.078,sample('yaw'),flat)+rest*stance*.135
     const roll=sample('roll')*.791*flat
     const cycleAt=(t*sellingRate+offset)%1
@@ -244,7 +246,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
         +walk*(.058+.203*run+.094*weight)*sin(PI*v)**2
       if(flat){
         const {s}=limb
-        const foot=limb.target=landing(sample,s,step,stride,run,dress)
+        const foot=limb.target=landing(sample,s,step,stride,run,dress,walker)
         const nx=foot.x-s*.092-sample('sway')
         const nz=foot.z+.011+s*.092*sin(twist)
         const maxLeg=Math.sqrt(Math.max(.01,(thigh+shin-.001)**2-nx*nx-nz*nz))
@@ -410,7 +412,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
       brush?.(i)
     }
     hold?.(t,partner?lead*talk:exchange)
-    if(!exchange)stroll?.(t)
+    if(!exchange)stroll?.(t,address)
     vendor?.(t,partner?talk:0,attentionTo)
     const bouquet=posy?.(time)
     if(bouquet)talk=bouquet.voice

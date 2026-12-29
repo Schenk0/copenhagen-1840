@@ -25,6 +25,12 @@ import pier from '../assets/workshop/pier.glb'
 import pierSizes from '../assets/workshop/pier.json'
 import bourse from '../assets/workshop/bourse.glb'
 import bourseSizes from '../assets/workshop/bourse.json'
+import basketWagon from '../assets/workshop/torvevogn.glb'
+import wagonSizes from '../assets/workshop/torvevogn.json'
+import produce from '../assets/workshop/groent.glb'
+import produceSizes from '../assets/workshop/groent.json'
+import signwork from '../assets/workshop/signwork.glb'
+import signSizes from '../assets/workshop/signwork.json'
 import wheels from '../assets/workshop/wheels.glb'
 import wheelSizes from '../assets/workshop/wheels.json'
 import market from '../assets/workshop/market.glb'
@@ -41,7 +47,7 @@ import fittings from '../assets/workshop/fittings.glb'
 import fittingSizes from '../assets/workshop/fittings.json'
 import { type Frame,type P, type V, clamp } from './geometry'
 
-export const dimensions={...stockSizes,...fittingSizes,...marketSizes,...wheelSizes,...stoneSizes,...festoons,...royalSizes,...bourseSizes,...pierSizes,...salonSizes,...shopSizes,...springSizes,...fruitSizes,...shoreSizes,...fishSizes}
+export const dimensions={...stockSizes,...fittingSizes,...marketSizes,...wheelSizes,...wagonSizes,...produceSizes,...signSizes,...stoneSizes,...festoons,...royalSizes,...bourseSizes,...pierSizes,...salonSizes,...shopSizes,...springSizes,...fruitSizes,...shoreSizes,...fishSizes}
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
 export async function loadModel(source:Bytes|string){
   const bytes=typeof source==='string'?await fetchModel(source):source
@@ -139,7 +145,7 @@ export async function loadStock(){
 // Rosendal's produce cart and the wheelwright need actual meshes. The
 // other workshops are only placed by dimensions until the market is set.
 export async function loadWagons(){
-  const scene=await Promise.all([loadModel(market),loadModel(wheels)])
+  const scene=await Promise.all([loadModel(market),loadModel(wheels),loadModel(basketWagon),loadModel(produce)])
   const goods=wares()
   for(const kit of scene)kit.traverse(o=>{
     if(o instanceof T.Mesh)o.material=goods
@@ -149,7 +155,7 @@ export async function loadWagons(){
 }
 
 export async function finishStock(wagons:ReturnType<typeof loadWagons>){
-  const [goods,...scene]=await Promise.all([wagons,loadModel(classic),loadModel(bourse),loadModel(pier),loadModel(salon),loadModel(shops),loadModel(spring),loadModel(fruit),loadModel(shores),loadModel(fish),loadModel(royal),loadModel(pediments)])
+  const [goods,...scene]=await Promise.all([wagons,loadModel(classic),loadModel(bourse),loadModel(pier),loadModel(salon),loadModel(shops),loadModel(spring),loadModel(fruit),loadModel(shores),loadModel(fish),loadModel(royal),loadModel(pediments),loadModel(signwork)])
   const book=wares(daybook()),cloth=airing()
   const cod=swimming(false),eel=swimming(true)
   for(const kit of scene)kit.traverse(o=>{
@@ -326,7 +332,7 @@ export function arrangeStock(parent:T.Scene){
   }
   const sets=Array.from(registered,([name,items])=>({
     items,
-    small:name in marketSizes||name in salonSizes||name in shopSizes,
+    small:name in marketSizes||name in produceSizes||name in salonSizes||name in shopSizes,
     bindings:name==='calf'||name==='volumes'||name==='books',
     monument:name==='dragons',
     sculpture:name in royalSizes||name in festoons||name==='ionic',
