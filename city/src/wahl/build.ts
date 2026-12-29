@@ -7,8 +7,8 @@ import {Work,sides} from '../mason'
 import {dress} from '../models'
 import {rod} from '../moulding'
 import {wahl} from '../shopfront'
-import {buildBindery} from './bench'
-import {shelvesOfBooks} from './bindings'
+import {buildBindery,finishingRack} from './bench'
+import {calfskin,shelvesOfBooks} from './bindings'
 import {displays} from './paper'
 import {counter,reading} from './plan'
 import {bookRoom,left} from './room'
@@ -31,7 +31,7 @@ function librarySteps({wood,iron}:Work){
 
 function planOfCopenhagen(body:Work){
   const chart=new Batch(),w=1.664,h=w*1538/1864
-  const x=2.124,y=floor+1.984
+  const x=2.124,y=floor+2.149
   print(chart,left,x,y,.059,w,h,[.031,.029,.97,.971],.568,0xeee7d3)
   printMesh(body,chart,map)
   for(const s of sides){
@@ -51,19 +51,22 @@ function customers(){
   put('stool',5.226,floor,-7.062,-.46)
   put('volumes',2.99,floor,-7.963,.277)
   put('books',3.04,floor,-7.695,-.206,.982)
-  put('inkstand',reading.x+.037,reading.y,reading.n-.326,.261)
-  put('quill',reading.x+.039,reading.y+.086,reading.n-.316,2.821,1,0,-.469)
+  put('stationery',5.913,y,n-.131,-.24,.971)
+  put('inkstand',9.021,reading.y,-2.262,.261)
+  put('quill',9.069,reading.y+.064,-2.249,2.821,1,0,-.491)
   put('stool',11.272,floor,-1.543,-.412)
-  resident(pt(6.414,n-.578),face,4,'write',floor)
+  resident(pt(6.414,n-.578),face,4,'bookkeeper',floor)
   resident(pt(7.502,n+.833),face+Math.PI-.513,7,'talk',floor)
   resident(pt(11.124,-2.198),face+1.228,11,'browse',floor)
 }
 
 export function buildBookshop(parent:Group){
   bookRoom(parent)
-  const stock=new Work()
-  shelvesOfBooks(stock)
-  displays(stock)
+  const stock=new Work(),backs=new Batch()
+  shelvesOfBooks(stock,backs)
+  displays(stock,backs)
+  finishingRack(stock,backs)
+  backs.mesh(stock.group,calfskin())
   librarySteps(stock)
   planOfCopenhagen(stock)
   customers()

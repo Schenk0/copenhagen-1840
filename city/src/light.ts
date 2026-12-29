@@ -11,7 +11,7 @@ import {streetVisibility} from './visibility'
 import {metering} from './indoorLight'
 import * as T from 'three'
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
-import type { reflectedLight } from './bounce'
+import { capture, type reflectedLight } from './bounce'
 import skyMap from '../assets/sky/june.webp'
 
 import {daylight} from './sun'
@@ -481,6 +481,9 @@ export function streetView(
       for(const child of scene.children)if(child instanceof T.Light)shadows.children.push(child)
       renderer.compile(shadows,camera)
       nearby.children.push(new T.Mesh(plane,solidDepth),new T.SkinnedMesh(plane,clothDepth))
+      // The first district beyond the market casts untinted instances
+      // into the sun map. The stalls at the start use per-instance colour.
+      nearby.children.push(new T.InstancedMesh(plane,capture,1))
       ready=renderer.compileAsync(nearby,camera,scene)
     }
     else renderer.compile(nearby,camera,scene)

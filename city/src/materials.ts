@@ -1,10 +1,10 @@
 import {texture} from './surfaces'
 import * as T from 'three'
 import turf from '../assets/trees/leafy_grass_diff_1k.jpg'
-import { random } from './geometry'
+import { nextSeed } from './geometry'
 
 type Paint = CanvasRenderingContext2D
-const r = random(10061840)
+let grainSeed = 10061840
 
 export function paint(width: number, height: number, draw: (g: Paint) => void, noise = 0) {
   const c = document.createElement('canvas')
@@ -15,12 +15,19 @@ export function paint(width: number, height: number, draw: (g: Paint) => void, n
   if (noise) {
     const bitmap = g.getImageData(0, 0, width, height)
     const p = bitmap.data
+    // Keep the generator local across the millions of pixels on signs
+    // and cloth. Combine the two samples before scaling to the dye range.
+    let seed = grainSeed
+    const scale = noise / 4294967296
     for (let i = 0; i < p.length; i += 4) {
-      const f = (r() + r() - 1) * noise
+      const a = nextSeed(seed)
+      seed = nextSeed(a)
+      const f = (a + seed - 4294967296) * scale
       p[i] += f
       p[i + 1] += f
       p[i + 2] += f
     }
+    grainSeed = seed
     g.putImageData(bitmap, 0, 0)
   }
   const t = new T.CanvasTexture(c)

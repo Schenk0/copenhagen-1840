@@ -129,7 +129,7 @@ export function wagon(seed:number,variant:number,load:Load){
     return {hub,r,block}
   })
   under(root,0,0,4.963,2.702)
-  const animal=draught(variant)
+  const animal=draught(variant,true,'road',seed)
   animal.root.position.x=lead
   under(animal.root,0,0,2.647,1.078)
   pivot.add(animal.root)

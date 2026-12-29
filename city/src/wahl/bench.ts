@@ -1,16 +1,66 @@
 import type {Group} from 'three'
-import {frame,type Frame} from '../geometry'
+import {frame,type Batch,type Frame} from '../geometry'
 import {sides,Work} from '../mason'
 import {rod} from '../moulding'
 import {wahl} from '../shopfront'
-import {beam} from '../timbers'
+import {beam,ring} from '../timbers'
 import {sphere,turnings} from '../trinity/carving'
+import {marbled} from './bindings'
 import {buildPress} from './press'
+import {left} from './room'
 
 const {f,pt,floor}=wahl
 const oak=0xa06a42,beech=0xd49d61,heart=0x87512d,elm=0xbc804b
 const brown=0x673a23,iron=0x4d4641,linen=0xe6ca96,ivory=0xffe6b9
 const x=3.58,n=-2.745,h=floor+.84
+
+// Samples of the paper used on the sides of the books, folded over
+// the rail. The return is short and the outside edge keeps its curl.
+function samples(backs:Batch,u:number,id:number,length:number){
+  const y=floor+1.329,w=id?.374:.406
+  const at=(s:number,t:number)=>{
+    const bend=Math.PI*Math.min(1,t/.12)
+    const drop=Math.max(0,t-.12)/.88
+    const edge=(.067+.028*s)*drop**5
+    return left.pos(u+w*s*.5+drop*(id?-.027:.019),
+      y+.023*Math.sin(bend)-length*drop+edge*.35+.011*s*drop,
+      .119-.023*Math.cos(bend)+edge+.012*drop*Math.sin(6*drop+s))
+  }
+  for(let i=0;i<18;i++){
+    const a=i/18,b=(i+1)/18
+    marbled(backs,id,at(-1,b),at(-1,a),at(1,a),at(1,b),1-b,1-a)
+  }
+}
+
+export function finishingRack({wood,iron:metal}:Work,backs:Batch){
+  const y=floor+1.322,p=left.pos,gold=0xd9a652
+  beam(wood,heart,p(.646,y,.028),p(3.736,y,.028),.071,.149,.007)
+  rod(wood,elm,p(1.48,y+.007,.119),p(2.539,y+.007,.119),.019,10)
+  for(const u of [1.507,2.52])wood.box(oak,left,u,y-.019,.095,.044,.086,.144)
+  samples(backs,1.779,1,.571)
+  samples(backs,2.247,0,.487)
+  // Brass wheels, stamps and a broad pallet. Their heads rest across
+  // pairs of pegs, leaving the wooden handles within easy reach.
+  for(const [i,u] of [2.67,2.826,2.922,3.073,3.28,3.431,3.545].entries()){
+    const z=.112,t=y-.361-.036*Math.sin(i*2.7),wheel=i===0||i===4
+    const width=wheel?.036:.021
+    for(const s of sides)rod(wood,elm,p(u+s*width,y-.024,.05),p(u+s*width,y-.024,.152),.008)
+    turnings(wood,i%2?beech:oak,left,u,z,[
+      [t,0],[t+.014,.021],[t+.053,.024],[t+.134,.016],[t+.163,.021],[t+.183,.015]
+    ],9)
+    metal.post(gold,left.point(u,z),t+.169,t+.198,.017,.016,9)
+    metal.post(iron,left.point(u,z),t+.19,y-.017,.009,.009,8)
+    if(wheel){
+      ring(metal,gold,left,u,y+.016,z,.048,.009,0,14)
+      for(const s of sides)rod(metal,gold,p(u-.034,y+.016+s*.034,z),p(u+.034,y+.016-s*.034,z),.006)
+      sphere(metal,iron,left,u,y+.016,z,.014)
+    }else{
+      const w=i===3?.188:.059
+      metal.box(gold,left,u,y-.001,z,w,.031,.028)
+      metal.box(0xb17935,left,u,y+.019,z,w+.005,.008,.036)
+    }
+  }
+}
 
 function bench(b:Work){
   const {wood}=b,p=f.pos

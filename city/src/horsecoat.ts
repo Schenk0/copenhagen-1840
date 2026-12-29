@@ -12,7 +12,19 @@ function fibres(){
   const data=new Uint8Array(n*n*4)
   for(let i=0;i<n*n;i++){
     data[i*4+2]=Math.floor(256*r())
-    data[i*4+3]=255
+  }
+  // The spare alpha channel holds the soft, pale centres of the dapples.
+  // Feather the irregular ovals into one another across tile boundaries.
+  for(let i=0;i<457;i++){
+    const cx=Math.floor(n*r()),cy=Math.floor(n*r())
+    const w=9+11*r(),h=8+10*r(),lean=.84*(r()-.5),light=99+156*r()
+    for(let y=-18;y<=18;y++)for(let x=-28;x<=28;x++){
+      const u=(x+y*lean)/w,v=y/h
+      const d=1-u*u-v*v
+      if(d<=0)continue
+      const at=4*(((cy+y+n)%n)*n+(cx+x+n)%n)+3
+      data[at]=Math.max(data[at],light*d*d)
+    }
   }
   for(let y=0;y<n;y++)for(let x=0;x<n;x++){
     let a=0,b=0
@@ -38,11 +50,11 @@ const fibre=fibres()
 
 const varyings=`
   varying float part;
-  varying vec3 localPos;
+  varying vec4 localPos;
 `
 
 const coat=`
-  vec3 p=localPos;
+  vec3 p=localPos.xyz;
   float t=floor(part+.5);
   vec2 st=vMapUv;
   vec3 colour=sRGBTransferEOTF(vec4(vColor.rgb,1.)).rgb;
@@ -73,15 +85,34 @@ const coat=`
     // Keep eyes, muzzle and lower legs dark on bay horses. The piebald
     // markings and stockings stay bound to the mesh through every pose.
     float soft=smoothstep(.009,.122,colour.r);
-    float nose=smoothstep(.332,.546,.5*(p.x-1.029)-.866*(p.y-1.688))*head;
+    float along=.5*(p.x-1.029)-.866*(p.y-1.688);
+    float nasal=(p.x-1.029)*.866+(p.y-1.688)*.5;
+    float nose=smoothstep(.332,.546,along)*head;
     vec3 dye=mix(colour,colour*coatDye,soft);
     dye=mix(dye,colour, .647*nose);
     float freckles=texture2D(stains,uv0*1.7).r;
     float daub=smoothstep(.451,.75,freckles+.11*detail+.07*dirt);
     if(grey>.5){
-      float areas=soft*.71+.29*smoothstep(.59,1.12,p.y);
-      vec3 silver=vec3(.58,.54,.49)*smoothstep(.01,.173,colour.r);
-      dye=mix(dye,silver*(.71+.439*daub+.8*detail),areas*(1.-nose));
+      // Project along the barrel and round the breast in the rest pose.
+      // Break up the edges with the short hairs and longer waves of colour.
+      vec2 warp=vec2(.041*detail+.012*dirt,.025*daub+.008*line);
+      float side=texture2D(filaments,.633*(p.xy+vec2(.24,-.31)*p.z)+warp).a;
+      float end=texture2D(filaments,.718*(p.zy+vec2(-.37,.11)*p.x)+warp).a;
+      float spot=mix(end,side,smoothstep(.32,.86,localPos.w));
+      float silver=smoothstep(.018,.77,spot+.127*line+.14*detail);
+      float mantle=smoothstep(.77,1.284,p.y)+.27*smoothstep(.226,.765,abs(p.x));
+      float light=clamp(.65-.366*mantle+(.36+.194*daub+.26*detail)*silver+.247*daub+.49*detail,0.,1.);
+      vec3 shade=mix(vec3(.159,.181,.204),vec3(.647,.633,.589),light);
+      // A broken white blaze over the bridge, with graphite skin around
+      // the eye and muzzle. The noseband sits across the change of colour.
+      float ridge=abs(p.z+.009*sin(along*29.)+.011*dirt+.004*line);
+      float blaze=(1.-smoothstep(.014,.036,ridge+.013*detail))*smoothstep(.045,.095,nasal);
+      vec3 face=mix(vec3(.393,.401,.406),vec3(.756,.717,.638),blaze);
+      vec3 muzzle=vec3(.109,.094,.093)*smoothstep(.004,.052,colour.r);
+      shade=mix(shade,face,head);
+      shade*=.075+.925*smoothstep(.013,.18,colour.r);
+      shade=mix(shade,muzzle,smoothstep(.362,.506,along+.022*detail+.013*dirt)*head);
+      dye=mix(dye,shade,smoothstep(.36,.653,p.y));
     }
     if(breed.w>.5){
       // Lundbye's flaxen riding horse and Gebauer's pale Springer.
@@ -97,7 +128,6 @@ const coat=`
     float pale=left*light+front*(1.-left)*(breed.x==3.?1.:0.);
     float sock=.0;
     if(breed.y>.5)sock=(1.-smoothstep(.282,.304,p.y+detail*.089+dirt*.056+left*.062+front*.067))*pale;
-    float nasal=(p.x-1.029)*.866+(p.y-1.688)*.5;
     float blaze=.0;
     if(head>.0&&breed.z>.1){
       float wiggle=.0051*sin(p.y*38.)+.008*dirt;
@@ -113,6 +143,7 @@ const coat=`
     float road=1.-smoothstep(.094,.32,p.y);
     colour=mix(colour,vec3(.102,.063,.029),road*clamp(.17+.16*dirt,.07,.29));
     polish=.612+.074*line+.144*dirt+.112*detail+.157*road;
+    polish-=.149*nose;
     bumps=vec2(.057*dirt+.116*speck,.048*detail+.218*line);
     nap=.116+.19*line;
   }else if(t==1.){
@@ -124,7 +155,7 @@ const coat=`
     polish=.094;
     eyelight=1.;
   }else if(t==4.||t==5.||t==13.||t==14.){
-    float striation=texture2D(filaments,vec2(st.x*.256,st.y*.83)).g;
+    float striation=texture2D(filaments,vec2(st.x*.256,st.y*(breed.x==3.?.115:.83))).g;
     float depth=st.x+.009*cos(16.*st.y);
     float aa=fwidth(depth);
     float streak=sin(depth*139.)*(1.-smoothstep(.007,.022,aa))
@@ -134,7 +165,13 @@ const coat=`
       float fray=e-.061+.34*(striation-.5)+.063*streak-.223*smoothstep(.55,1.,st.y);
       if(fray<.0)discard;
     }
-    if(t==13.)colour=mix(colour,vec3(.43,.39,.33),breed.y>.5&&p.z>0.?.78:0.);
+    if(breed.x==3.){
+      if(t==4.||t==5.){
+        float strand=smoothstep(.53,.922,striation+.081*streak);
+        colour+=vec3(.064,.066,.071)*(.154+strand)*smoothstep(.046,.793,st.y);
+      }else if(t==13.&&p.x>0.&&p.z<0.)colour=mix(colour,vec3(.39,.362,.326),.79);
+      else if(t==14.)colour*=.414;
+    }else if(t==13.)colour=mix(colour,vec3(.43,.39,.33),breed.y>.5&&p.z>0.?.78:0.);
     colour*=.92+.19*streak+.81*(striation-.45)+.59*dirt;
     if(breed.x==2.)colour*=vec3(2.26,1.434,1.118);
     if(breed.w>.5&&t!=14.){
@@ -196,7 +233,7 @@ export function horsecoat(variant:number,mounted=0) {
     shader.vertexShader=varyings+shader.vertexShader.replace('#include <uv_vertex>',`
       #include <uv_vertex>
       part=floor(uv1.y*128.);
-      localPos=position;
+      localPos=vec4(position,abs(normal.z));
     `)
     shader.fragmentShader=varyings+`
       uniform sampler2D filaments, stains;
@@ -214,7 +251,11 @@ export function horsecoat(variant:number,mounted=0) {
       .replace('#include <lights_fragment_begin>',`
         float edge=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.8);
         totalEmissiveRadiance+=nap*edge*diffuseColor.rgb*2.381;
-        totalEmissiveRadiance+=eyelight*vec3(.098,.112,.129)*smoothstep(.35,.8,normal.y);
+        if(eyelight>.5){
+          vec3 sky=reflect(-normalize(vViewPosition),normal);
+          float gleam=smoothstep(.916,.99,dot(sky,vec3(-.263,.684,.68)));
+          totalEmissiveRadiance+=vec3(.109,.132,.16)*(.59*smoothstep(.08,.52,sky.y)+2.96*gleam);
+        }
         #include <lights_fragment_begin>
       `)
   }

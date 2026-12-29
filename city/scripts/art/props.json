@@ -27,7 +27,5 @@
   "apple": ["food_apple_01", 310, 384],
   "lemon": ["lemon", 254, 320],
   "onion": ["yellow_onion", 342, 320],
-  "sorrel": ["shrub_sorrel_01", 800, 384],
-  "rat": ["street_rat", 3300, 512],
-  "ship": ["dutch_ship_medium", 55400, 1024]
+  "sorrel": ["shrub_sorrel_01", 800, 384]
 }

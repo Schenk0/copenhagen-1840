@@ -81,12 +81,11 @@ def prepare(key, asset, budget, size):
         if max(w, h) > size:
             image.scale(round(w * size / max(w, h)), round(h * size / max(w, h)))
     simplify(obj, budget)
-    if key not in ("ship", "rat"):
-        reduced = obj.copy()
-        reduced.data = obj.data.copy()
-        reduced.name = key + "_far"
-        sc.collection.objects.link(reduced)
-        simplify(reduced, max(80, min(1600, int(budget * .17))))
+    reduced = obj.copy()
+    reduced.data = obj.data.copy()
+    reduced.name = key + "_far"
+    sc.collection.objects.link(reduced)
+    simplify(reduced, max(80, min(1600, int(budget * .17))))
     catalogue[key] = [round(v, 4) for v in (high - low).xzy]
     print(key, catalogue[key], flush=True)
 

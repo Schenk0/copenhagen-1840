@@ -16,9 +16,13 @@ export function inside([x, z]: P, p: P[]) {
   return yes
 }
 
+export function nextSeed(seed: number) {
+  return (Math.imul(seed, 1664525) + 1013904223) >>> 0
+}
+
 export function random(seed: number) {
   return () => {
-    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    seed = nextSeed(seed)
     return seed / 4294967296
   }
 }

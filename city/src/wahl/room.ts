@@ -4,6 +4,7 @@ import {Work,sides} from '../mason'
 import {course,raised,rod} from '../moulding'
 import {panelling,room,storefront} from '../openShop'
 import {wahl} from '../shopfront'
+import {sphere,turnings} from '../trinity/carving'
 import {counter,reading} from './plan'
 
 const {f,w,pt,ceiling,floor,depth,thickness:d}=wahl
@@ -17,10 +18,40 @@ export const cases=[
 ]
 export const shelves=[.771,1.173,1.498,1.82,2.139,2.445,2.732]
 export const frieze=3.046
+export const printBay=4
+
+// Make room for a folio in the middle of the smaller formats.
+function printCabinet({wood,iron}:Work,wall:Frame,span:number){
+  const u=(printBay+.5)*span,y=floor+shelves[1],top=floor+shelves[4]-.036
+  const width=span-.088
+  wood.box(0x415c50,wall,u,(y+top)/2,.069,width,top-y,.019)
+  wood.box(edge,wall,u,y-.22,.192,width,.368,.306)
+  for(let i=0;i<3;i++)for(const h of [.091,.271]){
+    const x=u+(i-1)*width/3,v=y-.399+h
+    raised(wood,red,wall,x,v,.341,width/3-.013,.173,.027,.014)
+    raised(wood,oak,wall,x,v,.364,width/3-.069,.123,.012,.008)
+    iron.box(gilt,wall,x,v,.381,.097,.067,.012)
+    rod(iron,gilt,wall.pos(x,v,.386),wall.pos(x,v,.424),.021,10)
+    sphere(iron,0xffcb74,wall,x,v,.422,.029)
+  }
+  for(const s of sides){
+    const x=u+span*.5*s
+    turnings(wood,oak,wall,x,.396,[
+      [y,.058],[y+.044,.058],[y+.056,.043],[y+.085,.051],[y+.097,.037],
+      [top-.115,.032],[top-.102,.044],[top-.08,.037],[top-.044,.057],[top,.057]
+    ],10)
+    for(const v of [y+.065,top-.097])iron.post(gilt,wall.point(x,.396),v,v+.01,.048,.048,10)
+  }
+  course(wood,oak,wall,u-span/2-.066,u+span/2+.066,top,[
+    [-.046,.367],[-.046,.412],[-.028,.418],[-.008,.454],[.034,.454],[.034,.363]])
+  wood.box(gilt,wall,u,top+.011,.455,span+.115,.008,.004)
+  wood.box(oak,wall,u,y-.022,.389,span+.124,.044,.138)
+}
 
 function casework(b:Work,wall:Frame,bays:number,span:number){
   const {iron,wood}=b,end=bays*span,top=floor+frieze
   const finish=wall===cases[2].wall?pine:walnut
+  const rear=wall===cases[0].wall
   // Deeper cupboards below the open shelves. The last shelf holds
   // smaller formats so the top row can be reached from a short ladder.
   wood.box(0x39251d,wall,end/2,floor+1.548,.028,end,3.094,.064)
@@ -28,10 +59,18 @@ function casework(b:Work,wall:Frame,bays:number,span:number){
   for(const [h,depth,size] of [[.096,.494,.132],[.17,.477,.042],[.697,.496,.079],[.75,.513,.042]]){
     wood.box(h>.73?oak:finish,wall,end/2,floor+h,depth*.5,end+.079,size,depth)
   }
-  for(const y of shelves.slice(1)){
-    wood.box(finish,wall,end/2,floor+y-.018,.191,end,.036,.342)
-    wood.box(oak,wall,end/2,floor+y-.014,.363,end,.024,.016)
+  function shelf(l:number,r:number,y:number){
+    wood.box(finish,wall,(l+r)/2,floor+y-.018,.191,r-l,.036,.342)
+    course(wood,oak,wall,l,r,floor+y,[
+      [-.035,.356],[-.029,.369],[-.018,.369],[-.012,.378],[-.004,.378],[0,.358]])
   }
+  for(const y of shelves.slice(1)){
+    if(rear&&y>shelves[1]&&y<shelves[4]){
+      shelf(0,span*printBay,y)
+      shelf(span*(printBay+1),end,y)
+    }else shelf(0,end,y)
+  }
+  if(rear)printCabinet(b,wall,span)
   for(let i=0;i<bays;i++){
     for(const s of sides){
       const x=(i+.5+s*.25)*span,y=floor+.424
@@ -60,9 +99,12 @@ function casework(b:Work,wall:Frame,bays:number,span:number){
 function carpentry(b:Work){
   const {wood,iron}=b
   room(b,wahl,0xe5dbb9,0xc79967)
-  storefront(b,wahl,0x354e45,0xf6ebd0,[1,2,4,5,6])
+  const sill=storefront(b,wahl,0x354e45,0xf6ebd0,[1,2,4,5,6])
   panelling(b,pt(d,-.36),pt(d,-3.822),floor,.913,light,pine)
   panelling(b,pt(w-d,-1.274),pt(w-d,-.36),floor,.913,light,pine)
+  for(const [l,r] of [[d,wahl.entry.x-wahl.entry.half],[wahl.entry.x+wahl.entry.half,w-d]]){
+    panelling(b,pt(r,-.348),pt(l,-.348),floor,sill-floor-.102,0x839184,pine)
+  }
   for(const side of [left,right,f,along(pt(w,-.337),pt(0,-.337))]){
     const back=side===f?-depth:0,end=side===left||side===right?depth:w
     course(wood,0xe8dfc7,side,0,end,ceiling,[
@@ -94,8 +136,12 @@ function furniture({wood,iron}:Work){
   const {l,r,n,d,y}=counter,c=(r+l)/2,width=r-l
   const front=n+d*.5
   wood.box(edge,f,c,floor+.455,n,width-.143,.902,d-.105)
-  wood.box(red,f,c,y-.051,n,width,.104,d)
-  wood.box(oak,f,c,y-.025,n,width+.028,.049,d+.033)
+  wood.box(red,f,c,y-.056,n,width,.104,d)
+  wood.box(0xa0663b,f,c,y-.025,n,width+.028,.05,d+.033)
+  course(wood,oak,f,l-.014,r+.014,y,[
+    [-.121,front-.038],[-.096,front+.011],[-.078,front+.011],
+    [-.067,front-.003],[-.048,front+.026],[-.014,front+.026],[0,front+.013]])
+  wood.box(0xd0a367,f,c,y-.052,front+.023,width,.005,.006)
   wood.box(walnut,f,c,floor+.082,n,width-.041,.136,d-.02)
   const span=(width-.17)/8
   for(let i=0;i<8;i++){

@@ -1,6 +1,7 @@
 import {garment,curtain} from './marketDrapery'
 import {stand as flowerStall} from './produce'
 import {resident} from './crowd'
+import {flowerSeat,stallAngle} from './posy'
 import {type Batch,frame,type Frame} from './geometry'
 import {dress,dimensions} from './models'
 import {rectangle,stand} from './placement'
@@ -173,10 +174,12 @@ export function visitors(id:number,f:Frame,end:number,front:number,eaves:number,
 // A seller seated on a low board, with her trays set on willow stands.
 // A conjectural group after Sally Henriques' Højbro Plads, 1844.
 export function flowers(){
-  const {sit,item,display,obstacle,f}=flowerStall([-201.05,-221.841],-1.314)
-  sit(14,true)
-  display('roseTray',.057,1.121,.218,1.143,true)
-  display('daisies',.882,.884,.419,.927,true)
+  const {at,item,display,obstacle,f}=flowerStall(flowerSeat,stallAngle)
+  at('trestle',0,0,0,0,[.724,1,.781])
+  resident(flowerSeat,stallAngle,14,'offer')
+  obstacle(0,.176,.307,.422)
+  display('roseTray',.266,1.048,.218,1.073,true)
+  display('daisies',1.027,.814,.419,.927,true)
   display('wicker',-.714,.307,-.302,.918)
   item('stand',1.524,.114,.182,.561)
   item('roseTray',1.524,.114,.448,.961,.271)

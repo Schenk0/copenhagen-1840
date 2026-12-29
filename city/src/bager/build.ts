@@ -5,10 +5,12 @@ import {Work} from '../mason'
 import {dress} from '../models'
 import {resident} from '../crowd'
 import {random} from '../geometry'
+import {rod} from '../moulding'
 import {faber} from '../shopfront'
+import {turnings} from '../trinity/carving'
 import {bread,finishBread} from './bread'
 import {counter,rack,windowShelf} from './plan'
-import {bakeryRoom,displayHeight,rackHeights} from './shop'
+import {bakeryRoom,displayHeight,shelves} from './shop'
 
 const {f,pt,floor}=faber
 const put=dress(f)
@@ -19,58 +21,104 @@ function fillShelves(work:Work){
   let seed=762
   const loaf=(kind:Parameters<typeof bread>[2],u:number,y:number,n:number,size=1,angle=0)=>
     bread(work,f,kind,u,y,n,seed++,angle+(rng()-.5)*.212,size*(.972+rng()*.046))
-  for(const [i,u] of windowShelf.entries()){
-    for(const j of [-1,0,1]){
-      const x=u+j*.421
-      loaf(i===1?'rye':'sifted',x,displayHeight,.105)
-      loaf(j?'rye':'sifted',x+.019,displayHeight,-.182)
-      if(i===1){
-        loaf('kringle',x-.089,displayHeight+.442,.104,.98)
-        loaf('kringle',x+.098,displayHeight+.442,.117,.952)
-        loaf('sifted',x,displayHeight+.442,-.172)
-      }else{
-        loaf('sifted',x,displayHeight+.442,.087,.982)
-        loaf('sifted',x+.028,displayHeight+.442,-.167)
-      }
+  // Suspend each kringle by the crossing of its two loops. One rail
+  // is seen against daylight, the other against the painted cupboard.
+  function rail(u:number,y:number,n:number,spacing:number){
+    const brass=0xe0ab51
+    const width=spacing+.223
+    rod(work.iron,brass,f.pos(u-width,y,n),f.pos(u+width,y,n),.011,8)
+    for(const i of [-1,0,1]){
+      const x=u+spacing*i,size=i?1.83:2.314
+      const centre=y-.244+.066*i*i
+      const peg=f.pos(x,centre+.007*size,n+.011*size)
+      rod(work.iron,brass,f.pos(x,y,n),peg,.007)
+      rod(work.iron,brass,peg,f.pos(x,centre+.007*size,n+.064),.008)
+      bread(work,f,'hanging',x,centre,n,seed++,.084*i,size)
     }
   }
-  const span=(rack.r-rack.l)/3
-  for(let i=0;i<3;i++)for(let j=0;j<rackHeights.length;j++){
-    const u=rack.l+(i+.5)*span,y=rackHeights[j]
-    if(j===4||!i&&j===0||i===2&&j===2)continue
-    for(let k=0;k<4;k++){
-      if(j===3&&k>1&&i===0||i===1&&j===2&&k===1)continue
-      const x=u+(k-1.5)*.383
-      const rye=(i*2+j)%3===1
-      loaf(rye?'rye':'sifted',x,y,rack.front-.137+rng()*.028,rye?.924:1)
-      if(j===1&&i===2&&k>0)loaf('rye',x+.018,y+.138,rack.front-.129,.848)
-    }
+  const [first,second]=windowShelf
+  const sill=displayHeight,upper=sill+.442
+  rail(first,2.737,-.087,.411)
+  for(const s of [-1,1]){
+    const x=first+s*.629
+    rod(work.iron,0x765034,f.pos(x,2.737,-.087),f.pos(x+s*.069,2.737,-.17),.014)
+    work.wood.box(walnut,f,second+s*.658,(sill+upper)/2,-.311,.056,upper-sill,.066)
   }
-  for(const [i,name] of (['wicker','basket','wicker','basket'] as const).entries()){
-    const x=rack.l+.544+1.285*i
-    put(name,x,rackHeights[4],rack.front-.134,.087*i,.824+rng()*.125)
+  loaf('round',first-.391,sill,.077,1.103,.421)
+  loaf('round',first-.123,sill,.089,.924,-.349)
+  loaf('wheat',first+.276,sill,.107,1.031,.127)
+  loaf('wheat',first+.251,sill,-.053,1.122,-.136)
+  loaf('rye',first-.273,sill,-.233,1.204)
+  loaf('sifted',first+.279,sill,-.269,1.096)
+  for(const i of [-1,0,1]){
+    const u=second+i*.419
+    loaf('rye',u,sill,.085,.91,.066*i)
+    loaf('sifted',u,sill,-.214,1.062,i*.195)
+    loaf(i===-1?'sifted':'round',u,upper,.091,i?.914:1.168,.372*i)
   }
-  put('ewer',8.123,rackHeights[2],rack.front-.091,.32)
-  put('bowl',7.756,rackHeights[2],rack.front-.106,.03,.888)
-  put('pitcher',7.272,rackHeights[2],rack.front-.143,.237)
-  put('candles',3.856,rackHeights[0],rack.front-.166)
-  put('inkstand',4.324,rackHeights[0],rack.front-.126,.29)
+  loaf('wheat',second-.266,upper,-.189,1.194)
+  loaf('wheat',second+.287,upper,-.231,1.145,.24)
+
+  const {low,middle,high,top:upperShelf}=shelves
+  const back=rack.front-.139
+  rail(6.066,upperShelf-.107,back,.45)
+  for(const x of [5.401,6.731])
+    rod(work.iron,0x705238,f.pos(x,upperShelf-.107,back),f.pos(x,upperShelf-.033,back),.012)
+  put('wicker',5.853,upperShelf,back,.06,.837)
+  put('basket',6.435,upperShelf,back,-.066,.963)
+  put('pitcher',7.243,upperShelf,back,.237,1.198)
+  put('bowl',7.696,upperShelf,back,.03,.888)
+  put('ewer',8.129,upperShelf,back,.32,1.129)
+  loaf('wheat',5.766,middle,back,1.225,-.13)
+  loaf('round',6.312,middle,back,1.039,.318)
+  loaf('round',6.597,middle,back,.916,-.659)
+  put('basket',5.712,low,back,.04,1.134)
+  loaf('rye',6.324,low,back,1.193,.025)
+  // The rye cools in pairs. A second tier rests across their shoulders.
+  for(const [u,size] of [[7.223,.971],[7.704,1.111],[8.216,1.083]]){
+    loaf('rye',u,low,back,size)
+  }
+  loaf('rye',7.498,low+.126,back,.991)
+  loaf('rye',7.979,low+.133,back,.932)
+  for(const [u,angle] of [[7.118,1.25],[7.336,1.334],[7.547,1.417]]){
+    loaf('sifted',u,middle,back,.919,angle)
+  }
+  loaf('wheat',8.123,middle,back,1.238,-.131)
+  loaf('round',7.179,high,back,1.214,.437)
+  loaf('round',7.502,high,back,1.076,-.217)
+  put('wicker',8.112,high,back,.017,.922)
+
+  // A board of bread on its way from the bakehouse.
+  put('board',3.971,low,back-.168,.283,1.647)
+  loaf('sifted',3.821,low+.067,back-.194,1.072,.421)
+  loaf('round',4.153,low+.067,back-.127,1.029,-.241)
+
   const {n,top}=counter
   put('balance',4.759,top,n-.004,-.043,.949)
+  loaf('roll',5.043,top+.085,n+.024,1.329,.387)
+  const pan=top+.105
+  turnings(work.iron,0xd1a357,f,4.478,n+.048,[
+    [pan,.038],[pan+.004,.042],[pan+.051,.036],[pan+.059,.014],
+    [pan+.071,.013],[pan+.074,.019],[pan+.082,.017],[pan+.084,0]],12)
   put('ledger',3.785,top,n,-.328,.97)
-  put('inkstand',3.466,top,n-.201,.131,.931)
-  put('board',5.784,top,n,.046,1.391)
-  loaf('rye',5.823,top+.057,n,1.019,.051)
-  put('knife',5.638,top,n+.231,-.12)
-  for(const [dx,dn] of [[0,0],[.14,.122],[.26,.109],[.391,.136],[.456,0],[.137,-.117],[.258,-.124]]){
-    loaf('roll',6.412+dx,top,n+dn,.969)
-  }
+  put('ink',3.466,top,n-.201,.131,.931)
+  loaf('kringle',4.167,top,n+.214,1.732,-.482)
+  put('board',5.784,top,n,-.219,1.709)
+  bread(work,f,'half',5.851,top+.071,n-.014,833,-.342,1.106)
+  bread(work,f,'slice',5.693,top+.071,n+.043,833,-.446,1.106)
+  put('knife',5.662,top,n+.296,-.192,1.469)
+  loaf('round',6.535,top+.007,n+.07,1.213,.311)
+  loaf('sifted',6.911,top+.007,n-.137,1.065)
+  loaf('kringle',6.858,top+.007,n+.163,1.47,.412)
+  loaf('roll',7.056,top+.007,n+.096,1.267,-.137)
   put('basket',7.648,top,n,-.237,1.391)
-  for(let i=0;i<5;i++)loaf('roll',7.648+.152*Math.cos(i*1.257),top+.112,n+.087*Math.sin(i*1.257),1.158)
-  loaf('roll',7.689,top+.169,n-.026)
-  loaf('sifted',8.197,top,n+.113)
-  loaf('sifted',8.327,top,n-.148)
-  for(let i=0;i<3;i++)loaf('kringle',6.631+.174*i,top,n-.224,.91)
+  for(let i=0;i<6;i++)loaf('roll',7.648+.151*Math.cos(i*1.047),top+.099,n+.107*Math.sin(i*1.047),1.196,i*.762)
+  for(let i=0;i<3;i++)loaf('roll',7.648+.079*Math.cos(i*2.094),top+.167,n+.071*Math.sin(i*2.094),1.184,i+.293)
+  loaf('wheat',8.293,top,n+.129,1.238,.197)
+  loaf('wheat',8.263,top,n-.109,1.127,-.288)
+
+  for(let j=0;j<2;j++)for(let i=0;i<3;i++)
+    loaf('dough',6.652+.257*i,floor+bench.table+.005,-7.433-.209*j,.973,-.086)
   finishBread(work)
 }
 
@@ -83,14 +131,14 @@ function workroom(work:Work){
   }
   wood.box(walnut,f,6.239,top-.117,-7.24,4.793,.113,.083)
   put('sack',.41,floor,-3.62,.34,1.267)
-  put('sack',.505,floor,-3.076,.623,1.161)
+  put('bundle',.482,floor,-3.094,.623,1.046)
   put('sack',.413,floor,-2.681,.215,1.03)
   put('stool',.518,floor,-2.093,.326)
   put('pail',.645,floor,-6.69,.176)
   put('pot',3.091,floor,-6.703,.553)
   put('sack',4.299,floor,-7.527,.043,1.262)
-  put('basket',7.426,top,-7.558,.223,1.316)
-  put('ewer',7.88,top,-7.811,.071)
+  put('basket',7.682,top,-7.483,.223,1.241)
+  put('ewer',8.14,top,-7.811,.071)
   put('bowl',5.02,top,-7.624,-.214,1.748)
   put('board',bench.u,top,bench.n-bench.depth,0,1.881)
   put('pitcher',4.299,top,-7.448,.691,1.327)

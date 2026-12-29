@@ -23,6 +23,7 @@ import {Docks,beam} from './timbers'
 import {rod} from './moulding'
 import {timberBerths,woodQuay,eastQuay,nyboersBerths,approachBank} from './havenPlan'
 import {shipwright} from './vessel'
+import {strandBoats,type Outfit} from './strandBoats'
 import {navalBerths} from './holmen/yard/berths'
 import data from '../assets/workshop/boats.glb'
 import type catalogue from '../assets/workshop/boats.json'
@@ -48,6 +49,7 @@ const pieces={
 type Rig=keyof typeof pieces
 type Berth={
   parts:readonly Piece[]
+  outfit?:Outfit
   origin:P
   yaw:number
   trim:T.Color
@@ -60,7 +62,7 @@ type Berth={
   range:number
   fromEye:number
 }
-type Setting={sheltered?:boolean;reverse?:boolean; gap?:number; angle?:number; low?:boolean; rafts?:Berth}
+type Setting={sheltered?:boolean;reverse?:boolean; gap?:number; angle?:number; low?:boolean; rafts?:Berth; outfit?:Outfit}
 const paint=[0xc9a162,0x76513a,0xd7d1b3,0x586e66,0x924936,0x424e5b,0x926f48,0xb3924f]
 
 function berths(scene:T.Scene){
@@ -83,7 +85,7 @@ function berths(scene:T.Scene){
     const out=bowIn?length*.521+1.156:gap??(breadth+(low?.48:large?.885:.99)+off)
     const yaw=-Math.atan2(quay.dz,quay.dx)+(bowIn?Math.PI*.5:reverse?Math.PI:0)+angle
     const ship:Berth={
-      parts,origin:quay.point(u,-out),yaw,trim:new T.Color(paint[ink]),
+      parts,outfit:settings.outfit,origin:quay.point(u,-out),yaw,trim:new T.Color(paint[ink]),
       scale:new T.Vector3(ratio,large?ratio**.879:ratio,span),
       motion:new T.Matrix4(),phase:rand()*Math.PI*2,
       mass:(large?1.72:small?1:.663)*Math.sqrt(ratio)*(settings.sheltered?2.45:1),lines:[],
@@ -132,16 +134,16 @@ function berths(scene:T.Scene){
   // Gammel Strand. The partly lowered sail in Petersen's view is by the
   // stairs towards the bridge. Leave the low platform free to walk on.
   tie(along([-21.83,12.63],[-15.94,10.01]),3.2,'skiff',5.49,3)
-  tie(strand,10.74,'tender',7.44,2,{reverse:true,angle:.041})
-  tie(strand,21.98,'skiff',5.81,6,{low:true,angle:-.032})
-  tie(strand,26.7,'box',1.936,7,{low:true,angle:.094})
-  tie(strand,28.91,'open',1.613,6,{low:true,reverse:true})
-  tie(strand,31.12,'box',2.08,4,{low:true,angle:-.111})
-  tie(strand,36,'skiff',6.243,0,{low:true,reverse:true,angle:.026})
-  tie(strand,41.08,'box',1.734,1,{low:true,angle:-.182})
-  tie(strand,44.931,'open',1.73,2,{low:true,angle:-.034,reverse:true})
+  tie(strand,10.74,'tender',7.44,2,{reverse:true,angle:.041,outfit:'furled'})
+  tie(strand,21.98,'skiff',5.81,4,{low:true,angle:-.032,outfit:'nets'})
+  tie(strand,26.7,'box',1.936,7,{low:true,angle:.094,outfit:'basket'})
+  tie(strand,28.91,'open',1.613,3,{low:true,reverse:true,outfit:'dip'})
+  tie(strand,31.12,'box',2.08,4,{low:true,angle:-.111,outfit:'rope'})
+  tie(strand,36,'skiff',6.243,3,{low:true,reverse:true,angle:.026,outfit:'struck'})
+  tie(strand,41.08,'box',1.734,3,{low:true,angle:-.182,outfit:'basket'})
+  tie(strand,44.931,'open',1.73,2,{low:true,angle:-.034,reverse:true,outfit:'dip'})
   tie(strand,53.42,'dipping',7.41,3,{reverse:true,angle:.007})
-  tie(strand,63.84,'skiff',6.371,1,{angle:.061})
+  tie(strand,63.84,'skiff',6.371,0,{angle:.061,outfit:'nets'})
   tie(strand,72.59,'tender',6.87,6,{reverse:true,angle:.031})
   // From Hotel Royal, Neubourg's photograph shows a cluster of masts and
   // diagonal spars on the near side of the bridge. Positions are inferred.
@@ -238,8 +240,11 @@ export function harbour(scene:T.Scene){
   const finish=shipwright(t)
   const lines=moorings(scene,ships.length*2,finish)
   const untinted=new T.Color()
-  function batch(name:string,count:number,shadow=false){
-    const mesh=new T.InstancedMesh(stock.get(name)!,finish,count)
+  const batches:T.InstancedMesh[]=[]
+  const loads=new Map<Outfit,T.InstancedMesh>()
+  function batch(name:string,count:number,shadow=false,geometry=stock.get(name)!){
+    const mesh=new T.InstancedMesh(geometry,finish,count)
+    batches.push(mesh)
     mesh.name=name
     mesh.castShadow=mesh.receiveShadow=true
     if(shadow)mesh.layers.set(1)
@@ -252,6 +257,10 @@ export function harbour(scene:T.Scene){
     mesh.count=0
     return mesh
   }
+  function board(mesh:T.InstancedMesh,s:Berth){
+    mesh.setMatrixAt(mesh.count,s.motion)
+    mesh.setColorAt(mesh.count++,s.trim)
+  }
   const sets=new Map<Piece,[T.InstancedMesh,T.InstancedMesh,T.InstancedMesh]>()
   const total=new Map<Piece,number>()
   for(const s of ships)for(const p of s.parts)total.set(p,1+(total.get(p)??0))
@@ -261,7 +270,7 @@ export function harbour(scene:T.Scene){
   const dir=new T.Quaternion()
   return (time:number,eye:P,reach:number,magnification=1)=>{
     t.value=time
-    for(const pair of sets.values())for(const batch of pair)batch.count=0
+    for(const mesh of batches)mesh.count=0
     for(const s of ships){
       s.fromEye=dist(s.origin,eye)
       if(s.fromEye>s.range*(1+4*reach))continue
@@ -281,13 +290,23 @@ export function harbour(scene:T.Scene){
         const mesh=pieces[lod]
         const cast=pieces[2]
         if(s.fromEye<49+9*s.scale.x)cast.setMatrixAt(cast.count++,s.motion)
-        mesh.setMatrixAt(mesh.count,s.motion)
-        mesh.setColorAt(mesh.count++,s.trim)
+        board(mesh,s)
+      }
+      const kit=s.outfit
+      if(kit&&s.fromEye<strandBoats[kit].range*magnification){
+        let load=loads.get(kit)
+        if(!load){
+          const n=ships.filter(boat=>boat.outfit===kit).length
+          load=batch('Fiskegangen · '+kit,n,false,strandBoats[kit].build())
+          load.layers.enable(1)
+          loads.set(kit,load)
+        }
+        board(load,s)
       }
     }
     for(const s of ships)if(s.fromEye<67*magnification)for(const m of s.lines)lines.add(m,s.motion)
     lines.finish()
-    for(const pair of sets.values())for(const mesh of pair){
+    for(const mesh of batches){
       refineBatch(mesh)
       mesh.visible=mesh.count>0
       if(!mesh.visible)continue

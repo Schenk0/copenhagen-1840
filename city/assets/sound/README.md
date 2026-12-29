@@ -15,3 +15,11 @@ The game places sounds at the listener’s height, screens them behind masonry, 
 In the street performances, individual claps by parkersenk follow visible hand movements. Two gasps by jayfrosting, laughter by snakebarney and a second laugh from Freesound 324894 accompany the balancing act and puppets. The public domain source pages and exact files are in the register. The wooden board, ball catches, knife against the grindstone and individual beats of the larger birds’ wings are synthesized for the scene.
 
 When pigeons rise together, the sound follows the flock. It alternates between [Pigeons flying](https://freesound.org/people/mcmikai/sounds/532180/) by mcmikai and [pigeons flying wings noise.wav](https://freesound.org/people/5ro4/sounds/701283/) by 5ro4.
+
+The road horses use two breaths from [Four Horse Snorts](https://freesound.org/people/craigsmith/sounds/437111/) by craigsmith. Each plays at the muzzle when the horse dips its head.
+
+The bakehouse uses [Dying Fire](https://freesound.org/people/AugustSandberg/sounds/508845/) by AugustSandberg and four strokes from [Punching Dough](https://freesound.org/people/qubodup/sounds/172489/) by qubodup. The clerks handle paper from [Turning a page in a book](https://freesound.org/people/pierreluclandry/sounds/840192/) by pierreluclandry and [Book, open, close, flipping pages](https://freesound.org/people/Vrymaa/sounds/734547/) by Vrymaa. All four sources are CC0.
+
+At the writing desks, eight marks from [Ink Quill Writing on Parchment](https://freesound.org/people/brktkrgll/sounds/856167/) by brktkrgll follow the nib. The binding press combines [Wood under stress 2](https://freesound.org/people/Sadiquecat/sounds/724072/) by Sadiquecat and [floor boards creaking slowly](https://freesound.org/people/Funky_Audio/sounds/698824/) by Funky_Audio. The woman on Løvstræde brushes the stones with six different pulls from [Broom Sweeping](https://freesound.org/people/Sheyvan/sounds/831439/) by Sheyvan. All four recordings are CC0.
+
+When the guest at P. R. Koch’s puts down his tankard, the knock alternates between three takes from [Mug On Table](https://freesound.org/people/haus.the.child/sounds/839346/) by haus.the.child (CC0).

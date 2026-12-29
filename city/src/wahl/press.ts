@@ -30,9 +30,11 @@ function framePress({wood,iron:bolts}:Work){
     beam(wood,oak,p(x,.063,0),p(x,1.972,0),.193,.109,.013,f)
     for(const t of sides){
       beam(wood,heart,p(x,.098,t*.231),p(x,.306,t*.093),.104,.094)
-      rod(bolts,iron,p(x,.172,t*.095),p(x,.172,t*.106),.021,8)
-      rod(bolts,iron,p(x,1.711,t*.095),p(x,1.711,t*.106),.019,8)
-      for(const h of [.172,1.711])bolts.box(iron,f,x,floor+h,t*.107,.025,.025,.009)
+      for(const [h,d] of [[.172,.171],[1.711,.143]]){
+        bolts.box(iron,f,x,floor+h,t*d,.068,.078,.012)
+        rod(bolts,0x63554a,p(x,h,t*d),p(x,h,t*(d+.023)),.024,8)
+        bolts.box(0x887567,f,x,floor+h,t*(d+.022),.035,.035,.01)
+      }
     }
     // Tongues at both ends of the platen slide in these guides.
     wood.box(stain,f,s*.249,floor+.928,0,.014,1.39,.068)
@@ -68,18 +70,31 @@ function screw(b:Batch){
 }
 
 function folios(b:Batch){
-  const calf=[0x72422e,0x504033,0x944937,0x455b53,0x674333]
+  const calf=[0x72422e,0x674333,0xb6723f,0x823b2c,0x3e5551,0x663924]
   for(let i=0;i<11;i++){
     const y=i*books/11,x=.006*sin(2.342*i)
     const leather=calf[i%calf.length]
-    box(b,i%2?oak:heart,0,y+.009,0,.459,.018,.318)
+    beam(b,i%2?oak:heart,[-.229,y+.009,0],[.229,y+.009,0],.318,.018,.003)
     box(b,i%3?0xe4cca3:0xfce6bf,x,y+.042,-.009,.397,.042,.259)
     for(const t of sides){
       box(b,leather,x,y+.042+t*.022,0,.411,.004,.279)
       box(b,0xb6936d,x+t*.199,y+.042,-.011,.002,.003,.257)
     }
-    box(b,leather,x,y+.042,.129,.412,.046,.026)
-    for(let j=-2;j<=2;j++)box(b,i%2?0xd4a470:heart,x+.077*j,y+.042,.144,.006,.045,.004)
+    // Round the leather over the sewing cords. Each rib catches light
+    // along one edge and casts a dark line beneath it.
+    box(b,leather,x,y+.042,.126,.412,.046,.02)
+    const at=(u:number,a:number,d:number):V=>[x+u,y+.042+.024*sin(a),.136+(.016+d)*cos(a)]
+    const bands=i%3?.077:.094
+    for(let k=0;k<6;k++){
+      const lo=k*PI/6-PI/2,hi=lo+PI/6
+      b.quad(leather,at(-.206,lo,0),at(-.206,hi,0),at(.206,hi,0),at(.206,lo,0))
+      for(const u of [-.206,.206])b.tri(leather,[x+u,y+.042,.136],at(u,lo,0),at(u,hi,0))
+      for(let j=-2;j<=2;j++){
+        const u=j*bands
+        b.quad(stain,at(u-.006,lo,0),at(u-.006,hi,0),at(u,hi,.004),at(u,lo,.004))
+        b.quad(i%3?0xca9355:heart,at(u,lo,.004),at(u,hi,.004),at(u+.004,hi,0),at(u+.004,lo,0))
+      }
+    }
   }
 }
 

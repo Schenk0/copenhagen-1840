@@ -1,6 +1,8 @@
+import {doorstep,brushAngle,sweptArea} from './doorstep'
 import {streetRounds} from './rounds'
 import type {Meeting} from './posture'
 import {company} from './company'
+import {flowerBuyer} from './posy'
 import {harbourTraffic,passersBy,circuits} from './errands'
 import * as T from 'three'
 import {type P,clamp,dist} from './geometry'
@@ -11,7 +13,7 @@ import {createPerson,type Activity,type Partner} from './people'
 export const boyAt:P=[-207.811,-225.137]
 
 export const locals: [number, number, number][] = [
-  [-202.882, -221.466, 1.723],
+  flowerBuyer,
   [-203.938, -229.496, -2.11],
   [-191.689, -227.422, 1.48],
   [-196.651, -237.602, -2.15],
@@ -90,14 +92,16 @@ function conversations(){
 
 export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof teams>,view:T.PerspectiveCamera){
   const camera=view.position,facing=new T.Vector3()
+  const firstLocal=cast.length
   for(const [i,[x,z,a]] of locals.entries()){
     const sailor=i>=15&&i<23
     const costume=sailor?[4,3,5,8,3,2,11,3][i-15]:outfits[(i*13+2)%outfits.length]
-    resident([x,z],a,costume,i===0?'browse':i%3?'talk':'watch')
+    resident([x,z],a,costume,i===0?'choose':i%3?'talk':'watch')
   }
   resident(boyAt,1.255,19,'greet')
   harbourTraffic()
   streetRounds()
+  resident(doorstep,brushAngle,8,'sweep')
   const speakers=conversations()
   const people=new Map<number,Neighbour>()
   const moving=64
@@ -154,9 +158,9 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       const dx=p[0]-focus[0],dz=p[1]-focus[1]
       if(dx*dx+dz*dz>64*64)return
       const distance=dist(p,eye)
-      // Adding a resident in a far district must not change the market
-      // couple's wardrobe, timing, or which of them greets the player.
-      const seed=i>=firstGroup?727+i-firstGroup:i+132
+      // Separate seed ranges keep the square's clothes and gestures
+      // stable when a distant room gains a resident.
+      const seed=i>=firstGroup?727+i-firstGroup:i>=firstLocal?4775+i-firstLocal:i+132
       let actor=people.get(i)
       if(!actor){
         const person=createPerson(seed,costume,action,speakers.get(i))
@@ -237,6 +241,10 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
         }
       }
       // A walker on the street cannot meet someone on a higher turn of the ramp.
+      if(action==='sweep'){
+        nearby.push(sweptArea)
+        if(distance<3.6)standing.push({p:sweptArea,ground})
+      }
       if(elevation===undefined)nearby.push(p)
       person.root.visible=true
       person.root.position.set(p[0],ground,p[1])

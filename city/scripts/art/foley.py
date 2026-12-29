@@ -176,6 +176,33 @@ sound('grind', spark, fade=.103, end=.226)
 sound('goddag', cut(553900, .406, .737, 123, 6870), fade=.021, end=.105)
 sound('takeoff', cut(532180, .927, 2.329, 125, 9620), fade=.039, end=.264)
 sound('flurry', cut(701283, .01, 1.079, 154, 7950), fade=.014, end=.217)
+# Short breaths from the road horse, with no lead-in before the movement.
+sound('snuffle', cut(437111, 2.013, .592, 121, 8580), fade=.019, end=.151)
+sound('blow', cut(437111, 4.276, .636, 118, 8200), fade=.019, end=.129)
+
+# Wood settling in the back of the oven. Keep the loudest snaps out of
+# the looping bed so they can be placed at irregular intervals in play.
+sound('embers', cut(508845, 34.288, 11.391, 92, 9460), loop=.774)
+sound('settle', cut(508845, 9.131, .956, 120, 8340), fade=.109, end=.18)
+for i, peak in enumerate([.043, 3.151, 11.15, 14.56]):
+    sound(f'dough{i}', cut(172489, peak-.034, .256, 65, 3410), end=.092)
+sound('leaf', cut(840192, .127, 1.164, 129, 9730), fade=.033, end=.137)
+sound('paperEdge', cut(734547, 4.165, 1.06, 144, 8070), fade=.044, end=.082)
+
+# A single mark per contact with the ledger. Lift the nib between words.
+for i, (start,length) in enumerate([(1.087,.109), (1.193,.148), (1.335,.127), (1.667,.105),
+                                     (2.095,.119), (2.215,.127), (2.724,.144), (3.647,.163)]):
+    sound(f'nib{i}', cut(856167, start, length, 240, 6740), fade=.015, end=.024)
+sound('strain', cut(724072, .219, 1.248, 72, 5240), fade=.075, end=.164)
+sound('timber', cut(698824, .393, 1.228, 90, 4900), fade=.15, end=.24)
+sound('turnscrew', cut(698824, 3.74, .782, 102, 3900), fade=.101, end=.15)
+
+for i, start in enumerate([.164, .941, 1.691, 2.562, 3.419, 4.196]):
+    sound(f'sweep{i}', cut(831439, start, .506, 108, 9140), fade=.044, end=.106)
+
+# Keep the first strike within 16 ms of the tankard touching the table.
+for i, start in enumerate([1.143, 6.438, 12.35]):
+    sound(f'mug{i}', cut(839346, start, .634, 91, 7700), fade=.009, end=.135)
 
 subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-f', 'f32le',
     '-ar', str(rate), '-ac', '1', '-i', '-', '-codec:a', 'libmp3lame', '-b:a', '112k',

@@ -49,9 +49,13 @@ export function chamber([x,z]:P,y:number){
     const n=(x-f.x)*f.dz-(z-f.z)*f.dx
     if(n<n0||n>n0+d*.5||!room.contains(u,n,y))continue
     const wood=floor==='wood'||typeof floor==='number'&&y>floor
-    return {tail,wood,church:tail>1.24,passage:floor==='passage'}
+    // The counters and racks in these single-storey shops block the
+    // walker, but a voice or pen still carries across the room.
+    const shop=room===volumes.bager||room===volumes.wahl||room===volumes.vaertshuus
+    const within=shop?([a,b]:P)=>room.contains((a-f.x)*f.dx+(b-f.z)*f.dz,(a-f.x)*f.dz-(b-f.z)*f.dx,y):undefined
+    return {tail,wood,church:tail>1.24,passage:floor==='passage',within}
   }
-  if(y<deck&&dist(centre,[x,z])<radius)return {tail:1.04,wood:false,church:false,passage:false}
+  if(y<deck&&dist(centre,[x,z])<radius)return {tail:1.04,wood:false,church:false,passage:false,within:undefined}
 }
 
 // Index a bank or a lawn only once. The moat has hundreds of bends but

@@ -5,7 +5,7 @@ import {type P,clamp,dist} from './geometry'
 import {court,mailAngle} from './courts'
 import {footing,move} from './world'
 import {circuit,lanes} from './lanes'
-import {draught} from './draught'
+import {draught,snuffleAge} from './draught'
 import {line,under,wagon,type Load} from './wain'
 
 const {sin,cos,hypot}=Math
@@ -114,7 +114,7 @@ export function teams(scene:T.Scene){
   })
   const obstacles:Obstacle[]=[]
   const close:Obstacle[]=[]
-  function update(time:number,dt:number,p:P,onWheel:(q:P,distance:number,speed:number,step:boolean,index:number)=>void){
+  function update(time:number,dt:number,p:P,onWheel:(q:P,distance:number,speed:number,step:boolean,index:number,breath?:P)=>void){
     yard(time,p)
     market(time,p)
     obstacles.length=0
@@ -151,9 +151,18 @@ export function teams(scene:T.Scene){
       const horse=body(x+.976*cos(yaw),z-.976*sin(yaw),yaw+steer,1.947,1.598,.487)
       obstacles.push(bed,horse)
       if(distance<16)close.push(bed,horse)
-      const look=distance<7?horse.dz*(p[0]-horse.x)-horse.dx*(p[1]-horse.z):0
+      // Let the horse notice a passer-by ahead of the shafts. Ease its
+      // attention away again as the person falls behind the shoulder.
+      const dx=p[0]-horse.x,dz=p[1]-horse.z
+      const ahead=horse.dx*dx+horse.dz*dz
+      const look=(horse.dz*dx-horse.dx*dz)*T.MathUtils.smoothstep(ahead,-1.7,.85)
+        *(1-T.MathUtils.smoothstep(distance,8,11))
       const step=cart.update(time,dt,Math.max(0,distance-2.45),t.metres,t.speed,steer,look)
-      if(distance<40)onWheel([horse.x,horse.z],distance,t.speed,step,i)
+      if(distance<40){
+        const breath=snuffleAge(time,i)<snuffleAge(time-dt,i)
+        onWheel([horse.x,horse.z],distance,t.speed,step,i,
+          breath?[horse.x+horse.dx*1.24,horse.z+horse.dz*1.24]:undefined)
+      }
     }
     school(time,dt,p,obstacles,close,onWheel)
   }

@@ -2,15 +2,19 @@ import * as T from 'three'
 import {clamp,random,type Frame} from '../geometry'
 import type {Work} from '../mason'
 
-type Kind='rye'|'sifted'|'roll'|'kringle'
 const loaves={
   // Width, height, depth, shoulder colour, crown, exposed crumb.
-  rye:[.385,.135,.218,0xa4653b,0x632f18,0xc88d57],
-  sifted:[.309,.145,.202,0xdb984d,0x984116,0xf4c376],
+  rye:[.435,.128,.203,0x95502c,0x4c2016,0xc18a55],
+  sifted:[.327,.146,.204,0xe39c4c,0x923c19,0xf6c783],
+  wheat:[.449,.102,.136,0xe8a347,0xb4531c,0xffdb94],
+  round:[.264,.152,.252,0xd18a43,0x8c401a,0xffcc79],
+  dough:[.234,.091,.171,0xdec290,0xf5dfb9,0xf5dfb9],
   roll:[.101,.066,.094,0xeaa258,0xb85018,0xffd597],
 } as const
+type Kind=keyof typeof loaves|'kringle'|'hanging'|'half'|'slice'
 const trays=new WeakMap<Work,{position:number[],color:number[],uv:number[],index:number[]}>()
 const {smoothstep}=T.MathUtils
+const sliceLean=.593
 
 // Make a little tile of blistered crust. Pits and flour change the colour
 // and the surface relief together. The same two maps serve the entire shop.
@@ -57,16 +61,20 @@ export function bread(work:Work,f:Frame,kind:Kind,u:number,bottom:number,n:numbe
   }
   const {position,color,uv,index}=tray,r=random(seed)
   const dx=scale*Math.cos(yaw),dn=scale*Math.sin(yaw),start=position.length/3
-  const offset=r(),phase=r()*Math.PI*2,bake=.87+r()*.26
-  const sides=kind==='kringle'?8:kind==='roll'?14:16
+  const strand=kind==='kringle'||kind==='hanging',cut=kind==='half'||kind==='slice'
+  const offset=r(),phase=r()*Math.PI*2,bake=.8+r()*.42
+  const sides=strand?8:kind==='roll'?14:kind==='round'?24:cut?28:16
   const pigment=new T.Color()
   function vertex(x:number,y:number,z:number,s:number,t:number){
+    if(kind==='hanging')[y,z]=[-z,y]
+    // Lean the slice against the heel with its bottom on the board.
+    if(kind==='slice')x+=sliceLean*y
     position.push(...f.pos(u+dx*x-dn*z,bottom+scale*y,n+dn*x+dx*z))
     color.push(pigment.r,pigment.g,pigment.b)
     uv.push(offset+s/.113,phase+t/.113)
   }
 
-  if(kind==='kringle'){
+  if(strand){
     // Follow one strand from one pressed-down end to the other. The
     // second pass rises over the first in the centre of the knot.
     const knots=[
@@ -76,7 +84,7 @@ export function bread(work:Work,f:Frame,kind:Kind,u:number,bottom:number,n:numbe
       [20,23,17],[42,17,39],
     ].map(([x,y,z])=>new T.Vector3((x+r()*3-1.5)*.001,y*.001,(z+r()*3-1.5)*.001))
     const path=new T.CatmullRomCurve3(knots).getPoints(48)
-    const gold=new T.Color(0xeaa051),caramel=new T.Color(0x9f4219)
+    const gold=new T.Color(0xffbb5b),caramel=new T.Color(0xb24a17)
     let length=0
     for(let j=0;j<path.length;j++){
       const a=path[j-1]??path[j],b=path[j+1]??path[j],p=path[j]
@@ -94,27 +102,34 @@ export function bread(work:Work,f:Frame,kind:Kind,u:number,bottom:number,n:numbe
       }
     }
   }else{
-    const [width,height,depth,edge,top,inside]=loaves[kind]
+    const [width,height,depth,edge,top,inside]=loaves[cut?'rye':kind]
     const shoulder=new T.Color(edge),crown=new T.Color(top),crumb=new T.Color(inside)
-    const flour=new T.Color(0xe6d6b3)
-    const rye=kind==='rye',roll=kind==='roll',roundness=rye?3.2:roll?2:2.48
-    const cuts=roll?Number(r()>.32):rye?(r()<.32?3:4):2+Math.floor(1.47*r())
-    const slant=roll?.05:rye?.024+r()*.16:.222+r()*.152
-    const dust=(rye?.112:roll?.071:.254)*(.47+r())
-    const rise=height*(.963+.048*r())
+    const flour=new T.Color(0xf0ddbb)
+    const rye=kind==='rye'||cut,roll=kind==='roll',round=kind==='round'
+    const roundness=rye?4.1:round||roll?2:kind==='wheat'?1.76:2.48
+    const cuts={
+      dough:0,slice:0,round:1,half:2,wheat:4,
+      rye:r()<.54?0:4,roll:Number(r()>.32),sifted:2+Math.floor(1.47*r())
+    }[kind]
+    const slant=cut?0:round||roll?.035:rye?.024+r()*.16:.222+r()*.152
+    const dust=(round?.582:rye?.063:roll?.071:.247)*(.61+.72*r())
+    const rise=height*(.936+.107*r())
 
     // The cross sections follow the knife so every cut has a toasted
     // lip, a narrow crease, exposed crumb, and a raised edge.
     function section(at:number,lip=0,spread=0){
       for(let k=0;k<=sides;k++){
-        const theta=Math.PI*(2*k/sides-1),a=Math.sin(theta),b=Math.cos(theta)
-        const tear=smoothstep(b,.34+.14*Math.sin(phase+at*7),.951)
+        const angle=Math.PI*(2*k/sides-1)
+        const theta=round?angle*(.38+.62*Math.abs(angle)/Math.PI):angle
+        const a=Math.sin(theta),b=Math.cos(theta)
+        const tear=smoothstep(b,.13+.14*Math.sin(phase+at*7),.88)
         const x=at+spread*(.64+.47*tear+.19*Math.cos(8*a+phase+at*34))
-        const t=x+(1-x*x)*(slant*a+.034*Math.sin(3*theta+phase+2*x))
+        const t=cut?x:x+(1-x*x)*(slant*a+.034*Math.sin(3*theta+phase+2*x))
         const radius=(1-Math.abs(t)**roundness)**(1/roundness)
         const wave=.028*Math.sin(phase+t*8+a*5)+.013*Math.sin(t*21-3*theta)
-        const ridge=lip===-1?.038:lip===1?.019:lip===2?-.043:lip===-2?-.094:0
-        const h=Math.max(0,.353+radius*(.635*b+wave+tear*ridge))
+        const ridge=lip===-1?.069:lip===1?.036:lip===2?-.053:lip===-2?-.138:0
+        const cross=round?1-smoothstep(Math.abs(theta)+.022*Math.sin(t*15+phase),.021,.151):0
+        const h=Math.max(0,.353+radius*(.635*b+wave+tear*ridge-.103*cross))
         const z=depth*.5*radius*a*(1+wave)
         const streak=Math.sin(phase+11*t-3*theta)+Math.sin(7*theta+t*8)
         pigment.copy(shoulder).lerp(crown,smoothstep(h+.081*streak,.21,.87))
@@ -124,7 +139,8 @@ export function bread(work:Work,f:Frame,kind:Kind,u:number,bottom:number,n:numbe
           if(lip)pigment.multiplyScalar(1-tear*(lip===-1?.39:.18))
           pigment.lerp(flour,dust*smoothstep(streak+r(),-.25,2.38)*smoothstep(h,.28,.8))
         }
-        pigment.multiplyScalar(bake*(.28+.72*smoothstep(h,0,.24))*(.85+.29*r()))
+        if(cross)pigment.lerp(crumb,cross*.914)
+        pigment.multiplyScalar(bake*(.22+.78*smoothstep(h,0,.26))*(.85+.29*r()))
         vertex(width*t*.5,rise*h,z,width*(t*.35+.15*Math.asin(t)),theta*depth*radius*.434)
       }
     }
@@ -136,10 +152,13 @@ export function bread(work:Work,f:Frame,kind:Kind,u:number,bottom:number,n:numbe
       section(x)
       previous=x
     }
-    for(const t of [-.997,-.962,-.854])shoulderTo(t)
+    if(cut){
+      previous=kind==='slice'?-.055:-.284
+      section(previous)
+    }else for(const t of [-.997,-.962,-.854])shoulderTo(t)
     for(let j=0;j<cuts;j++){
-      const x=((j+.5)/cuts-.5)*1.47+(r()-.5)*.066
-      const w=(rye?.048:roll?.155:.094)*(.76+.33*r())
+      const x=(kind==='half'?.092+.421*j:((j+.5)/cuts-.5)*1.47)+(r()-.5)*.066
+      const w=(rye?.048:roll||round?.161:kind==='wheat'?.077:.111)*(.81+.3*r())
       shoulderTo(x-2*w)
       section(x,-1,-w)
       section(x,-2,-.37*w)
@@ -148,7 +167,8 @@ export function bread(work:Work,f:Frame,kind:Kind,u:number,bottom:number,n:numbe
       previous=x+2*w
       section(previous)
     }
-    for(const t of [.854,.962,.997])shoulderTo(t)
+    if(kind==='slice')section(.055)
+    else for(const t of [.854,.962,.997])shoulderTo(t)
   }
 
   const last=position.length/3-sides-1
@@ -156,7 +176,54 @@ export function bread(work:Work,f:Frame,kind:Kind,u:number,bottom:number,n:numbe
     const i=a+k,j=i+sides+1
     index.push(i,j,i+1,i+1,j,j+1)
   }
-  for(let k=1;k<sides-1;k++)index.push(start,start+k,start+k+1,last,last+k+1,last+k)
+  // Give the cut faces their own normals, grain and thin, toasted rind.
+  // The cut edge is sharp even though the shoulders are smooth.
+  function crumb(face:number,reverse:boolean){
+    const cx=(reverse?1:-1)*loaves.rye[0]*(kind==='slice'?.055:.284)*.5
+    const mid=cx+(kind==='slice'?sliceLean*.056:0)
+    const c=position.length/3,centre=f.pos(u+dx*mid,bottom+.056*scale,n+dn*mid)
+    const tone=new T.Color(0xe5b883)
+    for(const radius of [1,.916,.572]){
+      for(let j=0;j<sides;j++){
+        const i=3*(face+j)
+        const a=position[i]-centre[0],b=position[i+1]-centre[1],d=position[i+2]-centre[2]
+        position.push(centre[0]+radius*a,centre[1]+radius*b,centre[2]+radius*d)
+        pigment.copy(tone).multiplyScalar((radius===1?.207:.74+r()*.369)*bake)
+        color.push(pigment.r,pigment.g,pigment.b)
+        uv.push(offset+radius*(a*f.dz-d*f.dx)*9,phase+radius*b*9)
+      }
+    }
+    pigment.copy(tone).multiplyScalar(bake)
+    vertex(cx,.056,0,0,0)
+    const triangle=(a:number,b:number,d:number)=>reverse?index.push(a,d,b):index.push(a,b,d)
+    for(let j=0;j<sides;j++){
+      const k=(j+1)%sides
+      for(const row of [c,c+sides]){
+        triangle(row+j,row+k,row+sides+j)
+        triangle(row+k,row+sides+k,row+sides+j)
+      }
+      triangle(c+2*sides+j,c+2*sides+k,c+3*sides)
+    }
+    // Air holes in the exposed rye crumb catch the darker crust tone.
+    if(reverse)return
+    for(let i=0;i<97;i++){
+      const a=i*2.39996,rho=Math.sqrt(r()),z=.091*rho*Math.sin(a)
+      const y=.058+.047*rho*Math.cos(a),rad=.0011+.0031*r()**3
+      const first=position.length/3
+      pigment.setHex(i%4?0x9e6d44:0x744c2a)
+      for(let j=0;j<5;j++){
+        const t=2*Math.PI*j/5
+        vertex(cx-.0007,y+rad*Math.sin(t),z+rad*1.231*Math.cos(t),z,y)
+      }
+      for(let j=1;j<4;j++)triangle(first,first+j,first+j+1)
+    }
+  }
+  if(cut)crumb(start,false)
+  if(kind==='slice')crumb(last,true)
+  for(let k=1;k<sides-1;k++){
+    if(!cut)index.push(start,start+k,start+k+1)
+    if(kind!=='slice')index.push(last,last+k+1,last+k)
+  }
 }
 
 export function finishBread(work:Work){

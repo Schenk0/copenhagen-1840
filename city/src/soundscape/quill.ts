@@ -1,22 +1,43 @@
-import {random} from '../geometry'
+import {random,type P} from '../geometry'
+import {penStroke,pageStroke} from '../ledger'
+import {centre as press,pressCycle} from '../wahl/press'
+import type {Hit} from './work'
 
-// A short scratch follows the changing speed of one pen stroke. Split
-// filtered noise into the dry grain of paper and the flex of the nib.
-export function quill(ctx:BaseAudioContext){
-  const sr=ctx.sampleRate,rand=random(10813)
-  const buffer=ctx.createBuffer(1,Math.ceil(sr*.142),sr)
-  const samples=buffer.getChannelData(0)
-  const coefficient=(hz:number)=>1-Math.exp(-Math.PI*2*hz/sr)
-  const body=coefficient(1510),treble=coefficient(4890)
-  let paper=0,reed=0
-  for(let i=0;i<samples.length;i++){
-    const t=i/sr
-    const down=Math.sin(Math.PI*Math.min(1,t/.085))
-    const up=Math.sin(Math.PI*Math.max(0,(t-.086)/.056))
-    const pressure=.74*down*down+.42*up*up
-    paper+=treble*(rand()-.5-paper)
-    reed+=body*(paper-reed)
-    samples[i]=(paper-reed)*pressure*(1+.29*Math.sin(t*319)+.21*Math.sin(t*860))
+const scratches=['nib0','nib1','nib2','nib3','nib4','nib5','nib6','nib7'] as const
+
+export function bookshop(hit:Hit,near:(p:P,r:number)=>number,bearing:(p:P)=>number){
+  const rng=random(118)
+  const strokes=new WeakMap<P,number>()
+  let lastPage=-1,nib=0
+
+  function writing(q:P,time:number,checking:boolean){
+    if(checking){
+      const leaf=pageStroke(time)
+      if(leaf!==undefined&&leaf!==lastPage){
+        lastPage=leaf
+        hit(leaf%5?'paperEdge':'leaf',near(q,5.2)*.36,bearing(q),.91+rng()*.106,0,q)
+      }
+    }
+    // A leaf carries across the room. Beyond the counter a quill
+    // should quickly disappear under the table conversation.
+    const gain=near(q,3.54)
+    if(!gain)return
+    const mark=penStroke(time)
+    if(mark===undefined||mark===strokes.get(q))return
+    strokes.set(q,mark)
+    nib=(nib+1+Math.floor(rng()*(scratches.length-1)))%scratches.length
+    const light=mark%6===1||mark%7===2
+    hit(scratches[nib],gain*((light?.037:.068)+rng()*.029),bearing(q),.782+rng()*.334,0,q)
   }
-  return buffer
+
+  // The press takes the load gradually. The return is shorter and the
+  // loose bar knocks against the spindle when the binder changes grip.
+  function binding(clock:number,last:number){
+    if(last<0||clock-last>=.19||clock<last)return
+    const crossed=(t:number)=>Math.floor((clock-t)/pressCycle)!==Math.floor((last-t)/pressCycle)
+    const sound=crossed(.76)?'strain':crossed(4.5)?'timber':crossed(9.365)||crossed(12.69)?'turnscrew':null
+    if(sound)hit(sound,near(press,8)*(sound==='turnscrew'?.139:.173),bearing(press),.766+rng()*.252,0,press)
+    if(crossed(3.13)||crossed(11.51))hit('board',near(press,7)*.115,bearing(press),.635+rng()*.152,0,press)
+  }
+  return {writing,binding}
 }

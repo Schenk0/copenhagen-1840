@@ -6,6 +6,8 @@ Two announcements by N. F. S. Grundtvig associate the business with the publicat
 
 The wall map is Sterm’s [1839 plan of Copenhagen](../kongens/REFERENCE.md), also on view in the study at Kongens Nytorv.
 
-[The binder’s tools](BINDERY.md) draw on drawings of presses and sewing frames in the French Encyclopédie.
+The cabinet holds a poppy from *Flora Danica* (plate 1580, 1818). The open portfolio pairs monkshood and dog rose from the same 1821 issue (plates 1698 and 1695). These are [public-domain scans from the Royal Danish Library](../kobbertryk/REFERENCE.md#the-prints) also used at the copperplate printer’s. The pair of sheets, their mounting and the display in this shop are imagined.
+
+The paper wrappers and tooled leather follow examples in [Michigan State University Libraries’ binding collection](https://lib.msu.edu/exhibits/historyofbinding/early19thcentury). The marbled boards with leather corners illustrate [half binding](https://libguides.bodleian.ox.ac.uk/lmh/bookbindings). The patterns, spine labels and loose sheets are original designs. [The binder’s tools](BINDERY.md) draw on engravings in the French *Encyclopédie*.
 
 The reconstructed title sheets are original designs. They illustrate the trade and dates of the publications, without asserting what was for sale on 10 June. The frontage below the sign, the stairs, the sales room and the presence of a working bindery in the front room are conjectural. The people represent the work of the shop. No likeness of Milo is intended.

@@ -3,6 +3,7 @@ import {additionalModels,loadModel} from './models'
 import {clamp} from './geometry'
 import {residentCloth} from './clothFinish'
 import {separateLayers,tint} from './wardrobe'
+import {comb} from './coiffureMen'
 import assets from '../assets/cast/residents.glb'
 
 type Joint={bone:T.Bone;position:T.Vector3;index:number}
@@ -234,10 +235,15 @@ export async function makeCostumes(){
 }
 
 const dyed=new Map<string,T.BufferGeometry>()
-function garment(id:number,detail:string,variant:number){
-  const name='person'+(id===25?12:id)+detail
-  const mesh=pieces.get(name)
+function garment(id:number,detail:string,variant:number,uncovered:boolean){
+  let name='person'+(id===25?12:id)+detail
+  let mesh=pieces.get(name)
   if(!mesh)throw new Error('Missing resident '+name)
+  if(uncovered){
+    name+='_uncovered'
+    if(!pieces.has(name))pieces.set(name,comb(mesh,id))
+    mesh=pieces.get(name)!
+  }
   if(!mesh.hasAttribute('skinIndex')){
     separateLayers(mesh,id)
     tailor(mesh,detail===''||detail==='_close')
@@ -251,9 +257,10 @@ function garment(id:number,detail:string,variant:number){
   return dyed.get(key)!
 }
 
-export function dressed(id:number,variant=0){
+export function dressed(id:number,variant=0,uncovered=false){
   const pose=armature(id===19)
-  const actor=new T.SkinnedMesh(garment(id,'_far',variant),material)
+  const bare=uncovered&&(id===2||id===4||id===5)
+  const actor=new T.SkinnedMesh(garment(id,'_far',variant,bare),material)
   actor.name='Copenhagen resident '+id
   actor.add(pose.pelvis.bone)
   actor.bind(new T.Skeleton(pose.bones))
@@ -315,8 +322,8 @@ export function dressed(id:number,variant=0){
     within=distance<7.5
     const level=finest?'':close?'_close':distance<20?'_mid':'_far'
     if(level!==current){
-      actor.geometry=garment(id,level,variant)
-      shade.geometry=garment(id,level===''?'_mid':'_far',variant)
+      actor.geometry=garment(id,level,variant,bare)
+      shade.geometry=garment(id,level===''?'_mid':'_far',variant,bare)
       const portrait=pieces.get(portraitName+level)
       if(face.visible!==!!portrait)fingers(!!portrait)
       face.visible=!!portrait

@@ -31,10 +31,12 @@ import {bristles} from './soundscape/bristles'
 import {rollerMotion} from './kobbertryk/turner'
 import {point as inPrintshop,press as copperplate} from './kobbertryk/plan'
 import {mortarPeriod,taps} from './svane/grind'
-import {centre as press,pressCycle} from './wahl/press'
-import {penStroke} from './ledger'
-import {quill} from './soundscape/quill'
-import {stroke} from './bager/knead'
+import {bookshop} from './soundscape/quill'
+import {centre as press} from './wahl/press'
+import {brushAt} from './doorstep'
+import {tavernTap} from './tavernGuests'
+import {sweepMotion} from './sweepMotion'
+import {bakehouse} from './soundscape/bakehouse'
 import {read} from './delivery'
 import {theatre} from './soundscape/theatre'
 import {flutter} from './soundscape/feathers'
@@ -72,6 +74,8 @@ import {court,brewery} from './courts'
 const letter=hotelAt(guest.x,guest.d)
 const swan=svane.point(0,0)
 
+const mugs=['mug0','mug1','mug2'] as const
+const brushing=['sweep0','sweep1','sweep2','sweep3','sweep4','sweep5'] as const
 const chatter:Clip[]=['talk0','talk1','talk2','talk3']
 const smith=[.656,1.376,2.214,3.682,4.47,5.184,5.891]
 const paving=[.899,2.052,3.205]
@@ -104,7 +108,7 @@ async function prepare(ctx:AudioContext){
   reverb.buffer=tail
   await new Promise(requestAnimationFrame)
   const drum=ropeDrum(ctx)
-  const pen=quill(ctx),hide=leather(ctx)
+  const hide=leather(ctx)
   await new Promise(requestAnimationFrame)
   const wings=flutter(ctx),hair=bristles(ctx)
   await new Promise(requestAnimationFrame)
@@ -115,11 +119,11 @@ async function prepare(ctx:AudioContext){
   const jacks=knittingJacks(ctx),bees=swarm(ctx)
   await new Promise(requestAnimationFrame)
   const paper=rustling(ctx,false),linen=rustling(ctx,true),grain=oats(ctx)
-  return {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss,pieces,jacks,bees,paper,linen,grain}
+  return {shore,lawn,rng,reverb,drum,wings,hair,hide,shaving,hiss,pieces,jacks,bees,paper,linen,grain}
 }
 
 function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awaited<ReturnType<typeof prepare>>){
-  const {shore,lawn,rng,reverb,drum,pen,wings,hair,hide,shaving,hiss,pieces,jacks,bees,paper,linen,grain}=roomSound
+  const {shore,lawn,rng,reverb,drum,wings,hair,hide,shaving,hiss,pieces,jacks,bees,paper,linen,grain}=roomSound
   const output=ctx.createGain(),dry=ctx.createGain()
   output.gain.value=1
   dry.connect(output)
@@ -152,6 +156,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     return clamp(((q[0]-pos[0])*dx+(q[1]-pos[1])*dz)/Math.max(dist(q,pos),1.6),-.93,.93)
   }
   function behind(q:P){
+    if(room?.within)return !room.within(q)
     const d=dist(q,pos)
     return d>1&&wallDistance(pos,(q[0]-pos[0])/d,(q[1]-pos[1])/d,d)<d-.15
   }
@@ -249,15 +254,16 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   let tick=0,due=-1,heel=0,lastPress=-1
   let tweet=0,cry=0,dog=0,rig=0,horse=0,swirl=-1
   let caught=-1
-  let lastDraw=-1,pigeon=0,reply=0,shift=0,lastSmith=-1,lastRam=-1,lastKnead=-1,lastMortar=-1
+  let lastDraw=-1,pigeon=0,reply=0,shift=0,lastSmith=-1,lastRam=-1,lastMortar=-1
   let weight=0,leftRight=0,room:ReturnType<typeof chamber>
   let lastEar:P|undefined,roofCall=false
   let gathered=false
   const near=(q:P,r:number)=>{
-    const d=Math.hypot(dist(q,pos),height)
+    const d=room?.within?dist(q,pos):Math.hypot(dist(q,pos),height)
     return d<r?(1-d/r)**1.39*(behind(q)?.188:1):0
   }
   const local=marketLife(ctx,dry,hit,near,bearing)
+  const baker=bakehouse(hit,loop('embers',.947,.723),near,bearing)
   const drill=hearDrill(hit,steps.push(drum)-1,near,bearing)
   const sounds=work(hit,rng,near,bearing)
   const acts=theatre(hit,near,bearing)
@@ -266,8 +272,10 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const trade=hearTrade(hit,steps.push(jacks)-1,loop(bees,1,.214,.121),near,bearing)
   const measure=hearMeasure(hit,steps.push(pieces)-1,near,bearing)
   const iron=forge(hit,steps.push(hiss)-1,near,bearing)
-  const scratch=steps.push(pen)-1,comb=steps.push(hair)-1
+  const books=bookshop(hit,near,bearing)
+  const comb=steps.push(hair)-1
   const lastStroke=new WeakMap<P,number>()
+  let lastSweep=-1,swish=0,lastTankard=-1
   let response:P|undefined,voicePower=0,previousTalk=0
   const feather=steps.push(wings)-1,stitch=steps.push(hide)-1
   const sales=hearSales(hit,steps.push(grain)-1,stitch,near,bearing)
@@ -304,13 +312,26 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   // the city population. Use the same gesture time as the figure's rig.
   function hear(q:P,ground:number,action:Activity,localTime=tick,speaker?:number){
     if(Math.abs(height-ground)>4.1)return
-    if(action==='write'){
-      if(dist(q,pos)>5.2)return
-      const mark=penStroke(localTime)
-      if(mark===undefined||mark===lastStroke.get(q))return
-      lastStroke.set(q,mark)
-      hit(scratch,near(q,5.2)*(.103+rng()*.062),bearing(q),.811+rng()*.417,0,q)
+    if(action==='write'||action==='bookkeeper'){
+      if(dist(q,pos)<5.2)books.writing(q,localTime,action==='bookkeeper')
       return
+    }
+    if(action==='sweep'){
+      if(dist(q,pos)>11)return
+      const {x,z,progress,stroke}=sweepMotion(localTime)
+      if(stroke===undefined||stroke===lastSweep||progress<.056||progress>.33)return
+      lastSweep=stroke
+      swish=(swish+1+Math.floor(rng()*(brushing.length-1)))%brushing.length
+      const brush=brushAt(x,z)
+      hit(brushing[swish],near(brush,10)*(.12+.063*rng()),bearing(brush),.776+.198*rng(),0,brush)
+      return
+    }
+    if(action==='sip'&&dist(q,pos)<7){
+      const tap=tavernTap(tick)
+      if(tap!==undefined&&tap!==lastTankard){
+        lastTankard=tap
+        hit(mugs[tap%mugs.length],near(q,7)*(.15+rng()*.042),bearing(q),.924+rng()*.15,0,q)
+      }
     }
     if(action==='coif'){
       const mark=combStroke(localTime)
@@ -329,16 +350,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       lastMortar=phase
       return
     }
-    if(action==='knead'){
-      const phase=localTime%stroke
-      if(lastKnead>=0&&phase-lastKnead<.18&&lastKnead<stroke*.425&&phase>=stroke*.425&&dist(q,pos)<10){
-        const power=near(q,10)
-        hit('hand1',power*.194,bearing(q),.58+rng()*.088,0,q)
-        hit('board',power*.053,bearing(q),.753+rng()*.153,.031,q)
-      }
-      lastKnead=phase
-      return
-    }
+    if(action==='knead')return baker.knead(q,localTime)
     if(action==='forge'||action==='ram'){
       const forge=action==='forge'
       const period=forge?7.814:5.172
@@ -469,15 +481,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
         }
       }
     }
-    // Let the timbers strain on each turn, then the loose bar knock
-    // against the spindle when the binder changes grip.
-    if(dist(p,press)<8&&clock-lastPress<.19){
-      const cross=(t:number)=>Math.floor((clock-t)/pressCycle)!==Math.floor((lastPress-t)/pressCycle)
-      if(cross(.76)||cross(4.5)||cross(9.365)||cross(12.69)){
-        hit('squeal',near(press,8)*.119,bearing(press),.948+rng()*.213,0,press)
-      }
-      if(cross(3.13)||cross(11.51))hit('board',near(press,7)*.247,bearing(press),.747+rng()*.143,0,press)
-    }
+    if(dist(p,press)<8)books.binding(clock,lastPress)
     // The plate and blanket are pulled between the two cylinders in
     // four pushes. The sound follows the pressure on the star's handle.
     if(dist(p,contact)<9){
@@ -537,6 +541,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       w+=clamp(1-d/19,0,1)*.5
     }
     room=chamber(p,height+1.43)
+    baker.oven(tick,p)
     const high=clamp((height-8)/28,0,1)
     const outdoors=room?(room.passage?.487:room.church?.058:.139):1
     const outside=outdoors*(1-high*.83)
@@ -566,7 +571,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     const swell=1+.125*Math.sin(t*.713)+.09*Math.sin(t*1.082)
     square(market*outside*(1-.38*sea)*swell,.52*marketPan+.23*mood*groupPan,.988+.031*Math.sin(t*.29))
     const dispersed=(park?.011:.023+.017*street)+vendors*.104
-    babble(dispersed*outside*(1-.42*sea),-.31*marketPan+.133*Math.sin(t*.217))
+    babble(dispersed*(room?.within?.447:outside)*(1-.42*sea),-.31*marketPan+.133*Math.sin(t*.217))
     local(tick,p,outside,street,sea)
     weight=leftRight=0
     const haven=p[0]>505&&p[1]>-1300&&p[1]<550||p[0]>104&&p[0]<330&&p[1]>219&&p[1]<470
@@ -639,11 +644,18 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     }
   }
 
-  function wheel(q:P,d:number,pace:number,step:boolean,i:number){
+  let snuffle=false
+  function wheel(q:P,d:number,pace:number,step:boolean,i:number,breath?:P){
     let c=carts.get(i)
     if(!c){
       c={rumble:loop('rumble'),last:0,creak:tick+1.31+rng()*4.273,heel:Math.abs(i)*2}
       carts.set(i,c)
+    }
+    // A passing horse breathes between footfalls. Use the muzzle for
+    // direction, before the slower wagon and harness update.
+    if(breath&&dist(breath,pos)<13){
+      snuffle=!snuffle
+      hit(snuffle?'snuffle':'blow',.313*near(breath,13),bearing(breath),.966+rng()*.078,0,breath)
     }
     if(tick-c.last<.084&&tick>=c.last&&!step)return
     const gain=near(q,34)/(1+.147*d)
@@ -653,11 +665,11 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     }
     if(step){
       c.heel=(c.heel+1)%8
-      hit(hooves[c.heel],gain*(.252+rng()*.136),bearing(q),.875+rng()*.192,d/343)
-      if(c.heel%3===0)hit('buckle',gain*.067,bearing(q),.8+rng()*.377,.07+d/343)
+      hit(hooves[c.heel],gain*(.252+rng()*.136),bearing(q),.875+rng()*.192,d/343,q)
+      if(c.heel%3===0)hit('buckle',gain*.067,bearing(q),.8+rng()*.377,.07+d/343,q)
     }
-    if(tick>c.creak){
-      hit(pace>.39?'squeal':'snort',gain*.164,bearing(q),.847+rng()*.233)
+    if(tick>c.creak&&pace>.39){
+      hit('squeal',gain*.164,bearing(q),.847+rng()*.233,0,q)
       c.creak=tick+4+rng()*7.71
     }
   }
@@ -817,8 +829,8 @@ export function footsteps(button:HTMLElement){
     flush(p:P,to:P,delay:number){
       if(enabled)sound?.flush(p,to,delay)
     },
-    wheel(p:P,d:number,pace:number,step:boolean,i:number){
-      if(enabled)sound?.wheel(p,d,pace,step,i)
+    wheel(p:P,d:number,pace:number,step:boolean,i:number,breath?:P){
+      if(enabled)sound?.wheel(p,d,pace,step,i,breath)
     },
     call(p:P,species:Species){
       if(enabled)sound?.call(p,species)

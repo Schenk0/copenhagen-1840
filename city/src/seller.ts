@@ -8,24 +8,29 @@ import {catchAt} from './strandGear'
 const {sin,cos}=Math
 const smooth=T.MathUtils.smoothstep
 
+// The distant model omits the stems. Keep the complete bunch for the
+// two women who pass it between them across the opening aisle.
+export function makePosy(root:T.Group,scale:number,distant=false){
+  const wrap=new T.Group()
+  wrap.add(propModel('posy'))
+  if(distant)wrap.add(propModel('posy',true))
+  wrap.scale.setScalar(scale)
+  wrap.traverse(o=>{
+    if(o instanceof T.Mesh){
+      o.material=carried
+      o.layers.enable(1)
+    }
+  })
+  root.add(wrap)
+  return wrap
+}
+
 /** The hips stay on the board. Both arms are free to work in front of the
  * apron. The posy is steered from its binding between the fingers. */
 export function sell(root:T.Group,pose:ReturnType<typeof armature>,bouquet:boolean,seed:number){
   const hand=reaching(pose)
   const grip=new T.Vector3(),axis=new T.Vector3()
-  const wrap=new T.Group()
-  if(bouquet){
-    const flowers=propModel('posy'),small=propModel('posy',true)
-    wrap.add(flowers,small)
-    wrap.scale.setScalar(.793)
-    wrap.traverse(o=>{
-      if(o instanceof T.Mesh){
-        o.material=carried
-        o.layers.enable(1)
-      }
-    })
-    root.add(wrap)
-  }
+  const wrap=bouquet?makePosy(root,.793,true):null
   const up=new T.Vector3(0,1,0)
   const direction=seed%2===0?1:-1
   const rest=[-1,1].map(s=>new T.Quaternion().setFromEuler(new T.Euler(-1.44,.34*s,1.377*s)))
@@ -41,7 +46,7 @@ export function sell(root:T.Group,pose:ReturnType<typeof armature>,bouquet:boole
     head.bone.rotation.x+=.109-.356*offer+.062*speak
     head.bone.rotation.y+=turn*.632
     const s=direction
-    if(bouquet){
+    if(wrap){
       wrap.children[0].visible=distance<5.64
       wrap.children[1].visible=distance>=5.64
       axis.set(-.203*s-.145*sin(t),.951,.262+.326*offer).normalize()

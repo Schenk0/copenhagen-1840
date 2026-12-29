@@ -4,12 +4,18 @@ import {random} from './geometry'
 
 // Sample entries to give a page the scale of a working daybook. These
 // are invented transactions. They do not purport to be a merchant's books.
-export function daybook(){
-  const pages=paint(1776,1184,g=>{
+export function daybook(loose=false){
+  // The loose leaf has this morning's first page on top and yesterday's
+  // last entries underneath. Leave the other shop ledgers unchanged.
+  const pages=paint(loose?888:1776,loose?592:1184,g=>{
+    if(loose)g.scale(.5,.5)
     g.fillStyle='#fffcf6'
     g.fillRect(0,0,1776,1184)
-    const rng=random(90)
-    const items=['Fracht og Omkostninger','Huusleie','Til Contoiret','Efter Regning',
+    const rng=random(loose?91:90)
+    const items=loose?['Bøger og Hefter','Haand-Bog','Indbinding','Papir og Penne',
+      'Efter Regning','Historisk Børne-Lærdom','For Vognleie','Forseglet Pakke',
+      'For Breve til Hamborg','Bud til Postgaarden','Betalt ved Anviisning']:
+      ['Fracht og Omkostninger','Huusleie','Til Contoiret','Efter Regning',
       'For Breve til Hamborg','1 Fad Smør','Tilbage fra Comptoiret','For Vognleie',
       'Forseglet Pakke','Bud til Postgaarden','Papir og Penne','Betalt ved Anviisning','Indkommet']
     for(let i=0;i<2;i++){
@@ -38,13 +44,14 @@ export function daybook(){
         g.fillText(text,0,0,w)
         g.restore()
       }
-      pen(267,89,i?'Den 10de Junii 1840':'Den 9de Junii 1840',449,78)
+      const today=i===(loose?0:1)
+      pen(267,89,today?'Den 10de Junii 1840':'Den 9de Junii 1840',449,78)
       pen(676,102,'Rbd.',62,49)
       pen(750,103,'Sk.',62,49)
       for(let j=0;j<14;j++){
         const y=188+j*69
         rule(53,y,821,y)
-        if((i&&j>8)||j===5)continue
+        if((!loose&&i&&j>8)||j===5)continue
         const title=items[(3*j+5*i)%items.length]
         pen(53,y-11,String(j+i*14+1),53)
         pen(126+16*rng(),y-12,title,493,67+rng()*5)

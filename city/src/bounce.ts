@@ -10,7 +10,7 @@ import type { P } from './geometry'
 // neighbourhood around the walker. Moving people still use the near shadow.
 const cell = 24
 const depth = (size:number) => new T.DepthTexture(size,size,T.UnsignedIntType)
-const capture = new T.ShaderMaterial({
+export const capture = new T.ShaderMaterial({
   vertexColors:true,
   side:T.DoubleSide,
   vertexShader:`
