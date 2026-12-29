@@ -1,8 +1,14 @@
-import type {Batch,Frame,V} from './geometry'
+import {frame,type Batch,type Frame,type V} from './geometry'
 import {fishWalk,landingPosts,strand} from './landing'
 import {rod} from './moulding'
 
 const {sin,cos,PI}=Math
+
+export const netTub=[.149,.987] as const
+const stall=strand.point(24.213,1.511)
+const heading=Math.atan2(strand.dz,-strand.dx)+.146
+// At contact the pan hangs 63.5 cm in front of the woman's feet.
+export const weighStation={stall,heading,pan:frame(stall,cos(heading),-sin(heading)).point(.149,-.903)}
 
 // The netter's seat identifies the catch once the crowd has positioned her.
 export const eelSellers=[strand.point(29.152,1.454),strand.point(66.763,2.111)]
@@ -71,21 +77,25 @@ export function seine(b:Batch){
 // end and hanging in folds over the curved staves towards the buyer.
 export function fishCloth(b:Batch,f:Frame,colour:number){
   const point=(u:number,t:number):V=>{
-    const a=1.04+u*.927
-    const fold=.013*sin(23*u)+.009*cos(38*u+.45*t)
-    const r=t<0?.377+.268*t:.377-.022*t+fold*t+.017*sin(PI*t)
-    const y=t<0?.401+.013*t:.401-.269*t+.017*t*sin(9*u)
+    const a=1.142+u*.932+.047*t*sin(5*u)
+    const fold=.015*sin(23*u)+.01*cos(38*u+.9*t)
+    const r=t<0?.371+.262*t:.371-.011*t+fold*t+.017*sin(PI*t)
+    const y=t<0?.405+.012*t:.405-.304*t+.027*t*sin(9*u)+.004*sin(22*u)
     return f.pos(-.936+r*cos(a),y,-1.063-r*sin(a))
   }
-  const rows=[-1,0,.065,.294,.55,.762,.794,.842,.918,.958,1]
+  const rows=[-1,-.12,-.025,0,.053,.294,.55,.762,.794,.842,.918,.958,1]
   for(let i=0;i<22;i++){
     const u=i/22,w=(i+1)/22
     const edge=i===1||i===20
     for(let j=1;j<rows.length;j++){
       const v=rows[j-1],t=rows[j]
-      const dye=edge||j===6||j===8?colour:j===10?0xc2aa85:0xe9dbbc
+      const dye=edge||j===8||j===10?colour:j===12?0x9a835e:t<.3?0xb7a078:0xd9c69e
       b.tri(dye,point(u,v),point(w,v),point(w,t),[u,v],[w,v],[w,t])
       b.tri(dye,point(u,v),point(w,t),point(u,t),[u,v],[w,t],[u,t])
+    }
+    if(i%3!==1){
+      const [x,y,z]=point(u,1)
+      b.tri(0xcebd9a,point(u,1),point(u+.012,1),[x+.003,y-.014-.007*sin(i*3),z])
     }
   }
 }

@@ -9,16 +9,17 @@ import { packPortable, packStreet, packStatue } from './art/pack_street.mjs'
 
 // These goods first appear well beyond the square. Only stage static
 // batches, never props cloned directly by the drivers or traders.
+// Keep the plaice on the scales and the swimming cod detailed on arrival.
 const distant = {
   'wheels.glb': ['kuglepost'],
-  'market.glb': ['cheese', 'herring', 'plaice'],
+  'market.glb': ['cheese', 'herring'],
   'morning.glb': ['barrelBasket'],
   'classic.glb': ['acanthus', 'ionic', 'urn'],
   'pier.glb': ['nested', 'roundwood', 'utensils', 'washTub'],
   'salon.glb': ['bell', 'biscuits', 'bolts', 'calf', 'ink', 'lampChimney', 'oranges', 'tableLinen', 'volumes'],
   'stores.glb': ['bornholm', 'saucers', 'standur'],
   'shores.glb': ['oilskin', 'sheet', 'towel'],
-  'fish.glb': ['cod', 'eel', 'smoked'],
+  'fish.glb': ['eel', 'smoked'],
 }
 
 // The gardens, riding schools and harbour only appear farther along the

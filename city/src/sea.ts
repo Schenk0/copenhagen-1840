@@ -12,6 +12,9 @@ import {windRipples,windShader} from './waves'
 const shade=`
   uniform sampler2D reflected;
   uniform mat4 mirrorSpace;
+  uniform vec4 depthW;
+  uniform sampler2D reflectedDepth;
+  uniform vec3 mirrorOffset;
   uniform float planar;
   varying vec2 river;
   varying float surge;
@@ -20,10 +23,17 @@ const shade=`
     if(planar<=0.)return fall;
     // The undisturbed plane is an exact projective correspondence. Trace
     // the bent ray a few metres past the surface to displace its reflection.
-    vec3 plainPoint=vec3(p.x,${waterline},p.z);
+    vec3 plainPoint=vec3(p.x,${waterline},p.z)+mirrorOffset;
     vec4 a=mirrorSpace*vec4(plainPoint,1.);
     vec4 b=mirrorSpace*vec4(plainPoint+ray*clamp(1.7+.51*distanceToEye,2.,14.),1.);
-    vec2 uv=mix(a.xy/a.w,b.xy/b.w,.91)*.5+.5;
+    vec2 ndc=mix(a.xy/a.w,b.xy/b.w,.91);
+    vec2 uv=ndc*.5+.5;
+    // The tilted clipping plane means x and y matter when reconstructing
+    // reciprocal camera depth. Clamp foreground hits to the water surface.
+    float z=texture2D(reflectedDepth,uv).r*2.-1.;
+    float iw=clamp(dot(depthW,vec4(ndc,z,1.)),0.,1./max(1.,a.w));
+    vec4 delta=mirrorSpace*vec4(mirrorOffset,0.);
+    uv+=.5*iw*(ndc*delta.w-delta.xy);
     float edge=max(abs(uv.x-.5),abs(uv.y-.5));
     float keep=(1.-smoothstep(.436,.494,edge))*step(0.,a.w)*planar;
     vec3 colour=textureLod(reflected,clamp(uv,vec2(.015),vec2(.985)),rough).rgb;
@@ -66,7 +76,9 @@ const light=`
 function waterSurface(mirror:T.WebGLRenderTarget){
   const wind=windRipples()
   const uniforms={
+    depthW:{value:new T.Vector4()},reflectedDepth:{value:mirror.depthTexture},
     ...wakeUniforms,tides,waveField:wind.waveField,seconds:waterTime,
+    mirrorOffset:{value:new T.Vector3()},
     mirrorSpace:{value:new T.Matrix4()},reflected:{value:mirror.texture},planar:{value:0}
   }
   const surface=new T.MeshLambertMaterial({userData:{actor:true}})
@@ -104,6 +116,7 @@ export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveC
     type:renderer.extensions.has('EXT_color_buffer_float')?T.HalfFloatType:T.UnsignedByteType,
     generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter
   })
+  mirror.depthTexture=new T.DepthTexture(1,1,T.UnsignedIntType)
   const {mesh,wind,uniforms,waves}=waterSurface(mirror)
   scene.add(mesh)
   const camera=new T.PerspectiveCamera(),clip=new T.Plane(),q=new T.Vector4(),c=new T.Vector4()
@@ -161,6 +174,8 @@ export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveC
     c.multiplyScalar(2/c.dot(q))
     P[2]=c.x;P[6]=c.y;P[10]=c.z+1;P[14]=c.w
     camera.projectionMatrixInverse.copy(projection).invert()
+    const inv=camera.projectionMatrixInverse.elements
+    uniforms.depthW.value.set(inv[3],inv[7],inv[11],inv[15])
     uniforms.mirrorSpace.value.multiplyMatrices(projection,camera.matrixWorldInverse)
     mesh.visible=false
     const auto=renderer.shadowMap.autoUpdate
@@ -172,7 +187,7 @@ export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveC
     mesh.visible=true
   }
   const size=new T.Vector2()
-  function update(p:P,time:number,overhead:boolean){
+  function update(p:P,time:number,overhead:boolean,busy=false){
     mesh.position.set(Math.round(p[0]),waterline,Math.round(p[1]))
     mesh.updateMatrixWorld()
     uniforms.seconds.value=time
@@ -192,10 +207,13 @@ export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveC
       // the distance and angle so a newly revealed edge still has a
       // reflection before its first visibility result comes back.
       const obscured=hidden(time)
-      const stride=obscured ? .82 : Math.max(.145,.006*range)
-      const turn=obscured ? .987 : .998
-      const interval=obscured ? .32 : .095
-      const changed=camera.zoom!==eye.zoom||past.distanceToSquared(eye.position)>stride*stride||heading.dot(look)<turn
+      // When light or windows took a capture, prefer a different frame
+      // for the water. A cut, sharp turn or zoom still updates at once.
+      const stride=obscured ? .82 : Math.max(busy ? .485 : .31,.009*range)/Math.max(1,eye.zoom)
+      const turn=obscured ? .987 : busy ? .994 : .997
+      const interval=obscured ? .32 : busy ? .128 : .081
+      const changed=camera.zoom!==eye.zoom||camera.aspect!==eye.aspect||
+        past.distanceToSquared(eye.position)>stride*stride||heading.dot(look)<turn
       if(changed||time-stamp>interval||stamp<0||time<stamp){
         renderer.getDrawingBufferSize(size)
         const s=Math.min(.59,896/size.x,751/size.y)
@@ -205,6 +223,10 @@ export function canals(renderer:T.WebGLRenderer,scene:T.Scene,eye:T.PerspectiveC
         stamp=time
         reflect()
       }
+      // Carry distant reflections along the view ray between captures.
+      // In the reflected camera, vertical motion has the opposite sign.
+      const offset=uniforms.mirrorOffset.value.subVectors(past,eye.position)
+      offset.y*=-1
     }
     renderer.setRenderTarget(before)
   }

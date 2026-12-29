@@ -327,5 +327,47 @@
     "source": "https://freesound.org/people/haus.the.child/sounds/839346/",
     "media": "https://cdn.freesound.org/previews/839/839346_16563371-hq.mp3",
     "sha256": "79b146a10c1138860b31850456fd0e12cc2b608c5e6c8f3d7fa79fd1d04f35b7"
+  },
+  "432428": {
+    "title": "FOLEY_ring_clinking.wav",
+    "author": "WilliamJMeyer",
+    "source": "https://freesound.org/people/WilliamJMeyer/sounds/432428/",
+    "media": "https://cdn.freesound.org/previews/432/432428_8769399-hq.mp3",
+    "sha256": "b009fab75a6f3470516413447c6dca29767d74c151ef120cd4e44d182d708a54"
+  },
+  "431156": {
+    "title": "Rattling_chain_necklace_01.wav",
+    "author": "_Stregone_",
+    "source": "https://freesound.org/people/_Stregone_/sounds/431156/",
+    "media": "https://cdn.freesound.org/previews/431/431156_4693686-hq.mp3",
+    "sha256": "e869095d2b16c08b1b9e8a9ec8d9068d5aa04a4f41bf8d6a99cdf3e38484d143"
+  },
+  "443380": {
+    "title": "Fish Splashing Pond.wav",
+    "author": "kylecutsfilms",
+    "source": "https://freesound.org/people/kylecutsfilms/sounds/443380/",
+    "media": "https://cdn.freesound.org/previews/443/443380_4089273-hq.mp3",
+    "sha256": "f03c9a6a67f203e0facc6b3b45d7b833bb8d639fc5dcc676168baa51166ea768"
+  },
+  "388317": {
+    "title": "Water gurgles and droplets",
+    "author": "jmdh",
+    "source": "https://freesound.org/people/jmdh/sounds/388317/",
+    "media": "https://cdn.freesound.org/previews/388/388317_2417094-hq.mp3",
+    "sha256": "7ed7950f2c54520fd8ec94f03b2dfe0dfb107fb2e07aac2d29bb2beebddd0236"
+  },
+  "145721": {
+    "title": "Mooring Rope.wav",
+    "author": "Rmutt",
+    "source": "https://freesound.org/people/Rmutt/sounds/145721/",
+    "media": "https://cdn.freesound.org/previews/145/145721_981371-hq.mp3",
+    "sha256": "d39da21ae76711d201ed98af48c8f5bddc5164b9abbf2380d6c07ef33f948032"
+  },
+  "750124": {
+    "title": "Boat Creaking",
+    "author": "DataJuggler",
+    "source": "https://freesound.org/people/DataJuggler/sounds/750124/",
+    "media": "https://cdn.freesound.org/previews/750/750124_5109200-hq.mp3",
+    "sha256": "90da14c9eb0da79df46d3f46cd1162dd68ae1406c6e03b2ec7101c3d0f40b2e8"
   }
 }

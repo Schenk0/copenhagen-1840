@@ -234,7 +234,7 @@ export function harbourView(p:P){
   return .465*(1-T.MathUtils.smoothstep(d,131,262))
 }
 
-export function harbour(scene:T.Scene){
+export function harbour(scene:T.Scene,strain:(p:P)=>void){
   const ships=berths(scene)
   const t={value:0}
   const finish=shipwright(t)
@@ -269,6 +269,7 @@ export function harbour(scene:T.Scene){
   const rotation=new T.Euler(0,0,0,'YXZ')
   const dir=new T.Quaternion()
   return (time:number,eye:P,reach:number,magnification=1)=>{
+    const elapsed=time-t.value
     t.value=time
     for(const mesh of batches)mesh.count=0
     for(const s of ships){
@@ -276,6 +277,12 @@ export function harbour(scene:T.Scene){
       if(s.fromEye>s.range*(1+4*reach))continue
       const {mass:m,origin:[x,z],yaw,phase}=s
       const heave=time*1.515/Math.sqrt(m)+.71*phase
+      // A rising boat tugs on its line. Offer the last part of the lift
+      // once per wave and let the mixer choose which hulls to hear.
+      if(s.outfit&&s.fromEye<14&&elapsed>0&&elapsed<.21){
+        const rising=(heave-1.11)%(Math.PI*2)
+        if(rising>=0&&rising<elapsed*1.515/Math.sqrt(m))strain(s.origin)
+      }
       const wind=time*.743/m+phase
       const sway=1/Math.max(1,m*.618)
       pos.set(x+.063*sway*Math.sin(wind),waterline+(.017*Math.sin(heave)+.011*Math.cos(.64*time-z*.5))/m,

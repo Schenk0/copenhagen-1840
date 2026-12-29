@@ -90,9 +90,10 @@ export function buildEnghave(parent:Group){
   hamlet(parent,'Reberbanerne',ropeSheds,avenue.point(50,0))
   const wind=flax(parent),lift=lumber(parent),sail=strand(parent)
   return (time:number,dt:number,p:P)=>{
-    if(p[0]>-459||p[1]<225)return
+    // The boats set their own visibility, including before a first
+    // visit. Skipping that step leaves them at the world origin.
+    sail(time,p)
     wind(time,dt,p)
     lift?.(time,dt,p)
-    sail(time,p)
   }
 }

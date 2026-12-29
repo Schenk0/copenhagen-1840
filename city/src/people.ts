@@ -1,3 +1,4 @@
+import {windowGuest} from './windowGuest'
 import {splice} from './peblinge/line'
 import {keys} from './peblinge/keys'
 import {coiffure} from './paryk/coiffure'
@@ -15,6 +16,7 @@ import {clamp,random,type P} from './geometry'
 import {brewWork,driveTeam,carryTimber,sentryPose} from './handwork'
 import {flight} from './steps'
 import {accounts} from './ledger'
+import {fishScale} from './fishScale'
 import {sweeping} from './sweeping'
 import {tavernGuests} from './tavernGuests'
 import {painting} from './nyhavn/academy/painter'
@@ -29,7 +31,7 @@ const tau=2*PI
 const thigh=hypot(.429,.035),shin=hypot(.415,.036)
 const upperRest=atan2(-.035,.429),lowerRest=atan2(.036,.415)
 
-export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'bookkeeper'|'paint'|'draw'|'forge'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'offer'|'choose'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'splice'|'keys'|'grind'|'coif'|'knead'|'sweep'|'sip'|'listen'
+export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'haul'|'sentry'|'write'|'bookkeeper'|'paint'|'draw'|'forge'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'offer'|'choose'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'splice'|'keys'|'grind'|'coif'|'knead'|'sweep'|'sip'|'listen'|'weigh'|'wave'|'shade'
 
 export type Partner={start:number;rate:number;turn:number;side:1|-1}
 
@@ -66,22 +68,25 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const trade=activity==='browse'||activity==='stoop'||activity==='choose'
   const easel=activity==='paint'
   const writing=activity==='write'||activity==='bookkeeper'
-  const matched=playingBall||activity==='sweep'||activity==='splice'||activity==='keys'||activity==='grind'||activity==='coif'||activity==='knead'||activity==='forge'||activity==='ram'||activity==='demonstrate'||easel||boy||trade||player||sitting||watch||activity==='brew'||seated||writing||activity==='pump'
+  const upstairs=activity==='wave'||activity==='shade'
+  const matched=upstairs||playingBall||activity==='weigh'||activity==='sweep'||activity==='splice'||activity==='keys'||activity==='grind'||activity==='coif'||activity==='knead'||activity==='forge'||activity==='ram'||activity==='demonstrate'||easel||boy||trade||player||sitting||watch||activity==='brew'||seated||writing||activity==='pump'
   const scale=playingBall?stature[participant]:boy?(atCart?.756:.697+.112*rand()):matched?1:(.937+(rand()-.5)*.116+(dress?-.018:.026))
   // Neighbours often have consecutive numbers. Mix high and low bits so
   // every third shopper on the same street doesn't repeat a costume.
   const lot=Math.imul(seed+95,0x9e3779b1)
   const style=player||atCart||watch?0:((lot^(lot>>>20))>>>0)%6
-  const {actor,pose,detail,face}=dressed(id,style,activity==='bookkeeper'||activity==='sip')
+  const {actor,pose,detail,face}=dressed(id,style,activity==='bookkeeper'||activity==='sip'||activity==='shade')
   if(player||dress||!matched)fitClothes(pose,id,style)
   root.add(actor)
   const catchBall=playingBall?playing(pose,participant):null
   const casting=activity==='net'?dip(root,pose):null
+  const weighing=activity==='weigh'?fishScale(root,pose):null
   const guest=breakfast?tavernGuests(root,pose,activity==='sip'):null
   const selling=activity==='sell'||activity==='flowers'?sell(root,pose,activity==='flowers',seed):null
   const posy=activity==='offer'?chooseFlowers(pose,makePosy(root,.911)):
     activity==='choose'?chooseFlowers(pose):null
   const pump=activity==='pump'?fetchWater(root,pose):null
+  const atWindow=upstairs?windowGuest(pose,activity==='wave'):null
   const work=easel?painting(root,pose):sketch?draughtsman(root,pose):
     activity==='splice'?splice(root,pose):
     activity==='keys'?keys(root,pose):
@@ -136,13 +141,13 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const shiftRate=player?.554:.396+.327*rand()
   const lead=carry||gesture<.66?-1:1
   const sellingRate=.119+rand()*.058
-  const speech=!!partner||!!posy||sitting&&!sketch||activity==='talk'||activity==='tend'
+  const speech=!!partner||!!posy||!!weighing||sitting&&!sketch||activity==='talk'||activity==='tend'
   const lean=(age?.037:0)+(gesture-.476)*.153
   const shoulderLoad=player?.057:carry?-.076:.038*lead
   let striding=false,lastYaw=0,bank=0,entering=true,restTime=player?0:offset,passing=0
 
-  function update(time:number,speed:number,dt:number,distance=0,look=0,exchange=0,hound?:P,other?:P,address=0){
-    detail(distance)
+  function update(time:number,speed:number,dt:number,distance=0,look=0,exchange=0,hound?:P,other?:P,address=0,waveAge=-1){
+    detail(upstairs?distance*.68:distance)
     const t=time+offset
     // Pedestrians enter the visible neighbourhood already mid-stride.
     // Starting every walker on the same heel caused a marching cadence.
@@ -419,8 +424,10 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
     adjust?.(time,rest,dt,Math.max(0,passing))
     selling?.(t,distance)
     if(guest)talk=guest(time,distance)
+    if(weighing)talk=weighing(t)
     const splash=casting?.(t,distance)
     work?.(t)
+    atWindow?.(t,waveAge,look)
     pump?.(time,distance)
     catchBall?.(time)
     if(face.visible)flex(t,speech?0:talk,speech?lead*talk:exchange,both)
@@ -442,7 +449,8 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
       const syllable=.48+.301*sin(17.27*t)+.221*sin(23.62*t+sin(t*3.23))
       // Shape key order in expression.py, identical at both distances.
       weights[0]=Math.max(blink,bouquet?.scent??0)
-      weights[1]=clamp(smile,0,.931)
+      const waveSmile=waveAge<0?0:T.MathUtils.smoothstep(waveAge,0,.7)*(1-T.MathUtils.smoothstep(waveAge,3.8,5.4))
+      weights[1]=clamp(smile+.29*waveSmile,0,.931)
       weights[2]=clamp(Math.max(address,talk*syllable*1.36+greet*.193),0,1)
       weights[3]=Math.min(1,.12+.53*talk+.74*greet+.39*Math.max(0,sin(t*1.38+glance))**6)
     }

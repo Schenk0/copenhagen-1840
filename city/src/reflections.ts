@@ -65,12 +65,12 @@ export function probes(renderer:T.WebGLRenderer,scene:T.Scene){
     }
     const arriving=uniforms.fadeEnv.value<0
     if(arriving){
-      if(!first&&shadowPass)return
+      if(!first&&shadowPass)return false
     }else{
       uniforms.fadeEnv.value=Math.min(1,uniforms.fadeEnv.value+time*2.7)
       cooldown-=time
-      if(shadowPass||cooldown>0)return
-      if(!face && (dist(at!,p)<(eye>3.1?2.871:8.6) || uniforms.fadeEnv.value<1))return
+      if(shadowPass||cooldown>0)return false
+      if(!face && (dist(at!,p)<(eye>3.1?2.871:8.6) || uniforms.fadeEnv.value<1))return false
     }
     if(!face){
       camera.position.set(p[0],eye,p[1])
@@ -106,7 +106,7 @@ export function probes(renderer:T.WebGLRenderer,scene:T.Scene){
     renderer.shadowMap.autoUpdate=auto
     for(const obj of exclude)obj.visible=true
     exclude.length=0
-    if(face<6)return
+    if(face<6)return true
     prior.copy(origin)
     origin.copy(camera.position)
     at=[origin.x,origin.z]
@@ -117,6 +117,7 @@ export function probes(renderer:T.WebGLRenderer,scene:T.Scene){
     write=read
     read=done
     face=0
+    return true
   }
   return {uniforms,update}
 }

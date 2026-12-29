@@ -153,59 +153,71 @@ def provisions():
 
 
 def seafood():
-    def fish(p,x,y,z,length,a,flat):
+    def fish(p,x,y,z,length,a,flat,low=False):
         k=length/.43
         start=len(p.pos)
-        n=17
+        n=12 if low else 17
         rows=[]
         profile=[(-.217,.003,.003),(-.211,.009,.014),(-.177,.027,.033),
             (-.129,.034,.049),(-.06,.039,.056),(.014,.035,.054),
             (.107,.023,.035),(.154,.011,.014),(.165,.008,.011)]
         width=1.89 if flat else 1.
         thick=.48 if flat else .74
-        for dx,h,d in curve(profile,3):
+        for dx,h,d in curve(profile,1 if low else 3):
             row=[]
             for i in range(n):
                 t=tau*i/n
                 row.append((x+dx*k,y+sin(t)*h*k*thick,z+cos(t)*d*k*width+.007*k*sin(dx*17.)))
             rows.append(row)
-        for i in range(n):
-            angle=tau*(i+.5)/n
-            dark='666337' if flat else '344753'
-            pale='8e834d' if flat else 'c8caba'
-            col=mix(dark,pale,step(.67,-.74,cos(angle)))
-            pair=[[r[i],r[(i+1)%n]] for r in rows]
-            p.seam(pair,col,0,SCALE,closed=False)
+        dark,pale=('666337','8e834d') if flat else ('344753','c8caba')
+        if low:
+            # One closed skin keeps the lengthwise strips from pulling apart.
+            p.seam(rows,dark,0,SCALE,cap=True)
+            stripe=[mix(dark,pale,step(.67,-.74,cos(tau*i/n)))+(1.,) for i in range(n)]
+            p.rgba[start:]=stripe*len(rows)
+        else:
+            for i in range(n):
+                angle=tau*(i+.5)/n
+                col=mix(dark,pale,step(.67,-.74,cos(angle)))
+                pair=[[r[i],r[(i+1)%n]] for r in rows]
+                p.seam(pair,col,0,SCALE,closed=False)
         for j in range(11):
             f=j/10
             width=.078 if flat else .057
             edge=math.copysign(abs(f-.5)**1.31*2.41,f-.5)
             root=(x+.152*k,y,z+.012*k*edge)
             flap=(x+(.197+.032*abs(edge))*k,y+.005*k,z+width*k*edge)
-            p.tube([root,flap],[.004*k,.0022*k],'60593d' if flat else '7a8a82',0,SCALE,5,cap=False)
+            if not low:
+                p.tube([root,flap],[.004*k,.0022*k],'60593d' if flat else '7a8a82',0,SCALE,5,cap=False)
             if j:
                 p.mesh([last,root,flap,prev],[(0,1,2,3)],'645b36' if flat else '758987',0,SCALE)
             last,prev=root,flap
         for pos in [-.028,.028] if flat else [.012]:
             eye=(x-.173*k,y+.025*thick*k,z+pos*k)
-            p.bead(eye,.009*k,'c6b487',0,GLAZE,9,5)
-            p.bead((eye[0],eye[1]+.005*k,eye[2]),.0067*k,'141f19',0,GLASS,9,5)
+            detail=(4,2) if low else (9,5)
+            p.bead(eye,.009*k,'c6b487',0,GLAZE,*detail)
+            p.bead((eye[0],eye[1]+.005*k,eye[2]),.0067*k,'141f19',0,GLASS,*detail)
         for s in sides:
             p.tube([(x-.154*k,y+.025*thick*k,z+.029*k*s),
                     (x-.126*k,y+.035*thick*k,z),
                     (x-.138*k,y+.018*thick*k,z-.033*k*s)],
-                [.0009,.0021,.00096],'503331' if not flat else '353627',0,PLAIN,5,3,cap=False)
+                [.0009,.0021,.00096],'503331' if not flat else '353627',0,PLAIN,
+                3 if low else 5,1 if low else 3,cap=False)
         if flat:
             for i in range(32):
                 u=p.random.uniform(-.128,.078)
                 v=p.random.uniform(-.069,.069)
                 d=.018*(1-(u/.211)**2-(v/.124)**2)**.6
-                p.bead((x+u*k,y+d*k,z+v*k),(.004,.0019,.004),'ae6935',0,SCALE,6,4)
+                if low:
+                    p.mesh([(x+u*k+i,y+d*k+.001,z+v*k+j) for i,j in [(-.004,-.003),(.004,-.003),(0,.004)]],
+                           [(0,2,1)],'ae6935',0,SCALE)
+                else:
+                    p.bead((x+u*k,y+d*k,z+v*k),(.004,.0019,.004),'ae6935',0,SCALE,6,4)
         swivel(p,start,(x,y,z),a)
 
-    @model('plaice',1590,235)
-    def plaice(p):
-        fish(p,0,0,0,.385,.012,True)
+    @model('plaice',1590,370,proxy=True)
+    def plaice(p,low=False):
+        fish(p,0,0,0,.385,.012,True,low)
 
     @model('herring',2900,390)
     def herring(p):

@@ -9,15 +9,18 @@ import {course,raised} from '../moulding'
 import {houses} from '../world'
 import {auctionHouse} from './auction'
 import {awnings} from './awnings'
+import {brickHead,fan,hallander,middleBays,rustication} from './masonry'
 import {roofs} from './roofs'
 import {street} from './street'
+
+const dressedStone=['Strand:4','Strand:10','Strand:12']
 
 // The scale of the mouldings matters most in the oblique view from the
 // hotel. Keep them on the actual openings, including beyond the change
 // from deep reveals to the distance material.
 function courses(b:Batch,front:Front){
   const {face,key,w,h,y,base,edge}=front
-  const formal=key==='Strand:4'||key==='Strand:10'||key==='Strand:12'
+  const formal=dressedStone.includes(key)||key==='Strand:13'
   const brick=front.kind===5
   const e=brick?0xd9c8a9:edge
   const projection=formal?.487:brick?.407:.357
@@ -31,7 +34,14 @@ function courses(b:Batch,front:Front){
     const l=base+y
     course(b,0x776551,face,0,w,l,[[-.139,.058],[-.134,.179],[-.093,.204]])
     course(b,e,face,0,w,l,[[-.102,.182],[.004,.243],[.092,.241],[.124,-.01]])
-    if(key==='Strand:4'||key==='Strand:12'){
+    if(key==='Strand:4')middleBays(b,front)
+    if(key==='Strand:13')hallander(b,front)
+    if(key==='Strand:7'){
+      const sill=lights(base,(h-base)/front.floors,1,front.floors).y
+      course(b,0x89745f,face,0,w,sill,[[-.194,.012],[-.148,.127],[-.085,.146]])
+      course(b,0xceb797,face,0,w,sill,[[-.108,.102],[-.077,.219],[-.024,.219],[-.004,-.01]])
+    }
+    if(key==='Strand:12'){
       // Recessed bed for the relief under the next storey.
       const level=base+2*y+.094
       const start=front.bw+.047,end=w-start
@@ -58,8 +68,10 @@ function courses(b:Batch,front:Front){
 function openings(b:Batch,front:Front){
   const {face,base,h,bays,bw,floors,key,entry,edge}=front
   const half=windowWidth(bw)
-  const stone=key==='Strand:4'||key==='Strand:10'||key==='Strand:12'
-  const band=key==='Strand:7'||key==='Strand:11'
+  const stone=dressedStone.includes(key)
+  const steenberg=key==='Strand:7',band=key==='Strand:11'
+  if(steenberg)rustication(b,front)
+  if(key==='Strand:6')fan(b,front)
   const {pos}=face
   for(let i=0;i<bays;i++){
     const u=bw*(i+.5),l=u-half,r=u+half
@@ -68,11 +80,12 @@ function openings(b:Batch,front:Front){
       const {y,head}=lights(base,(h-base)/floors,j,floors)
       // Dark splayed heads to the exposed brick, flat architraves on the
       // limewashed fronts and the heavier caps at the principal floor.
-      if(front.kind===5 && j>0){
+      if(steenberg&&j>0)brickHead(b,face,u,head,half)
+      else if(front.kind===5 && j>0){
         b.quad(0x87543a,pos(l-.057,head,.021),pos(l-.183,head+.264,.021),pos(r+.183,head+.264,.021),pos(r+.057,head,.021))
         if(j===1 && band)raised(b,0xb19875,face,u,head+.105,.026,.186,.259,.095,.013)
       }
-      if(j===1 || j===2&&stone){
+      if(j===1&&!steenberg&&key!=='Strand:13' || j===2&&stone){
         const e=stone?0xe2d3b5:edge
         const reach=j===2?.165:stone?.263:.213
         const x=l-.13,v=r+.13
@@ -86,7 +99,7 @@ function openings(b:Batch,front:Front){
           }
         }
       }
-      if(stone||band||j===1){
+      if(stone||steenberg||band||j===1){
         course(b,0x786a59,face,l-.077,r+.077,y,[[-.138,.014],[-.112,.113],[-.069,.183]])
         course(b,stone?0xd3c2a6:0xb8a388,face,l-.091,r+.091,y,[[-.081,.169],[-.021,.191],[.004,.066]])
       }

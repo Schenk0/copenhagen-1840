@@ -10,7 +10,8 @@ import {runoff} from './traffic'
 import {brine} from './shoal'
 import {canvas} from './shop'
 import {Work} from './mason'
-import {catchAt,eelSellers,fishCloth,seine} from './strandGear'
+import {fishBoard,landingBoards} from './fishBoards'
+import {catchAt,eelSellers,seine,netTub,weighStation} from './strandGear'
 
 type Market=ReturnType<typeof stand>
 type Catch='cod'|'eel'
@@ -35,7 +36,7 @@ function tubs(liquid:Batch,{f,at,obstacle}:Market){
   }
 }
 
-function fishwife(liquid:Batch,p:P,heading:number,suit:number,cloth?:Batch){
+function fishwife(liquid:Batch,p:P,heading:number,suit:number,boards?:{gear:Work,cloth:Batch}){
   const fish=catchAt(...p)
   const stall=stand(p,heading)
   const {obstacle,item,f,person}=stall
@@ -43,34 +44,39 @@ function fishwife(liquid:Batch,p:P,heading:number,suit:number,cloth?:Batch){
   resident(p,heading,suit,'net')
   obstacle(0,.162,.312,.426)
   const fill=tubs(liquid,stall)
-  fill(.149,.987,fish,1.187,.97)
+  fill(...netTub,fish,1.187,.97)
   fill(1.116,.69,fish==='eel'?'cod':'eel',.981,-.661)
   item('wicker',.926,-.161,.186,1.113)
   item('waterPail',-.853,.319,.161)
   item('washTub',-.936,1.063,.621,.953)
   obstacle(-.936,1.063,.363)
-  stall.at('board',-.936,.391,-1.061,.123,[1.887,1.11,1.413])
-  if(cloth)fishCloth(cloth,f,fish==='eel'?0x365568:0x9a3e32)
-  item('plaice',-1.024,1.054,.096,1.07,.437)
-  stall.at('plaice',-.884,.458,-1.003,2.953,.908,.135,-.083)
-  item('knife',-.827,1.173,.133,1.18,.437)
+  if(boards)fishBoard(boards.gear,boards.cloth,f,suit)
+  else{
+    stall.at('board',-.936,.391,-1.061,.123,[1.887,1.11,1.413])
+    item('plaice',-1.024,1.054,.096,1.07,.437)
+    stall.at('plaice',-.884,.458,-1.003,2.953,.908,.135,-.083)
+    item('knife',-.827,1.173,.133,1.18,.437)
+  }
   resident(f.point(.158,-2.273),heading+3.285,fish==='eel'?10:7,'browse')
   person(-1.26,2.184,fish==='eel'?3:5,2.616)
   runoff([f.point(0,-1.216),f.point(-.464,-.912),f.point(-.738,-.392),f.point(-.568,.916)])
 }
 
-function soldByWeight(liquid:Batch,p:P,heading:number,attendant:number){
+function soldByWeight(liquid:Batch,p:P,heading:number,attendant:number,active=false){
   const stall=stand(p,heading)
   const {item,person,obstacle}=stall
-  person(0,0,attendant,0)
+  if(active)resident(stall.f.point(0,-.268),heading,attendant,'weigh')
+  else person(0,0,attendant,0)
   const fill=tubs(liquid,stall)
   fill(.863,.849,'cod',1.22,-.843)
   item('case',-.136,.927,.246)
   item('case',-.156,.996,.177,.976,.347)
   obstacle(-.097,.947,.43,.237)
-  item('balance',-.087,.99,.179,.927,.689)
-  // The beam dips to the right. Nest the fish inside that pan's chains.
-  item('plaice',.178,.902,.98,.479,.773)
+  if(!active){
+    item('balance',-.087,.99,.179,.927,.689)
+    // The beam dips to the right. Nest the fish inside that pan's chains.
+    item('plaice',.178,.902,.98,.479,.773)
+  }
   item('case',-1.071,.829,-.202,1.113)
   obstacle(-1.071,.829,.426,.239)
   item('herring',-.944,.821,-.037,.98,.394)
@@ -136,7 +142,8 @@ function byThePump(liquid:Batch){
 
 // Petersen shows open stretches of quay between small groups, with
 // goods on tubs and baskets at the feet of the seated sellers.
-function gammelStrand(liquid:Batch,cloth:Batch){
+function gammelStrand(liquid:Batch,cloth:Batch,gear:Work){
+  const boards={gear,cloth}
   const at=strand.point
   // Leave the edge clear to get between both flights. Tubs can be
   // brought up from the boat wells and rested against the inner wall.
@@ -161,8 +168,8 @@ function gammelStrand(liquid:Batch,cloth:Batch){
   resident(at(33.692,-1.177),1.37,17,'talk')
   const road=Math.atan2(strand.dz,-strand.dx)
   saltFish(at(13.612,1.981),road-.119,8,2)
-  soldByWeight(liquid,at(24.213,1.511),road+.146,17)
-  fishwife(liquid,eelSellers[0],road-.082,14,cloth)
+  soldByWeight(liquid,weighStation.stall,weighStation.heading,17,true)
+  fishwife(liquid,eelSellers[0],road-.082,14,boards)
   {
     const {sit,person,item,obstacle,display}=stand(at(32.749,1.981),road+.248)
     sit(15)
@@ -174,7 +181,7 @@ function gammelStrand(liquid:Batch,cloth:Batch){
     item('nested',-.874,-.1,-.682,.838)
     person(-.233,2.147,5,3.165)
   }
-  fishwife(liquid,at(39.178,1.758),road+.207,15,cloth)
+  fishwife(liquid,at(39.178,1.758),road+.207,15,boards)
   soldByWeight(liquid,at(43.554,1.715),road-.073,18)
   saltFish(at(51.333,1.257),road+.107,4,7)
   const stall=stand(at(55.697,1.518),road-.36)
@@ -184,7 +191,7 @@ function gammelStrand(liquid:Batch,cloth:Batch){
   stall.item('wicker',-.478,.811,.686)
   stall.item('waterPail',1.029,.873,.464)
   stall.person(1.617,.818,10,4.118)
-  fishwife(liquid,eelSellers[1],road-.461,16)
+  fishwife(liquid,eelSellers[1],road-.461,16,boards)
   {
     const {person,item}=stand(at(17.372,2.794),road-.81)
     person(0,0,3,0)
@@ -206,9 +213,10 @@ export function fishmarket(){
   const water=brine()
   const gear=new Work(),cloth=new Batch()
   seine(gear.wood)
+  landingBoards(gear,cloth)
   for(const market of [gammelStrand,byThePump]){
     const b=new Batch()
-    market(b,cloth)
+    market(b,cloth,gear)
     b.mesh(g,water,false)
   }
   cloth.mesh(gear.group,canvas)

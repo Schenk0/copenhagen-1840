@@ -104,7 +104,7 @@ export function roofs(b:Batch,front:Front,p:P[]){
   }
   if(key==='Strand:7'){flue(.137,1.22,.814);flue(.814,.874,1.227)}
   if(key==='Strand:10')flue(.808,.952,.862)
-  if(key==='Strand:13')flue(.193,1.212,.881)
+  if(key==='Strand:13'){flue(.193,1.212,.881);flue(.842,1.127,.864)}
   for(const [i,{x,height,size}] of stacks.entries()){
     const y=h+rise+height
     b.box(0x5f4e3e,face,x,y-.26,-high,size+.121,.081,.793)

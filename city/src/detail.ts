@@ -1,3 +1,4 @@
+import {isUpstairs} from './upperBays'
 import {hasEntry, joinery} from './entrances'
 import { roofline } from './attics'
 import { lights, windowWidth } from './facade'
@@ -62,7 +63,8 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
     for(let t=.159;t<w-.09;t+=.252)ashlar.box(edge,face,t,h-.181,.164,.137,.102,.136)
   }
   if(front.lane&&front.entry)laneJoinery(wood,iron,front)
-  if(portico){
+  // The piers on Strand 4 spring from the first cornice above the shops.
+  if(portico&&key!=='Strand:4'){
     for(const x of [.37,w-.32]){
       raised(ashlar,edge,face,x,h*.5,.014,.39,h-.38,.107,.024)
       for(let j=-1;j<2;j++)ashlar.box(0xaca089,face,x+j*.097,h*.5,.121,.023,h-.53,.009)
@@ -95,7 +97,7 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
       const height=top-y
       const feature=j===0&&projecting(front,i)
       if(feature)continue
-      if(j<2){
+      if(j<2&&!(front.entry&&isUpstairs(seed,i,j))){
         for(const s of [-1,1]){
           wood.box(sash,face,u+s*(half-.035),y+height*.5,plane,.046,height,.068)
           wood.box(sash,face,u,y+height*(s<0?.02:.984),plane,2*half,.045,.054)

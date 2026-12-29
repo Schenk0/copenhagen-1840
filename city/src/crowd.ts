@@ -1,3 +1,4 @@
+import {upstairsWindows} from './upstairs'
 import {doorstep,brushAngle,sweptArea} from './doorstep'
 import {streetRounds} from './rounds'
 import type {Meeting} from './posture'
@@ -5,7 +6,8 @@ import {company} from './company'
 import {flowerBuyer} from './posy'
 import {harbourTraffic,passersBy,circuits} from './errands'
 import * as T from 'three'
-import {type P,clamp,dist} from './geometry'
+import {type P,clamp,dist,frame as atStall} from './geometry'
+import {netTub} from './strandGear'
 import type {teams} from './teams'
 import {footing,length,move,onWalk,pedestrian,wallDistance} from './world'
 import {createPerson,type Activity,type Partner} from './people'
@@ -92,6 +94,9 @@ function conversations(){
 
 export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof teams>,view:T.PerspectiveCamera){
   const camera=view.position,facing=new T.Vector3()
+  const {lane,market}=upstairsWindows()
+  resident(lane.face.point(lane.x,-.52),lane.angle,6,'wave',lane.sill-.926)
+  resident(market.face.point(market.x,-.52),market.angle,2,'shade',market.sill-.926)
   const firstLocal=cast.length
   for(const [i,[x,z,a]] of locals.entries()){
     const sailor=i>=15&&i<23
@@ -143,7 +148,36 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
   let frame=0
   let greeted=-Infinity
 
-  function update(clock:number,dt:number,eye:P,footstep:(p:P,v:number)=>void,splash:(p:P)=>void,
+  // She leans just beyond the wall. Sight the street from there, since
+  // a ray from her feet inside the house would always hit the facade.
+  const sill=lane.face.point(lane.x,.128)
+  let looking=-1,waved=-Infinity,returned=true
+  function upstairsGreeting(time:number,eye:P){
+    const age=time-waved
+    if(age>=0&&age<5.6)return age
+    const d=dist(sill,eye)
+    if(d>13||age<0)returned=true
+    const x=eye[0]-sill[0],z=eye[1]-sill[1]
+    if(!returned||d<2.1||d>10.9||x*lane.face.dz-z*lane.face.dx<.45*d||camera.y>lane.sill){
+      looking=-1
+      return -1
+    }
+    facing.set(0,0,-1).applyQuaternion(view.quaternion)
+    const u=sill[0]-camera.x,v=sill[1]-camera.z,h=lane.sill+.41-camera.y
+    if(facing.y<.132||u*facing.x+v*facing.z+h*facing.y<.97*Math.hypot(u,v,h)||
+       wallDistance(sill,x/d,z/d,d)<d){
+      looking=-1
+    }else if(looking<0||looking>time)looking=time
+    else if(time-looking>.22){
+      looking=-1
+      returned=false
+      waved=time
+      return 0
+    }
+    return -1
+  }
+
+  function update(clock:number,dt:number,eye:P,footstep:(p:P,v:number)=>void,splash:(p:P,action:'dip'|'drain')=>void,
     hear:(p:P,ground:number,action:Activity,localTime:number,speaker?:number)=>void,
     greet:(p:P)=>void,mount?:P[],focus=eye){
     frame++
@@ -160,7 +194,8 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       const distance=dist(p,eye)
       // Separate seed ranges keep the square's clothes and gestures
       // stable when a distant room gains a resident.
-      const seed=i>=firstGroup?727+i-firstGroup:i>=firstLocal?4775+i-firstLocal:i+132
+      const seed=action==='wave'?4806:action==='shade'?4807:
+        i>=firstGroup?727+i-firstGroup:i>=firstLocal?4775+i-firstLocal:i+132
       let actor=people.get(i)
       if(!actor){
         const person=createPerson(seed,costume,action,speakers.get(i))
@@ -271,10 +306,15 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
           address=.51*vowel(.155,.12)+.89*vowel(.383,.204)
         }
       }
-      const motion=person.update(clock,speed,dt,sight,actor.gaze,exchange,hound,other,address)
+      const greeting=action==='wave'?upstairsGreeting(clock,eye):-1
+      const attentionYaw=greeting<0?actor.gaze:clamp(angle(Math.atan2(eye[0]-p[0],eye[1]-p[1])-a),-.6,.6)
+      const motion=person.update(clock,speed,dt,sight,attentionYaw,exchange,hound,other,address,greeting)
       if(distance<24)hear(p,ground,action,motion.localTime,motion.speaker)
       if(motion.step)footstep(p,speed)
-      if(motion.splash&&actor.stamp>1&&distance<7)splash(p)
+      if(motion.splash&&distance<9){
+        const tub=atStall(p,Math.cos(a),-Math.sin(a)).point(netTub[0],-netTub[1])
+        splash(tub,motion.splash)
+      }
     }
     for(const [i,{p,a,costume,action,elevation}] of cast.entries())show(i,p,a,costume,action,0,0,false,elevation)
     company(clock,focus,firstGroup,show)

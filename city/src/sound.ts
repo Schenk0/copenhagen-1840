@@ -32,6 +32,7 @@ import {rollerMotion} from './kobbertryk/turner'
 import {point as inPrintshop,press as copperplate} from './kobbertryk/plan'
 import {mortarPeriod,taps} from './svane/grind'
 import {bookshop} from './soundscape/quill'
+import {fishTrade} from './soundscape/quay'
 import {centre as press} from './wahl/press'
 import {brushAt} from './doorstep'
 import {tavernTap} from './tavernGuests'
@@ -226,7 +227,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const pour=loop('water',.927),spouts=loop('water',.721)
   const docks=loop('mooring',.952)
   const babble=loop('distant',.936),square=loop('market',1,.67,.53)
-  const lap=loop('lap',.943)
+  const lap=loop('lap',.943),wash=loop('wash',.767,.225)
   // The roof recording contains a conspicuous repeated call. Let birds
   // answer from different eaves, with actual silence between phrases.
   function eaves(power:number){
@@ -273,6 +274,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const measure=hearMeasure(hit,steps.push(pieces)-1,near,bearing)
   const iron=forge(hit,steps.push(hiss)-1,near,bearing)
   const books=bookshop(hit,near,bearing)
+  const fish=fishTrade(hit,near,bearing)
   const comb=steps.push(hair)-1
   const lastStroke=new WeakMap<P,number>()
   let lastSweep=-1,swish=0,lastTankard=-1
@@ -333,6 +335,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
         hit(mugs[tap%mugs.length],near(q,7)*(.15+rng()*.042),bearing(q),.924+rng()*.15,0,q)
       }
     }
+    if(action==='weigh'&&dist(q,pos)<11)fish.weigh(localTime)
     if(action==='coif'){
       const mark=combStroke(localTime)
       if(mark===undefined||mark===lastStroke.get(q)||dist(q,pos)>5.6)return
@@ -575,7 +578,9 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     local(tick,p,outside,street,sea)
     weight=leftRight=0
     const haven=p[0]>505&&p[1]>-1300&&p[1]<550||p[0]>104&&p[0]<330&&p[1]>219&&p[1]<470
-    lap(.426*sea**1.77,bearing(edge)*.697,.91+.046*Math.cos(t*.37))
+    const shorePan=bearing(edge)
+    lap(.217*sea**1.88,shorePan*.692,.93+.043*Math.cos(t*.37))
+    wash(.203*sea**1.59,shorePan*.376,.777+.049*Math.sin(t*.197))
     docks(haven?.172*sea**1.483:0,.571*bearing(edge))
     // The fountain's collision ring surrounds the spouts. Project
     // towards the listener so its own kerb never silences the water.
@@ -747,8 +752,8 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     answer=!answer&&!cow&&rng()<.354
     nextCall=tick+(answer?1.41+rng()*1.42:cow?9.27+rng()*19:5.76+rng()*10.62)
   }
-  function splash(q:P){
-    hit('swirl',.142*near(q,7),bearing(q),1.346+rng()*.23)
+  function strain(q:P){
+    fish.strain(q,tick)
   }
   function greet(q:P){
     hit('goddag',.521*near(q,9),bearing(q),1,0,q)
@@ -759,7 +764,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     hit('board',open?.213:.157,-.216,open?.967:1.174)
     hit('buckle',.084,.159,open?1.216:.964,.082)
   }
-  return {step,wheel,update,splash,hear,greet,call,hoof,millStep,flush,wingBeat,slide}
+  return {step,wheel,update,splash:fish.splash,strain,hear,greet,call,hoof,millStep,flush,wingBeat,slide}
 }
 
 // Decode only after a gesture. Suspend the whole graph while hidden or
@@ -835,8 +840,11 @@ export function footsteps(button:HTMLElement){
     call(p:P,species:Species){
       if(enabled)sound?.call(p,species)
     },
-    splash(p:P){
-      if(enabled)sound?.splash(p)
+    splash(p:P,action:'dip'|'drain'){
+      if(enabled)sound?.splash(p,action)
+    },
+    strain(p:P){
+      if(enabled)sound?.strain(p)
     },
     play(p:P,player:boolean,speed:number){
       if(enabled)sound?.step(p,player,speed)

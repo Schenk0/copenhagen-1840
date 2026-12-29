@@ -1,3 +1,5 @@
+import {upstairs} from './upstairs'
+import {isUpstairs} from './upperBays'
 import {passage} from './backyards/passage'
 import {yardPassage} from './backyards/layout'
 import {hasEntry, surround} from './entrances'
@@ -182,7 +184,7 @@ function build(block: Block, details: boolean) {
               pos(x, height, lip),
               pos(x, sill, lip)
             )
-          if (j < 2) {
+          if (j < 2 && !(primary && isUpstairs(seed,i,j))) {
             const jamb = height + 0.636 * (head - height)
             trim.quad(
               sash,
@@ -231,6 +233,7 @@ function build(block: Block, details: boolean) {
     if(entry)surround(joinery,trim,front)
     frontProfiles(trim,joinery,linen,front,primary,panes)
     if(!primary)return
+    upstairs(trim,joinery,linen,panes,front)
     const board=front.lane?.sign??ads[key]
     if (board && (front.address || key==='Strand:16')) {
       shop(g, board, face, w / 2, w, base + y + 0.06)

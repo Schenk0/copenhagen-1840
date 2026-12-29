@@ -21,7 +21,7 @@ export function pediment(b:Batch,f:Frame,x:number,y:number,half:number,rise:numb
 // Several of the cellars facing the water have tall divided lights in
 // Neubourg's view. The wooden frame stands proud of the stone foundation.
 export function cellar(work:Work,front:Front,bay:number,c:number){
-  const {face:f,seed,bw,base}=front
+  const {face:f,seed,bw,base,key}=front
   const {wood,stone,panes}=work
   const {pos}=f
   const x=bw*(bay+.5),half=windowWidth(bw)
@@ -35,6 +35,27 @@ export function cellar(work:Work,front:Front,bay:number,c:number){
   wood.box(c,f,x,mid,.154,.064,top-bottom,.074)
   wood.box(c,f,x,mid+(top-bottom)*.16,.159,half*2,.052,.082)
   stone.box(0x837362,f,x,.074,.112,half*2+.21,.124,.248)
+  if(key==='Strand:4'){
+    // Narrow leaves folded back on the masonry between cellar lights.
+    // Their pale backs show above the darker, wet ends of the boards.
+    const width=bw*.5-half-.069
+    for(const s of [-1,1]){
+      const u=x+s*(half+.048+width*.5)
+      const paint=bay===1?0xb7ae92:0xc2b99f
+      wood.box(0x615645,f,u,mid,.055,width,top-bottom,.121)
+      for(const k of [-1,1])wood.box(paint,f,u+k*.25*width,mid,.129,width*.5-.009,top-bottom-.018,.041)
+      for(const k of [-1,1])work.iron.box(0x554937,f,u-s*.033,mid+.34*k,.157,width-.031,.043,.027)
+    }
+  }
+  if(key==='Strand:7'){
+    // A timber lining and raked drip board shelter the sash. Bring the
+    // lower guard rails out clear of the glass, within the stone sill.
+    course(wood,0x353c32,f,l-.08,r+.08,top,[[.037,.028],[.069,.114],[.012,.283],[-.039,.278],[-.009,.143]])
+    for(const u of [l-.023,r+.023])wood.box(0x3f4339,f,u,mid,.208,.073,top-bottom+.049,.055)
+    for(const t of [.217,.427]){
+      rod(work.iron,0x473d31,f.pos(l,bottom+t,.221),f.pos(r,bottom+t,.221),.018,5)
+    }
+  }
 }
 
 // One folded leaf on its own pintle. Adjacent leaves can be pulled to

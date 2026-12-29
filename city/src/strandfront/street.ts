@@ -5,8 +5,9 @@ import type {Work} from '../mason'
 import {dress} from '../models'
 import {course,raised,rod} from '../moulding'
 import {openPair} from '../pladsFront'
-import {drape} from './cloth'
+import {drape,linenBlind} from './cloth'
 import {cellar,pediment,shelf,shutter} from './fittings'
+import {footing} from './masonry'
 
 // Slender shop fittings bridge from the basement lights to the high
 // ground-floor sills. Leave the existing glass and masonry reveals intact.
@@ -41,7 +42,7 @@ function coachGate({wood,iron}:Work,front:Front){
   if(!entry?.gate||entry.passage)return
   const {x,top,rise,half,depth}=entry
   const spring=top-rise,n=.061-depth
-  const paint=front.key==='Strand:7'?0x39463d:0x783c2b
+  const paint=front.key==='Strand:7'?0x39463d:0x2d3f51
   const {pos}=f
   for(const side of [-1,1]){
     const u=x+side*half*.503
@@ -64,10 +65,23 @@ export function street(work:Work,cloth:MarketCloth,front:Front){
   const put=dress(f)
   const sill=lights(base,(h-base)/floors,0,floors).y+.017
   const open=(bay:number,floor:number,a?:number,b?:number)=>openPair(work.wood,work.panes,front,bay,floor,a,b)
+  const lower=(bay:number,floor:number,drop:number)=>linenBlind(work,cloth,front,bay,floor,drop)
   const green=0x304c40,blue=0x344954
   switch(key){
+    case 'Strand:2': {
+      footing(work.stone,front)
+      const x=counter(work,front,0,0x714731)
+      const u=counter(work,front,1,0x714731)
+      put('ewer',x+.387,sill,.175,-.417,1.306)
+      put('pitcher',x+.069,sill,.196,.16,.973)
+      put('potlid',u-.134,sill,.171,.124,1.063)
+      lower(0,2,.61)
+      break
+    }
     case 'Strand:3':
+      footing(work.stone,front)
       shutter(work,front,1,-1,.283,0x714832)
+      lower(1,1,.47)
       open(0,1)
       break
     case 'Strand:4': {
@@ -86,8 +100,17 @@ export function street(work:Work,cloth:MarketCloth,front:Front){
       put('daisies',u-.106,sill,.191,-.063,[1.34,1.36,.588])
       open(1,1,1.23,1.8)
       open(4,2)
+      lower(3,2,.73)
       break
     }
+    case 'Strand:5':
+      footing(work.stone,front)
+      shutter(work,front,2,-1,2.922,0x455356)
+      shutter(work,front,1,1,.184,0x455356)
+      open(0,1,1.734,1.096)
+      lower(1,0,.37)
+      lower(2,1,.81)
+      break
     case 'Strand:6':
       cellar(work,front,1,0x73432f)
       counter(work,front,1,0x73432f)
@@ -98,11 +121,15 @@ export function street(work:Work,cloth:MarketCloth,front:Front){
       shutter(work,front,1,-1,1.18,0x515841)
       shutter(work,front,4,1,1.28,0x515841)
       shutter(work,front,3,-1,1.97,0x515841)
-      open(3,1,1.58,2.1)
+      open(4,1,1.58,2.1)
       open(6,2)
+      lower(5,1,.64)
+      lower(6,1,.79)
+      lower(1,2,.561)
       coachGate(work,front)
       break
     case 'Strand:8': {
+      footing(work.stone,front)
       const x=counter(work,front,1,0x613830)
       counter(work,front,0,0x613830)
       put('basket',x+.41,sill,.183,-.098,1.01)
@@ -110,9 +137,15 @@ export function street(work:Work,cloth:MarketCloth,front:Front){
       put('rye',x-.252,sill,.183,.034,1.079)
       put('rye',x-.31,sill+.106,.174,-.135,.895)
       open(1,1)
+      lower(0,2,.58)
       break
     }
+    case 'Strand:9':
+      footing(work.stone,front)
+      open(0,1,1.45,1.72)
+      break
     case 'Strand:10':
+      footing(work.stone,front)
       shutter(work,front,1,1,.441,blue)
       shutter(work,front,1,-1,1.024,blue)
       open(2,1)
@@ -135,8 +168,8 @@ export function street(work:Work,cloth:MarketCloth,front:Front){
     case 'Strand:13':
       coachGate(work,front)
       open(3,2,1.009,1.887)
-      shutter(work,front,0,1,.72,0x754130)
-      shutter(work,front,2,-1,.962,0x754130)
+      shutter(work,front,3,-1,.72,blue)
+      shutter(work,front,5,1,.962,blue)
       break
     case 'Strand:14': {
       const x=counter(work,front,4,blue)

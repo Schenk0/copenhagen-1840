@@ -83,7 +83,10 @@ sound('sparrows', cut(517807, .155, 2.836, 1200), end=.342)
 sound('chirp', cut(517807, 7.493, 1.115, 1240), fade=.082, end=.167)
 sound('gulls', cut(616621, 1.424, 6.834, 480), fade=.49, end=.714)
 sound('gull', cut(538016, 8.512, 4.957, 385), fade=.191, end=.91)
-sound('lap', cut(574869, 18.643, 24.901, 83), loop=1.27)
+# Avoid the conspicuous knocks at 19–26 seconds. Ripples at the
+# landing and the wake farther out have independent lengths and speeds.
+sound('lap', cut(574869, .982, 15.639, 111, 9340), loop=.986)
+sound('wash', cut(574869, 27.792, 16.03, 77, 4720), loop=1.283)
 sound('breeze', cut(352721, 25.836, 23.807, 113, 4330), loop=1.41)
 sound('cloth', cut(481075, .471, .504, 254), fade=.048, end=.098)
 sound('swirl', cut(316598, .011, 1.197, 127), end=.19)
@@ -203,6 +206,23 @@ for i, start in enumerate([.164, .941, 1.691, 2.562, 3.419, 4.196]):
 # Keep the first strike within 16 ms of the tankard touching the table.
 for i, start in enumerate([1.143, 6.438, 12.35]):
     sound(f'mug{i}', cut(839346, start, .634, 91, 7700), fade=.009, end=.135)
+
+# Brass touching the pan, then a short movement of its chain.
+for i, start in enumerate([4.427, 5.087, 6.99]):
+    sound(f'weight{i}', cut(432428, start, .443, 114, 9170), fade=.007, end=.136)
+for i, start in enumerate([.091, .412, 1.307]):
+    sound(f'links{i}', cut(431156, start, .223, 532, 10670), fade=.006, end=.061)
+
+# The rim cuts into the tub. Separate the water that drains from the mesh.
+for i, (start,length) in enumerate([(4.127, 1.297), (7.595, .998), (10.566, 1.294)]):
+    sound(f'dip{i}', cut(443380, start, length, 137, 8350), fade=.048, end=.195)
+for i, (start,length) in enumerate([(50.52, 1.202), (88.076, 1.479), (92.934, 1.421)]):
+    sound(f'drain{i}', cut(388317, start, length, 152, 10830), fade=.046, end=.212)
+for i, (start,length) in enumerate([(1.803, 1.846), (4.414, 2.45), (15.416, 1.326)]):
+    sound(f'rope{i}', cut(145721, start, length, 92, 5860), fade=.15, end=.277)
+for i, (start,length) in enumerate([(8.267, 2.36), (13.706, 1.874), (18.164, 1.93)]):
+    sound(f'frame{i}', cut(750124, start, length, 128, 5340), fade=.108, end=.308)
+
 
 subprocess.run(['ffmpeg', '-nostdin', '-loglevel', 'error', '-y', '-f', 'f32le',
     '-ar', str(rate), '-ac', '1', '-i', '-', '-codec:a', 'libmp3lame', '-b:a', '112k',

@@ -6,9 +6,19 @@ From Hotel Royal, look past Højbro towards the low office by the water. A run o
 
 The profiles follow the existing plots and openings on Strand 2–15. The [eight-bay house at today’s No. 34](https://www.indenforvoldene.dk/gammel-strand-34) and [No. 42](https://www.indenforvoldene.dk/gammel-strand-42) inform the contrast between brick and dressed lower walls. [No. 44](https://www.indenforvoldene.dk/gammel-strand-44) keeps three full floors over its basement. Its fourth floor came in 1855 and the present dormers date from 1930.
 
-The small roof lights here interpret marks visible along the earlier roofline. Their precise forms, the chimney groups, relief patterns, colours and the position of each moving shade are reconstructions. The photograph cannot tell us which blinds were down that morning.
+The small roof lights interpret marks visible along the earlier roofline. Their profiles, the spacing of the chimneys, the 1840 paint colours and the position of each moving shade are estimates. The photograph cannot tell us which blinds were down that morning.
 
-Look below the awnings for the larger divided cellar lights. Some of these low openings appear in Neubourg's view. The [1844 painting by Sally Henriques](../../../research/views/1844-Henriques.jpg) shows a similar arrangement nearby on Højbro Plads. The shutters, window shelves and goods beneath the existing trade signs are staged.
+## Behind the fish market
+
+The [address register, PDF p. 12](https://slaegtsbibliotek.dk/2023/904161.pdf#page=12) places Strand 4 at the later No. 28. [The present building](https://www.indenforvoldene.dk/gammel-strand-26-28-hoejbro-plads-8-10) dates from 1937. The light uprights and the shaded strip across three bays in Neubourg's view suggest a decorated centre. The two fluted pilasters and plaster swags are one interpretation. The small fan above the silk shop on Strand 6 and the splayed brick lintels on Strand 7 are conjectural.
+
+Look below the awnings for the larger divided cellar lights. Some of these low openings appear in Neubourg's view. The [1844 painting by Sally Henriques](../../../research/views/1844-Henriques.jpg) shows a similar arrangement nearby on Højbro Plads. The folded shutters, iron guard rails, worn plinth stones, linen shades and goods on the shelves are staged.
+
+## The house past the weigh office
+
+[Strand 13, now No. 46](https://www.indenforvoldene.dk/gammel-strand-46), was rebuilt by Andreas Hallander in 1797. The [Danish heritage register in Trap Danmark](https://trap.lex.dk/Gammel_Strand_46,_K%C3%B8benhavn) records fluted pilasters and stucco rosettes in recesses beneath the windows. They were removed around 1850. Their spacing, the petals and the choice to put a row of them beneath the first-floor sills are reconstructions.
+
+The record gives seven bays, three full floors over a high basement, an arched gate at the east end, three older street dormers and three chimneys. The cornice height of 12.25 m is an estimate based on nearby three-storey fronts. The pale sashes and dark blue panels take their colours from the surviving joinery. The model simplifies the gate to two closed leaves under two upper windows and omits the separate cellar stair and carved arms.
 
 ## Silks at nine
 

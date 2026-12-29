@@ -21,7 +21,7 @@ const sashPaint:Partial<Record<string,number>>={
   'Frimands:99':0x5c6358,'Frimands:104':0x514333,'Frimands:108':0xe1d1b3,
   'Frimands:110':0x545c54,'Frimands:112':0x534438,'Frimands:113':0xe3cfaa,
   'Frimands:114':0xdddcca,'Frimands:118':0xd0bea1,'Frimands:119':0xece7d4,
-  'Strand:3':0x5c493b,'Strand:8':0x696b5b,'Strand:13':0x41494b,
+  'Strand:3':0x5c493b,'Strand:8':0x696b5b,'Strand:13':0xdcd6c7,
 }
 const doors = [0x3c5044, 0x3d3e3a, 0x5c3c2b, 0x584133, 0x53332d]
 export const trades=['Urmager','Skomager','Skrædder','Bogbinder','Parykmager','Klæder','Urtekræmmer','Kaffe','Hatte','Silke','Porcelain','Brændeviin','Viin','Handsker','Gjørtler','Sadelmager'].map(s=>s.toUpperCase())
@@ -44,13 +44,13 @@ const waterfront:Record<string,Survey>={
   'Strand:4': [5,4,15.019,0xc0ad8e,0x624838,0],
   'Strand:5': [3,3,12.312,0xdac5ac,0x63473b,0],
   'Strand:6': [3,3,12.138,0xbbab97,0x794832,2],
-  'Strand:7': [8,4,13.207,0xad6d50,0x70402f,7,true],
+  'Strand:7': [8,4,13.207,0x8d503f,0x70402f,7,true],
   'Strand:8': [3,4,14.806,0xe2d6c6,0x8e4a31,2],
   'Strand:9': [3,4,14.803,0xb68863,0x573f34,2,true],
   'Strand:10': [4,4,15.536,0xb0a899,0x8c4c35,3],
   'Strand:11': [4,4,14.305,0xaa654e,0x714338,3,true],
   'Strand:12': [7,3,12.136,0xbda993,0x9b5638,4],
-  'Strand:13': [6,4,14.659,0xb3a282,0x8a4c33,5],
+  'Strand:13': [7,3,12.25,0xb3a282,0x8a4c33,0],
   'Strand:14': [6,3,11.821,0xd6c197,0x705048,2],
   'Strand:15': [5,3,11.696,0xceac77,0x8b523d,1],
   'Strand:16': [7,4,14.297,0xad7559,0x664636,0,true]

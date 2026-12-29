@@ -111,7 +111,7 @@ export function dip(root:T.Group,pose:ReturnType<typeof armature>){
   const gesture=new T.Quaternion()
   let fish:T.Object3D|undefined
   const {pelvis,spine,chest,head}=pose
-  let submerged=false
+  let submerged=false,last=-1
   return function dipNet(t:number,distance:number){
     const cycle=t*.139%1
     const skim=smooth(cycle,.134,.342)*(1-smooth(cycle,.612,.798))
@@ -148,9 +148,10 @@ export function dip(root:T.Group,pose:ReturnType<typeof armature>){
     }
     drainNet(t,wrap,distance)
     const wet=skim>.614
-    const splash=wet&&!submerged
+    const crossed=wet!==submerged&&t>=last&&t-last<.218
     submerged=wet
-    return splash
+    last=t
+    if(crossed)return wet?'dip' as const:'drain' as const
   }
 }
 

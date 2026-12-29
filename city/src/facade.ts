@@ -1,3 +1,4 @@
+import {isUpstairs} from './upperBays'
 import {hasEntry,type Entry} from './entrances'
 import * as T from 'three'
 import { glass,opened } from './windows'
@@ -135,7 +136,10 @@ export function elevation(
         stucco.quad(0x978c77, da, ll, lr, dd)
         left = b
       }
-      if(j!==0||!entry?.walkIn)glass(panes, paint, seed * 43 + i * 7 + j, ll, ul, ur, lr,j===0?room:-1,seed%5===3,door!==undefined && door>=0?opened(seed,i,j):0)
+      const primary=door!==undefined&&door>=0
+      if((j!==0||!entry?.walkIn)&&!(primary&&isUpstairs(seed,i,j))){
+        glass(panes,paint,seed*43+i*7+j,ll,ul,ur,lr,j===0?room:-1,seed%5===3,primary?opened(seed,i,j):0)
+      }
     }
     if (deep) panel(left, y, width, h)
     bottom = h

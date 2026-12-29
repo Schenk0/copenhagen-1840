@@ -281,7 +281,7 @@ async function start(texture:T.Texture) {
   buildStrandgade(areas)
   view.prime(areas,opening,relight.attach)
   await streetModels
-  const ships=harbour(scene)
+  const ships=harbour(scene,audio.strain)
   const boat=hireBoat(scene)
   liveHorses(areas)
   await stage('Fitting out Nyhavn',52)
@@ -1209,8 +1209,8 @@ async function start(texture:T.Texture) {
     sun.target.position.set(sx, 0, sz)
     pose(scene)
     const casting=relight.update(pos,clock,camera.position.y)
-    if(sun.shadow.map && !overhead)relight.reflect(pos,dt,ground,casting)
-    tide(pos,clock,overhead)
+    const glazing=sun.shadow.map && !overhead && relight.reflect(pos,dt,ground,casting)
+    tide(pos,clock,overhead,casting||!!glazing)
     if (clock - miniAt > 0.1) {
       label()
       guideLabel()

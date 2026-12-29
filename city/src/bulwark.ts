@@ -108,9 +108,9 @@ function landing(d:Docks,g:T.Group){
   }
   const m=a+stair,l=b-stair
   const wall=new Batch()
-  wall.box(0xb78d63,f,(m+l)*.5,-.68,.112,l-m,1.351,.315)
-  // The lower brick face carries a stone coping, interrupted at the two stairs.
-  wall.quad(0xd0a47a,p(m,deck-.272,-.11),p(m,.004,-.11),p(l,.004,-.11),p(l,deck-.272,-.11))
+  wall.box(0xb78d63,f,(a+b)*.5,-.68,.112,b-a,1.351,.315)
+  // The brick wall continues behind both flights. Only the coping stops.
+  wall.quad(0xd0a47a,p(a,deck-.272,-.11),p(a,.004,-.11),p(b,.004,-.11),p(b,deck-.272,-.11))
   wall.mesh(g,redBrick)
   const blockCount=Math.round((l-m)/1.01)
   for(let i=0;i<blockCount;i++){

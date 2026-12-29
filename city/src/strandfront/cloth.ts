@@ -1,7 +1,30 @@
+import type {Front} from '../designs'
+import {lights,windowWidth} from '../facade'
 import {along,type Frame} from '../geometry'
 import type {MarketCloth} from '../marketCloth'
 import type {Work} from '../mason'
 import {rod} from '../moulding'
+
+// A roll of linen inside a closed sash. Keep the existing room visible
+// below it and the casement rails in front of the cloth.
+export function linenBlind({wood}:Work,cloth:MarketCloth,front:Front,bay:number,floor:number,drop:number){
+  const {face,bw,h,seed,floors,base,sash}=front
+  const {y,head}=lights(base,(h-base)/floors,floor,floors)
+  const x=bw*(bay+.5),width=2*windowWidth(bw)-.081
+  const length=(head-y)*drop,top=head-.032,n=-.118-.002*(seed%9)
+  const spec={field:floor?0xe1d6b7:0xd9c7a6,trim:0xa79371,braid:0}
+  cloth.patch(12,2,width,spec,(u,v)=>({
+    p:face.pos(x+width*(u-.5),top-length*v,n+.012*Math.sin(u*26+bay)*v),
+    grain:[u*width,v*length],slack:0,hem:length*(1-v)
+  }))
+  wood.box(0x876441,face,x,top-length,n+.012,width,.034,.036)
+  if(floor>1)wood.box(sash,face,x,top-length*.5,n+.046,.067,length+.014,.049)
+  const rails=seed%5===3?[.226,.441,.659,.82]:[.342,.659]
+  for(const t of rails){
+    if(t<1-drop||t===.659&&floor<2)continue
+    wood.box(sash,face,x,y+(head-y)*t,n+.049,width,t===.659?.068:.026,.052)
+  }
+}
 
 // Each piece is bunched over a rod. Start on its back, round the top,
 // then let the folds fan out and blow clear of the bottom rail.
