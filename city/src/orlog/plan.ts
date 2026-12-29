@@ -53,7 +53,7 @@ export const orlog:District={
       'Over Nyholms Bro the stacks of long oak and pine begin. Walk up the harbour side of the sheds to reach the shipbuilders.'),
     look('Værftspladsen',[1665,-1044],ribs.point(22,0),4.392,
       'The ribs of a hull rise one pair at a time above its keel. The three neighbouring ways show different stages of building. The hulls here represent the trade.'),
-    look('Beddingerne',keel.point(19,17),keel.point(28,0),4.897,
+    look('Beddingerne',[1716,-1131],keel.point(25,0),6.854,
       'The building ways point out into the harbour. The men work from narrow timber stages while a pair of sheers lifts material near the stern.'),
     look('Store Mastekran',brad.point(1,-5.22),crane.point(0,5.742),10.379,
       'Walk through the side door and take the timber stairs up to the open deck. The walls shelter an independent wooden structure that carries the load of the crane.'),

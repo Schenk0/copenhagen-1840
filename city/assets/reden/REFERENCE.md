@@ -14,6 +14,12 @@ The [battery](../../src/reden/trekroner.ts) lies about 1.5 km northeast of the q
 
 The model follows Tom Wismann’s [plan and dimensions, pp. 16–17](https://marinehist.dk/orlogsbib/w/Wismann.pdf#page=18), a truncated bastion about 280 by 170 metres with a sheltered basin. His [chronology, pp. 54–59](https://marinehist.dk/orlogsbib/w/Wismann.pdf#page=56) places the granite facing and landward wall before 1840 and the central casemate and light in the 1860s. [GeoNames](https://www.geonames.org/2611269/trekroner.html) and the [present island location](https://mapcarta.com/W305473012) (© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)) informed the alignment. Heights, colours and the position of the roofs are approximate. Only the distant silhouette is modelled.
 
+## Looking back into the harbour
+
+The [smaller silhouettes](../../scripts/art/offing.py) belong to the same moored boats you pass on foot. Each hull uses its workshop offsets, with a continuous plank face, deck, sheer and stripe. The spars, furled sails and long stays follow the positions of the original rig, including the shortened bowsprits of moored vessels.
+
+An 11.3 metre coaster spans under two degrees at 340 metres. Beyond that angle the rig switches to these outlines. The distance scales with the length of the vessel and the magnification of the lens. Close ships, moving shadows and unsupported types keep the existing models. The new file loads after the walk starts. If the file cannot be fetched, the older models stay in view.
+
 ## Rebuild
 
 From `city`, with Blender 5.2.5 and gltfpack 1.3 installed, run
@@ -23,4 +29,6 @@ out=$(mktemp -d)
 RAYS=8 OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=1 nice -n 16 blender -b --factory-startup --threads 2 --python-exit-code 1 \
   -P scripts/art/reden/roadstead.py -- "$out/roadstead.glb"
 nice -n 16 gltfpack -i "$out/roadstead.glb" -o assets/reden/roadstead.glb -kn -kv -vpf -vtf -vn 12 -cc
+blender -b --factory-startup --threads 4 --python-exit-code 1 -P scripts/art/offing.py -- "$out/offing.glb"
+gltfpack -i "$out/offing.glb" -o assets/reden/offing.glb -kn -kv -vpf -vtf -vn 12 -cc
 ```

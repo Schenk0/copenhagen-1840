@@ -1202,7 +1202,7 @@ async function start(texture:T.Texture) {
     const zoom=scope.using()?scope.zoom():overhead||!firstPerson?1:Math.abs(camera.zoom-focus)<.001?focus:
       T.MathUtils.lerp(camera.zoom,focus,1-Math.exp(-dt*12))
     roadstead(clock,pos,reach)
-    ships(clock,pos,reach,plate.using()?Math.min(3,zoom):1)
+    ships(clock,pos,reach,plate.using()?Math.min(3,zoom):1,zoom)
     if(camera.far!==rangeLimit||camera.zoom!==zoom){
       camera.zoom=zoom
       camera.far=rangeLimit

@@ -18,6 +18,8 @@ import * as T from 'three'
 import {along,dist,type Frame,type P,random,type V} from './geometry'
 import {waterline,strand,fishWalk,landingPosts} from './landing'
 import {loadModel,refineBatch} from './models'
+import {playing,read} from './delivery'
+import offing from '../assets/reden/offing.glb'
 import {type Mooring,moorings} from './mooring'
 import {Docks,beam} from './timbers'
 import {rod} from './moulding'
@@ -286,10 +288,17 @@ export function harbour(scene:T.Scene,strain:(p:P)=>void){
   const total=new Map<Piece,number>()
   for(const s of ships)for(const p of s.parts)total.set(p,1+(total.get(p)??0))
   for(const [p,n] of total)sets.set(p,[batch(p,n),batch(p+'_far',n),batch(p+'_far',n,true)])
+  const outlines=new Map<Piece,T.InstancedMesh>()
+  playing.then(()=>read(offing,'low')).then(bytes=>loadModel(bytes)).then(kit=>{
+    for(const [name,count] of total){
+      const shape=kit.getObjectByName(name)
+      if(shape instanceof T.Mesh)outlines.set(name,batch(name+'_offing',count,false,shape.geometry))
+    }
+  }).catch(error=>console.warn('Keeping the full harbour rigs',error))
   const pos=new T.Vector3()
   const rotation=new T.Euler(0,0,0,'YXZ')
   const dir=new T.Quaternion()
-  return (time:number,eye:P,reach:number,magnification=1)=>{
+  return (time:number,eye:P,reach:number,magnification=1,zoom=1)=>{
     const elapsed=time-t.value
     t.value=time
     for(const mesh of batches)mesh.count=0
@@ -311,11 +320,15 @@ export function harbour(scene:T.Scene,strain:(p:P)=>void){
       rotation.set(.028*Math.sin(heave*.945)/m,yaw+.011*Math.sin(wind)/m,.009*Math.cos(heave*.823)/m)
       s.motion.compose(pos,dir.setFromEuler(rotation),s.scale)
       const lod=s.fromEye<s.near*magnification?0:1
+      // An 11.3 m coaster at 340 m spans less than two degrees. Keep
+      // its original profile and outer stays. Restore the full rig
+      // as soon as the telescope brings the boat close again.
+      const distant=s.fromEye>Math.max(s.range,340*s.scale.x)*zoom
       for(const p of s.parts){
         // The small moving shadow pass needs a continuous silhouette,
         // including the rigging, but never the planking or deck fittings.
         const pieces=sets.get(p)!
-        const mesh=pieces[lod]
+        const mesh=distant?outlines.get(p)??pieces[lod]:pieces[lod]
         const cast=pieces[2]
         if(s.fromEye<49+9*s.scale.x)cast.setMatrixAt(cast.count++,s.motion)
         board(mesh,s)

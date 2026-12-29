@@ -7,13 +7,14 @@ import {pierced,recess,type Hole} from '../palace/masonry'
 import {ring} from '../timbers'
 import {groundContact} from '../traffic'
 import type {YardWork} from '../wing'
-import {glass,opened} from '../windows'
+import {fanlight,glass,opened} from '../windows'
 import {prop} from '../world'
 import {doorLeaf,iron,lime,sandstone,type Light} from '../holmen/stonework'
 import {ash,teal} from '../holmen/yard/exterior'
 import {face,rectangle} from '../holmen/yard/plan'
 import {slope,streetWing,type Front} from './fronts'
-import type {House} from './houses'
+import {houses,type House} from './houses'
+import {airing,frontage,glazingBars,linen,quayWall} from './quayBays'
 import {gallery} from './loggia'
 import {roof} from './roofs'
 import {courtDoor,lining,trueWindow} from './lodging/lights'
@@ -25,25 +26,35 @@ const tan=0xa4977f,umber=0x634936
 function casement({body,trim}:YardWork,f:Frame,o:Hole,id:number,c:number,room:number,swing:number,framed:boolean){
   const {x,y,w,h}=o,p=f.pos
   const top=y+h,l=x-w*.5,r=x+w*.5
-  recess(body.stone,f,o,0x998e7c,.208)
-  glass(body.panes,c,id,p(l,y,-.195),p(l,top,-.195),p(r,top,-.195),p(r,y,-.195),room,true,swing)
+  const pair=swing===2
+  recess(body.stone,f,o,0x998e7c,pair?.51:.208)
+  if(pair){
+    linen({body,trim},f,o,id)
+    const high=y+h*.652
+    glass(body.panes,c,id,p(l,high,-.195),p(l,top,-.195),p(r,top,-.195),p(r,high,-.195),fanlight)
+  }else glass(body.panes,c,id,p(l,y,-.195),p(l,top,-.195),p(r,top,-.195),p(r,y,-.195),room,true,swing)
   body.stone.box(tan,f,x,y-.048,-.039,w+.176,.107,.416)
   trim.stone.box(0x756755,f,x,y-.124,.086,w+.092,.039,.096)
-  for(const u of [l+.027,x,r-.027])trim.wood.box(c,f,u,y+h*.5,-.137,.056,h,.127)
-  for(const v of [y+.031,y+h*.656,top-.036])trim.wood.box(c,f,x,v,-.133,w,.061,.118)
+  glazingBars(trim.wood,f,o,c)
   if(framed){
     for(const s of sides)raised(trim.stone,ivory,f,x+s*(w*.5+.056),y+h*.5,-.017,.13,h+.094,.102,.018)
     body.stone.box(ivory,f,x,top+.048,.034,w+.249,.134,.112)
     trim.stone.box(lime,f,x,top+.147,.078,w+.363,.055,.164)
   }
   if(!swing)return
-  const hinge=x-swing*(w*.5-.019),theta=.816+id%7*.144
-  const span=w*.477,high=y+h*.627
-  const side=along(f.point(hinge,-.106),f.point(hinge+swing*span*Math.cos(theta),span*Math.sin(theta)-.106))
-  for(const u of [.019,span-.02])trim.wood.box(c,side,u,(y+high)/2,0,.041,high-y,.051)
-  for(let i=0;i<4;i++)trim.wood.box(c,side,span*.5,y+(high-y)*i/3,0,span,i%3?.022:.052,.048)
-  const q=side.pos
-  trim.get('crownGlass').quad(0xc5cbbc,q(0,y,0),q(0,high,0),q(span,high,0),q(span,y,0),1,3)
+  for(const s of pair?sides:[swing]){
+    const hinge=x-s*(w*.5-.043)
+    const theta=pair?1.269+(id+s+3)%5*.224:.816+id%7*.144
+    const span=w*.477,high=y+h*.627,pivot=theta>1.57?.061:-.079
+    const side=along(f.point(hinge,pivot),f.point(hinge+s*span*Math.cos(theta),pivot+span*Math.sin(theta)))
+    if(pivot>0){
+      for(const v of [y+.134,high-.143])trim.iron.box(lead,f,hinge,v,-.016,.031,.091,.174)
+    }
+    for(const u of [.019,span-.02])trim.wood.box(c,side,u,(y+high)/2,0,.041,high-y,.051)
+    for(let i=0;i<4;i++)trim.wood.box(c,side,span*.5,y+(high-y)*i/3,0,span,i%3?.022:.052,.048)
+    const q=side.pos
+    trim.get('crownGlass').quad(0xc5cbbc,q(0,y,0),q(0,high,0),q(span,high,0),q(span,y,0),1,3)
+  }
 }
 
 function stoop(work:YardWork,f:Frame,o:Light,c:number){
@@ -140,7 +151,8 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
   if(wing.gate&&h.portal&&side%2===0)gates.push({
     x:front?wing.gate[0]:w-wing.gate[1],y:-.094,w:wing.gate[2],h:h.portal.spring+h.portal.rise+.094
   })
-  const home=h===front280
+  const home=h===front280,lot=!back&&houses[h.lot]===d?h.lot:0
+  const sailCourt=side===1&&lot===24
   const count=front||home&&back?d.bays:!back&&d.sideBays?d.sideBays:Math.max(1,Math.round(w/(back?2.54:2.328)))
   const {base,bay,level,at}=lights(w,{...d,bays:count})
   const top=d.eave,cap=d.family==='red'?0xd3c0a3:lime
@@ -174,9 +186,14 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
   lower.push(...gates)
   for(let i=0;i<count;i++){
     for(let j=0;j<d.floors;j++){
-      const x=at(i)+(front&&d.paired&&j?(i%2?.282:-.282):0)
-      const y=base+level*(j+.213)
-      const tall=j===d.floors-1?.589:.652
+      // The little sail loft closes off the rear of the court below its
+      // ridge. The last floor of Holm's house looks out above it.
+      if(sailCourt&&i<2&&j<2)continue
+      const shift=d.paired?(i%2?.282:-.282):lot===29&&i>0?(i===1?-.229:.229):0
+      const x=at(i)+(front&&j?shift:0)
+      const short=lot===10&&j===d.floors-1
+      const y=base+level*(j+(short?.312:.213))
+      const tall=short?.476:j===d.floors-1?.589:.652
       const balcony=front&&j===d.floors-1&&d.gallery?.includes(i)
       const foot=balcony?.43:0
       const light={x,y:y-foot,w:width,h:Math.min(level*tall,2.214)+foot}
@@ -202,16 +219,19 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
         trueWindow(work,f,light,back?i:count-i-1,back)
         continue
       }
-      const open=front?opened(id,i,j):0
+      const open=front?(airing(lot,i,j)?2:opened(id,i,j)):sailCourt&&i===3&&j===1?2:0
       const face=span&&j>0&&x>l&&x<r?raisedFront:f
       casement(work,face,light,id*231+i*11+j,sash,front&&!j?(d.shop??-1):-1,open,!!(d.framed&&front&&j===1))
       if(!j&&front&&d.shutters?.includes(i))shutters(trim,f,x,y,width*.906,light.h,join)
+      if(!j&&sailCourt&&i===3)shutters(trim,f,x,y,width*.827,light.h,join)
     }
   }
   pierced(body.stone,f,w,back?granite:0x95836d,base,lower)
-  pierced(body.get(d.family??'render'),f,w,d.paint,top,upper,base)
+  if(lot&&!d.family)quayWall(body.get('render'),f,w,d,lot,count,base,level,upper)
+  else pierced(body.get(d.family??'render'),f,w,d.paint,top,upper,base)
   if(home)lining(work,f,w,upper,back)
   cornice(body,f,w,top-.031,cap,d.framed&&front)
+  if(front)frontage(work,f,lot,d,w,base,level)
   if(!back){
     const y=base+level
     course(body.stone,cap,f,.008,w-.008,y,[
@@ -226,8 +246,10 @@ function facade(work:YardWork,h:Front,d:House,side:number,id:number){
       body.stone.box(cap,f,w*.5,y,.16,span+.115,.173,.188)
       body.stone.box(cap,f,w*.5,top-.061,.167,span+.171,.224,.36)
     }
-    trim.drain(f,w,door===undefined?-1:at(door),3*id)
-    rainwater(work,f,w,top)
+    if(!sailCourt){
+      trim.drain(f,w,door===undefined?-1:at(door),3*id)
+      rainwater(work,f,w,top)
+    }
     if(d.ironwork){
       for(let j=1;j<d.floors;j++)for(let i=1;i<count;i+=2){
         const u=i*bay,h=base+j*level-.315
@@ -243,7 +265,7 @@ export function buildHouse(work:YardWork,h:Front,d:House){
   const seed=Math.round(h.lot*177+h.p[0][0]*31)
   for(let i=0;i<4;i++){
     const {w,f}=face(slope(h),i)
-    if(i===0||i===2||h.side===i)facade(work,h,d,i,seed+i)
+    if(i===0||i===2||h.side===i||d===houses[24]&&i===1)facade(work,h,d,i,seed+i)
     else wall(body.get('render'),0xb7aa99,shifted(f,0,-.021),0,w,-.145,d.eave+.038)
   }
   if(h.portal)through(body,trim,streetWing(h),h.portal.spring,h.portal.rise,false,d.join)

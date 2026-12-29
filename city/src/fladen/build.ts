@@ -1,3 +1,4 @@
+import {nyholmGround} from './ground'
 import type {Group} from 'three'
 import type {Frame,P} from '../geometry'
 import {Work} from '../mason'
@@ -17,6 +18,7 @@ const live:{p:P;run:Tick}[]=[]
 
 export function buildFladen(areas:Group){
   live.length=0
+  nyholmGround(areas)
   function works(name:string,f:Frame,make:(w:YardWork)=>Tick|void,far=336){
     const w={body:new Work(),trim:new Work()}
     const run=make(w)

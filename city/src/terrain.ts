@@ -16,6 +16,7 @@ import {krudtTrees} from './krudtloeb/site'
 import {yardField} from './krudtloeb/grounds'
 import {bankPatches,watchGrass} from './patrouille/hills'
 import {shoreField} from './langelinie/grounds'
+import {nyholmField} from './fladen/ground'
 import {batteriTrees} from './batteri/site'
 import {kalvebodTrees} from './kalvebod/site'
 import {esplanadeField} from './oestervold/bank'
@@ -86,6 +87,7 @@ export function terrain() {
   const updateGrass=sward(g,walks,onBank,([x,z])=>{
     if(x>650&&x<1190&&z> -1880&&z< -1335)return watchGrass
     if(x>789&&x<1346&&z< -1140&&z> -1820)return shoreField
+    if(x>1576&&x<1826&&z> -1437&&z< -1006)return nyholmField
     if(z> -773&&x>1295&&x<1832&&(z<0||x<1668&&z<226))return yardField
     const meadow=outside.field([x,z])
     if(meadow)return meadow

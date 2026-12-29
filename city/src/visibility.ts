@@ -37,6 +37,7 @@ export function streetVisibility() {
   const grid = streetGrid()
   const zbuffer = new Float32Array(bins)
   const climb = new Float32Array(bins)
+  let streetLevel = true
   const last = new T.Vector3(Infinity, 0, Infinity)
   const bounds = new WeakMap<T.Object3D, T.Box3>()
   const hidden: T.Object3D[] = []
@@ -116,7 +117,7 @@ export function streetVisibility() {
       if (!frustum.intersectsSphere(sphere)) continue
       const { x, y, z } = sphere.center,
         r = sphere.radius
-      if (!mesh.userData.moored && occluded(x, y + r, z, r, y - r)) continue
+      if (streetLevel && !mesh.userData.moored && occluded(x, y + r, z, r, y - r)) continue
       if (visible !== i) {
         mesh.getMatrixAt(visible, exchange)
         mesh.setMatrixAt(visible, transform)
@@ -158,16 +159,20 @@ export function streetVisibility() {
       d = b.z - a.z
     // From street level the far side of the district subtends less
     // than a pixel of height. Keep its silhouette at elevated viewpoints.
-    const distantGround = object.userData.groundDetail && last.y < 4.1 && box.distanceToPoint(last) > 226
-    if (distantGround || !frustum.intersectsBox(box) || occluded(0.5 * (a.x + b.x), b.y, 0.5 * (a.z + b.z), 0.5 * Math.sqrt(w * w + d * d) + 0.211, a.y)) {
+    const distantGround = streetLevel && object.userData.groundDetail && last.y < 4.1 && box.distanceToPoint(last) > 226
+    if (distantGround || !frustum.intersectsBox(box) || streetLevel && occluded(0.5 * (a.x + b.x), b.y, 0.5 * (a.z + b.z), 0.5 * Math.sqrt(w * w + d * d) + 0.211, a.y)) {
       object.visible = false
       hidden.push(object)
     }
   }
   return {
     mask(scene: T.Scene, camera: T.PerspectiveCamera, eye = camera.position) {
-      if (eye.y > 9 || eye.y < 0.33) return
-      if (!last.equals(eye)) {
+      if (eye.y < 0.33) return
+      // Above the eaves one can see over street walls. Still test the
+      // islands, trees and individual ships against each camera, including
+      // the wider frustum of the reflection under the mast crane.
+      streetLevel = eye.y <= 9
+      if (streetLevel && !last.equals(eye)) {
         last.copy(eye)
         zbuffer.fill(Infinity)
         climb.fill(0)

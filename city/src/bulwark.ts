@@ -165,6 +165,7 @@ function landing(d:Docks,g:T.Group){
 
 export function harbourWalls(g:T.Group){
   const r=random(2953828)
+  const dock=random(18400522)
   const areas=new Map<string,Docks>()
   const zone=([x,z]:P)=>{
     const key=Math.floor(x/93)+','+Math.floor(z/93)
@@ -185,7 +186,11 @@ export function harbourWalls(g:T.Group){
         p[0]>463&&p[0]<841&&p[1]>73&&p[1]<333
       const next=Math.min(i+48,len),mid=(i+next)*.5
       const d=zone(p)
-      if(detailed||p[0]>.23*p[1]-140&&p[0]<1250&&p[1]<490&&p[1]>-927)
+      // Run a continuous timber cap past the ways and the battery.
+      // On Bradbænken the ship lies alongside a braced plank face.
+      if(p[0]>1602&&p[0]<1826&&p[1]<-1006&&p[1]>-1416)
+        front(d,f,i,next,dock,p[0]<1664&&p[1]<-1160&&p[1]>-1370)
+      else if(detailed||p[0]>.23*p[1]-140&&p[0]<1250&&p[1]<490&&p[1]>-927)
         front(d,f,i,next,r,detailed)
       else d.wall.box(0x75624b,f,mid,-.847,.053,next-i+.264,1.688,.554)
     }

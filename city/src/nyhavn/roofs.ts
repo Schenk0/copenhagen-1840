@@ -12,7 +12,10 @@ import type {YardWork} from '../wing'
 import {glass} from '../windows'
 import {cream,iron,lime} from '../holmen/stonework'
 import {slope,type Front} from './fronts'
-import type {House} from './houses'
+import {houses,type House} from './houses'
+import {finishRoof} from './quayRoofs'
+import {dress} from '../models'
+import {beam} from '../timbers'
 
 const mix=(a:P,b:P,q:number):P=>[a[0]+(b[0]-a[0])*q,a[1]+(b[1]-a[1])*q]
 const sky=([x,z]:P,y:number):V=>[x,y,z]
@@ -63,22 +66,17 @@ function tallGable(work:YardWork,h:Front,d:House){
     body.roof.quad(d.roof,p(x,top,.26),p(x,top,-join),p(u,head,-join),p(u,head,.26),
       (half+.149)/2.09,join*.547)
     body.stone.box(lime,f,u,head-1.159,.176,.162,2.443,.243)
-    if(count<=2)continue
-    for(const [v,y,r] of [[.167,.079,.119],[.199,.204,.062],[.231,.012,.05]]){
-      rod(body.stone,lime,p(u+s*.089,head+y,v),p(x,top+y,v),r,5)
-    }
   }
   if(count<=2)pediment(body,f,x,head,.234,half+.071,high,lime)
   else{
     b.tri(d.paint,p(x-half,head,.131),p(x,top,.131),p(x+half,head,.131),[0,20.5],[1,21.5],[2,20.5])
+    const put=dress(f)
+    put(h.lot===21?'pladsRake':'gableTie',x,head+.062,.129,0,[half/3.2,high/2.95,.914])
     const loft=count===3
     if(loft){
       sash(body,trim,shifted(f,0,.341),{x,width:1.051,y:head+.088,h:1.376,id:h.lot*37,frame:cream})
       gallery(work,f,x,head+.031,1.298,.552)
-      const y=top-.842
-      body.wood.box(0x513627,f,x,y,.862,.164,.161,1.965)
-      rod(body.iron,iron,p(x,y+.471,.131),p(x,y+.037,1.311),.035)
-      rod(trim.iron,iron,p(x,y-.04,1.601),p(x,y-.349,1.601),.027)
+      put('loftWinch',x,top-.831,.153,0,[1,1,1.31])
     }else{
       for(const s of sides)sash(body,trim,shifted(f,0,.316),{
         x:x+s*.741,width:.939,y:head+.274,h:1.097,id:h.lot*37+s,frame:cream
@@ -116,7 +114,13 @@ export function roof(work:YardWork,h:Front,d:House){
         for(const s of [0,1]){
           const lcap=at(s,t,y),rcap=at(s,u,v)
           body.stone.tri(0xb9a893,sky(s?hi:lo,eave),lcap,rcap)
-          rod(body.wood,brown,lcap,rcap,.062)
+          if(d===houses[h.lot]&&[3,6,9,12,16,18,23,27,32,33,273,277].includes(h.lot)){
+            // Rendered party walls project through the covering on the
+            // higher houses, with a narrow coping above the tile line.
+            const up=([x,y,z]:V,a:number):V=>[x,y+a,z]
+            beam(body.stone,0xcdbb97,up(lcap,.067),up(rcap,.067),.213,.307,0)
+            beam(body.stone,0x806854,up(lcap,.267),up(rcap,.267),.284,.078,0)
+          }else rod(body.wood,brown,lcap,rcap,.062)
         }
       }
       body.wood.box(brown,fw,L/2,eave-.041,.132,L,.115,.321)
@@ -130,26 +134,5 @@ export function roof(work:YardWork,h:Front,d:House){
     if(h.lot===26)lambWindow(work,f,w,d)
     if(attic==='pediment'||attic==='mansard'&&h.lot!==22&&h.lot!==276)pediment(body,f,w*.5,eave,.296,w*.268,1.13,cream)
   }
-  for(const [i,t] of (d.stacks??[.694]).entries()){
-    const x=run*t,y=top-1.974
-    const width=i===0&&h.lot%3===0?.978:.765
-    const high=top+1.148+(h.lot*39%7)*.074
-    const dark=i%2===1||h.lot%4===0
-    body.get(dark?'red':'straw').box(dark?0x8c634c:0xc6b189,ridge,x,(high+y)/2,0,width,high-y,.783)
-    body.stone.box(0x897262,ridge,x,high-.236,0,width+.087,.116,.881)
-    body.stone.box(0x635345,ridge,x,high-.032,0,width+.143,.152,.929)
-    body.iron.box(0x2a211e,ridge,x,high+.047,0,width*.784,.018,.726)
-  }
-  if(h.lot===277||h.lot===278){
-    for(const u of h.lot===277?[.5]:[.121,.372,.632,.881])hood(work,f,w*u,eave+rise*.416,-2.841,h.lot+u,false)
-  }
-  if(h.lot===22){
-    gallery(work,f,w*.5,eave+.194,2.168,.713)
-    for(const x of [.171,.5,.829]){
-      hood(work,f,w*x,eave+rise*.53,-1.47,162+x,false)
-    }
-  }
-  for(const [i,u] of (d.dormers??[]).entries()){
-    hood(work,f,w*(1-u),eave,attic==='mansard'?-.067:-.574,h.lot*17+i,d.bays>3&&attic!=='mansard')
-  }
+  finishRoof(work,h,d,ridge,run,d===houses[h.lot])
 }

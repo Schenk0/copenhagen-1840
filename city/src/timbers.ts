@@ -13,7 +13,7 @@ import lichen from '../assets/havn/mossy_rock-n.webp'
 import block from '../assets/havn/seaworn_sandstone_brick.webp'
 import pointing from '../assets/havn/seaworn_sandstone_brick-n.webp'
 
-const surface=new T.MeshStandardMaterial({map:texture(boards,true),normalMap:texture(knots),
+export const hewn=new T.MeshStandardMaterial({map:texture(boards,true),normalMap:texture(knots),
   vertexColors:true,side:T.DoubleSide,roughness:.778})
 const bank=new T.MeshStandardMaterial({map:texture(block,true),normalMap:texture(pointing),
   vertexColors:true,side:T.DoubleSide,roughness:.873})
@@ -30,7 +30,7 @@ const stained=`
   }
 `
 function age(oak:boolean){
-  const m=oak?surface:bank
+  const m=oak?hewn:bank
   m.customProgramCacheKey=()=>oak?'hewn':'pier'
   m.onBeforeCompile=shader=>{
     Object.assign(shader.uniforms,{
@@ -126,7 +126,7 @@ export class Docks {
   wall=new Batch()
   iron=new Batch()
   finish(g:T.Group){
-    this.pine.mesh(g,surface)
+    this.pine.mesh(g,hewn)
     this.wall.mesh(g,bank)
     this.iron.mesh(g,metal)
   }

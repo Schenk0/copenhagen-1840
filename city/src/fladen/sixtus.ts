@@ -1,3 +1,4 @@
+import {brokenMast} from './mast'
 import {barrow} from '../carts'
 import {along,type Frame} from '../geometry'
 import {MarketCloth} from '../marketCloth'
@@ -112,6 +113,7 @@ export function lookout(w:YardWork){
   const f=battery,g=(x:number,n:number,a=0)=>at(f,x,n,a)
   const {set,put,man,carry}=hands(f)
   officer(w)
+  brokenMast(w)
   const flank=along([1620,-1361],[1679,-1390])
   for(let i=0;i<6;i++){
     const gun=at(flank,i*9.471+4.397,-1.533,-PI/2)
@@ -159,6 +161,10 @@ export function lookout(w:YardWork){
   set('cask',-28.743,-41.819)
   set('tub',-27.884,-42.736)
   line(w.trim.wood,hemp,f.pos(-28.719,.847,-41.826),f.pos(-27.876,.339,-42.674),.016,.134)
+  for(const [x,z,w,d] of [[1686.27,-1375.38,1.683,1.71],[1665.38,-1360.08,1.683,1.71],
+    [1708,-1341.72,3.693,2.172],[1682.89,-1377.81,1.893,.921]]){
+    groundContact([x,z],.081,w,d,.638)
+  }
   groundContact(watch.point(0,0),yaw(watch),4.082,3.016,.434)
   carry([[-34.138,-36.842],[-22.325,-30.873],[-13.68,-25.804],[-3.881,-24.331],
     [5.516,-26.769],[16.937,-23.067],[21.743,-18.483],[29.823,-18.882],

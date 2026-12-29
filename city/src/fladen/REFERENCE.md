@@ -11,3 +11,9 @@ The introductions at the stops distinguish places from the activity staged there
 - **Sixtus.** [H. C. Bjerg’s history](https://www.marinehist.dk/orlogsbib/b/BjergRigFl.pdf#page=3) and [the naval guide to Nyholm](https://www.marinehist.dk/MHT/2010-MHT-Nyholm.pdf#page=7) put the national flag and salutes here from 1788. [Danish Defence](https://www.forsvaret.dk/da/organisation/soevaernet/nyholm/batterietsixtus/) describes the earlier defensive works and later guns. We kept the existing flagstaff and lines of cannon. The shaded watch desk, streamer, telescopes and distribution of tools are conjectural.
 
 Access to the military grounds is a concession to exploration. The equipment, people, routine movements and repeating work cycles are original illustrations. We have no record of these specific jobs or their distribution on the morning of 10 June 1840.
+
+## The ground at Nyholm
+
+Sterm gives the buildings and working spaces. We inferred the strips of paving, compacted sand, wheel marks and worn circles around the capstans. Short turf covers the margins and low banks at Sixtus. The crests reach 1.42 m in the game and dip in front of the guns. Their profiles and the extent of the grass are estimates.
+
+The [heritage survey, pp. 2–4](https://www.kulturarv.dk/fbb/downloaddokument.htm?dokument=124581384#page=2) places Schrødersee’s 1804 memorial at the eastern corner of the battery. It describes a splintered ship’s mast carved in two sandstones on a square plinth. We estimated the height (3.39 m) from the undated photograph, chose the exact position and orientation, and used short extracts from the inscription.

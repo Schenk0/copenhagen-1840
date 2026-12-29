@@ -1,15 +1,17 @@
+import {Mesh} from 'three'
+import models from '../../assets/vaerft67/vaerft.glb'
 import {resident} from '../crowd'
-import {type Frame,type V} from '../geometry'
+import {playing,read} from '../delivery'
+import type {Frame} from '../geometry'
 import {onDuty} from '../holmen/yard/exterior'
-import {lines} from '../holmen/yard/hull'
 import type {House} from '../holmen/yard/plan'
 import {rig} from '../holmen/yard/rig'
 import {windlass} from '../holmen/yard/winch'
 import {sides,wall} from '../mason'
-import {dress} from '../models'
+import {dress,loadModel} from '../models'
 import {rod} from '../moulding'
 import {stand} from '../placement'
-import {beam,Docks} from '../timbers'
+import {beam,Docks,hewn} from '../timbers'
 import {groundContact} from '../traffic'
 import type {YardWork} from '../wing'
 import {at,frigate,launches,masts,passages,ribs,stocks} from './site'
@@ -154,15 +156,25 @@ export function armada(w:YardWork,i:number){
 }
 
 // The great slips show the sequence from an assembled keel, through
-// the open rib cage, to upper works under canvas and lifting sheers.
+// the open rib cage, to upper works under a boarded roof.
 export function shipbuilding(w:YardWork){
   const {body,trim}=w
   const way=new Docks()
-  for(const [j,g] of [frigate,ribs,stocks.f].entries()){
-    const f=j===2?g:at(g,3,0)
-    const q=j===2?stocks:{...stocks,f,length:32.441,rise:6.715,half:4.963,edge:7.26,water:j?79:85,shore:39.236,
-      bed:(u:number)=>1.447-.027*u}
-    const {edge,bed,shore,water,bow,length}=q
+  const slips={koel:at(frigate,3,0),spanter:at(ribs,3,0),skrog:stocks.f}
+  playing.then(()=>read(models,'low')).then(bytes=>loadModel(bytes)).then(kit=>{
+    for(const [name,f] of Object.entries(slips)){
+      const hull=kit.getObjectByName(name)
+      if(!(hull instanceof Mesh))throw new Error('Missing hull '+name)
+      hull.material=hewn
+      hull.castShadow=hull.receiveShadow=true
+      hull.position.set(f.x,0,f.z)
+      hull.rotation.y=-Math.atan2(f.dz,f.dx)
+      body.group.add(hull)
+    }
+  }).catch(error=>console.warn('Could not load the Nyholm slipways',error))
+  for(const [name,f] of Object.entries(slips)){
+    const {edge,bed,shore,water}=name==='skrog'?stocks:{edge:7.26,water:name==='spanter'?79:85,
+      shore:39.236,bed:(u:number)=>1.447-.027*u}
     const p=f.pos
     groundContact(f.point(shore*.5,0),Math.atan2(f.dz,f.dx),shore,1.868*edge,.792)
     for(const s of sides){
@@ -170,35 +182,18 @@ export function shipbuilding(w:YardWork){
       beam(way.pine,tar,p(shore,bed(shore),2*s),p(water+.32,.106,2*s),.352,.328)
       beam(way.pine,oak,p(water,.155,2*s),p(water+6,-1.571,2*s),.334,.317)
     }
-    for(let u=0;u<shore;u+=1.273){
-      body.wood.box(oak,f,u,bed(u),0,.46,.281,edge*2)
-      for(const n of [-edge+.36,edge-.36,0])body.wood.box(tar,f,u,bed(u)*.5,n,.341,bed(u),.428)
-    }
-    for(let u=shore;u<water;u+=1.896)body.wood.box(tar,f,u,.072,0,.416,.147,5.048)
-    const point=lines(q)
-    beam(way.pine,plank,p(bow,bed(bow)+.412,0),p(bow+length,bed(bow+length)+.412,0),.527,.641)
-    beam(way.pine,wood,point(0,0,1),point(0,1,1),.438,.586)
-    beam(way.pine,oak,point(1,0,1),point(1,1,1),.469,.534)
-    const m=j?27:16
-    for(let i=1;i<=m;i++){
-      const t=i/m
-      for(const d of sides){
-        if(!j&&i%3!==0)continue
-        for(let l=0;l<9;l++){
-          beam(way.pine,i%2?plank:wood,point(t,l/9,d),point(t,(l+1)/9,d),.267,.236,0)
-        }
-        if(i%3===0){
-          const u=bow+t*length
-          beam(way.pine,oak,p(u,bed(u),d*(edge-.244)),point(t,.726,d),.211,.244)
-        }
-        if(j!==2)continue
-        for(let k=0;k<(d===1?10:7);k++){
-          const a=t-1/m,b=t,c=k*.096,e=c+.094
-          const v=(x:number,y:number):V=>point(x,y,d,.128)
-          body.wood.quad(k<4?wood:k===7?buff:pitch,v(a,c),v(b,c),v(b,e),v(a,e))
+    for(let i=0;i*1.273<shore;i++){
+      const u=i*1.273,top=bed(u)
+      const reach=edge-.057+.053*Math.sin(i*2.731)
+      beam(way.pine,i%3?oak:wood,p(u,top,-reach),p(u,top,reach),.46,.281,.026)
+      for(const n of [-edge+.36,edge-.36,0]){
+        beam(way.pine,tar,p(u,0,n),p(u,top,n),.397,.341,.025,f)
+        if(n&&i%5===3&&top>.821){
+          beam(way.pine,oak,p(u-2.546,bed(u-2.546)-.142,n),p(u,.082,n),.152,.174,0)
         }
       }
     }
+    for(let u=shore;u<water;u+=1.896)body.wood.box(tar,f,u,.072,0,.416,.147,5.048)
     const u=17.459,n=edge+1.246
     const put=dress(f),set=stand(f)
     set('lumber',u,n,.031)
@@ -206,21 +201,33 @@ export function shipbuilding(w:YardWork){
     set('roundwood',u+4.627,n,.137)
     set('cask',u+7.967,n)
     onDuty(f.point(u-3.42,n),f.point(u-4.42,n),3,'talk')
-    onDuty(f.point(u-4.42,n-.278),f.point(u-3.42,n),j?4:8,'watch')
-    if(!j)windlass(w,at(f,1,0,Math.PI/2),0,bed(1))
-    if(j!==2)continue
-    rig(w,q,way.pine)
+    onDuty(f.point(u-4.42,n-.278),f.point(u-3.42,n),name==='koel'?8:4,'watch')
+    if(name==='koel')windlass(w,at(f,1,0,Math.PI/2),0,bed(1))
+    if(name!=='skrog')continue
+    rig(w,stocks,way.pine,true)
     for(const d of sides){
-      const n=d*(edge-.736)
+      const n=d*(edge-.736),guard=n+.491*d
       const h=5.543
+      beam(way.pine,oak,p(5.36,bed(5.36)+.223,guard),p(43.19,bed(43.19)+.223,guard),.303,.195)
       for(let i=0;i<=11;i++){
         const x=6.112+i*3.296
-        body.wood.box(oak,f,x,3.737,n,.227,6.124,.225)
+        beam(way.pine,oak,p(x,bed(x)+.26,guard),p(x,h+1.204,guard),.213,.202,.012,f)
+        beam(way.pine,oak,p(x,h-.053,n-.897*d),p(x,h-.053,n+.686*d),.213,.196,.009)
+        beam(way.pine,wood,p(x,h-1.238,guard),p(x,h-.121,n-.625*d),.14,.167,0)
         if(!i)continue
-        beam(way.pine,oak,p(x-3.296,h-.141,n),p(x,h-1.894,n),.131,.168)
-        body.wood.box(plank,f,x-1.648,h,n,3.281,.199,1.536)
-        rod(trim.wood,wood,p(x-3.296,h+1.014,n),p(x,h+1.014,n),.026,5)
+        const [left,right]=i%2?[x-3.296,x]:[x,x-3.296]
+        beam(way.pine,oak,p(left,h-.141,guard),p(right,h-1.894,guard),.131,.168)
+        for(let j=0;j<5;j++){
+          const v=n+d*(.514-.29*j)
+          beam(way.pine,(i+j)%3?plank:wood,p(x-3.288,h+.042,v),p(x-.008,h+.042,v),.283,.115,0)
+        }
+        rod(trim.wood,wood,p(x-3.296,h+1.014,guard),p(x,h+1.014,guard),.026,5)
       }
+      // The forward ladder reaches the open end of the scaffold.
+      const foot=bed(3.622)+.14
+      const rung=(t:number,s:number)=>p(3.622+2.493*t,foot+(h+.1-foot)*t,n+s*.282-.217*d)
+      for(const s of sides)beam(way.pine,oak,rung(0,s),rung(1.126,s),.079,.106,0)
+      for(let j=1;j<=13;j++)beam(way.pine,wood,rung(j/14,-1),rung(j/14,1),.072,.061,0)
       resident(f.point(23.92,n-.153*d),Math.atan2(-f.dz*d,f.dx*d),3,d>0?'stoop':'watch',h+.105)
     }
   }

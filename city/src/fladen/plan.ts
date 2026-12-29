@@ -1,5 +1,6 @@
 import type {District} from '../district'
 import {look} from '../gates/site'
+import {memorial} from './bank'
 import {crane} from '../orlog/site'
 import {arsenal,basin,battery,bench,cable,canal,capstan,channel,cheeks,circle,dryer,flight,
   footprint,gin,height,level,mark,path,pit,purchase,reach,reel,reserve,slip,stage,watch} from './site'
@@ -14,6 +15,7 @@ export const fladen:District={
     mark('Ved Materialhuset',purchase,footprint(purchase,5.214,4.187)),
     mark('Tømmermændenes Stillads',stage,...cheeks),
     mark('Gangspillene',capstan,circle(capstan,2.973),...reserve.map(f=>circle(f,.741))),
+    mark('Schrødersees Monument',memorial,footprint(memorial,1.291,1.291)),
     mark('Udkigget',watch,...[-1,1].flatMap(s=>[-1,1].map(d=>footprint(watch,.191,.191,s*1.551,d*1.181))))
   ],
   visits:[

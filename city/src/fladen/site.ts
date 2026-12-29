@@ -1,4 +1,5 @@
 import type {Flight,Site} from '../district'
+import {bankLevel} from './bank'
 import {clamp,frame,type Frame,type P} from '../geometry'
 import {rectangle} from '../holmen/yard/plan'
 import {at,bank,crane,local} from '../orlog/site'
@@ -48,7 +49,7 @@ export function mark(name:string,f:Frame,...footprints:P[][]):Site{
 export const cheeks=[1,-1].map(s=>footprint(stage,reach,.16,reach/2,width*s))
 const near=([x,z]:P)=>x>stage.x-2&&x<stage.x+reach+2&&Math.abs(z-stage.z)<10
 export function level(p:P){
-  if(!near(p))return
+  if(!near(p))return bankLevel(p)
   const [u,n]=local(stage,p)
   if(u>=0&&u<=reach&&Math.abs(n)<width)return plankHeight(u)
 }

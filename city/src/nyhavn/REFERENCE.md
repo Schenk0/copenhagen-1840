@@ -2,6 +2,8 @@
 
 The property numbers here are those of 1806. Sterm’s 1840 plates of [Sankt Annæ Øster](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70695/da/) and [Øster](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70678/da/) locate the two rows. The parcel survey gives the widths of the frontages, the side streets and the courts. The cadastral concordances for [the sunny bank](https://slaegtsbibliotek.dk/2023/904159.pdf#page=10) and [the opposite bank](https://slaegtsbibliotek.dk/2023/904163.pdf#page=78) connect those numbers to the odd and even street addresses introduced in 1859. The city water survey sets the quay lines.
 
+The Lille Strandstræde print below suggested the contrasting chimneys, squat upper windows at no. 10, shallow fields on no. 12 and gathered curtains. The dormers at nos. 18 and 22 and the close pair of bays at no. 29 take cues from later views of those houses. The precise bonnets, stone profiles, wash colours, wear, open casements and windows looking into the sailmaker’s yard are reconstruction choices. The roofs reuse the project’s [original Blender mouldings and chimney caps](../../scripts/art/gesims.py).
+
 ## Sand sellers and the houses by Kongens Nytorv
 
 A [view reproduced in *København før og nu*, vol. II, p. 176](https://slaegtsbibliotek.dk/2023/935447.pdf#page=176) shows two low plank cabins and heaps of sand in open bins at the head of the harbour. Households bought sand to scrub wooden floors. [The historical dictionary cites a reference in 1846](https://ny.ordnet.dk/ods/ordbog/Sandkiste). The drawing has no firm date here. The space between the cabins, their colours and the position of a little set of steps into the water are conjectural.

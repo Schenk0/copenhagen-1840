@@ -24,7 +24,7 @@ function cord(b:Batch,c:number,a:V,d:V,thick:number,sag:number){
 
 // A pair of sheer legs standing clear of the sternpost. The purchase
 // hangs under the crossing, two after guys tied down beside the ways.
-function sheers({body,trim}:YardWork,q:Slip,oak:Batch){
+function sheers({body,trim}:YardWork,q:Slip,oak:Batch,covered:boolean){
   const {f,edge,shore,water,bed}=q,p=f.pos
   const heel=shore-.618,peak=heel+1.516,height=13.241
   const foot=(s:number)=>p(heel,bed(heel),s*(edge-.715))
@@ -33,7 +33,8 @@ function sheers({body,trim}:YardWork,q:Slip,oak:Batch){
     body.wood.box(soot,f,heel,bed(heel)+.064,s*(edge-.715),1.028,.298,.714)
     beam(oak,0x896441,foot(s),cross(s),.297,.349,.049)
     beam(oak,0x8f6849,cross(s),p(peak+.159*s+.129,height+1.308,-s*.594),.289,.337,.044)
-    const knee=p(heel+.377,3.257,s*(edge-2.013))
+    const z=(3.257-bed(heel))/(height-bed(heel))
+    const knee=p(heel+(1.516+s*.154)*z,3.257,s*(edge-.715)*(1-z))
     beam(oak,0x725335,p(31.731,bed(31.731),s*(edge-.821)),knee,.207,.232)
     const cleat=p(water-1.339,.473,s*1.541+.84)
     body.wood.post(tar,f.point(water-1.339,s*1.541+.84),.041,.682,.174,.179)
@@ -41,14 +42,21 @@ function sheers({body,trim}:YardWork,q:Slip,oak:Batch){
     // Keep the side stays outside the unfinished topsides.
     const belay=p(13.18,7.435,s*(edge-.289))
     body.wood.box(soot,f,13.18,3.811,s*(edge-.289),.208,7.503,.201)
-    cord(body.wood,soot,cross(s),belay,.032,.323)
+    // At Nyholm a second upright keeps the guys clear of the roof.
+    const lead=covered?p(heel-7.75,8.448,s*(edge-.289)):belay
+    if(covered){
+      beam(oak,pine,p(heel-7.75,bed(heel-7.75),s*(edge-.289)),lead,.196,.212)
+      cord(body.wood,soot,lead,belay,.032,.316)
+    }
+    cord(body.wood,soot,cross(s),lead,.032,.323)
     cord(body.wood,soot,belay,p(2.718,bed(2.718),s*4.952),.03,.102)
     beam(oak,0x775436,p(13.18,4.412,s*(edge-.291)),p(15.432,bed(15.432),s*(edge-.247)),.202,.187)
   }
   for(const y of [12.891,12.974,13.054,13.136,13.22,13.311,13.392]){
     ring(trim.wood,flax,f,peak,y,0,.409,.043,Math.PI*.5)
   }
-  const head=12.719,block=8.91
+  const at=lines(q)
+  const head=12.719,block=Math.max(8.91,at(1,.961,1)[1]+1.092)
   for(const h of [head,block]){
     body.wood.box(0x514433,f,peak,h,0,.293,.51,.464)
     trim.iron.box(iron,f,peak,h,0,.331,.12,.49)
@@ -61,7 +69,6 @@ function sheers({body,trim}:YardWork,q:Slip,oak:Batch){
   rod(body.wood,flax,p(peak+.135,head,.152),foot(1),.029,6)
   // Two slings around the upper transom, with enough slack to show that
   // the transom is already sitting on its supporting timbers.
-  const at=lines(q)
   for(const s of sides)cord(body.wood,flax,p(peak,block-.362,0),at(1,.961,s),.032,.177)
 }
 
@@ -98,7 +105,7 @@ function cover({body}:YardWork,q:Slip){
   }
 }
 
-export function rig(work:YardWork,q:Slip,oak:Batch){
-  if(q.corvette)sheers(work,q,oak)
+export function rig(work:YardWork,q:Slip,oak:Batch,covered=false){
+  if(q.corvette)sheers(work,q,oak,covered)
   cover(work,q)
 }
