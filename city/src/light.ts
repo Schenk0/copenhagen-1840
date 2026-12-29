@@ -204,10 +204,16 @@ const resolve = `
     if(any(greaterThan(abs(oldPos.xy-.5),vec2(.4999)))||projected.w<=0.) history=0.;
     float D=abs(old.a-log2(metres(clamp(oldPos.z,0.,1.))+1.)/10.);
     float movement=length((coord-oldPos.xy)/pixel);
+    float viewDepth=log2(1.-p.z)/10.;
+    // At rest a rope thinner than one pixel alternates with the sky
+    // across the eight jitter samples. Both depths belong to the edge.
+    // Ease in over 15–63 m and let a pan restore normal rejection.
+    float edge=smoothstep(.004,.019,D);
+    float still=(1.-smoothstep(.06,.61,movement))*smoothstep(.4,.6,min(old.a,viewDepth));
     if(moving){
       history*=mix(.846,.342,smoothstep(.38,3.8,movement));
     }else{
-      history*=1.-smoothstep(.004,.019,D)*mix(.43,.92,smoothstep(.8,5.,movement));
+      history*=1.-edge*mix(.43,.92,smoothstep(.8,5.,movement))*(1.-still);
     }
     // Limit history to the colours present around this pixel. Add some
     // latitude for high-frequency contact shade, which changes every frame.
@@ -229,10 +235,11 @@ const resolve = `
       float change=opponent(abs(old.rgb-current)).x/(.007+opponent(current).x);
       history*=1.-.966*smoothstep(.078,.346,change);
     }else{
+      filtered=mix(filtered,old.rgb,.9*edge*still);
       float change=abs(opponent(filtered-current).x)/(.1+opponent(current).x);
       history*=1.-.52*smoothstep(.05,.46,change)*smoothstep(1.,7.,movement);
     }
-    gl_FragColor=vec4(mix(current,max(filtered,0.),history),moving?0.:log2(1.-p.z)/10.);
+    gl_FragColor=vec4(mix(current,max(filtered,0.),history),moving?0.:viewDepth);
   }`
 
 const glare=`

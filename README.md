@@ -8,6 +8,8 @@ Click the scene or start walking with **WASD** to capture the mouse. Move the mo
 
 Choose a place, start a walk or jump to one of its stops on the map. Bookmark the address to return to that view. A shared walk opens at rest. Press **G** to set out.
 
+For three views across the water, open **M** and search **Places**. At [**Udsigten fra Gammelholm**](city/src/gammelholm/REFERENCE.md#the-view-across-to-christianshavn), find the spiral of Vor Frelsers Kirke beyond the brig. Choose **Vor Frelsers Kirkes Spir** to look back over the canal. At [**Over Flaadens Leie**](city/src/orlog/REFERENCE.md), follow the rigging down to the ships and their reflections. Press **V** for eye level, **H** to hide the controls and turn the mouse wheel to zoom.
+
 Visit [**The morning edition**](city/src/ostergade/REFERENCE.md) at Østergade No. 63. Press **E** by the counter to read [all six pages of Wednesday’s paper](city/assets/papers/README.md). For a view across the lake, take [**The bleaching grounds**](city/src/blegdamme/REFERENCE.md) and watch the workers snap a long sheet out over the grass.
 
 Turn to the supplement with **←** from page 1. **For sale** opens three consecutive advertisements. See the [one-horse wagon](city/src/silkegade/REFERENCE.md) in the yard, follow the painted swan to [the inn](city/src/hvidesvane/REFERENCE.md), and go through Vesterport to see the [chestnut mare](city/src/rodhoppe/REFERENCE.md). Choose **Walk all three together** to follow the route from the newspaper office.

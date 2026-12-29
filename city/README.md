@@ -177,6 +177,8 @@ Try **Rundetaarn** from **M**, enter under the crown, then turn left and follow 
 
 Walk around the rail to [**København fra Rundetaarn**](assets/skyline/README.md). Press **V**, look just left of St. Nicolai for the spiral of Vor Frelsers Kirke, then turn right towards the dragons on Børsen. Use the wheel to bring the spires closer.
 
+Find **Over St. Nicolai** to see the canal through the battlements. Turn right towards Vor Frue Kirke. Look for smoke curling over the [attic windows and chimneys](src/tage/REFERENCE.md#the-view-from-the-towers) and the [line of trees](assets/treeline/README.md) behind the windmills. At **Vor Frelsers Kirkes Spir**, the view opens out from the last turn of the stair.
+
 From **Gamle Amagertorv** find the hanging book beside Winther’s goldsmith shop. Continue to **Lærredsboderne** or take the lane beside the school on Kokkegade.
 
 Start at **Lærredsboderne** to pass the linen shops. Enter **Helliggeistes Kirke** from Amagertorv, then cross the yard to the burial chapel in the old hospital. The [churchyard notes](src/spirit/REFERENCE.md) describe the altar, organ, lunar dial and the earlier shape of the tower.

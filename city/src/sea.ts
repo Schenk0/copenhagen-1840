@@ -140,6 +140,11 @@ function waterSurface(mirror:T.WebGLRenderTarget,skyUniforms:SkyUniforms){
         if(depth<-.28)discard;
       `)
       .replace(/vec3 outgoingLight = [^;]*;/,light)
+      // Beyond the last fine ripples let a pixel retain samples of both
+      // the rigging and the water behind it. Keep the moving tag up close.
+      .replace('#include <opaque_fragment>',`
+        #include <opaque_fragment>
+        if(waveFade<=0.)gl_FragColor.a=1.;`)
   }
   const waves=grid(8,28,5)
   const mesh=new T.Mesh(waves,surface)
