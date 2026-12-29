@@ -1,4 +1,5 @@
 import {along,dist,type P,random} from '../geometry'
+import {sweptSand} from '../amalienborg/traffic'
 import {rows as navalRows,door} from '../nyboder/site'
 import {courts,fruitTrees,gardens,ranges,stores} from './layout'
 
@@ -69,5 +70,6 @@ export function yardMarks(){
       }
     }
   }
+  sweptSand(stamp)
   return {span,ink,cells}
 }

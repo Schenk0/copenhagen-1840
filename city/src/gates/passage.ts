@@ -1,4 +1,4 @@
-import {type Frame} from '../geometry'
+import {type Frame,random} from '../geometry'
 import {arch,archFace,bead,sides,wall} from '../mason'
 import {course,rod} from '../moulding'
 import {mould,pointed} from '../trinity/carving'
@@ -15,6 +15,8 @@ export function vault({body,trim}:YardWork,face:Frame,span:number,foot:number,rx
   const head=archFace(face,0,start,rx,ry)
   const low=body.stone
   const stirrup=span/count
+  const r=random(count*1776)
+  const block=[0x675a4b,0x897466,0x8e7965,0xa18e7c,0x817264]
   for(let i=0;i<count;i++){
     const a=-i*stirrup,b=a-stirrup
     const glaze=i===0||i===count-1?0xad9a84:0x95836d
@@ -22,8 +24,19 @@ export function vault({body,trim}:YardWork,face:Frame,span:number,foot:number,rx
     for(const s of sides){
       const x=rx*s
       lining.quad(glaze,face.pos(x,foot,a),face.pos(x,start,a),face.pos(x,start,b),face.pos(x,foot,b),stirrup/3.82,(start-foot)/3.43)
-      for(let j=0;j<3;j++)
-        low.box([0x544d47,0x776a5d,0x887767][j],face,x,foot+.112+.234*j,(a+b)/2,.095,.228,stirrup-.009)
+      // Stagger the joints in the stone lining at wheel height. Keep
+      // the original running clearance through each of the arches.
+      for(let j=0;j<3;j++){
+        const y=foot+.112+.234*j
+        low.box(0x463c35,face,x,y,(a+b)/2,.083,.234,stirrup)
+        for(let l=b;l<a-.027;){
+          const d=Math.min(a-l,.741+r()*.818)
+          const u=x-.0475*s
+          low.quad(block[j+Math.floor(r()*3)],face.pos(u,y-.113,l+.005),face.pos(u,y+.113,l+.005),
+            face.pos(u,y+.113,l+d-.005),face.pos(u,y-.113,l+d-.005))
+          l+=d
+        }
+      }
       trim.stone.box(0x958374,face,x,start-.168,(a+b)/2,.19,.087,stirrup-.004)
       low.box(0xa3886d,face,x,start-.075,(a+b)/2,.25,.094,stirrup)
       for(const z of i?[a]:[a,b]){

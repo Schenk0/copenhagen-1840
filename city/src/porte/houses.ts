@@ -1,3 +1,4 @@
+import {lodgeDetail} from './lodge'
 import type {Frame} from '../geometry'
 import {arch,archFace,legend,shifted,sides} from '../mason'
 import {dress} from '../models'
@@ -6,7 +7,7 @@ import {beam} from '../timbers'
 import {buildWing,type Exterior,type YardWork} from '../wing'
 import {eastExcise,eastGuard,eastOut,weigh,weighingBay,westGuard,westOut,type Lodge} from './plan'
 
-const ivory=0xe6d4ad,oak=0x875338,chalk=0xd6c6a9,green=0x515643,soot=0x403028
+const ivory=0xe2cfa4,oak=0x875338,chalk=0xcab493,green=0x505037,soot=0x403028
 function shedDoor({body,trim}:YardWork,g:Frame,x:number){
   const spring=2.557
   const p=archFace(g,x,spring,1.298,.512)
@@ -32,15 +33,19 @@ function shedDoor({body,trim}:YardWork,g:Frame,x:number){
 function guard(w:YardWork,b:Lodge){
   const store=b===eastExcise
   const g=shifted(b.f,0,b.d/2)
-  const face:Exterior={family:'render',colour:b===eastGuard?0xb7a784:store?0xcaaa77:0xc2a675,
+  const face:Exterior={family:'render',colour:b===eastGuard?0xb49b73:store?0xc3aa82:0xb69c73,
     bays:store?6:5,rows:[[.823,2.613]],door:[2],cap:chalk,sash:ivory,wood:b===eastGuard?green:0x725440}
-  const front=store?{...face,blind:[0,1]}:{...face,shutter:[0,1,3,4]}
+  // Offset the excise entrance enough to clear both arched cart doors.
+  const door=store?-.523:0
+  const front=store?{...face,blind:[0,1],centres:[1.65,4.47,b.w/2+door,9.186,11.44,13.783]}:
+    {...face,shutter:[0,1,3,4]}
   buildWing(w,b,{front,back:{...face,door:[]},end:{...face,bays:3,door:[]},
-    roof:{high:store?3.86:3.492,rise:3.246,tile:store?0x9d4b39:0xa55438,hip:store?.232:.461,
+    roof:{high:store?3.86:3.492,rise:3.246,tile:store?0x833b27:b===eastGuard?0x773524:0x8e462e,hip:store?.232:.461,
       stacks:[b===eastGuard?.67:.39]}},store?43:b===westGuard?95:111)
+  lodgeDetail(w,g,b.w,2.613,door,b===eastGuard?3.246/(b.d/2+.331):0)
   if(store){
     for(const x of [-5.91,-3.086])shedDoor(w,g,x)
-    legend(w.trim,g,1.262,2.974,.118,1.907,.389,['ACCISE'])
+    legend(w.trim,g,door,3.141,.118,1.907,.389,['ACCISE'])
   }
   for(const s of sides){
     const x=(b.w/2-.223)*s

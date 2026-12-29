@@ -39,6 +39,8 @@ import strand70Kit from '../assets/workshop/strand70.glb'
 import strand70Sizes from '../assets/workshop/strand70.json'
 import brogadeKit from '../assets/workshop/brogade.glb'
 import brogadeSizes from '../assets/workshop/brogade.json'
+import amalieKit from '../assets/amalie68/amalie68.glb'
+import amalieSizes from '../assets/amalie68/amalie68.json'
 import signwork from '../assets/workshop/signwork.glb'
 import signSizes from '../assets/workshop/signwork.json'
 import wheels from '../assets/workshop/wheels.glb'
@@ -59,7 +61,7 @@ import { type Frame,type P, type V, clamp } from './geometry'
 
 export const dimensions={
   ...stockSizes,...fittingSizes,...marketSizes,...wheelSizes,...wagonSizes,...produceSizes,
-  ...corniceSizes,...timberSizes,...hoistSizes,...strand70Sizes,...brogadeSizes,...signSizes,
+  ...corniceSizes,...timberSizes,...hoistSizes,...strand70Sizes,...brogadeSizes,...amalieSizes,...signSizes,
   ...stoneSizes,...festoons,...royalSizes,...bourseSizes,...pierSizes,...salonSizes,
   ...shopSizes,...springSizes,...fruitSizes,...shoreSizes,...fishSizes
 }
@@ -171,13 +173,13 @@ export async function loadWagons(){
 
 export async function finishStock(wagons:ReturnType<typeof loadWagons>){
   const kits=[classic,bourse,pier,salon,shops,spring,fruit,shores,fish,royal,
-    pediments,signwork,cornice,timber,hoist,strand70Kit,brogadeKit]
+    pediments,signwork,cornice,timber,hoist,strand70Kit,brogadeKit,amalieKit]
   const [goods,...scene]=await Promise.all([wagons,...kits.map(loadModel)])
   const book=wares(daybook()),cloth=airing(),stonework=wares('ashlar')
   const cod=swimming(false),eel=swimming(true)
   for(const kit of scene)kit.traverse(o=>{
     if(!(o instanceof T.Mesh))return
-    if(/^(hoej|brogade)/.test(o.name))o.material=stonework
+    if(/^(hoej|brogade|amalie)/.test(o.name))o.material=stonework
     else if(o.name.startsWith('ledger'))o.material=book
     else if(/^(sheet|towel)/.test(o.name))o.material=cloth
     else if(o.name.startsWith('cod'))o.material=cod

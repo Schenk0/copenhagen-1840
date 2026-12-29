@@ -19,6 +19,7 @@ function walk(...points:P[]){
 
 export function duty({body}:YardWork){
   const hut=f.point(-9.243,-38.992)
+  body.stone.post(0x80705f,hut,-.063,.137,.611,.572,12)
   sentryBox(body,hut,angle(hut,f.point(-6,-46.17)))
   figure(-8.262,-39.593,6,-45,12,'sentry')
   figure(-10.181,-39.63,-11.168,-40.536,13,'talk',.232)

@@ -9,7 +9,6 @@ import {beam} from '../timbers'
 import {sphere,turnings} from '../trinity/carving'
 import {line,under} from '../wain'
 import type {YardWork} from '../wing'
-import {coach as f} from './site'
 
 const {sin,cos,PI}=Math
 const black=0x291e1a,leather=0x412921,red=0x802620,scarlet=0xa33725
@@ -39,7 +38,7 @@ export function wheel({body,trim}:YardWork,f:Frame,x:number,y:number,n:number,r:
   rod(trim.iron,black,p(0,0,-.135),p(0,0,.135),.045,8)
 }
 
-function swans({body,trim}:YardWork,x:number,y:number,s:number){
+function swans({body,trim}:YardWork,f:Frame,x:number,y:number,s:number){
   const t=Math.sign(x)
   const p=(a:number)=>{
     const u=.347*sin(a)-.149*(1-cos(a))
@@ -57,7 +56,7 @@ function swans({body,trim}:YardWork,x:number,y:number,s:number){
 
 // A suspended berlin, with a round-ended body over the perch and
 // gilt fittings on black leather. The coachman has left his box.
-export function carriage(w:YardWork){
+export function carriage(w:YardWork,f:Frame,panels=green){
   const {body,trim}=w
   const p=f.pos,put=dress(f)
   for(const s of sides){
@@ -66,7 +65,7 @@ export function carriage(w:YardWork){
     body.wood.box(red,f,x,y+.094,0,.243,.133,1.278)
     for(const t of sides){
       wheel(w,f,x,y+.011,.823*t,y,red,true)
-      swans(w,x,y,t)
+      swans(w,f,x,y,t)
     }
     beam(body.wood,scarlet,p(-1.178,.658,.337*s),p(1.448,.503,.261*s),.104,.108)
     beam(body.iron,bronze,p(-1.178,.661,.389*s),p(1.448,.513,.313*s),.019,.025,.002)
@@ -78,10 +77,10 @@ export function carriage(w:YardWork){
     trim.iron.box(gold,f,0,.501,.896*s,.744,.026,.023)
   }
 
-  body.wood.box(green,f,0,.874,0,1.499,.178,1.051)
+  body.wood.box(panels,f,0,.874,0,1.499,.178,1.051)
   type Section=[y:number,half:number,n:number,c:number]
   const profile:Section[]=[
-    [.892,.727,.521,bronze],[.964,.829,.562,green],[1.314,.938,.621,green],
+    [.892,.727,.521,bronze],[.964,.829,.562,panels],[1.314,.938,.621,panels],
     [1.476,.974,.638,gold],[1.512,.971,.633,0x243139],
     [2.142,1.008,.648,black],[2.198,1.064,.685,bronze],[2.247,1.061,.692,black],
     [2.331,.962,.596,black],[2.412,.5,.317,black],[2.436,.112,.081,black]
@@ -151,7 +150,7 @@ export function carriage(w:YardWork){
   }
   body.wood.box(red,f,1.676,1.313,0,.719,.141,1.152)
   body.wood.box(scarlet,f,1.674,1.396,0,.691,.082,1.067)
-  body.wood.box(green,f,2.234,.958,0,.348,.079,1.049)
+  body.wood.box(panels,f,2.234,.958,0,.348,.079,1.049)
   rod(body.iron,bronze,p(1.996,1.442,-.576),p(1.996,1.442,.576),.029)
   beam(body.wood,red,p(1.424,.619,0),p(5.326,.924,0),.083,.076)
   rod(body.iron,bronze,p(5.305,.927,-.278),p(5.305,.927,.278),.037)
@@ -162,7 +161,7 @@ export function carriage(w:YardWork){
   }
 }
 
-export function pair(parent:T.Group){
+export function pair(parent:T.Group,f:Frame){
   const team=new Activity('Forspand')
   team.position.set(f.x,.012,f.z)
   team.rotation.y=-Math.atan2(f.dz,f.dx)

@@ -1,3 +1,4 @@
+import {lodgeDetail} from '../porte/lodge'
 import {type Frame,random} from '../geometry'
 import {arch,archFace,bead,cornice,sash,shifted,sides,wall} from '../mason'
 import {course,raised} from '../moulding'
@@ -110,5 +111,6 @@ export function guardhouse(w:YardWork){
   const l=x-width/2,r=x+width/2,a=n-d/2,b=n+d/2
   const e:Exterior={family:'render',colour:0xbba582,sash:0xd9cdae,wood:0x575442,bays:5,rows:[[.942,2.49]]}
   buildWing(w,{p:[f.point(r,a),f.point(l,a),f.point(l,b),f.point(r,b)]},
-    {front:{...e,door:[2]},back:e,end:{...e,bays:3},roof:{high:3.26,rise:3.439,tile:0x594e44,hip:.647,stacks:[.82]}},121)
+    {front:{...e,door:[2]},back:e,end:{...e,bays:3},roof:{high:3.26,rise:3.439,tile:0x874631,hip:.647,stacks:[.82]}},121)
+  lodgeDetail(w,shifted(inside,-x,-a-depth),width,2.49,0)
 }

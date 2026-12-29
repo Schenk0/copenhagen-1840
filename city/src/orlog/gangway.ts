@@ -8,6 +8,12 @@ const land=brad.point(76.831,-5.332)
 const landing=ship.point(48.218,-4.132)
 export const brow=along(land,landing)
 export const run=dist(land,landing)
+// The brow meets the hull at an angle. Its first corner reaches the
+// ship 5.58 m short of the landing. Level both edges before that point.
+export const riseEnd=run-5.7
+export function browHeight(u:number){
+  return height*clamp(u/riseEnd,0,1)
+}
 export const posts=[12.24,28.92,44.083]
 export const covers=[[6.931,2.117],[20.363,2.581],[35.234,2.146],[51.877,1.493]]
 export const railGap=[48.671,53.877]
@@ -25,7 +31,7 @@ function walk(p:P,y:number,pad:number){
   const [u,n]=local(brow,p)
   const [x,v]=local(ship,p)
   const q=clamp(u,0,run)
-  const h=q/run*height
+  const h=browHeight(q)
   if(y===0&&(u<0||u>2||Math.abs(n)>1.18))return
   let best=Infinity,point=p,z=y
   function test(d:number,f:typeof brow,a:number,b:number,t:number){
@@ -61,5 +67,5 @@ export function shipCamera(p:P,y:number){
   if(x>0&&x<length&&Math.abs(n)<sheer(x)+.096)return y<height+.136
   const [a,v]=local(brow,p)
   if(a<0||a>run||Math.abs(v)>1.131)return
-  return Math.abs(y-a*height/run)<.226
+  return Math.abs(y-browHeight(a))<.226
 }

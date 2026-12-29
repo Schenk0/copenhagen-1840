@@ -106,7 +106,7 @@ import {buildPorte} from './porte/build'
 import {buildOrlog} from './orlog/build'
 import {buildFrederiksstad} from './frederiksstad/build'
 import {buildKastellet} from './kastellet/build'
-import {buildAmalienborg} from './amalienborg/build'
+import {buildAmalienborg,updateAmalienborg} from './amalienborg/build'
 import {loadSaly} from './amalienborg/bronze'
 import {buildNyboder} from './nyboder/build'
 import {buildDock} from './dokken/build'
@@ -1175,6 +1175,7 @@ async function start(texture:T.Texture) {
     updateFladen(pos,clock,dt)
     updatePatrouille(pos,clock,dt)
     updateExercits(pos,clock,dt)
+    updateAmalienborg(pos,clock)
     updateCommon(clock,pos,audio.wheel)
     updateAmager(clock,pos)
     updateFladerne(clock,pos)

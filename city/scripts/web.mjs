@@ -31,6 +31,7 @@ const distant = {
   'hoejbro.glb': null,
   'tommerbro.glb': null,
   'brogade.glb': null,
+  'amalie68.glb': null,
   'strand70.glb': null,
 }
 

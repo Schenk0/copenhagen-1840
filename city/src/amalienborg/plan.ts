@@ -13,7 +13,7 @@ export const amalienborg:District={
     ...palaces.map(h=>h.site)
   ],
   visits:[
-    look('Amalienborg',pt(-45.577,-9.821),pt(19.15,5.864),7.153,
+    look('Amalienborg',pt(-52.1,13.7),pt(-16,10.9),5,
       'Four noble houses, all built to Eigtved’s design. The royal family took refuge here when Christiansborg burned in 1794. Look for the lone rider between the four palaces.'),
     look('Harsdorffs Kolonnade',pt(-89.94,1.17),pt(-58.107,-.513),6.354,
       'The sand worked into the paint disguises wooden columns as stone. The family could cross above Amaliegade without going outdoors. The street is open below.'),

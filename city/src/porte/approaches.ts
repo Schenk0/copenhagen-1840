@@ -1,6 +1,6 @@
 import land from '../../data/waters.json'
 import type {Profile} from '../defence/topography'
-import {bridgeHead,west} from '../gates/site'
+import {bridgeHead,position,west} from '../gates/site'
 import {frame,type Frame,type P} from '../geometry'
 import {local,type Grove} from '../rosenborg/walks'
 
@@ -50,6 +50,27 @@ export const outworks:Profile[][]=[
 ]
 export const portTrees:Grove[]=[]
 
+// One of the lawn samples falls in the sentry's apron. Move the same
+// tree beside the slope, preserving the random sequence of the avenues.
+export function placeGateTree(q:P){
+  const [x,n]=position(west,q)
+  if(Math.abs(x)<6&&n>westGate.back-6&&n<westGate.back){
+    const p=west.point(-24,-46.74)
+    q[0]=p[0]
+    q[1]=p[1]
+  }
+}
+
+// Juuel frames the inner aperture with two broad crowns and foliage at
+// either end of the low houses. Leave the walks through the crest clear.
+export const gateCrowns:Grove[]=[
+  ...[[-25.12,-40.56,2.13,1.97],[-30.23,-42.14,1.32,1.27],[-7.57,-26.91,1.48,1.51],
+    [6.87,-28.61,2.03,1.69],[13.17,-29.03,1.83,1.53],[28.96,-56.74,2.04,2.26]]
+    .map(([x,n,scale,height])=>({at:east.point(x,n),scale,height})),
+  ...[[-12.92,4.52,.731,.84],[-19.21,-5.447,1.31,1.19],[-31.2,1.487,.891,1.17],
+    [9.56,-31.44,.973,1.04],[13.4,-39.17,1.439,1.373]]
+    .map(([x,n,scale,height])=>({at:west.point(x,n),scale,height}))
+]
 
 // Keep the old bank datum used for the defence profiles. Only trim the
 // flat lawn beneath the new grass where the open road comes through.

@@ -21,6 +21,7 @@ function stage({body}:YardWork,f:Frame){
     resident(at(x,n),turn(at(x,n),at(u,v)),coat,action,height)
   }
   function guardBox(x:number,n:number,u:number,v:number){
+    body.stone.post(0x80705f,at(x,n),-.063,.137,.611,.572,12)
     sentryBox(body,at(x,n),turn(at(x,n),at(u,v)))
   }
   function team(x:number,n:number,yaw:number,coat:number,load:Parameters<typeof marketCart>[3]){

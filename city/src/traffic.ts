@@ -1,4 +1,5 @@
 import {path as navyStreet,rows as navyHouses} from './nyboder/site'
+import {squareTracks} from './amalienborg/traffic'
 import {kultorvTracks} from './kultorv/site'
 import {printRoad, resolution, span} from './roadPrint'
 import {yardMarks} from './backyards/traces'
@@ -50,7 +51,8 @@ const tracks:P[][]=[
   navyStreet([781,169],[781,348],[778,559],[782,773],[781,861]),
   navyStreet([858,178],[859,337],[858,598],[861,754]),
   navyStreet([939,234],[936,426],[939,692]),
-  navyStreet([1019,301],[1021,458],[1019,596])
+  navyStreet([1019,301],[1021,458],[1019,596]),
+  ...squareTracks
 ]
 const groundContacts:{x:number,z:number,angle:number,a:number,b:number,strength:number}[]=[]
 /** Elliptical area blocked from skylight by a crate, cask, or other street furniture. */

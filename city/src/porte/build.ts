@@ -1,3 +1,5 @@
+import {margins} from './margins'
+import {forecourt} from './forecourt'
 import {bridge,gardenGate} from './bridges'
 import {duty} from './life'
 import type {Group} from 'three'
@@ -9,9 +11,11 @@ import {through} from './masonry'
 
 export function buildPorte(areas:Group){
   for(const g of gates){
+    forecourt(areas,g.f)
     const w={body:new Work(),trim:new Work()}
     through(w,g)
     facades(w,g)
+    margins(w,g.f)
     houses(w,g===westGate)
     bridge(w,g)
     if(g===westGate)gardenGate(w)

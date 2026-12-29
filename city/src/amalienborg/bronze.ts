@@ -10,7 +10,7 @@ import saly from './saly.glb'
 import {pt,axis,rectangle,railX,railN} from './site'
 
 const facing=along(pt(0,0),pt(0,10))
-const bronze=0x46534a,iron=0x49453f,ivory=0xd7cbb7,marble=0xc6b69e
+const bronze=0x65746a,iron=0x49453f,ivory=0xe0d5c1,marble=0xc6bba4
 let rider:T.Group
 
 export async function loadSaly(){
@@ -46,11 +46,11 @@ function medals({body,trim}:YardWork,f:Frame){
       const a=i*Math.PI/16,b=a+Math.PI/16
       body.iron.tri(bronze,p(a,0,.052),p(a,1,.053),p(b,1,.053))
       body.iron.quad(iron,p(a,1,0),p(a,1,.054),p(b,1,.054),p(b,1,0))
-      rod(trim.iron,0x776b4f,p(a,.95,.061),p(b,.95,.061),.018)
+      rod(trim.iron,0xab9b70,p(a,.95,.061),p(b,.95,.061),.018)
     }
-    for(let i=-6;i<=6;i++){
-      const w=1.052*Math.sqrt(1-i*i/72)
-      trim.iron.box(0x887758,f,x,3.763+i*.084,.061,w,.019,.016)
+    for(let i=-8;i<=8;i++){
+      const w=1.109*Math.sqrt(1-i*i/82)
+      trim.iron.box(0xc3ac77,f,x,3.763+i*.078,.06,w,.015,.013)
     }
     body.iron.box(iron,f,x,4.701,.032,.254,.189,.154)
     for(let i=0;i<12;i++){
@@ -80,8 +80,8 @@ function pedestal(work:YardWork){
     const side=along(facing.point(0,s*1.437),facing.point(s,s*1.437))
     medals(work,side)
     const end=along(facing.point(s*2.911,0),facing.point(s*2.911,-s))
-    p.box(0xb7a58d,end,0,3.695,.022,2.199,1.611,.053)
-    for(let i=-4;i<=4;i++)trim.iron.box(0x96836c,end,0,3.72+i*.126,.056,1.217+.28*Math.cos(.6*i),.029,.018)
+    p.box(0x978573,end,0,3.695,.022,2.199,1.691,.053)
+    for(let i=-4;i<=4;i++)trim.iron.box(0x96836c,end,0,3.72+i*.147,.056,1.217+.28*Math.cos(.6*i),.029,.018)
     for(let i=-10;i<=10;i++)trim.stone.box(ivory,side,.299*i,5.581,.224,.183,.212,.274)
   }
   groundContact(pt(0,0),Math.atan2(facing.dz,facing.dx),12.361,10.193,.93)
@@ -97,6 +97,22 @@ export function monument(w:YardWork){
     const j=(i+1)%4
     const a=along(inside[i],inside[j]),b=along(edge[i],edge[j])
     const width=dist(inside[i],inside[j]),outer=dist(edge[i],edge[j])
+    // The marble pavement belongs to the fenced monument. Mitre the
+    // two courses at the corners, leaving cobbles beyond the chain.
+    const gap=dist(a.point(width/2,0),b.point(outer/2,0))
+    const offset=(outer-width)/2
+    const slabs=i%2?16:18
+    const left=b.pos(0,.058,0),right=b.pos(outer,.058,0)
+    body.stone.quad(0x968776,left,right,a.pos(width,.058,0),a.pos(0,.058,0))
+    body.stone.quad(0x827464,left,b.pos(0,-.042,0),b.pos(outer,-.042,0),right)
+    for(let k=0;k<2;k++)for(let m=0;m<slabs;m++){
+      const at=(u:number,v:number)=>{
+        const n=(k+v)/2
+        return b.pos(offset*n+(m+u)*(outer-2*offset*n)/slabs,.068,gap*n)
+      }
+      const c=[0xc0ad98,0xb5a991,0xc3b7a3,0xb1a695][(m*7+k*3+i)%4]
+      body.stone.quad(c,at(.006,.006),at(.994,.006),at(.994,.994),at(.006,.994))
+    }
     body.stone.box(marble,a,width/2,.095,0,width+.197,.201,.242)
     for(const y of [.304,1.371])body.iron.box(iron,a,width/2,y,0,width,.049,.048)
     const count=Math.floor(width/.154)
@@ -109,8 +125,9 @@ export function monument(w:YardWork){
     const length=outer/(i%2?8:9)
     for(let m=0;m<(i%2?8:9);m++){
       const p=b.point(m*length,0)
-      body.stone.post(0x968475,p,.013,.691,.154,.139,8)
-      body.stone.post(0xc5b79e,p,.691,.793,.139,.043,8)
+      body.stone.post(0x968475,p,-.019,.691,.154,.139,8)
+      body.stone.post(0xc5b79e,p,.691,.778,.139,.094,8)
+      body.stone.post(0xb5aa92,p,.778,.797,.094,.035,8)
       groundContact(p,0,.483,.483,.763)
       const point=(k:number)=>b.pos((m+k)*length,.644-1.773*k*(1-k),0)
       for(let k=1;k<=10;k++)rod(body.iron,iron,point((k-1)/10),point(k/10),.018,5)

@@ -2,6 +2,7 @@ import {along,dist,type Frame} from '../geometry'
 import {sides,type Work} from '../mason'
 import {rod} from '../moulding'
 import {beam,ring} from '../timbers'
+import {groundContact} from '../traffic'
 import {barrier} from '../world'
 import type {YardWork} from '../wing'
 import {front,westGate,type Gate} from './approaches'
@@ -81,15 +82,35 @@ export function gardenGate({body,trim}:YardWork){
     body.stone.post(cap,g.point(x,0),2.73,2.912,.414,.18,4)
     const span=w/2-1.71
     const u=w/2+s*(1.71+span/2)
-    body.get('straw').box(0x977153,g,u,1.184,0,span,2.45,.392)
+    body.get('straw').box(0x887055,g,u,1.184,0,span,2.45,.392)
     body.stone.box(cap,g,u,2.442,0,span,.135,.568)
+    // Let the plastered brick panels sit on a projecting stone plinth.
+    // The framed ends tie into the slope and the bridge abutment.
+    const jamb=w/2+s*(w/2-.186)
+    body.stone.box(0x9d8b72,g,jamb,1.197,0,.382,2.484,.483)
+    body.stone.box(cap,g,jamb,2.497,0,.546,.166,.665)
+    for(let i=0;i<7;i++){
+      const m=u+(i-3)*span/7
+      trim.stone.box(i%3?0x8d7b69:0x93806a,g,m,.133,.003,span/7-.009,.372,.512)
+      trim.stone.box(i%2?0xaf967d:cap,g,m,2.519,.003,span/7-.008,.061,.55)
+    }
+    groundContact(g.point(u,0),Math.atan2(g.dz,g.dx),span+.88,1.284,.87)
     const leaf=(j:number,y:number)=>g.pos(x-s*(.326+j*.118),y,j)
-    for(const h of [.349,1.941])rod(body.iron,iron,leaf(0,h),leaf(1.34,h),.037)
+    for(const h of [.349,1.941]){
+      rod(body.iron,iron,leaf(0,h),leaf(1.34,h),.037)
+      rod(trim.iron,iron,g.pos(x-s*.211,h,0),leaf(.061,h),.047,6)
+    }
     for(let i=0;i<9;i++){
       const t=i*.157,top=2.241+.141*Math.cos(t*2.7)
       rod(body.iron,iron,leaf(t,.221),leaf(t,top),.026)
-      rod(trim.iron,cap,leaf(t,top),leaf(t,top+.121),.023)
+      rod(trim.iron,iron,leaf(t,top),leaf(t,top+.102),.023)
+      trim.iron.post(iron,g.point(x-s*(.326+t*.118),t),top+.082,top+.223,.047,.003,5)
     }
+    const curl=(a:number)=>{
+      const d=.231-.023*a
+      return leaf(.451+d*Math.cos(a),2.34+d*Math.sin(a))
+    }
+    for(let i=0;i<18;i++)rod(trim.iron,iron,curl(i*.398),curl((i+1)*.398),.017,5)
     const start=s<0?0:w
     barrier([g.point(start,0),g.point(x-s*.32,0),g.point(x-s*.485,1.31)])
   }

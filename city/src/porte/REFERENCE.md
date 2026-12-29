@@ -16,4 +16,6 @@ Both entrances were passages through the earthworks. Each has a street at ground
 
 ## Interpretation
 
+The broad sandy fork, dark red tile and two small roof lights at Østerport follow Juuel’s view from before 1842. At Vesterport we kept more of the paving visible across Halmtorvet and set low fieldstones into the bank as in Eckersberg’s view. The side walk and open iron wicket follow Meyer. The [later watercolour of Nørreport](https://www.hovedstadshistorie.dk/noerrevold/noerreport/) suggests a red roof on the watch house beside a pale, worn apron. The three approaches share Nyholm’s sand and hoof marks. The precise spread of earth over cobbles, tree locations, door surrounds and condition of the masonry are interpretations.
+
 These elevations have been modeled in relief using original geometry and the project's existing ornamental fittings. The ciphers, lettering, trophies, plaster colours and shop signs are approximations. The arch lengths, east opening dimensions, parapet openings, island lodges, bridge hardware, trees and paths are estimates fitted to the playable ground. The two clear carriage circuits turn back beyond the first crossing. The customs checks, guards, hay deliveries and pedestrians are staged to evoke an ordinary working morning. The sources do not identify people present that day.

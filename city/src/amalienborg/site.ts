@@ -73,6 +73,7 @@ export const railX=8.893,railN=10.269
 export const colonnade=along(pt(-edge,-road),pt(-edge,road))
 export const pillars=[-8.108,-2.776,2.776,8.108]
 export const lines=[61.909,65.883,69.862]
+export const berlin=along(pt(-34.2,19.83),pt(-38.7,11.38))
 
 export function rectangle(f:Frame,x:number,n:number,w:number,d:number){
   return [f.point(x-w/2,n-d/2),f.point(x+w/2,n-d/2),f.point(x+w/2,n+d/2),f.point(x-w/2,n+d/2)]
