@@ -64,7 +64,7 @@ Try a rowing boat at **Gammelholm · Færgebaad**. On the map, tap an anchor or 
 
 Choose **Between the shipyards** or start at **Ved Trangraven**. Walk to the centre of the boat, wait for the crew to row you over and step off at [Christiansholm](city/src/holmplads/REFERENCE.md). Press **M** and find **I Barkasseskuret** to look out between the launches. You can plan a walk across from either shore. The crossing is imagined. The bridge to the Greenland warehouse came in 1866.
 
-Choose **M → Walks → The fish wagons** and press **I → Read the newspaper clippings**. See what the wagons were bringing on 10 June and find the shops named in the adverts. **Back from the wells** starts at the first vessel on the right at Knippelsbro and follows the waterfront past Børsen. On **Hauser Plads**, find out where the city got its paving stones. At **Søartilleriet** on Christiansholm, follow the story of a boy who slipped past the guard. [See the evidence behind the walks](city/MORNING-PAPER.md).
+Choose **M → Walks → The fish wagons** and press **I → Read clippings & records**. See what the wagons were bringing on 10 June and find the shops named in the adverts. **Back from the wells** starts at the first vessel on the right at Knippelsbro and follows the waterfront past Børsen. On **Hauser Plads**, find out where the city got its paving stones. At **Søartilleriet** on Christiansholm, follow the story of a boy who slipped past the guard. [See the evidence behind the walks](city/MORNING-PAPER.md).
 
 How open were the squares? See [the maps, measurements and paintings](city/OPEN-GROUND.md). Press **M**, find **Schæfferhøj** and climb the rise at the foot of the statue on Kongens Nytorv. Compare the paving works with **Søartilleriet** on Christiansholm and the market at **Amagerkonerne ved Lygterne**. Press **B** for the aerial view and **V** at ground level to look through a walker’s eyes.
 
@@ -95,6 +95,8 @@ At **Tømmerbroen**, climb the timber staging over the working yard. Back at str
 At **Amalienborg**, choose **A squeeze at the colonnade**. Walk between the drays, soldiers and a waiting carriage to the queen dowager’s stables. A [reader’s complaint](city/sources/sentries.webp) explains why all that traffic met here. For a longer walk, **A watch on a gold chain** retraces a [lost property notice](city/sources/watch.webp) from the garrison church to the trees below the citadel.
 
 **The naval gunsmith** follows the working quay past the guard into the rooms under the artillery school. Follow the sound of the hammer. The east entrance and four rooms come from a [naval inventory](city/src/holmplads/REFERENCE.md#inside-the-school-building). At the last window press **I** to see how a census return and a newspaper notice identify the master.
+
+**Waiting for work** leads from Hôtel d’Angleterre to the two corners of Store Kongensgade. Look down at the cellar shops and listen to the men by the steps. At **Ved Jernkæderne** watch the boys at play between the grille and the posts. **An outfit for 28 rigsbankdaler** crosses to the cloth merchant and ends at the return address for a bag of keys in the morning paper. [Read the accounts behind both walks](city/MORNING-PAPER.md#waiting-for-work).
 
 ## Build locally
 

@@ -37,6 +37,10 @@ const school=[
   [0x30485c,0x293d53,0xe9e0ca,0xd8c6a9,0x3c3935],
   [0x223447,0x354961,0xcfc5ab,0xe2d6c2,0x302c28],
 ]
+// Politivennen, 11 April 1835, p. 237. These two men wear low caps.
+// The six ordinary street dyes remain available for other workers.
+const blueJacket=[0x304f70,0x44633a,0x262528,0xd4c19b,0x392e24]
+const brownSuit=[0xac9576,0x765034,0x573f2e,0x73432a,0x533c2b]
 const aprons=[0,0xe4dbc3,0x62808b,0xc0ad8e,0x64786b,0xcdbea5]
 const dresses=[
   [0x923f34,0xd4c9ae,0x414937,0xebdaba,0x745443],
@@ -54,6 +58,9 @@ export function fitClothes({hat,brim,hair,sides}:Rig,id:number,style:number){
     hat.bone.rotation.z=-.064
     hat.bone.scale.set(1.055,.949,1.036)
     hair.bone.scale.set(1.059,1.043,1.096)
+  }else if((id===4||id===1)&&style===6){
+    hat.bone.scale.set(1.04,.792,1.041)
+    hat.bone.rotation.z=id===4?-.049:.072
   }else if(id===2||id===5){
     hat.bone.scale.set([1,.964,1.085,1.031,1.098,.989][style],
       [1,1.104,.788,.886,.721,1.022][style],1.018)
@@ -125,7 +132,9 @@ const peaks=new WeakMap<T.BufferGeometry,Float32Array>()
 export function tint(source:T.BufferGeometry,id:number,style:number,carter=false){
   const dress=id>=6&&id<=11||id>=14&&id<=18
   const palette=carter?carters[style]:id===0?[0x374e68,0,0xb19d83]:id===25?[0x2d475b,0,0x4a606b]:
-    id===19&&style>=6?school[style-6]:dress?dresses[(id-6+style-1)%6]:coats[(id+style-1)%6]
+    id===19&&style>=6?school[style-6]:
+    id===4&&style===6?blueJacket:id===1&&style===6?brownSuit:
+    dress?dresses[(id-6+style-1)%6]:coats[(id+style-1)%6]
   const {array:col,count,itemSize}=source.getAttribute('color')
   const ids=source.getAttribute('uv1')
   const g=new T.BufferGeometry()

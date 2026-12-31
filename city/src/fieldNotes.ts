@@ -14,6 +14,8 @@ const pictures=Object.entries({
 }).map(([id,names])=>({figure:document.getElementById(id)!,names}))
 
 export function showPictures(title:string){
+  document.getElementById('cloth')!.hidden=!['Kanneworffs Gaard','Hos Kanneworff'].includes(title)
+  document.getElementById('cellar-shops')!.hidden=!['Hos Nygaard','Ved Kjeldertrappen','Blikkenslageren'].includes(title)
   document.getElementById('workshop')!.hidden=!shopViews.some(v=>v.name===title)
   for(const {figure,names} of pictures)figure.hidden=!names.includes(title)
   document.getElementById('gun-yard')!.hidden=!['Christiansholm','Søartilleriet','Arsenalbroen','Vagten paa Christiansholm','Barkasseskuret','I Barkasseskuret','Mastegraven paa Christiansholm'].includes(title)

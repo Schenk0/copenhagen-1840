@@ -21,6 +21,14 @@ python scripts/art/anatomy.py /tmp/horse.npz
 PORTRAITS=/tmp/mh blender -b --python-exit-code 1 -P scripts/art/kongens/hesten.py -- /tmp/horse.npz /tmp/kongens.glb
 ```
 
+## The boys at the railings
+
+The [first letter, 27 December 1834, pp. 893–94](https://user-9y8ca5x.cld.bz/Politivennen-1834-haefte-75-76/429/), recalls a crowd and some forty boys on the ironwork and monument during the funeral procession on 11 December. A writer wanted the post at the statue manned again. The presence of a watch box in an early photograph cannot establish that a sentry was standing there on our morning.
+
+[Another reader on 18 April 1835, p. 250](../../sources/grille.webp), distinguishes that occasion from boys regularly playing between the grille and the chained posts during the day and in the evening. On [p. 251](../../sources/chains.webp) the writer says their swinging had already loosened a fastening on the north side.
+
+The walk uses four boys, with one on a swinging chain. The number, exact place and the state of the fastenings five years later are uncertain. We have kept the chain on its posts. In the model the boy’s grips and seat move around the same axis as the two taut lengths of chain.
+
 ## Crossing the square
 
 The [1840 Øster plan](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70678/da/) already shows dots around a circle about 65 m across, also shown on the 1841 plate. The year on the map gives no completion date. [Claus M. Smidt, *Kongens Nytorv og Krindsen*, p. 51](https://tidsskrift.dk/frakvangaardtilhumlekule/issue/download/12177/2729#page=26) dates Hetsch’s outer rail and lamp standards to 1841. [Villads Christensen, pp. 172–73](https://www.kb.dk/e-mat/dod/130018785952-bw.pdf#page=183) places the two paved walks with the completed works and dates planting to 1855–56. Compare [Sterm in 1843](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object79110/da/) and [Koch’s winter view of 1845](https://www.hcandersen-homepage.dk/wp-content/uploads/2012/04/hca_vingaardstraede.pdf#page=14). The walk takes the earlier enclosure as the best fit for June 1840. People cross the earth on either side of it.
@@ -29,7 +37,7 @@ The [1840 Øster plan](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kort
 
 The newspapers narrow down the date. On [25 March 1840, *Adresse-Avisen*, p. 1](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Aff5beff3-a8b4-4af9-a71e-89a997dce76d) the paving commission expected to finish most of the work that year if it got the money. [*Fyens Stiftstidende*, 29 May, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A7fa3e1b4-1bd5-4e31-99ee-1b01c4496876) reports that the magistracy turned down an asphalt surface around Hesten on grounds of cost. The [Copenhagen news of 23 June in *Dannevirke*, 27 June, p. 306](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Acd4d045a-26ae-4ea3-8ece-5db0477eeb2e) describes rapid progress on the paving, with completion expected in late August. [*Viborg Stiftstidende*, 6 September 1841, p. 3](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Ae4279400-b92f-4e7d-a25b-2700f30da5d2) gives 4 September **1841** for completion.
 
-[Politivennen, 11 April 1835, p. 238](https://nypolitivennen.blogspot.com/2016/12/besvrlige-sjouere.html) reports labourers waiting for work beside a grocer at the corner of Store Kongensgade. The figures, their cart and the routes taken by the passing traffic are imagined. The [noon guard parade](https://slaegtsbibliotek.dk/2024/940226.pdf#page=16) would have been later in the day.
+[Politivennen, 11 April 1835, p. 237](../../sources/corners.webp), places labourers at both corners of Store Kongensgade and singles out the grocer’s. On [p. 238](../../sources/gutter.webp) the writer wants them across the gutter where there is room on the square. See the [households and shops](../bredgade/REFERENCE.md#the-cellar-shops). The handcart and the routes taken by passing traffic are imagined. The [noon guard parade](https://slaegtsbibliotek.dk/2024/940226.pdf#page=16) would have been later in the day.
 
 ## Hôtel d’Angleterre and the two ranks
 

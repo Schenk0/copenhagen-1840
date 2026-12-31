@@ -4,7 +4,7 @@ import {study} from './study/plan'
 import {comedy} from './theatre/plan'
 import type {District} from '../district'
 import {stop} from '../holmen/yard/plan'
-import {at,crown,fence,grade,middle,offset,team,walk} from './site'
+import {at,crown,fence,grade,horse,middle,offset,team,walk} from './site'
 
 const statueView=at(15.093,-6.333)
 
@@ -14,6 +14,8 @@ export const kongens:District={
   visits:[
     stop('Hesten',statueView,at(.533,-.866),3.216+crown-grade(statueView),
       'Lamoureux’s statue of Christian V was cast in lead. As the metal sagged the twisted figure of Envy beneath the horse helped bear its weight. The four figures on the base represent the virtues of a king.'),
+    stop('Ved Jernkæderne',horse.point(-11.519,-4.975),horse.point(-8.118,-.874),1.009,
+      'A reader in April 1835 often saw boys playing between the grille and the posts, by day and in the evening. They swung on the iron chains. One on the north side had come loose. We picture a quieter game here five years later.'),
     stop('Schæfferhøj',team.point(4.874,-2.541),team.point(1.034,.112),1.542,
       'In dry weather, blowing sand drove neighbours to close their windows. The raised ground and the heaps of stone earned the name Schæfferhøj, after the mayor. The paving was completed in 1840–41. The crews and the height of the rise are imagined.'),
     stop('Ved Hôtel d’Angleterre',hotel.point(-2.427,13.687),hotel.point(14.316,5.451),3.117,

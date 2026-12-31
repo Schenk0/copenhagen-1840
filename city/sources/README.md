@@ -1,9 +1,10 @@
-# Copenhagen newspaper clippings
+# Copenhagen clippings and records
 
-These excerpts preserve the pixel dimensions of the Royal Danish Library and Copenhagen Libraries scans. Each clip opens separately. In the walk, open **I → Read the newspaper clippings** at **Ferskvandsvognen**, **Hesten** or **Hauser Plads** to inspect them. On the web they load as you read.
+Each clip opens separately. In the walk, open **I → Read clippings & records** at **Hos Nygaard**, **Ferskvandsvognen**, **Hesten** or **Hauser Plads** to inspect them. On the web they load as you read.
 
 | Original scan | Date and issue page | Segment | Frame | Width × height + x + y |
 | --- | --- | --- | --- | --- |
+| [Lost keys, return to No. 202](keys.webp) | [Adresseavisen 1840-06-10, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A7380b556-b08e-48e7-b2dd-99ef8cabe977) | 24 | 0356A | `955x178+2305+1943` |
 | [The sellers’ green tub](tubs.webp) | [Adresseavisen 1840-01-20, p. 4](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A23ce8911-f3ed-469e-b944-79b9d25402b9) | scan | 0035A | `960x281+338+755` |
 | [Lund opens for business](lund.webp) | [Adresseavisen 1840-04-28, p. 3](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Ab4294112-1b64-4ce8-b889-54b4da341dc0) | scan | 0256B | `963x266+2164+2619` |
 | [The watchword in the summer](parole.webp) | [Berlingske Tidende 1840-05-04, p. 1](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A7f6244fc-e2dc-485e-87df-5efefdb8c2e5) | scan | 0261B | `1120x295+99+1920` |
@@ -40,12 +41,26 @@ The [Copenhagen Libraries collection](https://bibliotek.kk.dk/din/bag-om-kobenha
 
 | Original scan | Issue | Printed page | Viewer page | Width × height + x + y |
 | --- | --- | --- | --- | --- |
+| [Men at the cellar shops](corners.webp) | 11 April 1835, 1006 | 237 | [250](https://user-9y8ca5x.cld.bz/Politivennen-1835-haefte-77-78/250/) | `604x999+39+147` |
+| [Across the gutter](gutter.webp) | 11 April 1835, 1006 | 238 | [251](https://user-9y8ca5x.cld.bz/Politivennen-1835-haefte-77-78/251/) | `609x651+107+113` |
+| [Playing at the grille](grille.webp) | 18 April 1835, 1007 | 250 | [263](https://user-9y8ca5x.cld.bz/Politivennen-1835-haefte-77-78/263/) | `625x841+84+253` |
+| [Swinging on the chains](chains.webp) | 18 April 1835, 1007 | 251 | [264](https://user-9y8ca5x.cld.bz/Politivennen-1835-haefte-77-78/264/) | `610x599+57+115` |
 | [Traffic after a bridge lift](exchange.webp) | 27 December 1834, 991 | 895 | [431](https://user-9y8ca5x.cld.bz/Politivennen-1834-haefte-75-76/431/) | `635x267+103+830` |
 | [The women with baskets and the goods at Børsen](baskets.webp) | 27 December 1834, 991 | 896 | [432](https://user-9y8ca5x.cld.bz/Politivennen-1834-haefte-75-76/432/) | `641x818+122+134` |
 | [Weak light from eight lamps](lamps.webp) | 4 November 1837, 1140 | 693 | [311](https://user-9y8ca5x.cld.bz/Politivennen-1837-haefte-87-88/311/) | `344x205+330+780` |
 | [Brewers crossing the square](brewers.webp) | 27 March 1841, 1317 | 201 | [204](https://user-9y8ca5x.cld.bz/Politivennen-1841-haefte-101-102/204/) | `623x410+46+846` |
 | [Trouble walking through the colonnade](sentries.webp) | 27 March 1841, 1317 | 202 | [205](https://user-9y8ca5x.cld.bz/Politivennen-1841-haefte-101-102/205/) | `613x1088+2+150` |
 | [Straw under the casks](casks.webp) | 27 March 1841, 1317 | 203 | [206](https://user-9y8ca5x.cld.bz/Politivennen-1841-haefte-101-102/206/) | `626x466+43+132` |
+
+## Directory and exhibition catalogue
+
+The directory crops use the viewer’s full JPEG. For the exhibition catalogue, render PDF page 22 at 180 dpi before cropping. All measurements below are in pixels.
+
+| Excerpt | Printed page | Image | Width × height + x + y |
+| --- | --- | --- | --- |
+| [S. Nygaard at 215](nygaard.webp) | 424 | [1840 directory, 428](https://user-9y8ca5x.cld.bz/Kraks-Vejviser-1840/428/) | `551x63+53+737` |
+| [L. J. Kanneworff at 204](kanneworff.webp) | 289 | [1840 directory, 293](https://user-9y8ca5x.cld.bz/Kraks-Vejviser-1840/293/) | `566x96+37+785` |
+| [J. F. Jørgensen’s work in brass](brass.webp) | 13 | [Industriudstillingen 1840, 22](https://www.kb.dk/e-mat/dod/130018503019.pdf#page=22) | `888x202+78+1240` |
 
 ## Check an excerpt
 

@@ -133,6 +133,8 @@ On a touchscreen, use the lower left stick and drag the scene with another finge
 
 ## Reading the reconstruction
 
+**M → Walks → Waiting for work** takes you from the hotel to the grocer’s steps and the children playing at Hesten. **An outfit for 28 rigsbankdaler** leads to the cloth merchant at the fork. Open **I** and select **Read clippings & records** to compare [letters, ads and directory entries](MORNING-PAPER.md#waiting-for-work). At **Hos Kanneworff** the notes also link to a customer’s memoir.
+
 Choose **Ved Hôtel d’Angleterre** on the map to find [the two ranks](src/kongens/REFERENCE.md#hôtel-dangleterre-and-the-two-ranks). The passenger carriages stand outside the hotel. The freight wagons wait across the square by the canal. Watch the paving crew at Schæfferhøj or listen as the horses toss their heads.
 
 At **Ved Børsrampen**, look between Holmens Kirke and the stock exchange, along [the sight line drawn by Holm](src/slot79/REFERENCE.md#from-børsrampen-to-holmens-bro). Turn right for vegetables at the foot of the ramp or left for the timber porters on the quay.
@@ -153,7 +155,7 @@ On **The naval gunsmith**, go through the green doors at the east end of the sch
 
 Across the harbour, find [**Travaille-Challoupen**](src/dokplads/REFERENCE.md) on Gammelholm. Watch the shipwright drive caulking into the seams and listen with **F**. Follow the tar store wall to **Kalkgaarden**.
 
-[What did people report that Wednesday?](MORNING-PAPER.md) Start at **Ferskvandsvognen**, **Hesten** or **Hauser Plads**. Press **I → Read the newspaper clippings**. Turn with **←** and **→**, click or tap to enlarge, and choose a related walk. The field notes include the following morning’s record of Wednesday’s deliveries and a reader’s account of the crowd at Børsen. At **Søartilleriet** the notes link to two naval memoirs.
+[What did people report that Wednesday?](MORNING-PAPER.md) Start at **Ferskvandsvognen**, **Hesten** or **Hauser Plads**. Press **I → Read clippings & records**. Turn with **←** and **→**, click or tap to enlarge, and choose a related walk. The field notes include the following morning’s record of Wednesday’s deliveries and a reader’s account of the crowd at Børsen. At **Søartilleriet** the notes link to two naval memoirs.
 
 Try **M → Walks → The fish wagons** for the carts and shops advertised on 10 June. **Back from the wells** begins at the first fishing boat on the right at Knippelsbro, follows the pavement in front of Børsen, passes the berth for Faaborg and ends by a green tub at Gammel Strand.
 

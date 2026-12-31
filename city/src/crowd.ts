@@ -65,7 +65,7 @@ type Neighbour={person:Walker; p:P; a:number; gaze:number;stamp:number;noticed:n
 // Match people once, while both shop counters and their customers are known.
 // The two rigs keep the same conversation clock even if one has been culled.
 function conversations(){
-  const people=cast.map((figure,id)=>({...figure,id}))
+  const people=cast.map((figure,id)=>({...figure,id,action:figure.action==='porter'?'talk':figure.action}))
     .filter(({action})=>action==='talk'||action==='tend'||action==='watch'||action==='wait'||action==='browse')
     .sort((a,b)=>a.p[0]-b.p[0])
   const pairs=new Map<number,Partner>()

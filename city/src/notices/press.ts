@@ -30,6 +30,14 @@ import parole from '../../sources/parole.webp'
 import lyngby from '../../sources/lyngby.webp'
 import jessen from '../../sources/jessen.webp'
 import honours from '../../sources/honours.webp'
+import corners from '../../sources/corners.webp'
+import gutter from '../../sources/gutter.webp'
+import grille from '../../sources/grille.webp'
+import chains from '../../sources/chains.webp'
+import nygaard from '../../sources/nygaard.webp'
+import brass from '../../sources/brass.webp'
+import kanneworff from '../../sources/kanneworff.webp'
+import keys from '../../sources/keys.webp'
 
 const stones='Stones for Hauser Plads'
 export const catchWalk='The live catch'
@@ -38,6 +46,8 @@ const wells='Back from the wells'
 const passage='A squeeze at the colonnade'
 const chain='A watch on a gold chain'
 const gunsmith='The naval gunsmith'
+const porters='Waiting for work'
+const outfit='An outfit for 28 rigsbankdaler'
 
 // These are the player's research notes. Keep later reports separate from
 // the six pages someone could have read in Østergade that morning.
@@ -165,5 +175,37 @@ export const reports=[
   {src:jessen,paper:'Kjøbenhavnsposten',date:'21 October 1841',page:1156,walk:gunsmith,
     places:['Bøssemagerværkstedet','Bøssemagerens Contoir'],
     title:'At home in Haregade',
-    text:'The last line gives the name, trade and home address of the man receiving notices for the Industrial Association. In the 1840 census the gunsmith at Haregade 46 lives with his family, two journeymen, two apprentices and two servants.'}
+    text:'The last line gives the name, trade and home address of the man receiving notices for the Industrial Association. In the 1840 census the gunsmith at Haregade 46 lives with his family, two journeymen, two apprentices and two servants.'},
+  {src:corners,paper:'Politivennen',date:'11 April 1835',page:237,walk:porters,
+    places:['Sjouerne','Ved Kjeldertrappen'],
+    title:'In the way of the customers',
+    text:'Men wait for hire on both corners of Store Kongensgade. The writer says they block the cellar stairs, lean against the signs and stand in front of goods in the windows. The last lines describe the clothes of two men. This is a complaint from five years earlier.'},
+  {src:gutter,paper:'Politivennen',date:'11 April 1835',page:238,walk:porters,
+    places:[],
+    title:'Room on the other side of the gutter',
+    text:'Even a former drummer gets a mention. The writer wants the labourers off the pavement and across the gutter where there is ample space on the square. We have no evidence the men agreed or were moved.'},
+  {src:nygaard,paper:'Kjøbenhavns Veiviser',date:'1840',page:424,walk:porters,
+    places:['Hos Nygaard'],
+    title:'The grocer on the corner',
+    text:'S. Nygaard brewed vinegar and kept a grocery at the corner of Kongens Nytorv and Store Kongensgade, No. 215. The directory supplies the address. The February census puts the family, a journeyman, an apprentice and a servant in the cellar.'},
+  {src:brass,paper:'Industriudstillingen',date:'1840',page:13,walk:porters,
+    places:['Blikkenslageren'],
+    title:'Brass for tea and coffee',
+    text:'Jørgensen of No. 214 exhibited a brass tea urn, his masterwork, and a steam coffee pot. The catalogue gives their prices. The exhibition was later in the summer. The shapes and this window display are imagined.'},
+  {src:grille,paper:'Politivennen',date:'18 April 1835',page:250,walk:porters,
+    places:['Ved Jernkæderne'],
+    title:'A playground at Hesten',
+    text:'The writer remembers a crowd of boys on the monument during a funeral. Further down the page is a more ordinary scene. By day and in the evening, boys often played between the iron grille and the stone posts.'},
+  {src:chains,paper:'Politivennen',date:'18 April 1835',page:251,walk:porters,
+    places:[],
+    title:'A loose chain',
+    text:'Swinging on the chains was wearing the stone and shaking the staples loose. One fastening on the north side had already come out. The letter tells us what children did here. It cannot say which fittings still needed repair in June 1840.'},
+  {src:kanneworff,paper:'Kjøbenhavns Veiviser',date:'1840',page:289,walk:outfit,
+    places:['Kanneworffs Gaard','Hos Kanneworff'],
+    title:'Cloth at the fork',
+    text:'The directory gives the trade and spelling of a name the naval apprentice Eduard Jensen remembered as Kannevorf. L. J. Kanneworff sold woollens and linen at No. 204. Jensen ordered his clothes here in June 1839.'},
+  {src:keys,date:'10 June 1840',page:2,walk:outfit,
+    places:['Norgesgade 202'],
+    title:'Eight keys and a handkerchief',
+    text:'A brown leather bag was lost on the road from Lyngby between seven and eight on Whit Monday. Today’s notice asks the finder to return it to Norgesgade, also called Bredgade, No. 202. This is the return address. The bag was lost elsewhere.'}
 ]

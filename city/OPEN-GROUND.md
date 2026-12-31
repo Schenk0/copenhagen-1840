@@ -27,7 +27,9 @@ The [small square enclosure of 1839](https://digitalesamlinger.kb.dk/maps/kortsa
 
 [An 1837 newspaper complaint](https://nypolitivennen.blogspot.com/2021/08/kjbenhavn-den-18de-juni-1837.html) describes blowing sand. [Carl C. Christensen, pp. 26–28](https://slaegtsbibliotek.dk/2024/940226.pdf#page=24) describes a higher island of earth, uneven excavations, accumulated stones and difficulties draining the square. [Surviving photographic copies](https://www.fotohistorie.com/2-daguerreotypier-kbh.html) help with the posts and sentry box. Their dates are disputed and long exposures can lose moving figures.
 
-**In the walk** the earlier chains surround Hesten. The ground rises by an estimated 64 cm. The two finished slab walks are absent. The positions of the works and the numbers of porters, cabmen and walkers are interpretations. See [the reconstruction of the square](src/kongens/REFERENCE.md).
+An [April 1835 complaint](sources/corners.webp) places people waiting for work at both corners of Store Kongensgade. [Its conclusion](sources/gutter.webp) says there was ample space across the gutter. A week later another reader described boys [playing between the railings](sources/grille.webp). [One customer](https://www.marinehist.dk/orlogsbib/J/Jensen-nyboder.pdf#page=46) remembers ordering clothes on the square in June 1839. The 10 June 1840 fish wagon notices [specify the fish market](sources/wagons.webp). They give no reason to extend the fish stalls onto Kongens Nytorv.
+
+**In the walk** the earlier chains surround Hesten. The ground rises by an estimated 64 cm. The two finished slab walks are absent. The positions of the works and the numbers of porters, cabmen, children and walkers are interpretations. See [the reconstruction of the square](src/kongens/REFERENCE.md) and [the cellar shops](src/bredgade/REFERENCE.md#the-cellar-shops).
 
 ### Christiansholm
 

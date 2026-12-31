@@ -130,6 +130,7 @@ function bollards({body,trim}:YardWork){
       // the posts and the grille from the theatre and college approaches.
       if(side===1&&i===3||side===2&&i===0)continue
       barrier([p,f.point(x+span,0)],'rail')
+      if(side===3&&i===3)continue // Replaced by the loaded chain in chainGame.
       const sag=.353+.052*Math.sin(2.35*i+side)
       const y=(t:number)=>crown+.764-4*sag*t*(1-t)
       const length=span-.302

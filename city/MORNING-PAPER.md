@@ -2,7 +2,7 @@
 
 Copenhagen had big clear spaces. A person crossing one could meet a paving gang, a cab waiting for a fare or a wagon loaded for market. In the naval yard the most conspicuous objects were often below head height. For this reconstruction, the evidence for **where people worked** is much better than the evidence for **how many were present at 08.45**.
 
-Use **M → Places** to choose a stop, then **I → Read the newspaper clippings**. Start at **Fiskekvaserne**. Turn the pages with **←** and **→**, click to enlarge and drag to read. The related walk opens on the map. At **Søartilleriet** the field notes link to two naval memoirs instead. The bookshop and newspaper office still show the actual [10 June issue](assets/papers/README.md). Only the research notes look ahead to later editions.
+Use **M → Places** to choose a stop, then **I → Read clippings & records**. Start at **Fiskekvaserne**. Turn the pages with **←** and **→**, click to enlarge and drag to read. The related walk opens on the map. At **Søartilleriet** the field notes link to two naval memoirs instead. The bookshop and newspaper office still show the actual [10 June issue](assets/papers/README.md). Only the research notes look ahead to later editions.
 
 ## The fish wagons
 
@@ -44,6 +44,20 @@ On **Kongens Nytorv** the clearest instructions come from the drivers themselves
 A [complaint of April 1835](https://nypolitivennen.blogspot.com/2016/12/besvrlige-sjouere.html) locates labourers waiting for work near Store Kongensgade. [Neighbours in 1837](https://nypolitivennen.blogspot.com/2021/08/kjbenhavn-den-18de-juni-1837.html) shut their windows against blown sand. The [municipal report of 19 May 1840](sources/paving.webp) records the decision to use better stones taken up here to pave **Hauser Plads**. [Copenhagen news dated 23 June](sources/progress.webp) says the paving of Kongens Nytorv was advancing quickly. The asphalt mentioned in the next lines is on Bredgade. We keep the [open centre, uneven ground and work sites](src/kongens/REFERENCE.md). Their exact state on the 10th is reconstructed.
 
 At **Kultorvet**, [one correspondent in 1832](https://nypolitivennen.blogspot.com/2016/09/utilbrlig-gade-sprring.html) described farmers’ wagons two or three deep and horses eating at the roadside. [Another in 1835](https://nypolitivennen.blogspot.com/2016/12/uskik-paa-kultorvet-i-frederiksborg-og.html) had to detour to reach doors on market days. Those complaints predate the attempt to relieve the congestion. On [Hauser Plads](src/hauser/REFERENCE.md) a [writer in 1833](https://nypolitivennen.blogspot.com/2016/10/hauserpladsen.html) already described heavy market traffic, muddy ground and paved margins. We show wagons waiting there and a strip of new paving. On the corner [a householder sought a servant](sources/servant.webp) in the very issue you can read in the game.
+
+## Waiting for work
+
+An irritated reader makes a useful witness. On [11 April 1835, p. 237](sources/corners.webp), *Politivennen* describes men waiting for hire at **both** corners of Store Kongensgade, especially by the grocer. They blocked the cellar stairs, leaned on the signs and stood in front of goods in the windows. The writer describes a tall man in a blue jacket and green waistcoat, and a shorter man in brown. [Turn the page](sources/gutter.webp). The writer wanted the men across the gutter where there was ample space. This is direct testimony for the contrast between the crowded pavement and the open square.
+
+Five years later [the directory](sources/nygaard.webp) identifies S. Nygaard at No. 215. [The census](https://api.rigsarkivet.dk/ao/v1/images/152837) puts his household in the cellar. Next door a tinsmith made [brass pieces for tea and coffee](sources/brass.webp). The letter supplies the situation, the records identify the shops and the men on the steps are a reconstruction.
+
+At **Ved Jernkæderne** read [a letter from 18 April 1835](sources/grille.webp) describing boys between the grille and the posts around Hesten. [On the following page](sources/chains.webp) they swing on the chains. The writer remembered them playing here often. We separate this from [the crowd at a particular funeral](src/kongens/REFERENCE.md#the-boys-at-the-railings).
+
+## An outfit for 28 rigsbankdaler
+
+On 29 June 1839 a seventeen-year-old returning from his first voyage ordered new clothes at the fork in the road. He had outgrown his confirmation suit. [Eduard Jensen, p. 43](https://www.marinehist.dk/orlogsbib/J/Jensen-nyboder.pdf#page=46), remembers the cost in silver, 28 of the 35 rigsbankdaler he was owed. His list runs from a hat and neck cloths to shoes. [The 1840 directory](sources/kanneworff.webp) names the woollens and linen merchant **L. J. Kanneworff**. He traded at No. 204. [See the building evidence](src/bredgade/REFERENCE.md#the-cloth-merchant).
+
+Continue up Norgesgade to No. 202. On [the second page of the paper for our Wednesday](sources/keys.webp) someone asks for a lost bag containing eight keys and a handkerchief to be returned here. It had gone missing on the road from Lyngby on Whit Monday. The notice gives us a destination without identifying the owner.
 
 ## A pair of spectacles
 

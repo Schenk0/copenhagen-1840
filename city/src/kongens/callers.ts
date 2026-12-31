@@ -1,9 +1,10 @@
 import {barrow} from '../carts'
+import {house,low,side} from '../bredgade/plan'
 import {promenade} from '../company'
 import {errands} from '../errands'
 import {turn} from '../faelled/site'
 import {marketCart} from '../farm'
-import type {Frame,P} from '../geometry'
+import {along,type Frame,type P} from '../geometry'
 import {onDuty} from '../holmen/yard/exterior'
 import {dress} from '../models'
 import {stand} from '../placement'
@@ -62,13 +63,20 @@ function freight(){
 }
 
 function bystanders(){
-  // Politivennen, 11 April 1835. Day labourers waited for hire at the
-  // grocer’s corner of Store Kongensgade, just off the cellar steps.
+  // Politivennen, 11 April 1835, pp. 237–38. Both pavement corners,
+  // especially the one outside the grocer's cellar.
   handcart(turn(square,-67.43,76.8,2.84),'empty')
-  onDuty(at(-70.964,77.82),at(-72.13,77.26),1,'talk')
-  onDuty(at(-72.13,77.26),at(-70.964,77.82),3,'talk')
-  onDuty(at(-70.758,76.833),at(-72.13,77.26),5,'watch')
-  onDuty(at(-72.31,75.284),at(-71,69),4,'wait')
+  const here=house.point,across=along(low[1],low[2]).point
+  const tall=here(10.13,1.874),short=here(9.347,1.065)
+  onDuty(tall,short,4,'porter')
+  onDuty(short,tall,1,'porter')
+  onDuty(here(8.43,1.387),tall,3,'watch')
+  onDuty(here(11.489,2.03),here(12.81,4.421),1,'wait')
+  onDuty(here(7.21,1.16),here(6.76,0),6,'browse')
+  onDuty(side.point(4.052,1.161),side.point(4.314,0),10,'watch')
+  onDuty(across(.263,1.257),across(1.364,1.751),3,'talk')
+  onDuty(across(1.364,1.751),across(.263,1.257),4,'talk')
+  onDuty(across(2.122,.954),across(3.022,4.196),1,'wait')
 
   // Porters at the north end, and a print being shown outside the
   // Academy. The central lines of sight to Hesten stay clear.

@@ -38,7 +38,7 @@ const tau=2*PI
 const thigh=hypot(.429,.035),shin=hypot(.415,.036)
 const upperRest=atan2(-.035,.429),lowerRest=atan2(.036,.415)
 
-export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'carter'|'haul'|'sentry'|'write'|'bookkeeper'|'paint'|'draw'|'forge'|'armourer'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'offer'|'choose'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'splice'|'keys'|'grind'|'coif'|'knead'|'sweep'|'sip'|'listen'|'weigh'|'wave'|'shade'|'cobble'|'portion'|'showPicture'|'seePicture'|'fishwife'
+export type Activity='porter'|'walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'carter'|'haul'|'sentry'|'write'|'bookkeeper'|'paint'|'draw'|'forge'|'armourer'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'offer'|'choose'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'splice'|'keys'|'grind'|'coif'|'knead'|'sweep'|'sip'|'listen'|'weigh'|'wave'|'shade'|'cobble'|'portion'|'showPicture'|'seePicture'|'fishwife'
 
 export type Partner={start:number;rate:number;turn:number;side:1|-1}
 
@@ -54,6 +54,8 @@ function shoulderRoom(x:number,z:number,yaw:number,other:P){
 }
 
 export function createPerson(seed:number,id:number,activity:Activity='walk',partner?:Partner) {
+  const porter=activity==='porter'
+  if(porter)activity='talk'
   const laden=activity==='fishwife'
   if(laden)activity='walk'
   const player=id===0
@@ -84,8 +86,8 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const serves=activity==='portion'
   const hammering=activity==='forge'||activity==='armourer'
   const matched=serves||picture||upstairs||playingBall||activity==='weigh'||activity==='sweep'||activity==='splice'||activity==='keys'||activity==='grind'||activity==='coif'||activity==='knead'||hammering||activity==='ram'||activity==='demonstrate'||easel||boy||trade||player||sitting||watch||activity==='brew'||seated||writing||activity==='pump'
-  const scale=playingBall?stature[participant]:boy?(atCart?.756:.697+.112*rand()):matched?1:(.937+(rand()-.5)*.116+(dress?-.018:.026))
-  const style=player||atCart||watch?0:streetDye(seed)
+  const scale=porter?(id===4?1.063:.914):playingBall?stature[participant]:boy?(atCart?.756:.697+.112*rand()):matched?1:(.937+(rand()-.5)*.116+(dress?-.018:.026))
+  const style=porter?6:player||atCart||watch?0:streetDye(seed)
   const {actor,pose,detail,face}=dressed(id,style,activity==='bookkeeper'||activity==='sip'||activity==='shade'||cobbler,carter)
   if(player||dress||!matched)fitClothes(pose,id,style)
   root.add(actor)
@@ -116,7 +118,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
     activity==='brew'?brewWork(root,pose):activity==='haul'?carryTimber(root,pose):null
   // A heavier build adds more depth through the waist than width at
   // the temples. Preserve the reach of every worker fitted to a tool.
-  const build=matched?0:rand()-.406
+  const build=porter?(id===4?-.128:.565):matched?0:rand()-.406
   root.scale.set(scale*(1+.233*build),scale,scale*(1+.274*build))
   const walker=activity==='walk'?walkStyle(seed,id,root.scale.z/scale):undefined
   if(!matched)pose.head.bone.scale.set(1-.136*build,1+.045*build,1-.181*build)

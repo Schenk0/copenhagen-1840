@@ -1,11 +1,12 @@
 import {along,dist,type Frame,type P} from '../geometry'
-import {archFace,shifted,sides,wall} from '../mason'
+import {archFace,legend,shifted,sides,wall} from '../mason'
 import {raised,rod} from '../moulding'
 import {pediment,pierced,type Hole} from '../palace/masonry'
 import {sphere} from '../trinity/carving'
 import type {YardWork} from '../wing'
 import {door,downpipe,elevation,level,plinth,string} from './facade'
-import {corner,low,neighbor,wing} from './plan'
+import {corner,grocer,low,neighbor,tinker,wing} from './plan'
+import {cellar,display} from './cellars'
 import {chalk,dormer,hip,lead,roof,stack} from './roof'
 
 function slope(work:YardWork,f:Frame,width:number,top:number,rise:number,c:number){
@@ -115,10 +116,13 @@ export function baroque(work:YardWork){
     if(i===0||i===6)door(work,f,cuts,x,.918,1.112,3.126,0x564738,1.272)
     else{
       level(work,f,cuts,x,2.327,1.018,1.884,78+i,0xe4d8c2,light)
-      level(work,f,cuts,x,.435,.966,.639,91+i,0xbca887)
+      if(i===5)cellar(work,cuts,grocer)
+      else if(i===3||i===4)display(work,f,cuts,x,i===4?'vinegar':'spices')
+      else level(work,f,cuts,x,.435,.966,.639,91+i,0xbca887)
     }
   }
   elevation(work,f,{width:w,top,colour,bays:7,rows,id:908,cuts,trimColour:light,formal:true})
+  legend(work.trim,f,w*4/7,1.944,.112,3.546,.382,['EDDIKEBRYGGER  ·  URTEKRÆMMER'])
   string(work,f,w,5.154)
   for(const x of [.129,w*2/7,w*5/7,w-.129]){
     for(let i=0;i<15;i++){
@@ -135,7 +139,13 @@ export function baroque(work:YardWork){
   const pale=11.647
   const doors:Hole[]=[]
   door(work,v,doors,u*.1,.737,1.019,2.812,0x523d2d,1.086)
-  for(let i=1;i<5;i++)level(work,v,doors,(i+.5)*u/5,1.717,1.089,2.277,450+i)
+  for(let i=1;i<5;i++){
+    const x=(i+.5)*u/5
+    level(work,v,doors,x,i===3?2.16:1.946,1.089,i===3?1.834:2.048,450+i)
+    if(i===3)cellar(work,doors,tinker)
+    else if(i===2||i===4)display(work,v,doors,x,'brass')
+    else level(work,v,doors,x,.387,.965,.73,476+i,0x836452)
+  }
   elevation(work,v,{width:u,top:pale,colour:blush,bays:5,rows:[[5.55,2.32],[9.217,1.446]],id:499,cuts:doors})
   downpipe(work,v,.222,pale)
   const bay=shifted(v,u*.207,.047),span=u*.586,panels:Hole[]=[]

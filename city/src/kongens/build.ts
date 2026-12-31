@@ -1,3 +1,4 @@
+import {chainGame} from './chains'
 import {callers} from './callers'
 import {buildAngleterre} from './angleterre'
 import {cabs} from './rank'
@@ -25,7 +26,7 @@ export function buildKongens(parent:T.Group){
   observers()
   buildHarsdorff(parent)
   buildAngleterre(parent)
-  arrivals=[waiting(parent),...cabs.map(c=>waiting(parent,c))]
+  arrivals=[chainGame(parent),waiting(parent),...cabs.map(c=>waiting(parent,c))]
   const plaza={body:new Work(),trim:new Work()}
   monument(plaza)
   for(const w of [plaza.body,plaza.trim]){
