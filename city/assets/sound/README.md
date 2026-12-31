@@ -1,4 +1,19 @@
-The four footfalls are from [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud), recorded by TinyWorlds and released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The original OGG samples have been converted to mono 32 kHz PCM for offline playback. Playback pitch, perspective and short early reflections are simulated.
+# Hearing Copenhagen
+
+Press **F** to hear the city. Try **G** on the market walk, then **Shift** to run. At **Amagerport · Ridehest** press **E** and **G** to hear the hoofbeats change as you reach the wooden bridge. At **Frederiksholm · Færgebaad** take an oar with **E** and steer with **WASD**. Finish in **Vor Frue · Kirkeskibet**. Walk a few steps, then stop under the vault.
+
+The recordings come from present-day field recordists and sound designers. Their locations, the speakers and the performances stand in for the city of 1840. Some sounds are Foley. For example, loose stones stand in for charcoal and leather boots for a taut stitch. The banks use recorded sound throughout. The game places the sources, synchronises them with movement and models the space between the source and listener.
+
+| Source and recording credits | What to listen for |
+| --- | --- |
+| [Boots and clothing](shoes/README.md) | Walking and running on stone, boards, grass and beaten paths. The verge and road use the same local wear map as the ground underfoot. |
+| [Horses and harness](tack/README.md) | Eight impacts per surface. The two diagonal feet meet together at a trot. Leather, loose metal, breathing and a horse settling after a ride each have their own timing. |
+| [Oars and boats](oars/README.md) | Each blade catches, drags and clears the surface separately. The rowlocks, hull and drips respond to the strength of the stroke. |
+| [Outdoor stereo recordings](air/README.md) | Danish voices, trees, wind and water. The quieter lake banks are sheltered from the sound of the harbour. |
+| [Rooms and passages](rooms/README.md) | Measured echoes in comparable real spaces. Reflections also return from the nearest street walls at a delay based on distance. |
+| [Market voices and trades](life/README.md) | Vendors and individual exchanges in the square, along the lane and on Gammel Strand. |
+
+Each source list includes the original recording, author, licence information or a link to it, and the file used to rebuild the sound. The four older TinyWorlds WAVs are kept for comparisons against earlier builds. They come from [Different steps on wood, stone, leaves, gravel and mud](https://opengameart.org/content/different-steps-on-wood-stone-leaves-gravel-and-mud), recorded by TinyWorlds and released under [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The current game does not load them.
 
 ## The city
 
@@ -6,13 +21,15 @@ The four footfalls are from [Different steps on wood, stone, leaves, gravel and 
 
 The man who greets the player on Ulfeldts Plads says “Goddag”, from [Danish words and phrases.wav](https://freesound.org/people/itinerantmonk108/sounds/553900/) by itinerantmonk108. The [stalls and shops](life/README.md) mix other short exchanges with sounds of trade. The voices are modern. The encounters are imagined.
 
-[foley.py](../../scripts/art/foley.py) cuts the loops and renders the individual clock toll, rammer, mallet, buckle and sail effects. Run `python scripts/art/foley.py /path/to/cache` from the city directory with NumPy, SciPy and FFmpeg. Use an external cache for the source recordings.
+[foley.py](../../scripts/art/foley.py) cuts and blends the field recordings, including the clock, rammer, mallet, buckle and sail. Run `python scripts/art/foley.py /path/to/cache` from the city directory with NumPy, SciPy and FFmpeg. Use an external cache for the source recordings.
 
 The ewes use zachrau’s sheep recordings. A shorter call from emilyws is pitched up for the lambs. Two different cattle calls come from JarredGibb. These play from the locations of individual animals while their heads are up.
 
 The game places sounds at the listener’s height, screens them behind masonry, and varies the reflections with the street width and room shape. The gestures of the smith and paver, rowing strokes and mill rotations supply timing. Distant wagons, the bell, household work and yard activity suggest sounds from out of view. The placement and timing are artistic interpretations.
 
-In the street performances, individual claps by parkersenk follow visible hand movements. Two gasps by jayfrosting, laughter by snakebarney and a second laugh from Freesound 324894 accompany the balancing act and puppets. The public domain source pages and exact files are in the register. The wooden board, ball catches, knife against the grindstone and individual beats of the larger birds’ wings are synthesized for the scene.
+In the street performances, individual claps by parkersenk follow visible hand movements. Two gasps by jayfrosting, laughter by snakebarney and a second laugh from Freesound 324894 accompany the balancing act and puppets. The public domain source pages and exact files are in the register. The board and catches use separate wood and leather impacts. A recorded blade supplies the grindstone. A slower pigeon downstroke follows the wings of the larger birds.
+
+At **I Smedjen**, the hammer takes its timing from the smith’s hand. Each strike combines [Blacksmith by LarsErikErtzgaardRingen](https://freesound.org/people/LarsErikErtzgaardRingen/sounds/609757/), [Hammering on Anvil by SamsterBirdies](https://freesound.org/people/SamsterBirdies/sounds/363169/) and the lower part of [a strike on 3 mm steel by ldezem](https://freesound.org/people/ldezem/sounds/386113/). Listen to the air and fire between blows. At **Hjulbeslaget**, the sound of steam starts as the red-hot iron enters the water.
 
 When pigeons rise together, the sound follows the flock. It alternates between [Pigeons flying](https://freesound.org/people/mcmikai/sounds/532180/) by mcmikai and [pigeons flying wings noise.wav](https://freesound.org/people/5ro4/sounds/701283/) by 5ro4.
 

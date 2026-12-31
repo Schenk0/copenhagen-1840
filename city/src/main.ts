@@ -214,7 +214,7 @@ async function start(texture:T.Texture) {
   const dome = sky(scene,renderer,texture)
   const sun = new T.DirectionalLight(0xffe0b1, 9.83)
   const relight = reflectedLight(renderer,scene,sun,daylight,dome.skyUniforms)
-  const audio=footsteps(el('sound'))
+  const audio=footsteps(el('sound'),p=>land.surface(p))
   const plate=daguerreotype(camera,renderer,el,audio.slide)
   const view=streetView(renderer,scene,camera,relight.uniforms,plate.render)
   const scope=eyepiece(camera,el('lens'),cut,plate)
@@ -290,7 +290,7 @@ async function start(texture:T.Texture) {
   const updatePalace=palaceVisitors(areas)
   const ships=harbour(scene,audio.strain)
   const roadstead=outerRoadstead(scene)
-  const boat=hireBoat(scene)
+  const boat=hireBoat(scene,audio.oar)
   liveHorses(areas)
   await stage('Fitting out Nyhavn',52)
   buildNyhavn(areas)
@@ -946,7 +946,7 @@ async function start(texture:T.Texture) {
     if(!boat.aboard&&!stable.horse)pos=crossing
     const before = pos
     const previousHeight = player.root.position.y
-    audio.update(clock,pos,yaw,overhead,previousHeight)
+    audio.update(clock,pos,yaw,overhead,previousHeight,stable.horse?.speed)
     pump(clock,pos)
     horses.update(clock,dt,pos,audio.wheel)
     if (guide && (x || z)) guiding(false)

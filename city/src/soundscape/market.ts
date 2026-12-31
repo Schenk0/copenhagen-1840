@@ -1,5 +1,5 @@
 import recording from '../../assets/sound/life/market.mp3'
-import {read} from '../delivery'
+import {decode} from './recordings'
 import {dist,random,type P} from '../geometry'
 import {strand} from '../landing'
 import {faber,vaertshuus} from '../shopfront'
@@ -41,11 +41,7 @@ export function marketLife(ctx:AudioContext,dry:GainNode,hit:Hit,near:(q:P,r:num
   const rng=random(27683)
   // The main street mix keeps playing if this optional bank is unavailable.
   let bank:AudioBuffer|undefined
-  async function load(){
-    const bytes=typeof recording==='string'?await read(recording):recording.slice()
-    bank=await ctx.decodeAudioData(bytes.buffer)
-  }
-  void load().catch(()=>{})
+  void decode(ctx,recording).then(b=>{bank=b},()=>{})
 
   function draw(cuts:Cut[]){
     const left:Cut[]=[]

@@ -248,5 +248,5 @@ export function country(parent:T.Group){
       if(wearAt(x+dx,z+dz)<117)return grass
     }
   }
-  return {field,plants,update:grassland(parent,grassAt)}
+  return {field,plants,wearAt,update:grassland(parent,grassAt)}
 }

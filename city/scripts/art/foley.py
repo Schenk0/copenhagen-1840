@@ -73,6 +73,15 @@ for i, at in enumerate([18.04, 19.605, 24.55, 37.62, 45.77, 59.185, 71.95, 78.81
 for i, at in enumerate([.098, .712, 1.267, 1.838, 2.40, 3.045]):
     sound(f'heel{i}', cut(521590, at-.063, .362, 63), end=.12)
 sound('ring', cut(386129, 0, 1.27, 370), fade=.001, end=.28)
+# Individual blows from a working smith, with a shorter tool-on-steel
+# transient. Keep the impact in the first few milliseconds of the cut.
+for i, (iron, hammer) in enumerate(zip([5.113, 6.252, 7.479, 9.289, 12.017, 14.191],
+                                      [.139, 1.603, 2.336, 6.300, 8.356, 11.790])):
+    face = scaled(cut(609757, iron-.007, .502, 158, 8700))
+    edge = scaled(cut(363169, hammer-.006, .502, 82, 6300))
+    body = scaled(cut(386113, 0, .502, 86, 1096))
+    sound(f'anvil{i}', (.58+.18*(i%2))*face + (.45+.19*(i%3))*edge + .44*body, fade=.002, end=.181)
+sound('blast', cut(609757, 23.89, 3.325, 68, 4700), loop=.462)
 sound('rumble', cut(480042, 9.813, 9.62, 66, 3692), loop=.81)
 sound('squeal', cut(438350, 28.36, 1.88, 97, 10200), fade=.143, end=.24)
 sound('pulley', cut(438350, 39.271, 4.81, 150, 8800), fade=.164, end=.29)
@@ -118,33 +127,13 @@ sound('hens', cut(824569, 21.329, 4.823, 277, 5100), fade=.24, end=.425)
 sound('pigeon', cut(690575, 304.68, 5.86, 220, 5500), fade=.218, end=.47)
 sound('roofs', cut(690575, 23.379, 17.877, 407, 9800), loop=2.019)
 
-# Impact transients with independent, inharmonic decays. Render these
-# once into the bank rather than starting an oscillator for every partial.
-rng = np.random.default_rng(349)
-def strike(length, partials, snap, snap_time):
-    t = np.arange(round(length*rate))/rate
-    y = snap * rng.normal(size=len(t)) * np.exp(-t/snap_time)
-    for freq, weight, decay in partials:
-        y += weight * np.sin(2*np.pi*t*freq) * np.exp(-t/decay)
-    return y
-
-
-sound('maul', strike(.417, [(120, .73, .048), (328, .54, .034), (749, .44, .016),
-                           (1153, .24, .047), (2156, .13, .022)], .6, .009), fade=.0007)
-sound('ram', strike(.496, [(81, .76, .073), (141, .52, .059), (277, .61, .028),
-                          (651, .14, .037), (1786, .103, .197)], .384, .013), fade=.001)
-sound('buckle', strike(.465, [(914, .32, .031), (1634, .58, .048), (3711, .53, .072),
-                             (6177, .33, .031), (7193, .14, .047)], .275, .007), fade=.001)
-# A single clock bell. Slightly split modes make the bronze shimmer as it decays.
-bronze = [(158.1, .68, 1.438), (316.72, .89, 1.194), (379.91, .369, 1.249),
-          (471.13, .231, .633), (636.17, .737, .824), (848.42, .319, .651),
-          (1276.6, .212, .303), (1744.2, .085, .267), (2092.7, .069, .25)]
-sound('bell', strike(6.817, bronze + [(f*1.0037, a*.621, d*1.13) for f,a,d in bronze],
-                     .146, .017), fade=.004, end=.591)
-# Swish of a sail rounding the bottom of its travel.
-t = np.arange(round(rate*1.42))/rate
-sail = sosfilt(butter(3, [83, 880], btype='bandpass', fs=rate, output='sos'), rng.normal(size=len(t)))
-sound('sail', sail * np.exp(-((t-.623)/.24)**2))
+# Real contact and decay. The clock uses just the final stroke, with
+# the distance and direction of the nearest church supplied by the city.
+sound('maul', cut(204946, 8.221, .314, 54, 9200), fade=.003, end=.088)
+sound('ram', cut(478238, 1.551, .82, 43, 5600), fade=.003, end=.136)
+sound('buckle', cut(431156, .966, .292, 303, 12420), fade=.006, end=.061)
+sound('bell', cut(219044, 28.374, 3.319, 174, 5600), fade=.041, end=.931)
+sound('sail', cut(481075, 1.517, .699, 89, 2340), fade=.113, end=.22)
 
 # Separated calls so that one animal can answer another across a field.
 sound('ewe', cut(362283, 4.24, 1.99, 121, 7200), fade=.056, end=.154)
@@ -160,20 +149,25 @@ sound('laugh', cut(138112, .246, 2.817, 173, 6800), fade=.062, end=.428)
 sound('chuckle', cut(324894, .505, 2.186, 152, 6134), fade=.059, end=.281)
 sound('hand0', cut(452709, 1.032, .382, 140, 10347), fade=.001)
 sound('hand1', cut(452709, 2.998, .385, 180, 11971), fade=.001)
-sound('tap', strike(.22, [(116.7, .8, .017), (362, .44, .012), (765, .34, .011)],
-                    .52, .0063), fade=.0007, end=.051)
-sound('board', strike(.266, [(341, .71, .028), (720, .55, .013), (1883, .36, .039),
-                             (3247, .32, .024)], .59, .0057), fade=.0006)
+sound('tap', cut(855313, 1.092, .231, 84), fade=.003)
+sound('board', cut(204946, 1.296, .312, 59, 6540), fade=.004, end=.094)
+sound('grind', cut(423443, .827, 1.896, 710, 12220), fade=.036, end=.141)
 
-# Short touches of steel against the uneven edge of a revolving stone.
-t = np.arange(round(rate*1.72))/rate
-grain = rng.normal(size=len(t))
-blade = sosfilt(butter(3, [1134, 7540], btype='bandpass', fs=rate, output='sos'), grain)
-chatter = sosfilt(butter(2, [2272, 2311], btype='bandpass', fs=rate, output='sos'), grain)
-slow = sosfilt(butter(2, 26, fs=rate, output='sos'), grain)
-rub = np.clip(.569+4.9*slow+.182*np.cos(t*2*np.pi/.3625), .082, 1)
-spark = (.44*blade + 2.21*chatter) * rub
-sound('grind', spark, fade=.103, end=.226)
+# Place the first impact at the animation cue. Keep a brush or blade
+# moving throughout its stroke, with no second attack at a loop seam.
+sound('plane', cut(847373, 10.221, .923, 126, 11700), loop=.151)
+sound('steam', cut(870180, .039, 1.896, 326, 13210), fade=.047, end=.721)
+sound('pieces', cut(576103, .091, 1.161, 133, 9340), fade=.033, end=.267)
+sound('grain', cut(556974, 2.269, .51, 166, 9730), fade=.052, end=.158)
+sound('drum', cut(669855, 0, .166, 72, 13100), fade=.0007, end=.036)
+sound('bees', cut(341639, 10.573, 13.716, 94, 7970), loop=.863)
+sound('jacks', cut(481834, .213, .602, 220, 11500), fade=.018, end=.079)
+sound('wing', cut(701283, .085, .319, 85, 8720), fade=.056, end=.123)
+sound('bristles', cut(831439, 1.021, .37, 499, 12520), fade=.043, end=.128)
+sound('stitch', cut(454624, 1.04, .382, 148, 9260), fade=.049, end=.08)
+sound('paper', cut(734547, 2.016, .617, 217, 13470), fade=.048, end=.083)
+sound('linen', cut(481075, 2.276, .648, 81, 11310), fade=.083, end=.118)
+
 # Just the greeting. Street reflections and the passing man's direction
 # come from the listener in the game.
 sound('goddag', cut(553900, .406, .737, 123, 6870), fade=.021, end=.105)

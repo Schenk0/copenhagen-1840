@@ -102,5 +102,6 @@ export function ferryman(parent:T.Group,variant:number){
       grasp(i,grip,turn)
     }
     fingers(clock,0,0)
+    return blades
   }
 }

@@ -2,7 +2,7 @@
 
 **Wednesday 10 June 1840, 08.45.** Open the [playable release](https://github.com/Schenk0/copenhagen-1840/releases/latest) or the locally built `dist/Copenhagen-1840.html` in a browser with WebGL 2 and hardware acceleration. That file contains the entire demo. It works offline and can be copied anywhere. Press **6** for the Børsen ramp. You can cross the exchange on foot and leave by the stairs at the far end. The map menu also takes you directly to the auction hall and Schubothe’s bookshop.
 
-Start at the south end of Ulfeldts Plads. Press **2** to try a narrow street, **V** for eye level, **F** for footfalls, and **H** for an unobstructed view. Press **I** to see Faber’s summer view alongside the square. **G** follows the walk to the advertised nine o’clock textile auction. Move at any time to take over. **B** lifts the camera above the roofs for a close look at the layout. Use **M** and **Whole city** for the complete plan.
+Start at the south end of Ulfeldts Plads. Press **2** to try a narrow street, **V** for eye level, **F** for the sounds of the city, and **H** for an unobstructed view. Press **I** to see Faber’s summer view alongside the square. **G** follows the walk to the advertised nine o’clock textile auction. Move at any time to take over. **B** lifts the camera above the roofs for a close look at the layout. Use **M** and **Whole city** for the complete plan.
 
 Turn left as the [green vegetable wagon](assets/TORVEVOGN.md) passes to see its two tiers of willow baskets. Look above the shop windows for the [locksmith’s key and the bakers’ crowned kringles](src/skyggeside.md).
 
@@ -280,7 +280,7 @@ Kraks Vejviser lists [J. D. Faber, baker, at 124](https://user-9y8ca5x.cld.bz/Kr
 
 The eye height of 1.62 m, ordinary walking speed of 1.4 m/s and approximately 66° horizontal field of view on common landscape screens are viewing choices. The fixed morning sun assumes local solar time. The high dynamic range sky is a modern lighting reference. The game uses local surface scans, reflections on the glass, contact shading and directional shadows. The sky, figures, ground and building details remain approximations. The more distant streets have less detail, and most houses use variants of the same façade system.
 
-All assets are bundled in the downloadable HTML. See the CC0 credits for [people and clothes](assets/cast/README.md), [surface scans](assets/details/README.md), [walls, roofs and wood](assets/fronts/README.md), [paving](assets/paving/README.md), [market](assets/market/README.md), [vegetation](assets/trees/README.md), [sky](assets/sky/README.md) and [footsteps](assets/sound/README.md). Footfalls follow the gait cycle and change with the surface. The audio setting starts off each time the file opens.
+All assets are bundled in the downloadable HTML. See the CC0 credits for [people and clothes](assets/cast/README.md), [surface scans](assets/details/README.md), [walls, roofs and wood](assets/fronts/README.md), [paving](assets/paving/README.md), [market](assets/market/README.md), [vegetation](assets/trees/README.md), [sky](assets/sky/README.md) and [field recordings, actions and acoustic responses](assets/sound/README.md). The web edition waits for **F** before requesting audio. Footfalls follow the gait cycle and change with the surface. The audio setting starts off each time the file opens.
 
 ### Sources
 

@@ -1,23 +1,22 @@
 import {portions} from './soundscape/soap'
-import {cobbles,heels,passingFeet} from './soundscape/footwork'
+import {passingFeet} from './soundscape/footwork'
 import {marketLife} from './soundscape/market'
-import {hearSales,oats} from './soundscape/sales'
-import {hearLinenAndPaper,rustling} from './soundscape/cloth'
-import {hearTrade,knittingJacks,swarm} from './soundscape/trade'
-import {charcoal,hearMeasure} from './soundscape/charcoal'
+import {hearSales} from './soundscape/sales'
+import {hearLinenAndPaper} from './soundscape/cloth'
+import {hearTrade} from './soundscape/trade'
+import {hearMeasure} from './soundscape/charcoal'
 import {reader as guest} from './hotel/salon-plan'
 import {point as hotelAt,floor as hotelFloor} from './hotel/site'
 import {clapAt,clapCycle,claps,danceAt,stepTime} from './blegedam/rhythm'
 import {interval as farewell,parentAt} from './kladebo/plan'
 import {sprayAt,spray} from './vestersoe/rhythm'
-import {forge,steam} from './soundscape/forge'
+import {forge} from './soundscape/forge'
 import {swing} from './kalvebodsti/site'
 import {turns as swingTurns,period as swingPeriod} from './kalvebodsti/rhythm'
 import {churn,game,span} from './sundsti/site'
 import {churnTurns,flight,hoop} from './sundsti/rhythm'
 import {desk,point as inWorkshop} from './overgade/plan'
 import {cabinetContacts,cabinetCycle,planeStroke} from './overgade/activity'
-import {planing} from './soundscape/planing'
 import {cycle as mouldCycle,contact as rest,spot as mould} from './oesterbroegade/plan'
 import {wheel as spindle,wheelAngle} from './nyboder/rock'
 import {seat} from './nyboder/elephant'
@@ -26,9 +25,7 @@ import {point as inShop,wheel as handle} from './frimand/plan'
 import {dredging} from './soundscape/dredge'
 import {worker as saddler} from './sadel/plan'
 import {tightened} from './sadel/stitch'
-import {leather} from './soundscape/leather'
 import {combStroke} from './paryk/coiffure'
-import {bristles} from './soundscape/bristles'
 import {rollerMotion} from './kobbertryk/turner'
 import {point as inPrintshop,press as copperplate} from './kobbertryk/plan'
 import {mortarPeriod,taps} from './svane/grind'
@@ -42,10 +39,9 @@ import {picture} from './ulfeldt'
 import {tavernTap} from './tavernGuests'
 import {sweepMotion} from './sweepMotion'
 import {bakehouse} from './soundscape/bakehouse'
-import {read} from './delivery'
+import {acoustics} from './soundscape/acoustics'
 import {theatre} from './soundscape/theatre'
-import {flutter} from './soundscape/feathers'
-import {hearDrill,ropeDrum} from './soundscape/parade'
+import {hearDrill} from './soundscape/parade'
 import {punt} from './krudtloeb/passage'
 import {tradeCalls} from './backyards/tradesCalls'
 import {players,catchAt} from './garden/play'
@@ -59,10 +55,12 @@ import {fountain,waterSound} from './waterwork'
 import {hallLevel,roomCoords,stair} from './boursePlan'
 import street from '../assets/sound/city.mp3'
 import clips from '../assets/sound/clips.json'
-import stone from '../assets/sound/stone01.wav'
-import left from '../assets/sound/wood01.wav'
-import right from '../assets/sound/wood02.wav'
-import leaves from '../assets/sound/leaves01.wav'
+import {decode,takes,type Sample} from './soundscape/recordings'
+import {shoes,shoeCuts} from './soundscape/shoes'
+import {air,airCuts} from './soundscape/air'
+import {horseSounds} from './soundscape/hooves'
+import {oars,oarCuts} from './soundscape/oars'
+import type {OarSound} from './hyre/signals'
 import {type P, along, dist, clamp, random} from './geometry'
 import {stoneLevel} from './ridebane/plan'
 import {sandUnderfoot} from './ridebane/roomsPlan'
@@ -70,7 +68,7 @@ import {ridingSurface} from './ridebane/arena'
 import {landing} from './landing'
 import {bridge,wallDistance} from './world'
 import type {Activity} from './people'
-import {chamber,waterside} from './soundscape/space'
+import {chamber,waterside,type Surface} from './soundscape/space'
 import {type Clip,work} from './soundscape/work'
 import {centre as well} from './nytorv/well'
 import {dokken} from './dokken/plan'
@@ -84,9 +82,7 @@ const brushing=['sweep0','sweep1','sweep2','sweep3','sweep4','sweep5'] as const
 const settingDown=['gilt0','gilt1','gilt2'] as const
 const pictureRail=picture.point(0,0)
 const chatter:Clip[]=['talk0','talk1','talk2','talk3']
-const smith=[.656,1.376,2.214,3.682,4.47,5.184,5.891]
 const paving=[.899,2.052,3.205]
-const hooves:Clip[]=['hoof0','hoof1','hoof2','hoof3','hoof4','hoof5','hoof6','hoof7']
 const pumps:Clip[]=['pump0','pump1','pump2']
 const markets:P[]=[[-317,-526],[-199,-236],[-204,-224],[-182,-248],[21,-147],[69,-113],[68,-85],
   [81,-49],[93,-38],[60,-51],[37,-22],[5,-6],[-24,6],[-71,26],
@@ -95,42 +91,9 @@ const byre=court(16.37,48.139)
 const breweryWall=brewery.workshop.p
 const vat=along(breweryWall[0],breweryWall[1]).point(8.489,1.602)
 
-// Prepare the room response and short effects while the recordings
-// download. Let the street draw between the more expensive audio jobs.
-async function prepare(ctx:AudioContext){
-  await new Promise(requestAnimationFrame)
+function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
+  const {shore,footing}=land
   const rng=random(842612)
-  const {shore,lawn}=waterside()
-  await new Promise(requestAnimationFrame)
-  const reverb=ctx.createConvolver()
-  const tail=ctx.createBuffer(2,Math.floor(ctx.sampleRate*2.39),ctx.sampleRate)
-  for(const c of [0,1]){
-    const a=tail.getChannelData(c)
-    for(let i=0;i<a.length;i++){
-      const t=i/ctx.sampleRate
-      a[i]=t<.042?0:(rng()-.5)*(.67*Math.exp(-t*10)+.33*Math.exp(-t*2.97))
-    }
-  }
-  await new Promise(requestAnimationFrame)
-  reverb.buffer=tail
-  await new Promise(requestAnimationFrame)
-  const drum=ropeDrum(ctx)
-  const hide=leather(ctx)
-  await new Promise(requestAnimationFrame)
-  const wings=flutter(ctx),hair=bristles(ctx)
-  await new Promise(requestAnimationFrame)
-  const shaving=planing(ctx),hiss=steam(ctx)
-  await new Promise(requestAnimationFrame)
-  const pieces=charcoal(ctx)
-  await new Promise(requestAnimationFrame)
-  const jacks=knittingJacks(ctx),bees=swarm(ctx)
-  await new Promise(requestAnimationFrame)
-  const paper=rustling(ctx,false),linen=rustling(ctx,true),grain=oats(ctx)
-  return {shore,lawn,rng,reverb,drum,wings,hair,hide,shaving,hiss,pieces,jacks,bees,paper,linen,grain}
-}
-
-function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awaited<ReturnType<typeof prepare>>){
-  const {shore,lawn,rng,reverb,drum,wings,hair,hide,shaving,hiss,pieces,jacks,bees,paper,linen,grain}=roomSound
   const output=ctx.createGain(),dry=ctx.createGain()
   output.gain.value=1
   dry.connect(output)
@@ -142,22 +105,15 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   guard.release.value=.141
   output.connect(guard).connect(ctx.destination)
 
-  // A pair of early reflections and a short, decorrelated decay. Their
-  // levels depend on nearby buildings rather than named street zones.
-  const echoes=[-1,1].map(s=>{
-    const delay=ctx.createDelay(.18),volume=ctx.createGain(),pan=ctx.createStereoPanner()
-    const cut=ctx.createBiquadFilter()
-    cut.frequency.value=3700
-    pan.pan.value=s*.61
-    volume.gain.value=0
-    dry.connect(delay).connect(cut).connect(volume).connect(pan).connect(output)
-    return {s,volume,delay}
-  })
-  const wet=ctx.createGain(),damp=ctx.createBiquadFilter()
-  damp.frequency.value=3280
-  wet.gain.value=.2
-  dry.connect(damp).connect(reverb).connect(wet).connect(output)
-
+  // Start close sounds when the small recordings arrive. A large city
+  // download must not hold back the first step, splash or hoofbeat.
+  let bank:AudioBuffer|undefined
+  const shoeBank=decode(ctx,shoes,'high'),airBank=decode(ctx,air)
+  const city=decode(ctx,street).then(b=>{bank=b})
+  const audible=Promise.any([city,shoeBank,airBank])
+  const listen=acoustics(ctx,dry,output)
+  const shoesOn=takes(shoeBank,shoeCuts,8231),others=takes(shoeBank,shoeCuts,422)
+  const strokes=takes(decode(ctx,oars),oarCuts,51864)
   let pos:P=[0,0],dx=1,dz=0
   function bearing(q:P){
     return clamp(((q[0]-pos[0])*dx+(q[1]-pos[1])*dz)/Math.max(dist(q,pos),1.6),-.93,.93)
@@ -173,37 +129,39 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   screened.frequency.value=1270
   screened.Q.value=-2
   screened.connect(dry)
-  function voice(buffer=bank,muffled=false){
+  function voice(buffer:AudioBuffer,muffled=false,ambient=false){
     const src=ctx.createBufferSource(),pan=ctx.createStereoPanner(),gain=ctx.createGain()
     src.buffer=buffer
-    src.connect(gain).connect(pan).connect(muffled?screened:dry)
+    src.connect(gain).connect(pan).connect(ambient?output:muffled?screened:dry)
     return {src,level:gain.gain,pan:pan.pan}
   }
   type Voice=ReturnType<typeof voice>
   const tails=new Map<Voice,{q?:P,gain:number,range:number,end:number}>()
   let height=0
-  function hit(name:Clip|number,gain:number,pan:number,pitch=1,delay=0,q?:P){
-    if(gain<.002)return
-    const v=voice(typeof name==='number'?steps[name]:bank,!!q&&name!=='bell'&&behind(q))
+  function hit(name:Clip|Sample,gain:number,pan:number,pitch=1,delay=0,q?:P){
+    const buffer=typeof name==='string'?bank:name.buffer
+    if(!buffer||gain<.002)return
+    const v=voice(buffer,!!q&&name!=='bell'&&behind(q))
     v.pan.value=clamp(pan,-1,1)
     v.level.value=gain
     v.src.playbackRate.value=pitch
     const t=ctx.currentTime+delay
-    if(typeof name==='number'){
-      v.src.start(t)
-    }else{
-      const [start,duration]=clips[name]
-      if(duration>.65)tails.set(v,{q,gain,range:q?dist(q,pos):0,end:t+duration/pitch})
-      if(name==='wagon')v.pan.setValueAtTime(pan,t).linearRampToValueAtTime(-pan,t+duration/pitch)
-      v.src.start(t,start,duration)
-    }
+    const [start,duration]=typeof name==='string'?clips[name]:name.cut
+    if(duration>.65)tails.set(v,{q,gain,range:q?dist(q,pos):0,end:t+duration/pitch})
+    if(name==='wagon')v.pan.setValueAtTime(pan,t).linearRampToValueAtTime(-pan,t+duration/pitch)
+    v.src.start(t,start,duration)
+  }
+  const mounts=horseSounds(ctx,hit,land)
+  const oar:OarSound=(cue,at,gain,pitch,delay)=>{
+    const sample=strokes(cue)
+    if(sample)hit(sample,gain,bearing(at),pitch,delay)
+    else if(cue==='catch')hit('swirl',gain,bearing(at),pitch,delay)
   }
   // Release the source entirely after its fade. In particular a long
   // walk should not leave a silent wheel loop running for every cart.
-  function loop(name:Clip|AudioBuffer,rate=1,phase=rng(),attack=.185){
+  function loop(name:Clip|Sample,rate=1,phase=rng(),attack=.185){
     let v:Voice|undefined
-    const buffer=typeof name==='string'?bank:name
-    const [start,duration]=typeof name==='string'?clips[name]:[0,name.duration]
+    const [start,duration]=typeof name==='string'?clips[name]:name.cut
     return (gain:number,pan=0,pitch=rate)=>{
       const t=ctx.currentTime
       if(gain<.0009){
@@ -214,7 +172,9 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
         return
       }
       if(!v){
-        v=voice(buffer)
+        const buffer=typeof name==='string'?bank:name.buffer
+        if(!buffer)return
+        v=voice(buffer,false,typeof name!=='string')
         v.src.loop=true
         v.src.loopStart=start
         v.src.loopEnd=start+duration
@@ -228,6 +188,18 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       if(Math.abs(pitch-rate)>.001||name==='rumble')v.src.playbackRate.setTargetAtTime(pitch,t,.222)
     }
   }
+  // Field stereo already contains its own room and reflections. Keep
+  // its width intact and let the spatial cues sit in front of it.
+  function surroundings(buffer:AudioBuffer){
+    return {
+      market:loop({buffer,cut:airCuts.market},1,.113,.52),
+      harbour:loop({buffer,cut:airCuts.harbour},1,.369,.398),
+      garden:loop({buffer,cut:airCuts.garden},1,.729,.57),
+      wind:loop({buffer,cut:airCuts.wind},1,.143,.61)
+    }
+  }
+  let beds:ReturnType<typeof surroundings>|undefined
+  void airBank.then(b=>{beds=surroundings(b)},()=>{})
   const breeze=loop('breeze',1.045),trees=loop('leaves',.876)
   const drench=loop('water',1.41,.349,.067)
   const pour=loop('water',.927),spouts=loop('water',.721)
@@ -237,9 +209,10 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   // The roof recording contains a conspicuous repeated call. Let birds
   // answer from different eaves, with actual silence between phrases.
   function eaves(power:number){
+    if(!bank)return
     const [start,duration]=clips.roofs
     const t=ctx.currentTime,span=1.86+rng()*2.75
-    const v=voice()
+    const v=voice(bank)
     v.pan.value=(rng()-.5)*1.58
     v.src.playbackRate.value=.893+.238*rng()
     v.level.setValueAtTime(0,t).linearRampToValueAtTime(power,t+.487)
@@ -249,7 +222,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     tails.set(v,{gain:power,range:0,end:t+span})
   }
   const cabinet=desk.point(0,.281),bench=inWorkshop(6.817,1.999)
-  const scrape=loop(shaving,1,0,.026)
+  const scrape=loop('plane',1,0,.026)
   const dairy=churn.point(0,-.478)
   const field=game.point(0,0)
   const ropes=swing.point(0,0)
@@ -257,11 +230,11 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   const crank=inShop(handle.x,handle.d)
   const contact=inPrintshop(copperplate.x,copperplate.d)
   const rollers=loop('rumble',.683,.338)
-  const carts=new Map<number,{rumble:ReturnType<typeof loop>;last:number;creak:number;heel:number}>()
+  const carts=new Map<number,{rumble:ReturnType<typeof loop>;last:number;creak:number}>()
   let tick=0,due=-1,heel=0,lastPress=-1
   let tweet=0,cry=0,dog=0,rig=0,horse=0,swirl=-1
   let caught=-1
-  let lastDraw=-1,pigeon=0,reply=0,shift=0,lastSmith=-1,lastRam=-1,lastMortar=-1
+  let lastDraw=-1,pigeon=0,reply=0,shift=0,lastRam=-1,lastMortar=-1
   let weight=0,leftRight=0,room:ReturnType<typeof chamber>
   let lastEar:P|undefined,roofCall=false
   let gathered=false
@@ -271,37 +244,32 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   }
   const local=marketLife(ctx,dry,hit,near,bearing)
   const baker=bakehouse(hit,loop('embers',.947,.723),near,bearing)
-  const drill=hearDrill(hit,steps.push(drum)-1,near,bearing)
+  const drill=hearDrill(hit,near,bearing)
   const sounds=work(hit,rng,near,bearing)
   const acts=theatre(hit,near,bearing)
   const mill=dredging(hit,near,bearing)
-  const sheets=hearLinenAndPaper(hit,steps.push(paper)-1,steps.push(linen)-1,near,bearing)
-  const trade=hearTrade(hit,steps.push(jacks)-1,loop(bees,1,.214,.121),near,bearing)
-  const measure=hearMeasure(hit,steps.push(pieces)-1,near,bearing)
-  const iron=forge(hit,steps.push(hiss)-1,near,bearing)
+  const sheets=hearLinenAndPaper(hit,near,bearing)
+  const trade=hearTrade(hit,loop('bees',1,.214,.121),near,bearing)
+  const measure=hearMeasure(hit,near,bearing)
+  const iron=forge(hit,near,bearing,loop('embers',1.125,.218),loop('blast',.943,.375))
   const books=bookshop(hit,near,bearing)
   const fish=fishTrade(hit,near,bearing)
   const cobble=shoemaker(hit,near,bearing)
   const soap=portions(hit,near,bearing)
-  const comb=steps.push(hair)-1
   const lastStroke=new WeakMap<P,number>()
   let lastSweep=-1,swish=0,lastTankard=-1,lastPicture=-1
   let response:P|undefined,voicePower=0,previousTalk=0
-  const feather=steps.push(wings)-1,stitch=steps.push(hide)-1
-  const sales=hearSales(hit,steps.push(grain)-1,stitch,near,bearing)
+  const sales=hearSales(hit,near,bearing)
   // Stretch just the first downstroke of the pigeon flutter. Each
   // impulse follows the larger bird's own wing, including on landing.
   function wingBeat(q:P,power:number){
     const gain=near(q,24)*power
     if(gain<.012)return
-    const v=voice(steps[feather])
-    v.level.value=.427*gain
-    v.pan.value=bearing(q)
-    v.src.playbackRate.value=.397+.061*rng()
-    v.src.start(ctx.currentTime,0,.142)
+    hit('wing',.246*gain,bearing(q),.58+.114*rng())
   }
   let longFlight=true
   function flush(q:P,to:P,delay:number){
+    if(!bank)return
     const power=near(q,20)
     if(power<.018)return
     const pitch=.921+rng()*.179
@@ -355,7 +323,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       const mark=combStroke(localTime)
       if(mark===undefined||mark===lastStroke.get(q)||dist(q,pos)>5.6)return
       lastStroke.set(q,mark)
-      hit(comb,near(q,5.6)*.081,bearing(q),.968+rng()*.078,0,q)
+      hit('bristles',near(q,5.6)*.081,bearing(q),.968+rng()*.078,0,q)
       return
     }
     if(action==='grind'){
@@ -371,16 +339,13 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     if(action==='knead')return baker.knead(q,localTime)
     if(action==='cobble')return cobble(q,localTime,pos)
     if(action==='portion')return soap(localTime,pos)
-    if(action==='forge'||action==='ram'){
-      const forge=action==='forge'
-      const period=forge?7.814:5.172
-      const phase=localTime%period,last=forge?lastSmith:lastRam
-      if(forge)lastSmith=phase
-      else lastRam=phase
-      if(last>=0&&phase-last<.27&&(forge?smith:paving).some(at=>last<at&&phase>=at)){
-        hit(forge?'ring':'ram',near(q,37)*(forge?.61:.846),bearing(q),
-          (forge?.845:.923)+rng()*.147,dist(q,pos)/343,q)
+    if(action==='forge')return iron.smith(q,localTime,pos)
+    if(action==='ram'){
+      const phase=localTime%5.172
+      if(lastRam>=0&&phase-lastRam<.27&&paving.some(at=>lastRam<at&&phase>=at)){
+        hit('ram',near(q,37)*.846,bearing(q),.923+rng()*.147,dist(q,pos)/343,q)
       }
+      lastRam=phase
       return
     }
     if(!gathered)return
@@ -391,7 +356,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
         const power=near(q,14)
         hit('cloth',power*.194,bearing(q),.815)
         hit('buckle',power*.173,bearing(q),.79+rng()*.151,.157)
-        hit(heels[heel%6],power*.173,bearing(q),.844,.302)
+        hit(others('stone')??'heel2',power*.173,bearing(q),.844,.302)
         shift=tick+6+rng()*12
       }
       return
@@ -409,16 +374,17 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       voicePower=power
     }
   }
-  function update(clock:number,p:P,yaw:number,overhead:boolean,y=0){
+  function update(clock:number,p:P,yaw:number,overhead:boolean,y=0,speed?:number){
     tick=clock
     height=y
     pos=p
     dx=Math.cos(yaw)
     dz=Math.sin(yaw)
+    mounts.riding(clock,speed)
     gathered=false
     acts(clock,p)
     mill(clock,lastPress,p)
-    iron(clock,lastPress,p)
+    iron.wheel(clock,lastPress,p)
     measure(clock,lastPress,p)
     trade(clock,lastPress,p)
     sheets(clock,lastPress,p)
@@ -437,7 +403,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
         if(cue(stepTime)){
           const side=Math.floor(clock/stepTime)%2===0?1:-1
           const level=near(danceAt,10),pan=bearing(danceAt)
-          hit(3,level*.514,pan+.172*side,.978+.048*side,0,danceAt)
+          hit(others('grass')??'cloth',level*.153,pan+.172*side,.978+.048*side,0,danceAt)
           hit('cloth',level*.057,pan-.082*side,.886+rng()*.273,.05,danceAt)
         }
         for(const at of claps)if(cue(clapCycle,at)){
@@ -513,7 +479,7 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       }
     }else rollers(0,0)
     if(clock-lastPress<.19&&dist(p,saddler)<7&&tightened(clock,lastPress)){
-      hit(stitch,near(saddler,7)*.213,bearing(saddler),.86+.25*rng(),0,saddler)
+      hit('stitch',near(saddler,7)*.213,bearing(saddler),.86+.25*rng(),0,saddler)
     }
     lastPress=clock
     if(tick<due&&tick>due-.18)return
@@ -553,25 +519,20 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       v.pan.setTargetAtTime(bearing(track.q)*.89,t,.109)
       v.level.setTargetAtTime(track.gain*clamp((track.range+4)/(d+4),0,1.156),t,.139)
     }
-    let w=0
-    for(const {s,delay,volume} of echoes){
-      const d=wallDistance(p,dx*s,dz*s,24)
-      delay.delayTime.setTargetAtTime(clamp(d*2/343,.007,.137),t,.399)
-      volume.gain.setTargetAtTime(.32/(1+d*.3),t,.18)
-      w+=clamp(1-d/19,0,1)*.5
-    }
     room=chamber(p,height+1.43)
     baker.oven(tick,p)
+    iron.fire(p)
     const high=clamp((height-8)/28,0,1)
     const outdoors=room?(room.passage?.487:room.church?.058:.139):1
     const outside=outdoors*(1-high*.83)
-    const {edge,distance,park}=shore(p)
-    const street=w*(1-high)
-    wet.gain.setTargetAtTime(room?.tail??(.086+.327*street),t,.254)
-    damp.frequency.setTargetAtTime(room?3750:2490,t,.216)
+    const {edge,distance,park,sheltered}=shore(p)
+    const street=listen(p,dx,dz,room,high)
     const gust=1+.184*Math.sin(t*.357)+.098*Math.cos(t*.88)
-    breeze((.081-.039*street+.139*high)*outdoors*gust,.354*Math.sin(t*.087))
-    trees((park?.128:.011)*outside*gust,.312)
+    const draft=(.083-.049*street+.123*high)*outdoors*gust
+    breeze(beds?0:draft,.354*Math.sin(t*.087))
+    beds?.wind(draft,.093*Math.sin(t*.087))
+    beds?.garden((park?.137:sheltered?.103:.008)*outside*gust)
+    trees((park?.128:.011)*outside*gust*(beds?.21:1),.312)
     const sea=distance<51?outside*(1-distance/51)*(behind(edge)?.19:1):0
     // Both the fixed stalls and the conversations contribute to one
     // crowd. Blend their bearings as the listener walks between stalls.
@@ -589,16 +550,19 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     const groupPan=leftRight/Math.max(.246,weight)
     const market=vendors*.221+mood*.048
     const swell=1+.125*Math.sin(t*.713)+.09*Math.sin(t*1.082)
-    square(market*outside*(1-.38*sea)*swell,.52*marketPan+.23*mood*groupPan,.988+.031*Math.sin(t*.29))
-    const dispersed=(park?.011:.023+.017*street)+vendors*.104
+    const crowd=market*outside*(1-.38*sea)*swell
+    square(crowd*(beds?.154:1),.52*marketPan+.23*mood*groupPan)
+    beds?.market(crowd*1.41,.148*marketPan+.092*mood*groupPan)
+    const dispersed=(park?.009:.027+.023*street)+vendors*(beds?.041:.104)
     babble(dispersed*(room?.within?.447:outside)*(1-.42*sea),-.31*marketPan+.133*Math.sin(t*.217))
     local(tick,p,outside,street,sea)
     weight=leftRight=0
     const haven=p[0]>505&&p[1]>-1300&&p[1]<550||p[0]>104&&p[0]<330&&p[1]>219&&p[1]<470
     const shorePan=bearing(edge)
-    lap(.217*sea**1.88,shorePan*.692,.93+.043*Math.cos(t*.37))
-    wash(.203*sea**1.59,shorePan*.376,.777+.049*Math.sin(t*.197))
-    docks(haven?.172*sea**1.483:0,.571*bearing(edge))
+    beds?.harbour(sheltered?0:.302*sea**1.31,shorePan*.207)
+    lap((sheltered?.113:beds?.057:.217)*sea**1.88,shorePan*.692,.93+.043*Math.cos(t*.37))
+    wash(beds||sheltered?0:.203*sea**1.59,shorePan*.376,.777+.049*Math.sin(t*.197))
+    docks(haven?.111*sea**1.483:0,.571*bearing(edge))
     // The fountain's collision ring surrounds the spouts. Project
     // towards the listener so its own kerb never silences the water.
     const origin=park?swan:well
@@ -609,18 +573,18 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     const receiver=catchAt(tick)
     if(receiver>=0&&receiver!==caught&&dist(p,players[receiver])<13){
       const q=players[receiver],volume=near(q,13)
-      hit(3,volume*.446,bearing(q),1.422,0,q)
+      hit('linen',volume*.127,bearing(q),1.422,0,q)
       hit('cloth',volume*.197,bearing(q),1.251,.039,q)
     }
     caught=receiver
     drill(tick)
     sounds(tick,p,outside,park,street)
     tradeCalls(tick,hit,near,bearing)
-    if(tick>pigeon){
+    if(tick>pigeon&&!room?.church){
       hit('pigeon',outside*(.043+.078*street),rng()*1.8-.9,.884+rng()*.197)
       pigeon=tick+16+rng()*32
     }
-    if(tick>tweet){
+    if(tick>tweet&&!room?.church){
       const volume=outside*(park?.095:.052)*(1-.75*sea)*(.68+.74*rng())
       if(!roofCall&&rng()<.43){
         if(volume>.008)eaves(volume)
@@ -631,9 +595,9 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       }
       tweet=tick+(park?4.7:9.58)+rng()*(park?8:18)
     }
-    if(tick>cry&&sea>.085){
+    if(tick>cry&&sea>.085&&!sheltered){
       const group=rng()<.467
-      hit(group?'gulls':'gull',sea*(group?.054:.082)*(.8+rng()*.67),bearing(edge)*.61+rng()*.56-.28,.893+rng()*.165)
+      hit(group?'gulls':'gull',sea*(group?.042:.06)*(.8+rng()*.67),bearing(edge)*.61+rng()*.56-.28,.893+rng()*.165)
       cry=tick+11+rng()*19
     }
     if(tick>rig&&sea>.228&&haven){
@@ -670,14 +634,14 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
   function wheel(q:P,d:number,pace:number,step:boolean,i:number,breath?:P){
     let c=carts.get(i)
     if(!c){
-      c={rumble:loop('rumble'),last:0,creak:tick+1.31+rng()*4.273,heel:Math.abs(i)*2}
+      c={rumble:loop('rumble'),last:0,creak:tick+1.31+rng()*4.273}
       carts.set(i,c)
     }
     // A passing horse breathes between footfalls. Use the muzzle for
     // direction, before the slower wagon and harness update.
     if(breath&&dist(breath,pos)<13){
       snuffle=!snuffle
-      hit(snuffle?'snuffle':'blow',.313*near(breath,13),bearing(breath),.966+rng()*.078,0,breath)
+      hit(mounts.passing('snort')??(snuffle?'snuffle':'blow'),.313*near(breath,13),bearing(breath),.966+rng()*.078,0,breath)
     }
     if(tick-c.last<.084&&tick>=c.last&&!step)return
     const gain=near(q,34)/(1+.147*d)
@@ -685,74 +649,49 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
       if(i>=0)c.rumble(gain*.334*pace,bearing(q),.48+pace*.416)
       c.last=tick
     }
-    if(step){
-      c.heel=(c.heel+1)%8
-      hit(hooves[c.heel],gain*(.252+rng()*.136),bearing(q),.875+rng()*.192,d/343,q)
-      if(c.heel%3===0)hit('buckle',gain*.067,bearing(q),.8+rng()*.377,.07+d/343,q)
-    }
+    if(step)mounts.team(q,gain,bearing(q),d/343)
     if(tick>c.creak&&pace>.39){
       hit('squeal',gain*.164,bearing(q),.847+rng()*.233,0,q)
       c.creak=tick+4+rng()*7.71
     }
   }
 
-  let shoe=0
   function millStep(q:P){
     const gain=near(q,23),pan=bearing(q)
-    shoe=(shoe+3)%hooves.length
-    hit(hooves[shoe],gain*.234,pan,.852+.16*rng(),0,q)
-    hit(shoe%2?1:2,gain*.533,pan,.759+.137*rng(),.012,q)
+    hit(mounts.passing('bridge')??'hoof2',gain*.219,pan,.884+.113*rng(),0,q)
   }
   function hoof(left:boolean,trot:number,soft:boolean){
-    const pan=(left?-1:1)*(.109+.064*rng())
-    const sand=soft||lawn(pos)||sandUnderfoot(pos)
-    const deck=bridge(pos)
-    const gain=(.383+.085*rng()+.052*trot)*(sand?.44:deck?.66:1)
-    const pitch=(.842+.19*rng())*(sand?.86:1)
-    shoe=(shoe+3)%hooves.length
-    hit(hooves[shoe],gain,pan,pitch)
-    if(trot>.38)hit(hooves[(shoe+2)%hooves.length],gain*trot*.58,-pan,pitch*1.061,.026)
-    if(sand)hit(3,1.317,pan,.83+rng()*.235)
-    if(deck)hit(left?1:2,.91,pan,.714+rng()*.133)
-    if(shoe%2===0)hit('buckle',.059+trot*.073,pan*.5,.84+rng()*.246,.047)
-    if(shoe%3===0)hit('cloth',.093,-pan*.87,.74+rng()*.273,.063)
+    mounts.hoof(tick,pos,left,trot,soft)
   }
-
-  const soles=cobbles(ctx,bank,steps[0]).map(b=>steps.push(b)-1)
-  const audible=passingFeet(),shoeRandom=random(7129)
-  let own=0,other=2,lastStep=-1
+  const mayStep=passingFeet(),shoeRandom=random(7129)
+  let lastStep=-1,lastCloth=-1
   function step(q:P,player:boolean,speed:number){
     const d=dist(q,pos)
     if(!player){
       // A hard shoe reads clearly up close. More distant walkers belong
       // in the crowd bed. Leave a little space around the player's attack.
       if(speed<.24||d>6.2||height>10&&!room||tick-lastStep<.098&&d>1.75)return
-      if(!audible(tick,d,bearing(q),q,behind))return
+      if(!mayStep(tick,d,bearing(q),q,behind))return
     }else lastStep=tick
     const side=player?++heel%2:Math.floor(shoeRandom()*2)
     const pan=player?(side-.5)*.24:bearing(q)
     const run=clamp((speed-1.6)/2,0,1)
-    const pitch=(player?.884+shoeRandom()*.128:.865+shoeRandom()*.334)+.034*side+.047*run
-    const strength=player?.353+.063*run:.224*(1-d/6.2)**1.4
-    const gain=strength*(.806+shoeRandom()*.278)
-    const upper=hallLevel(q)!==undefined
-    if(upper&&roomCoords(q)[0]<stair.start){
-      hit(1+side,gain*(side?4.51:3.72),pan,pitch*.874)
-      hit(heels[Math.floor(shoeRandom()*heels.length)],gain*.284,pan,pitch*1.063)
-    }else if(room?.wood||punt.level(q)!==undefined||dokken.level?.(q)!==undefined||jettyHeight(q)!==undefined||pierHeight(q)!==undefined||
-      height>.24&&(gammelholm.level?.(q,height)!==undefined||orlog.level?.(q,height)!==undefined)||landing(q)||bridge(q)&&stoneLevel(q)===undefined){
-      hit(1+side,gain*(side?4.94:3.93),pan,pitch)
-    }else if(ridingSurface(q)!==undefined||sandUnderfoot(q)){
-      hit(3,gain*4.29,pan,pitch*.826)
-    }else if(!room&&lawn(q))hit(3,gain*5.25,pan,pitch)
-    else {
-      const n=(player?own:other)+1+Math.floor(shoeRandom()*(soles.length-1))
-      const index=n%soles.length
-      if(player)own=index
-      else other=index
-      hit(soles[index],gain,pan,pitch,player?0:d/343)
+    const pitch=(player?.938+shoeRandom()*.068:.866+shoeRandom()*.249)+.021*side+.019*run
+    const strength=player?.379+.087*run:.201*(1-d/6.2)**1.56
+    const gain=strength*(.894+shoeRandom()*.19)
+    const upper=hallLevel(q)!==undefined&&roomCoords(q)[0]<stair.start
+    const timber=room?.wood||upper||punt.level(q)!==undefined||dokken.level?.(q)!==undefined||
+      jettyHeight(q)!==undefined||pierHeight(q)!==undefined||landing(q)||bridge(q)&&stoneLevel(q)===undefined||
+      height>.24&&(gammelholm.level?.(q,height)!==undefined||orlog.level?.(q,height)!==undefined)
+    const earth=!room&&footing(q)
+    const ground=timber?'wood':ridingSurface(q)!==undefined||sandUnderfoot(q)?'dirt':
+      earth||(run>.59?'run':'stone')
+    const sample=(player?shoesOn:others)(ground)
+    hit(sample??(side?'heel0':'heel1'),gain,pan,pitch,player?0:d/343)
+    if(player&&tick-lastCloth>.83-.39*run&&shoeRandom()<.36+.27*run){
+      lastCloth=tick
+      hit(shoesOn('cloth')??'cloth',(.032+.031*run)*(.81+.37*shoeRandom()),-pan*.83,.93+.136*shoeRandom(),.061+.039*shoeRandom())
     }
-    if(player&&shoeRandom()<.36+.27*run)hit('cloth',(.027+.028*run)*(.73+.52*shoeRandom()),pan,.79+shoeRandom()*.409,.033+.043*shoeRandom())
   }
   // The grazing rig offers only animals with raised heads. Allow a reply
   // from a different part of the flock before a longer, uneven silence.
@@ -781,12 +720,12 @@ function mix(ctx:AudioContext,bank:AudioBuffer,steps:AudioBuffer[],roomSound:Awa
     hit('board',open?.213:.157,-.216,open?.967:1.174)
     hit('buckle',.084,.159,open?1.216:.964,.082)
   }
-  return {step,wheel,update,splash:fish.splash,strain,hear,greet,call,hoof,millStep,flush,wingBeat,slide}
+  return {audible,step,wheel,update,oar,splash:fish.splash,strain,hear,greet,call,hoof,millStep,flush,wingBeat,slide}
 }
 
 // Decode only after a gesture. Suspend the whole graph while hidden or
 // viewing the atlas or reading a paper so the looping sounds pause along with the street.
-export function footsteps(button:HTMLElement){
+export function footsteps(button:HTMLElement,surface:Surface){
   let context:AudioContext|undefined
   let sound:ReturnType<typeof mix>|undefined
   let loading:Promise<void>|undefined
@@ -799,10 +738,9 @@ export function footsteps(button:HTMLElement){
     else void context.suspend()
   }
   async function setup(ctx:AudioContext){
-    const recordings=Promise.all([street,stone,left,right,leaves].map(async b=>
-      ctx.decodeAudioData(typeof b==='string'?(await read(b,'high')).buffer:b.slice().buffer)))
-    const [[bank,...steps],roomSound]=await Promise.all([recordings,prepare(ctx)])
-    sound=mix(ctx,bank,steps,roomSound)
+    await new Promise(requestAnimationFrame)
+    sound=mix(ctx,waterside(surface))
+    await sound.audible
   }
   async function toggle(){
     enabled=!enabled
@@ -830,8 +768,11 @@ export function footsteps(button:HTMLElement){
     slide(open:boolean){
       if(enabled)sound?.slide(open)
     },
-    update(clock:number,p:P,yaw:number,overhead:boolean,height=0){
-      if(enabled)sound?.update(clock,p,yaw,overhead,height)
+    update(clock:number,p:P,yaw:number,overhead:boolean,height=0,speed?:number){
+      if(enabled)sound?.update(clock,p,yaw,overhead,height,speed)
+    },
+    oar(...args:Parameters<OarSound>){
+      if(enabled)sound?.oar(...args)
     },
     hear(p:P,ground:number,action:Activity,localTime?:number,speaker?:number){
       if(enabled)sound?.hear(p,ground,action,localTime,speaker)

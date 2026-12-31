@@ -1,8 +1,12 @@
 import {type P,inside,dist} from '../geometry'
 import {volumes} from '../lightSurvey'
 import {banks} from '../coast'
+import type {terrain} from '../terrain'
 import {green,nearest} from '../world'
 import {centre,deck,radius} from '../trinity/site'
+import {lakes} from '../stadsgrav/site'
+import {pond} from '../garden/site'
+import {moat} from '../rosenborg/water'
 import {parkPlot} from '../rosenborg/walks'
 
 // Follow the feet through a doorway even while the shoulder camera
@@ -58,11 +62,13 @@ export function chamber([x,z]:P,y:number){
   if(y<deck&&dist(centre,[x,z])<radius)return {tail:1.04,wood:false,church:false,passage:false,within:undefined}
 }
 
-// Index a bank or a lawn only once. The moat has hundreds of bends but
-// the ear need only check the ones in this neighbourhood.
-export function waterside(){
+// The moat and the islands along the shore have hundreds of bends.
+// Only the banks and lawns within earshot need to be tested.
+export type Surface=ReturnType<typeof terrain>['surface']
+export function waterside(surface:Surface){
   const cell=(x:number)=>Math.floor(x/64)
   const key=(x:number,z:number)=>x*1024+z
+  const quiet=new Set([...lakes,pond,moat].flat())
   const bins=new Map<number,{edges:typeof banks;plots:P[][]}>()
   function bin(i:number,j:number){
     const k=key(i,j)
@@ -83,13 +89,14 @@ export function waterside(){
   }
   function nearby([x,z]:P){return bins.get(key(cell(x),cell(z)))}
   function lawn(p:P){return nearby(p)?.plots.some(poly=>inside(p,poly))??false}
+  function footing(p:P){return surface(p)??(lawn(p)?'grass':undefined)}
   function shore(p:P){
-    let edge=p,distance=51
+    let edge=p,distance=51,sheltered=false
     for(const {a,b} of nearby(p)?.edges??[]){
       const pt=nearest(p,a,b),d=dist(pt,p)
-      if(d<distance){edge=pt;distance=d}
+      if(d<distance){edge=pt;distance=d;sheltered=quiet.has(a)}
     }
-    return {edge,distance,park:lawn(p)||parkPlot(p)}
+    return {edge,distance,sheltered,park:lawn(p)||parkPlot(p)}
   }
-  return {shore,lawn}
+  return {shore,footing}
 }

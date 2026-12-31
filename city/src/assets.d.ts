@@ -19,7 +19,7 @@ declare module '*.mp3' {
   export default data
 }
 declare module '*.wav' {
-  const data: Uint8Array<ArrayBuffer>
+  const data: string | Uint8Array<ArrayBuffer>
   export default data
 }
 declare module '*.glb' {

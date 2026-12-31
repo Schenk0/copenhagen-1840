@@ -56,7 +56,7 @@ import {curtain,rampart} from './defence/site'
 import {spiritLimes} from './spirit/plan'
 import {sward} from './rosenborg/sward'
 import {thicket} from './rosenborg/thicket'
-import {limes,parkPlot} from './rosenborg/walks'
+import {limes,local,parkPlot} from './rosenborg/walks'
 import {design,copses,lawn} from './rosenborg/meadow'
 import {nikolajTrees} from './nikolaj/plan'
 import {bourseTrees} from './boursePlan'
@@ -183,7 +183,14 @@ export function terrain() {
   // of the street collision and avenue indexes.
   const trees=createTrees(groves,[...planted,...willows])
   g.add(trees.group)
-  return {group:g,horizon:trees.horizon,avenues:[...groves,...planted.map(t=>t.at),...bourseTrees.map(t=>t.point)],update(p:P){
+  // Use the same metre grid as the verge, paths and cart ruts. Solid red
+  // is outside the country sheet, where the normal paving takes over.
+  function surface(p:P):'grass'|'dirt'|undefined{
+    if(parkPlot(p))return walks.grass(...local(p))?'grass':'dirt'
+    const pressure=outside.wearAt(...p)
+    if(pressure<255)return pressure<117?'grass':'dirt'
+  }
+  return {group:g,surface,horizon:trees.horizon,avenues:[...groves,...planted.map(t=>t.at),...bourseTrees.map(t=>t.point)],update(p:P){
     trees.update(p)
     updateGrass(p)
     updateBanks(p)

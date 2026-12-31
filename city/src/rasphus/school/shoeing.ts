@@ -52,7 +52,8 @@ function ironwork(root:T.Group){
   return jaw
 }
 
-const hitTimes=[.656,1.376,2.214,3.682,4.47,5.184,5.891]
+export const forgeCycle=7.814
+export const hitTimes=[.656,1.376,2.214,3.682,4.47,5.184,5.891]
 export function shoeing(root:T.Group,pose:ReturnType<typeof armature>){
   const grasp=reaching(pose),plant=footingPose(pose)
   const head=hammer(root),tong=ironwork(root)
@@ -63,7 +64,7 @@ export function shoeing(root:T.Group,pose:ReturnType<typeof armature>){
   scale.frustumCulled=false
   root.add(scale)
   return function forge(time:number){
-    const t=time%7.814
+    const t=time%forgeCycle
     let rise=0,age=2,turn=0
     for(const [i,hit] of hitTimes.entries()){
       const d=t-hit
@@ -77,7 +78,7 @@ export function shoeing(root:T.Group,pose:ReturnType<typeof armature>){
       turn=sin(i*1.739)*smooth(d,.043,.156)
     }
     const show=smooth(t,2.242,2.66)*(1-smooth(t,2.752,3.221))
-    const check=smooth(t,5.966,6.52)*(1-smooth(t,7.292,7.814))
+    const check=smooth(t,5.966,6.52)*(1-smooth(t,7.292,forgeCycle))
     const rebound=age<.161?.066*sin(age*PI/.161)*Math.exp(-age*5.12):0
     const dwell=show+check
     const {pelvis,spine,chest}=pose

@@ -53,7 +53,7 @@ heels => {
 
 # Capture on the audio thread so a slow render frame cannot drop PCM blocks.
 arm = """
-async ({seconds, stones, heels}) => {
+async ({seconds, stones, heels, shoeCuts = {}}) => {
     const walk = window.walkAudio
     const ctx = walk.mix.context
     const code = `
@@ -84,8 +84,15 @@ async ({seconds, stones, heels}) => {
     walk.mix.connect(tap)
     tap.port.onmessage = e => { walk.recording = e.data }
 
-    // Count actual source starts, including passers-by. The stone WAVs
-    // have distinctive lengths. Heel samples are slices of the city bank.
+    // Both time and length identify a cut. Other banks can share an offset.
+    // Exclude coat movements that share the shoe bank.
+    const shoes = new Map()
+    for (const [surface, cuts] of Object.entries(shoeCuts)) {
+        if (surface === 'cloth') continue
+        for (const [at, duration] of cuts) shoes.set(at, {surface, duration})
+    }
+
+    // Keep counting the older stone WAVs and trimmed heels for comparisons.
     const start = AudioBufferSourceNode.prototype.start
     addEventListener('keydown', function begin(e) {
         if (e.code !== 'KeyG') return
@@ -95,15 +102,18 @@ async ({seconds, stones, heels}) => {
         AudioBufferSourceNode.prototype.start = function(when = 0, offset = 0, ...args) {
             start.call(this, when, offset, ...args)
             if (this.loop || !this.buffer || Math.max(when, ctx.currentTime) >= end) return
+            const cut = shoes.get(offset)
+            const shoe = cut && cut.duration === args[0] ? cut.surface : undefined
             const stone = stones.find(([_, duration]) =>
                 Math.abs(duration - this.buffer.duration) <= 1 / ctx.sampleRate)
-            const heel = heels.find(([_, position]) => position === offset)
+            const heel = heels.find(([_, position, duration]) =>
+                position === offset && duration === args[0])
             const sole = walk.soles.get(this.buffer)
-            if (!sole && !stone && !heel) return
+            if (!shoe && !sole && !stone && !heel) return
             const layer = (walk.isPlayer(this) ? 'player ' : 'other ') +
-                (sole ? 'cobble' : stone ? 'stone WAV' : 'heel')
+                (shoe ?? (sole ? 'cobble' : stone ? 'stone WAV' : 'heel'))
             const hits = walk.steps[layer] ??= []
-            hits.push([Math.max(when, ctx.currentTime), sole ?? stone?.[0] ?? heel[0],
+            hits.push([Math.max(when, ctx.currentTime), shoe ?? sole ?? stone?.[0] ?? heel[0],
                        offset, this.playbackRate.value])
         }
     }, true)
@@ -138,18 +148,25 @@ finish = """
 
 
 def record(page, seconds, sprint):
-    assets = Path(__file__).resolve().parents[1] / 'assets/sound'
+    city = Path(__file__).resolve().parents[1]
+    assets = city / 'assets/sound'
     stones = []
     for path in assets.glob('stone*.wav'):
         with wave.open(str(path)) as audio:
             stones.append((path.stem, audio.getnframes() / audio.getframerate()))
     clips = json.loads((assets / 'clips.json').read_text())
     heels = [(name, *clip) for name, clip in clips.items() if name.startswith('heel')]
+    # Read the generated cue literal directly, including its trailing commas.
+    source = city / 'src/soundscape/shoes.ts'
+    shoes = {}
+    if source.is_file():
+        literal = source.read_text().split('export const shoeCuts=', 1)[1].split(' as const', 1)[0]
+        shoes = page.evaluate(f'() => ({literal})')
 
     page.evaluate(probe, heels)
     page.keyboard.press('f')
     page.wait_for_function("window.walkAudio.mix?.context.state === 'running'", timeout=60000)
-    page.evaluate(arm, dict(seconds=seconds, stones=stones, heels=heels))
+    page.evaluate(arm, dict(seconds=seconds, stones=stones, heels=heels, shoeCuts=shoes))
     page.keyboard.press('r')
     if sprint:
         page.keyboard.down('Shift')
@@ -172,7 +189,7 @@ def save(result, path):
           f"{result['clips']} clipped or full-scale samples, "
           f"{result['quiet'] / 10:.1f} s silence (100 ms RMS below -60 dBFS)")
     if not result['steps']:
-        print('No recognized stone or heel starts.')
+        print('No recognized footstep starts.')
     for layer, hits in sorted(result['steps'].items()):
         hits.sort(key=lambda hit: hit[0])
         variants = [(name, offset) for _, name, offset, _ in hits]

@@ -1,5 +1,5 @@
+import {anvil} from './forge'
 import {randenSounds} from '../randen/signals'
-import {hearOars} from '../hyre/signals'
 import {soundsOnWater} from '../krudtloeb/signals'
 import {lucie} from '../vestervold/site'
 import {mill as citadel} from '../kastellet/plan'
@@ -14,7 +14,7 @@ import {pump,radius} from '../dokken/pumpPlan'
 import {boatRoutes} from '../nyhavn/crossing'
 
 export type Clip=keyof typeof clips
-export type Hit=(name:Clip|number,gain:number,pan:number,pitch?:number,delay?:number,point?:P)=>void
+export type Hit=(name:Clip,gain:number,pan:number,pitch?:number,delay?:number,point?:P)=>void
 const gear=at(...pump)
 
 const workshops:P[]=[
@@ -42,7 +42,6 @@ export function work(hit:Hit,rng:()=>number,near:(p:P,r:number)=>number,bearing:
   blades.push({p:pt(...lucie.at),period:lucie.period,start:lucie.start,id:12})
   let last=-1,tools=-1,cluck=0,stable=0,bell=0,wagon=0,shutter=0
   let blows=0,worker=workshops[0]
-  const rowing=hearOars(hit,bearing)
   const crossing=soundsOnWater(hit,near,bearing)
   const listen=randenSounds(hit,near,bearing)
   const poultry:P=[-395,-45]
@@ -57,7 +56,6 @@ export function work(hit:Hit,rng:()=>number,near:(p:P,r:number)=>number,bearing:
     last=t
     crossing(t,delta,p)
     listen(t,delta,p)
-    rowing(t,p)
     for(const {p:q,period,id,start} of blades){
       if(dist(p,q)>45)continue
       const phase=(time:number)=>(time+.368*Math.sin(.42*time+id)+.103*Math.sin(.891*time-1.719*id))/period-start/(2*Math.PI)
@@ -105,7 +103,7 @@ export function work(hit:Hit,rng:()=>number,near:(p:P,r:number)=>number,bearing:
         if(!blows)blows=2+Math.floor(rng()*4)
         const strength=.044*outside+.383*near(worker,69)
         const timber=mallet.has(worker)
-        hit(timber?'maul':'ring',strength*(.63+rng()*.37),bearing(worker),
+        hit(timber?'maul':anvil[blows%anvil.length],strength*(.63+rng()*.37),bearing(worker),
           (timber?.93:.746)+rng()*.102,dist(p,worker)/343,worker)
         tools=t+(--blows?.419+rng()*.19:5.7+rng()*12.1)
       }else{

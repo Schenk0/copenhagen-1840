@@ -8,11 +8,11 @@ import {shipwright} from '../vessel'
 import {boatMotion} from './channel'
 import {firstCourse,joinCourse,pilot,voyages} from './voyage'
 import {stages,comeAlongside,type Stage} from './stages'
-import {oarSound} from './signals'
+import {sculls,type OarSound} from './signals'
 
 const {sin,cos,PI}=Math
 
-export function hireBoat(scene:T.Scene){
+export function hireBoat(scene:T.Scene,play:OarSound){
   const timer={value:0},wood=shipwright(timer)
   wood.userData.actor=true
   const root=new T.Group(),guest=new T.Group()
@@ -26,7 +26,7 @@ export function hireBoat(scene:T.Scene){
   const row=ferryman(root,2),sit=passenger(guest,0,false,0)
   scene.add(root)
 
-  const motion=boatMotion(),guide=pilot()
+  const motion=boatMotion(),guide=pilot(),sounds=sculls(play)
   let bearing=0
   let aboard=false
   let tied:Stage|undefined
@@ -41,6 +41,7 @@ export function hireBoat(scene:T.Scene){
     aboard=true
     bearing=firstCourse(from)
     motion.start(from.berth,bearing)
+    sounds.board()
     return bearing
   }
 
@@ -65,7 +66,7 @@ export function hireBoat(scene:T.Scene){
     timer.value=time
     if(thrust||steer)guide.stop()
     const auto=guide.control(p,bearing)
-    const {pos,heading,speed,phase,period,stroke,rudder,blocked}=motion.steer(dt,
+    const {pos,heading,speed,phase,period,rudder,blocked}=motion.steer(dt,
       auto?.ahead??(aboard?thrust:0),auto?.turn??(aboard?steer:0),fast)
     bearing=heading
     const [x,z]=pos
@@ -75,18 +76,14 @@ export function hireBoat(scene:T.Scene){
       .007*sin(wave*1.121)+.007*sin(phase*PI*2),'YXZ')
     guest.visible=aboard&&!eye
     if(guest.visible)sit(time,0)
-    row(time,speed<0?1-phase:phase,rudder,aboard?0:dist(pos,p))
+    const blades=row(time,phase,rudder,aboard?0:dist(pos,p))
     if(!aboard)return
     if(blocked){
       blockedUntil=time+.85
       guide.stop()
     }
-    if(stroke){
-      oarSound.at=time
-      oarSound.heading=heading
-      oarSound.hard=fast
-    }
-    wake(4,x,z,sin(heading),-cos(heading),Math.abs(speed),((phase+.604)%1)*period,period)
+    const age=sounds.stroke(blades,time,speed,rudder)
+    wake(4,x,z,sin(heading),-cos(heading),Math.abs(speed),age,period)
     return {pos,heading,held:time<blockedUntil}
   }
   function crossing(p:P){

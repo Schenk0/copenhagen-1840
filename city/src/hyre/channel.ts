@@ -44,31 +44,40 @@ export function sailingChart(){
 }
 export const traffic=sailingChart()
 
+export const hardPull=3.77
+const rest=.65
+
 // Only the hired boat interacts with the passenger's controls.
 // Stroke phase is shared by the oarsman, the disturbed water and the sound.
 export function boatMotion(clear=traffic.clear){
-  let speed=0,rudder=0,phase=.65
+  let speed=0,rudder=0,phase=rest,backing=false
   let heading=0
   let pos:P=[0,0]
   function start(p:P,yaw:number){
     pos=p
     heading=yaw
     speed=rudder=0
-    phase=.65
+    phase=rest
+    backing=false
   }
   function steer(dt:number,forward:number,helm:number,fast:boolean){
-    const target=forward*(forward<0?1.32:fast?3.77:2.477)
+    const target=forward*(forward<0?1.32:fast?hardPull:2.477)
     const power=clamp(Math.max(abs(forward),abs(helm)*.65),0,1)
     rudder+=(helm-rudder)*(1-Math.exp(-dt*5.7))
     heading+=dt*rudder*(.918-.082*abs(speed))
     const period=fast&&target>0?1.814:2.577
-    const before=phase
-    if(power>.01||phase!==.65){
-      phase+=dt/period
-      if(!power&&before<=.65&&phase>.65)phase=.65
+    // Let the rower back water without jumping to the opposite end of
+    // the stroke every time the hull stops against a quay.
+    const pulling=power>.01
+    if(pulling)backing=forward<0
+    if(pulling||phase!==rest){
+      const step=dt/period
+      const direction=backing?-1:1
+      const left=((rest-phase)*direction+1)%1
+      phase=!pulling&&left<=step?rest:phase+direction*step
       if(phase>=1)phase-=1
+      if(phase<0)phase+=1
     }
-    const stroke=phase<before
     const tug=1+.249*Math.sin(phase*Math.PI*2+.317)
     speed+=(target*tug-speed)*(1-Math.exp(-dt*(target?1.62:1.074)))
     if(abs(speed)<.014)speed=0
@@ -76,7 +85,7 @@ export function boatMotion(clear=traffic.clear){
     const blocked=!!speed&&!clear(x,z)
     if(!blocked)pos=[x,z]
     else speed=0
-    return {pos,heading,speed,rudder,phase,period,stroke,blocked}
+    return {pos,heading,speed,rudder,phase,period,blocked}
   }
   return {steer,start}
 }

@@ -6,6 +6,8 @@ It is Wednesday morning. Walk from the bookshop and butchers’ booths on Ulfeld
 
 Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 104 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
 
+For a [listening walk](city/assets/sound/README.md), turn on sound and leave Ulfeldts Plads at a run. Step into **Vor Frue · Kirkeskibet** and listen after you stop. At **Amagerport · Ridehest**, press **E** and **G** to hear a horse cross the wooden bridge. Try the same keys at **Frederiksholm · Færgebaad** to take the oars.
+
 Choose a place, start a walk or jump to one of its stops on the map. Bookmark the address to return to that view. A shared walk opens at rest. Press **G** to set out.
 
 For three views across the water, open **M** and search **Places**. At [**Udsigten fra Gammelholm**](city/src/gammelholm/REFERENCE.md#the-view-across-to-christianshavn), find the spiral of Vor Frelsers Kirke beyond the brig. Choose **Vor Frelsers Kirkes Spir** to look back over the canal. At [**Over Flaadens Leie**](city/src/orlog/REFERENCE.md), follow the rigging down to the ships and their reflections. Press **V** for eye level, **H** to hide the controls and turn the mouse wheel to zoom.

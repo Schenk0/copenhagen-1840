@@ -82,7 +82,7 @@ export async function buildWeb(options, template, views, licenses) {
   const webAssets = {
     name: 'city-assets',
     setup(ctx) {
-      ctx.onLoad({ filter: /\.(glb|mp3)$|[/\\]interiors[/\\].+\.bin$/ }, async ({path}) => {
+      ctx.onLoad({ filter: /\.(glb|mp3|wav)$|[/\\]interiors[/\\].+\.bin$/ }, async ({path}) => {
         const name = basename(path)
         if (name === 'residents.glb') return urlModule(split(starter, full))
         const bytes = await readFile(path)
@@ -103,7 +103,8 @@ export async function buildWeb(options, template, views, licenses) {
           details.push(...kit.close.map(chunk => emit(chunk, '.glb')))
           return urlModule(emit(kit.starter, '.glb'))
         }
-        const url = emit(bytes, extname(path))
+        // Ship raw room impulses like the other binary lighting and space data.
+        const url = emit(bytes, name.endsWith('.wav') ? '.bin' : extname(path))
         if (/^(grove|pil|poplars|plants|botany|sward|marsh)\.glb$/.test(name)) {
           // Applying node scale in place collapses sub-metre plants if
           // their positions are integers. The game supplies the textures.
