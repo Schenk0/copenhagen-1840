@@ -1,3 +1,5 @@
+import {former,replanned} from '../hauser/site'
+import {numberedHouses} from '../properties'
 import layout from '../../data/yards.json'
 import {foundations,type Plan} from '../courts'
 import {plot as churchyard} from '../reformert/site'
@@ -6,17 +8,20 @@ import type {Entry} from '../entrances'
 
 // Use the same stable street number as the façade generator. A property
 // may have several front houses, and not every one of them has a passage.
-export const gateways=new Map(layout.gates.map(([id,x,rear,half])=>[id,{x,rear,half}]))
+export const gateways=new Map(layout.gates.filter(([id])=>!former.includes(numberedHouses[id][0])).map(([id,x,rear,half])=>[id,{x,rear,half}]))
 type Range=[corners:Plan,kind:number]
-export const ranges=layout.ranges as Range[]
-export const gardens=layout.gardens as Range[]
-export const stores=layout.lots as Range[]
-// The survey originally treated the churchyard as a pair of domestic
-// yards. Keep the original indices used for every other yard's seed.
+// Do not renumber the remaining rear houses or their gardens when a
+// former block is opened up. The original index determines the finishes.
+function retained(items:Range[]){
+  return items.flatMap(([p,k],i)=>p.some(q=>inside(q,replanned))?[]:[[p,k,i] as const])
+}
+export const ranges=retained(layout.ranges as Range[])
+export const gardens=retained(layout.gardens as Range[])
+export const stores=retained(layout.lots as Range[])
 export const fruitTrees=Array.from((layout.trees as [P,number][]).entries())
-  .filter(([, [point]])=>!inside(point,churchyard))
+  .filter(([, [point]])=>!inside(point,churchyard)&&!inside(point,replanned))
 export const courts=Array.from((layout.courts as [[P,P],number][]).entries())
-  .filter(([, [[point]]])=>!inside(point,churchyard))
+  .filter(([, [[point]]])=>!inside(point,churchyard)&&!inside(point,replanned))
 
 export function frontage(seed:number,p:P[]){
   const g=gateways.get(seed)

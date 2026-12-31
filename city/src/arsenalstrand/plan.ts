@@ -30,6 +30,6 @@ export const arsenalstrand:District={
   ],
   passages:[
     [arsenal.point(11.873,-3.27),...path(bank,[-104.2,3.8],[-102.6,1.6],[-89,4.173],[-84,5.62],[-69,5.646],[-41,9.21]),view,team,stern],
-    [stern,...path(bank,[12.8,9.4],[8.2,22.56],[-7.73,33.65],[-29.5,72.19]),parade(9,65)]
+    [stern,...path(bank,[12.8,9.4],[8.2,22.56],[-7.73,33.65]),parade(-73,61)]
   ]
 }

@@ -5,6 +5,7 @@ import {elevation,rows,tar,teal} from '../holmen/yard/exterior'
 import {launchHouse} from '../holmplads/shed'
 import {office,warehouse} from '../holmen/yard/houses'
 import {face,type House} from '../holmen/yard/plan'
+import {blueTiles,shotCourt} from '../kuglegaard/build'
 import {MarketCloth} from '../marketCloth'
 import {arch,archFace,bead,shifted,sides,wall} from '../mason'
 import {rod} from '../moulding'
@@ -16,7 +17,7 @@ import {crown} from '../trinity/relief'
 import type {YardWork} from '../wing'
 import {guardSchool,materialHouse} from './guardSchool'
 import {arsenal,at,barracks,boats,eastTack,fod,frameHouse,hammer,lockers,lofts,lumber,mat,
-  material,northStore,offices,park,pavilion,platform,roofs,school,sheds,smithy,split,splitRear,tack,watch,wings,workshop} from './site'
+  material,northStore,offices,park,pavilion,platform,roofs,school,sheds,smithy,split,splitRear,tack,watch,workshop} from './site'
 
 const yellow=0xdeb977,ochre=0xc59357,wash=0xe6d4ac,red=0x9e472d
 const pale=0xe9dabc,bronze=0x715031,putty=0xc7b99d,brick=0xb27146
@@ -62,12 +63,12 @@ function arsenalWing(w:YardWork,h:House){
     }
     elevation(w,f,width,{paint:yellow,eave:top,base:front?.071:.486,sash:0xbcb69e,drain:!front},windows)
   }
-  pitched(body,h.p,top,5.439,red)
+  pitched(body,h.p,top,5.439,blueTiles)
 }
 
 export function ordnance(w:YardWork){
   for(const h of arsenal)arsenalWing(w,h)
-  for(const h of wings)warehouse(w,h,{bays:9,hatches:[2,6],eave:5.692,rise:5.27,paint:0xcfa45e,tile:0xa35539,ends:true,plaster:true})
+  shotCourt(w)
   arsenalGate(w)
 }
 

@@ -1,0 +1,17 @@
+# Kuglegaarden, 10 June 1840
+
+The open patch behind the main Arsenal buildings was an enclosed yard for naval shot. The work lanes between the stacks had to remain clear. Beyond its eastern wall, Æblealléen passed through a much wider stretch of open ground.
+
+## Evidence
+
+- [Kulturstyrelsen, Søarsenalet, pp. 9–10, fig. 5](https://www.kulturarv.dk/fbb/downloaddokument.htm?dokument=124581386#page=9) reproduces the revised October 1768 drawing from Rigsarkivet. It shows two groups of six columns of eleven rectangular beds, with a much wider central aisle. The wings were built in 1770 and 1771 and the enclosing wall in 1772. This was an approved design. There is no June 1840 inventory giving the number of occupied beds.
+- [Sterm, Kaart over Ny Holm, 1841](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70200/da/) supplies the orientation, approaches and apparent angled returns to the rear wall. This small scale map is a poor guide to individual stacks.
+- [R. W. Bauer, Beskrivelse af Orlogsværftet, manuscript pp. 276–279](https://slaegtsbibliotek.dk/924822.pdf#page=146) describes the yard on 1 April 1862 with dates for alterations. The [description of the wall and shot](https://slaegtsbibliotek.dk/924822.pdf#page=148) gives a court 339¼ × 161 Danish feet, a rear wall 7½ feet high and long stacks of projectiles. The central opening in this wall was bricked up in 1822. Each side building measured 120¾ × 50 feet, 25 feet high. Covered passages 24 feet long connected their upper floors to the main Arsenal above iron gates.
+- [Kulturstyrelsen, pp. 2–3, 17–18](https://www.kulturarv.dk/fbb/downloaddokument.htm?dokument=124581386#page=17) describes exposed yellow brick, projecting pilasters and round heads above paired doors. On each courtyard elevation three doors remained after tall cross windows appeared in 1836. Cast iron skylights replaced dormers in 1837–39, though Bauer mentions work continuing in 1848. The south gateway was only closed in 1867.
+- [Frantzen, ed., Linieskibet Holsten, p. 88](https://www.marinehist.dk/MHS-udgivelser/MHS21.pdf#page=90) describes the storage of artillery when fitting out ships in 1779. [Andersen, Bidrag til Søartilleriets Historie, p. 122](https://www.marinehist.dk/orlogsbib/a/AndersenArtil.pdf#page=123) and Bauer place an indoor training battery at the north wing by 1827. [Bauer, PDF p. 149](https://slaegtsbibliotek.dk/924822.pdf#page=149) dates the later laboratory to 1846. Neither an outdoor exercise battery nor a separate powder magazine is established in this courtyard in 1840.
+
+## Reconstruction
+
+Using 0.31385 m per Danish foot gives a 106.47 × 50.53 m yard, with 37.90 × 15.69 m side buildings. The local origin is the centre of the harbour portal. Positive x runs towards the north wing and positive d east. The inner court extends from d 10.69 to 61.22 m between x ±53.24 m. Side gates at d 14.46 lead around both wings to the avenue. Their 4.05 m clear openings, open leaves, ironwork details, rear chamfers, roof pitches, glazing and arrangement of shot are estimates. The existing main portal remains fitted to the bridge alignment. The central aisle is about 13.28 m wide.
+
+The stacks illustrate the 1768 plan using varied loading, empty sleepers and different shot sizes. Barrel counts, bed materials, work crews and individual items are illustrative. No interiors are modelled. Both side gates and the front entrance remain open for exploration, without implying unrestricted public access to the navy yard.

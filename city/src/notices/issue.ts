@@ -4,15 +4,17 @@ import third from '../../assets/papers/page3.webp'
 import fourth from '../../assets/papers/page4.webp'
 import fifth from '../../assets/papers/page5.webp'
 import sixth from '../../assets/papers/page6.webp'
+import {reports} from './press'
 
 // The coordinates put one of the printed columns in the centre of the desk.
+const catchWalk='The live catch'
 const pages=[
   {src:first,title:'News from the ice',x:.176,y:.231,
     text:'The first column carries word from Frederikshavn. A brig coming home from Greenland reportedly struck ice. Its captain abandoned the seal hunt to save the crew and ship.'},
   {src:second,title:'A reward at No. 101',x:.499,y:.701,
     text:'Look under Efterlysning in the middle column. Someone left a green silk parasol with a white border at Charlottenlund. The finder is asked to go upstairs at Ulfeldts Plads.'},
-  {src:third,title:'The coach to the steamer',x:.515,y:.597,
-    text:'A coach leaves Copenhagen at six on Sunday and Thursday evenings. In Vordingborg, passengers can board the steamship Løven for Kiel the following morning.'},
+  {src:third,title:catchWalk,x:.847,y:.456,
+    text:'Find Indklarering on the right. Yesterday’s list gives the cargo and berth of each arrival. Six entries bring live plaice to Knippelsbro. Dito repeats the place on the line above.'},
   {src:fourth,title:'Arrivals by post',x:.175,y:.083,
     text:'Even the passengers make the news. Skipper Holm from Holbæk and Inspector Kornerup from Roskilde are listed among the arrivals on yesterday’s post route.'},
   {src:fifth,title:'Land outside Nørreport',x:.172,y:.24,
@@ -21,7 +23,7 @@ const pages=[
     text:'Three notices run together in the first column. A board wagon on Silkegade, a red mare on Vesterbro and a horse trained to saddle and harness at the White Swan.'}
 ]
 
-export function bindIssue(dialog:HTMLDialogElement,clippings:(forSale:boolean)=>void){
+export function bindIssue(dialog:HTMLDialogElement,follow:(section:'lost'|'sales')=>void,route:(walk:string)=>void){
   const button=(id:string)=>dialog.querySelector<HTMLButtonElement>('#'+id)!
   const edition=dialog.querySelector<HTMLElement>('#edition')!
   const stage=dialog.querySelector<HTMLElement>('#news-stage')!
@@ -31,6 +33,7 @@ export function bindIssue(dialog:HTMLDialogElement,clippings:(forSale:boolean)=>
   const help=dialog.querySelector<HTMLElement>('#paper-help')!
   const text=(id:string,value:string)=>{edition.querySelector('#'+id)!.textContent=value}
   let index=0,scale=1
+  let archive=false
   let drag:{id:number;x:number;y:number;left:number;top:number;moved:boolean}|undefined
   const centre=()=>({x:stage.clientWidth*.5,y:stage.clientHeight*.5})
 
@@ -54,22 +57,40 @@ export function bindIssue(dialog:HTMLDialogElement,clippings:(forSale:boolean)=>
   }
 
   function show(n:number){
-    index=(n+pages.length)%pages.length
-    const page=pages[index]
+    const count=archive?reports.length:pages.length
+    index=(n+count)%count
+    const report=archive?reports[index]:undefined
+    const page=report??pages[index]
     drag=undefined
     scale=1
     text('page-head',page.title)
-    button('all-sales').hidden=index<4
-    text('news-count',index<4?'Four walks from page 2':'Three walks from page 6')
-    text('news-section',index<4?'Lost property':'For sale')
+    button('all-sales').hidden=archive||index<4
+    button('read-line').hidden=archive
+    const paper=report?.paper??'Adresseavisen'
+    text('paper-title',paper)
+    text('source-line',report?paper+', '+report.date+', p. '+report.page:'')
+    edition.querySelector<HTMLElement>('.dateline')!.hidden=archive
+    const link=button('news-walks')
+    if(report||index===2){
+      const walk=report?.walk??catchWalk
+      text('news-count',report?'Related walk':'Walk from page 3')
+      text('news-section',walk)
+      link.onclick=()=>route(walk)
+    }else{
+      const sales=index>=4
+      text('news-count',sales?'Three walks from page 6':'Five walks from page 2')
+      text('news-section',sales?'For sale':'Lost property')
+      link.onclick=()=>follow(sales?'sales':'lost')
+    }
     text('page-text',page.text)
-    text('page-count',(index<4?'Page ':'Supplement · ')+(index+1)+' of '+pages.length)
+    text('page-count',(archive?'Clipping ':index<4?'Page ':'Supplement · ')+(index+1)+' of '+count)
     edition.querySelector('.reading-note')!.scrollTop=0
     retry.hidden=true
     help.hidden=false
     help.textContent='Opening the page…'
     stock.style.visibility='hidden'
-    image.alt='Kjøbenhavns Adressecomptoirs Efterretninger, 10 June 1840. '+(index<4?'Page ':'Supplement page ')+(index+1)+'.'
+    image.alt=report?report.title+'. '+paper+', '+report.date+'.':
+      'Kjøbenhavns Adressecomptoirs Efterretninger, 10 June 1840. '+(index<4?'Page ':'Supplement page ')+(index+1)+'.'
     image.src=page.src
   }
 
@@ -82,7 +103,6 @@ export function bindIssue(dialog:HTMLDialogElement,clippings:(forSale:boolean)=>
     retry.hidden=false
   }
   retry.onclick=()=>show(index)
-  button('news-walks').onclick=()=>clippings(index>=4)
   button('earlier-page').onclick=()=>show(index-1)
   button('later-page').onclick=()=>show(index+1)
   button('read-line').onclick=()=>{
@@ -135,5 +155,8 @@ export function bindIssue(dialog:HTMLDialogElement,clippings:(forSale:boolean)=>
     e.preventDefault()
   })
   new ResizeObserver(()=>place(scale)).observe(stage,{box:'border-box'})
-  return show
+  return (page:number,clippings=false)=>{
+    archive=clippings
+    show(page)
+  }
 }

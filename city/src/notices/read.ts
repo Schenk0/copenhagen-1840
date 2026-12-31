@@ -3,20 +3,28 @@ import hoppe from '../../assets/papers/hoppe.webp'
 import svane from '../../assets/papers/svane.webp'
 import {comparePictures} from './pictures'
 import {bindIssue} from './issue'
+import {reports} from './press'
 import auction from '../../assets/papers/auction.webp'
 import brewery from '../../assets/papers/brewery.webp'
 import shoes from '../../assets/papers/shoes.webp'
 import parasol from '../../assets/papers/parasol.webp'
 import sypose from '../../assets/papers/sypose.webp'
 import sadel from '../../assets/papers/sadel.webp'
+import briller from '../../assets/papers/briller.webp'
 import {walks,type Walk} from '../walks'
 import type {noticeAt} from './plan'
 
 const wednesday={day:'Onsdag den 10de Juni 1840',page:2}
 const supplement={day:wednesday.day,page:6}
 const sales=['vogn','hoppe','svane'] as const
-const lost=['shoes','parasol','sypose','sadel'] as const
+const lost=['shoes','parasol','sypose','sadel','briller'] as const
 const stories={
+  briller:{
+    ...wednesday,image:briller,place:'Vandkunsten 180',title:'A pair of spectacles',
+    text:'Someone has lost a pair of spectacles on the way from Garnisonspladsen along Strandstræde to Kongens Nytorv. The owner needs them badly.',
+    last:'A reward awaits the finder on the second floor at No. 180. The paper gives the route of the loss and this address. The way across town to return them is ours.',
+    walk:'A pair of spectacles'
+  },
   parasol:{
     ...wednesday,image:parasol,place:'Ulfeldtsplads 101',title:'A green silk parasol',
     text:'A green silk parasol with a white border went missing on Monday in Grøndahl’s garden at Charlottenlund. The owner says it is easy to recognise.',
@@ -92,15 +100,16 @@ export function bindPaper(preview:(walk:Walk)=>void){
     preview(walk)
   }
   dialog.querySelector<HTMLButtonElement>('#all-sales')!.onclick=()=>route('Three notices')
-  const issue=bindIssue(dialog,forSale=>page(forSale?sales[0]:lost[0]))
+  const issue=bindIssue(dialog,section=>page(section==='sales'?sales[0]:lost[0]),route)
+  const sources=document.querySelector<HTMLButtonElement>('#read-reports')!
   let group:typeof lost|typeof sales=lost
   full.onclick=()=>unfold(group===sales?5:1)
-  function unfold(n:number){
+  function unfold(n:number,archive=false){
     dialog.dataset.edition='full'
     dialog.setAttribute('aria-labelledby','paper-title')
     article.hidden=true
     edition.hidden=false
-    issue(n)
+    issue(n,archive)
     if(dialog.open)dialog.querySelector<HTMLButtonElement>('#later-page')!.focus()
   }
   let index=-1
@@ -144,6 +153,16 @@ export function bindPaper(preview:(walk:Walk)=>void){
   })
   return {
     dialog,
+    at(title:string){
+      const index=reports.findIndex(r=>r.places.includes(title))
+      sources.hidden=index<0
+      sources.onclick=index<0?null:()=>{
+        pictures(false)
+        unfold(index,true)
+        close.setAttribute('aria-label','Close clippings')
+        dialog.showModal()
+      }
+    },
     read(id:NonNullable<ReturnType<typeof noticeAt>>){
       close.setAttribute('aria-label',id==='picture'?'Close pictures':'Close paper')
       pictures(id==='picture')

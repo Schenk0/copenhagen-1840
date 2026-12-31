@@ -27,13 +27,11 @@ function travellers(){
   onDuty(h(26.614,1.777),h(25.832,1.225),4,'talk')
   onDuty(h(27.471,1.217),h(28.84,5.91),19,'watch')
   onDuty(h(29.331,4.184),h(28.727,5.993),6,'greet')
-  onDuty(h(32.117,5.921),h(33.817,4.852),5,'watch')
   put('chest',13.79,5.909,.094,1.062)
   put('bundle',12.834,6.204,.72,.957)
   onDuty(h(13.801,4.813),h(13.79,5.909),3,'stoop')
   onDuty(h(15.51,5.897),h(14.913,7.777),8,'talk')
   onDuty(h(16.121,5.187),h(15.46,6.14),2,'watch')
-  onDuty(h(4.621,7.196),h(4.397,8.722),4,'tend')
   onDuty(h(4.152,4.637),h(5.193,4.266),17,'talk')
   onDuty(h(5.193,4.266),h(4.152,4.637),5,'talk')
   handcart(turn(hotel,-.79,5.76,-.614),'cloth')
@@ -41,6 +39,8 @@ function travellers(){
 
 function freight(){
   for(const {f,coat,cargo} of carters)marketCart(f.point(0,0),Math.atan2(f.dz,f.dx),coat,cargo)
+  onDuty(at(68.41,34.527),at(66.897,34.77),4,'tend')
+  onDuty(at(68.998,42.835),at(67.483,42.77),5,'watch')
   const put=stand(square)
   put('sack',70.776,34.694,.096)
   put('sack',70.113,34.517,.563,1.266)

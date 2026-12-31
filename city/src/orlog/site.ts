@@ -38,9 +38,12 @@ export const mat=house(quay(74.505-36.5*fod/2,103.12),quay(74.505+36.5*fod/2,103
 // A central passage in the long wing links the bridge with the court.
 export const arch=s(345,604)
 export const arsenal=[south(170,612,333,612,10.691),south(357,612,524,612,10.691)]
-export const wings=[south(220,650,220,734,15.92),south(464,734,464,650,15.92)]
 export const park=at(bank,(345-607)*.42155,(573-612)*.417)
 export const parade=(x:number,d:number)=>park.point(x,-d)
+// In the shot court x points north, d east, away from the harbour.
+export const sideGate=arsenal[0].depth+12*fod
+export const courtRoad=(side:number)=>[parade(side*75,sideGate),parade(side*75,42),
+  parade(side*73,61),parade(side*56,67),parade(0,68)]
 
 // Covered mast channels and the two long rigging stores along the basin.
 export const masts=[south(668,599,829,599,27.283),south(1651,604,1766,604,29.748)]
@@ -157,7 +160,10 @@ export const holmTracks:P[][]=[
 export const bridgeMouth=s(1508,588)
 export const arsenalTracks:P[][]=[
   [parade(-72,-7),parade(-19,-8),parade(33,-8),parade(79,-6),parade(81,8),[1392,-258]],
-  [parade(0,-14),arch,parade(0,43),parade(1,151),parade(-2,238),parade(-18,313)],
+  [parade(0,-14),arch,parade(0,24),parade(0,54)],
+  [parade(0,68),parade(1,151),parade(-2,238),parade(-18,313)],
+  ...[-1,1].map(side=>[parade(0,sideGate),parade(side*50,sideGate),
+    parade(side*67,sideGate),...courtRoad(side)]),
   [parade(0,110),parade(61,131),parade(88,174),parade(91,288),parade(1,231)],
   [s(628,654),s(655,585),s(975,586),s(1550,585),s(1782,584)],
   [s(622,683),s(1150,685),s(1601,689),s(1804,696),[1600,-757]],

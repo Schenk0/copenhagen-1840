@@ -23,8 +23,8 @@ export function buildBackyards(parent:Group){
     }
     block.jobs.push(draw)
   }
-  for(const [i,[p,kind]] of ranges.entries())place(p[0],w=>backHouse(w,p,kind,i+341))
-  for(const [i,[p,kind]] of stores.entries())place(p[0],w=>woodStore(w,p,kind,i+652))
+  for(const [p,kind,i] of ranges)place(p[0],w=>backHouse(w,p,kind,i+341))
+  for(const [p,kind,i] of stores)place(p[0],w=>woodStore(w,p,kind,i+652))
   for(const [i,[[a,b],kind]] of courts)place(a,({near,cloth})=>{
     const f=along(a,b),seed=19303+i*59
     if(kind<8)trade(near,f,kind,seed)
@@ -32,7 +32,7 @@ export function buildBackyards(parent:Group){
     else service(near,f,kind,seed)
     shelter(near,cloth,f,kind,seed)
   })
-  for(const [i,[[a,b,,d],kind]] of gardens.entries())place(a,({near})=>{
+  for(const [[a,b,,d],kind,i] of gardens)place(a,({near})=>{
     plot(near,along(a,b),dist(a,b),dist(a,d),kind,6823+i*53)
   })
   for(const {at,jobs} of tiles.values()){

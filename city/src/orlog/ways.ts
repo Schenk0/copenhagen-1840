@@ -14,6 +14,7 @@ import {stand} from '../placement'
 import {beam,Docks,hewn} from '../timbers'
 import {groundContact} from '../traffic'
 import type {YardWork} from '../wing'
+import {neptun} from './neptun'
 import {at,frigate,launches,masts,passages,ribs,stocks} from './site'
 
 const tar=0x392f25,oak=0x6a4830,iron=0x4a4034,wood=0x936a42
@@ -155,14 +156,14 @@ export function armada(w:YardWork,i:number){
   }
 }
 
-// The great slips show the sequence from an assembled keel, through
-// the open rib cage, to upper works under a boarded roof.
+// The small royal cutter occupies the middle slip until her June launch.
 export function shipbuilding(w:YardWork){
   const {body,trim}=w
   const way=new Docks()
-  const slips={koel:at(frigate,3,0),spanter:at(ribs,3,0),skrog:stocks.f}
+  const slips={neptun:at(frigate,3,0),spanter:at(ribs,3,0),skrog:stocks.f}
   playing.then(()=>read(models,'low')).then(bytes=>loadModel(bytes)).then(kit=>{
     for(const [name,f] of Object.entries(slips)){
+      if(name==='neptun')continue
       const hull=kit.getObjectByName(name)
       if(!(hull instanceof Mesh))throw new Error('Missing hull '+name)
       hull.material=hewn
@@ -201,8 +202,11 @@ export function shipbuilding(w:YardWork){
     set('roundwood',u+4.627,n,.137)
     set('cask',u+7.967,n)
     onDuty(f.point(u-3.42,n),f.point(u-4.42,n),3,'talk')
-    onDuty(f.point(u-4.42,n-.278),f.point(u-3.42,n),name==='koel'?8:4,'watch')
-    if(name==='koel')windlass(w,at(f,1,0,Math.PI/2),0,bed(1))
+    onDuty(f.point(u-4.42,n-.278),f.point(u-3.42,n),name==='neptun'?8:4,'watch')
+    if(name==='neptun'){
+      neptun(w,f,bed,way.pine)
+      windlass(w,at(f,1,0,Math.PI/2),0,bed(1))
+    }
     if(name!=='skrog')continue
     rig(w,stocks,way.pine,true)
     for(const d of sides){

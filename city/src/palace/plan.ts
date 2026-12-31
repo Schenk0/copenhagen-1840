@@ -56,7 +56,7 @@ export const churchQuarter:District={
     look('Maleren paa Slotspladsen',[160.37,70.901],[164.277,72.383],1.213,
       'Look over the painter’s shoulder and find the dragon spire of Børsen in his sketch. H. G. F. Holm drew the view from this square. Our artist and the children playing beside him are imagined.'),
     look('Paa Slotspladsen',[155,69],[176.34,88.82],1.23,
-      'Two riding horses take different lines past the waiting coach. Compare the horse at a walk with the quicker diagonal steps of the trot. Look towards Knippelsbro for the masts beyond the church.'),
+      'Look past the riders to the masts beyond the church. Yesterday’s customs list names Slotspladsen as the destination of a load of bricks, wheat, caraway and butter. The entry gives us a waterfront, without saying where the goods went ashore.'),
     look('Tømmer fra Vogngaarden',[45.847,97.821],[56.816,91.329],1.015,
       'The king gave the old carriage house to the city for Thorvaldsen’s museum. By November 1840 the accounts record the taking down of the roof. This early load of salvaged timber is imagined.'),
     visit('Christiansborg Slotskirke',[-66.13,27.32],[c,-5],10.37,

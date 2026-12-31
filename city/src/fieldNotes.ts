@@ -14,6 +14,7 @@ const pictures=Object.entries({
 
 export function showPictures(title:string){
   for(const {figure,names} of pictures)figure.hidden=!names.includes(title)
+  document.getElementById('gun-yard')!.hidden=!['Christiansholm','Søartilleriet','Arsenalbroen','Vagten paa Christiansholm','Barkasseskuret','I Barkasseskuret','Mastegraven paa Christiansholm'].includes(title)
 }
 
 // A bookmark may lead straight to a room above the street. Use its field

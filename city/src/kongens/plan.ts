@@ -17,7 +17,9 @@ export const kongens:District={
     stop('Schæfferhøj',team.point(4.874,-2.541),team.point(1.034,.112),1.542,
       'In dry weather, blowing sand drove neighbours to close their windows. The raised ground and the heaps of stone earned the name Schæfferhøj, after the mayor. The paving was completed in 1840–41. The crews and the height of the rise are imagined.'),
     stop('Ved Hôtel d’Angleterre',hotel.point(-2.427,13.687),hotel.point(14.316,5.451),3.117,
-      'In May 1828 four one-horse carriages went into service here. A visitor could hire one at the hotel. Across the square at the head of Nyhavn the carters waited for goods to carry.'),
+      'Four one-horse cabs stood outside the hotel in 1828. By now half the rank has moved across the square. Today’s Berlingske announces extra stabling here for members of the horse breeding society, starting on 16 June.'),
+    stop('Ved Nyhavns Sandkiste',at(62.272,29.65),at(69.7,38.94),1.492,
+      'A cab for a passenger, a cart for a load. In January 1839 the cabmen’s chairman, Chr. Holst, told readers of Adresse-Avisen where to find the new rank. The cabs were to stand in front of the carters at the head of Nyhavn.'),
     ...comedy.visits,...study.visits,...harsdorff.visits
   ],
   passages:[

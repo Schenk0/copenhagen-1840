@@ -1,4 +1,5 @@
 import {innerBerths} from './havn75/berths'
+import {fishingBoats} from './bro75/kvase'
 import {strandvejBerths} from './strandvej/berths'
 import {traffic} from './hyre/channel'
 import {batteriBerths} from './batteri/berths'
@@ -232,6 +233,7 @@ function berths(scene:T.Scene){
   tie(along([671,215],[600.92,273.87]),40,'merchant',28,2,{gap:6.42})
   southCanalBerths(tie)
   innerBerths(tie)
+  const sellFish=fishingBoats(scene,tie)
   for(const [id,wharf] of posts){
     const group=new T.Group()
     group.name='Fortøjningspæle '+id
@@ -241,7 +243,7 @@ function berths(scene:T.Scene){
     bollards.add(group)
   }
   scene.add(bollards)
-  return ships
+  return {ships,sellFish}
 }
 
 const stock=new Map<string,T.BufferGeometry>()
@@ -270,7 +272,7 @@ export function harbourView(p:P){
 }
 
 export function harbour(scene:T.Scene,strain:(p:P)=>void){
-  const ships=berths(scene)
+  const {ships,sellFish}=berths(scene)
   const t={value:0}
   const finish=shipwright(t)
   const lines=moorings(scene,ships.length*2,finish)
@@ -373,6 +375,7 @@ export function harbour(scene:T.Scene,strain:(p:P)=>void){
       }
     }
     for(const s of ships)if(s.fromEye<67*magnification)for(const m of s.lines)lines.add(m,s.motion)
+    sellFish(time,magnification)
     lines.finish()
     for(const mesh of batches){
       refineBatch(mesh)

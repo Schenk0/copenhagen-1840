@@ -3,11 +3,13 @@ import type {District,Site} from '../district'
 import type {P} from '../geometry'
 import {aisleWalk,bridgeRoad,holmViews,limits,onBoards,yardWalk} from '../holmplads/site'
 import {look} from '../gates/site'
+import {bedLimits,courtLimits,courtPaths,courtViews,crossing,underGallery,wings} from '../kuglegaard/site'
 import {rectangle,type House} from '../holmen/yard/plan'
+import {timberQuay} from './berths'
 import {brow,height,ship,shipCamera,shipLevel,shipLimit} from './gangway'
 import {blocked,deck,flight,footprint,level,limit} from './ascent'
 import {arch,arsenal,barracks,behindBrow,brad,bridgeMouth,cradles,crane,frigate,high,keel,launches,
-  masts,mastSlots,mat,nyholm,parade,passages,quay,ribs,s,school,small,smallHalf,stacks,stocks,wings} from './site'
+  masts,mastSlots,mat,nyholm,parade,passages,quay,ribs,s,school,small,smallHalf,stacks,stocks} from './site'
 
 function yard(name:string,[x,z]:P,houses:House[],extra:P[][]=[],omit:string[]=[]):Site{
   return {name,x,z,omit,footprints:[...houses.map(h=>h.p),...extra]}
@@ -24,15 +26,17 @@ const way:P[]=[last,[1614.02,-801.67],[1612,-818],[1608,-832],[1615,-856],[1630,
   [1671,-991],[1680,-1054],[1719,-1062],[1725,-1102],[1725,-1164],[1691,-1183],[1650,-1185],brad.point(11,-9)]
 const tower=[brad.point(11,-9),crane.point(-10,-1),crane.point(-4,-1),crane.point(9,-1),brad.point(60,-4),
   ...behindBrow,brad.point(101,-4),brad.point(121,-4),brad.point(142,-29)]
+const cutter=frigate.point(26,13.7)
 
 export const orlog:District={
   flight,
   level:(p,y)=>level(p,y)??shipLevel(p,y)??tender.level(p),
   limit:(p,y,d)=>limit(p,y,d)??shipLimit(p,y,d)??tender.limit(p,y,d),
-  blocked:(p,y)=>blocked(p,y)??shipCamera(p,y)??(y>2.66&&onBoards(p)?true:undefined),
+  blocked:(p,y)=>blocked(p,y)??shipCamera(p,y)??(y>2.66&&onBoards(p)||y>3.1&&underGallery(p)?true:undefined),
   sites:[
     yard('Christiansholm',quay(93,84),[barracks,mat],[rectangle(small,-smallHalf,smallHalf,-smallHalf,smallHalf),...limits],['Holmen']),
-    yard('Arsenalet',arch,[...arsenal,...wings]),
+    yard('Arsenalet',arch,[...arsenal,...wings],courtLimits),
+    yard('Kuglegaarden',parade(0,34),[],bedLimits),
     yard('Frederiksholm',s(1193,760),stacks.filter(h=>h!==school),mastSlots),
     yard('Kanonchalupskurene',s(1450,1253),[],cradles),
     yard('Ankerøen',school.p[0],[school]),
@@ -43,8 +47,7 @@ export const orlog:District={
   visits:[
     ...wharves,
     ...holmViews,
-    look('Arsenalet',parade(9,65),arch,5.27,
-      'The long wing opposite the bridge holds naval ordnance. From the open court head through the central gateway and turn right to cross the canal to Frederiksholm.'),
+    ...courtViews,
     look('Søndre Takkelagehuus',s(824,585),s(957,604),5.752,
       'Coils of heavy line lie on raised racks. Follow the loading doors past the gun carriage and block makers to the beer stall under the gallery between the two rigging stores.'),
     look('Ankerøen',[1460,-655],s(1493,603),5.183,
@@ -53,10 +56,14 @@ export const orlog:District={
       'The Navy built shelters for the rowing gunboats developed after the loss of the fleet in 1807. Take the empty way between the boats to the timber basin.'),
     look('Nyholm',way[2],[1633,-877],3.614,
       'Over Nyholms Bro the stacks of long oak and pine begin. Walk up the harbour side of the sheds to reach the shipbuilders.'),
+    look('Egetræ fra Libau',way[5],timberQuay.point(41.55,3.71),1.534,
+      'Today’s Adresseavisen lists a galliot from Libau with oak timber for Nyholm among yesterday’s arrivals. The landing place and the work of unloading are imagined.'),
     look('Værftspladsen',[1665,-1044],ribs.point(22,0),4.392,
-      'The ribs of a hull rise one pair at a time above its keel. The three neighbouring ways show different stages of building. The hulls here represent the trade.'),
+      'In 1844 the young labourer Sophus Rasmussen helped raise frames and step masts here. A big lift could bring more than a hundred men to the crane. The open frame illustrates their work.'),
+    look('Kutteren Neptun',cutter,frigate.point(22,0),3.207,
+      'In twelve days the Crown Prince’s cutter will slide into the harbour. Her six little guns will sit on the rails. Look for the unbroken dark sides. Her size and position here are estimates.'),
     look('Beddingerne',[1716,-1131],keel.point(25,0),6.854,
-      'The building ways point out into the harbour. The men work from narrow timber stages while a pair of sheers lifts material near the stern.'),
+      'Just last week the papers reported that men at Holmen feared losing their jobs. A new frigate was promised. The large covered hull illustrates shipbuilding on these ways.'),
     look('Store Mastekran',brad.point(1,-5.22),crane.point(0,5.742),10.379,
       'Walk through the side door and take the timber stairs up to the open deck. The walls shelter an independent wooden structure that carries the load of the crane.'),
     look('Over Flaadens Leie',crane.point(-3.651,3.717),crane.point(-53.473,21.132),10.137,
@@ -72,13 +79,13 @@ export const orlog:District={
   ],
   passages:[
     [north,...yardWalk],aisleWalk,
-    [...bridgeRoad,arch,parade(0,31),parade(9,65)],
+    [...bridgeRoad,arch,crossing],...courtPaths,
     [[1332.2,-189.88],parade(0,-8),parade(80,-7),parade(81,8),bridge,end],
     quayRoad,
     [s(817,585),mastRoom.point(masts[0].w*3.5/8,5),mastRoom.point(masts[0].w*3.5/8,-34),s(945,710),s(1244,699),s(1631,684),s(1804,695),last],
     // Turn onto the bridge axis before the first post of the railing.
     [s(1530,585),bridgeMouth,[1519.8,-645.92],[1487.03,-659.69],[1460,-655]],
     [s(1192,585),s(1205,771),s(1214,1117),boat.point(u,16),boat.point(u,-launch.depth-1.42)],
-    way,tower
+    way,[way[11],cutter],tower
   ]
 }

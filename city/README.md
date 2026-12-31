@@ -52,7 +52,7 @@ On [**A ship in the yard**](src/nyboder/REFERENCE.md), follow the thread from a 
 
 [**Keeper of the keys**](src/peblinge/REFERENCE.md) crosses Peblingebroen to the rescue shed. Follow the path to **Laagen ved Peblinge Sø** for a view back towards the city. For a shorter voyage, try [**A theatre in a box**](src/frimand/REFERENCE.md) from the market to the toy theatre at No. 68.
 
-Try **M → Places → Adresseavisen**. Press **E** at the sheet pinned beside the door to read [four lost-property notices from 10 June](assets/papers/README.md). Browse with **←** and **→**. Select **Show walk on map → Start walk** to follow two missing shoes across the harbour to [Sophiegaden No. 337](src/sophiegade/REFERENCE.md). Take the four flights up to the second floor. The paper names the streets and the return address. The route between them and the household at the window are interpretations.
+Try **M → Places → Adresseavisen**. Press **E** at the sheet pinned beside the door to read [five lost-property notices from 10 June](assets/papers/README.md). Browse with **←** and **→**. Select **Show walk on map → Start walk** to follow two missing shoes across the harbour to [Sophiegaden No. 337](src/sophiegade/REFERENCE.md). Take the four flights up to the second floor. The paper names the streets and the return address. The route between them and the household at the window are interpretations.
 
 Choose **A purse and a boy’s cap** at the same window. Walk under the gilded horse at [Hyskenstræde No. 145](src/sadel/REFERENCE.md) and watch the saddler pass two needles through one seam. To see the other side of the house, take the passage to the yard.
 
@@ -150,6 +150,10 @@ Take **Between the shipyards** to see a curved oak timber lifted at [**Wilders P
 In 1840 the island had a bridge to the Arsenal. The bridge to the Greenland warehouse came in 1866. The civilian passage by boat is an invention for this walk.
 
 Across the harbour, find [**Travaille-Challoupen**](src/dokplads/REFERENCE.md) on Gammelholm. Watch the shipwright drive caulking into the seams and listen with **F**. Follow the tar store wall to **Kalkgaarden**.
+
+[What did people report that Wednesday?](MORNING-PAPER.md) Start at **Fiskekvaserne**, **Hesten** or **Hauser Plads**. Press **I → Read the newspaper clippings**. Turn with **←** and **→**, click or tap to enlarge, and choose a related walk. The field notes show fourteen clippings including the next morning’s record of Wednesday’s deliveries. At **Søartilleriet** the notes link to two naval memoirs.
+
+Try **The live catch** to meet sellers beside Knippelsbro, **A pair of spectacles** for the lost-property notice at Vandkunsten 180, **Stones for Hauser Plads** for the split cab stand and the wagons waiting beside Kultorvet, or **A cutter for the Crown Prince** to see a hull on the ways at Nyholm. The full issue at **Onsdagens Avis** opens **The live catch** from page 3. Back on land, walk through the Arsenal portal to see the [shot beds of Kuglegaarden](src/kuglegaard/REFERENCE.md).
 
 [How open were the squares?](OPEN-GROUND.md) Compare the measured plans with the view from **B**. Look across the paving works on **Kongens Nytorv** from **Hesten**. At **Amagerkonerne ved Lygterne**, take the narrow lane through [the morning market](src/hoejbrotorv/REFERENCE.md). Cross **Arsenalbroen** to walk along the gun beds and down the aisles of [the 74 m launch shed](src/orlog/CHRISTIANSHOLM.md).
 

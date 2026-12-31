@@ -7,7 +7,7 @@ const flax=0xefe1c0,hemp=0xb48c59,tar=0x503624,ash=0xb8824b
 // UV1 material numbers from boats.py, in the same frame as the hull.
 // The painted strip takes its worn finish and colour from the vessel.
 const paint=1,wood=3,metal=4,rope=5,sail=6
-type Article='wicker'|'herring'|'washTub'|'hawser'|'dipnet'|'nested'
+type Article='wicker'|'herring'|'washTub'|'hawser'|'dipnet'|'nested'|'plaice'
 class Gear {
   private xyz:number[]=[]
   private rgb:number[]=[]
@@ -198,6 +198,14 @@ function coil(g:Gear){
   g.stow('hawser',[.029,.263,-.072],.691,-.247)
 }
 
+// On the closed hatch of the jagt. The fish well below is out of sight.
+function kvase(g:Gear){
+  g.stow('washTub',[-.865,1.151,-.331],.892,.129)
+  g.stow('dipnet',[-.761,1.236,.514],1.471,-.119,-PI/2,PI/2)
+  g.stow('wicker',[.362,1.155,.265],1.068,-.153)
+  for(let i=0;i<4;i++)g.stow('plaice',[.356,1.225+i*.022,.192+i*.052],.978,i%2?-.082:3.04,0,.331)
+}
+
 // The market kit finishes loading after the berths have been assigned.
 // Make each load once on approach. Only the sails show across the canal.
 function outfit(range:number,stow:(g:Gear)=>void){
@@ -209,6 +217,7 @@ function outfit(range:number,stow:(g:Gear)=>void){
 }
 
 export const strandBoats={
+  kvase:outfit(45,kvase),
   furled:outfit(92,furled),nets:outfit(49,nets),
   dip:outfit(24,dip),basket:outfit(24,basket),rope:outfit(24,coil)
 }

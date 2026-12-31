@@ -125,7 +125,7 @@ function peat({body,peat}:Market,f:Frame,r:Roll,high:number){
   }
 }
 
-export function laden(yard:Market,f:Frame,coal:boolean,near:boolean,seed:number){
+export function laden(yard:Market,f:Frame,coal:boolean,near:boolean,seed:number,empty=false){
   const put=dress(f)
   const tone=coal?0xc2aa92:0xc2bdb2
   put('wain',0,0,0,0,1,0,0,tone)
@@ -143,6 +143,7 @@ export function laden(yard:Market,f:Frame,coal:boolean,near:boolean,seed:number)
   const r=random(seed)
   const high=coal?near?2.071:1.931:1.98
   stakes(yard,f,r,high,coal)
+  if(empty)return
   if(coal){
     charcoal(yard,f,r,high,near)
     cover(yard,f,high,near)

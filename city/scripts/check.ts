@@ -24,7 +24,7 @@ import {parasol} from '../src/parasol/plan'
 import {kobbertryk} from '../src/kobbertryk/plan'
 import {paryk} from '../src/paryk/plan'
 import {svane} from '../src/svane/plan'
-import {noticeAt,notices,pictureStop} from '../src/notices/plan'
+import {noticeAt,readingSpots,pictureStop} from '../src/notices/plan'
 import {sophiegade} from '../src/sophiegade/plan'
 import {bookshop} from '../src/wahl/plan'
 import {tavern} from '../src/vaertshuus/plan'
@@ -85,7 +85,7 @@ for(const place of entries){
   if(destination(placeLink(place.name))?.place!==place)throw new Error('Ambiguous place link at '+place.name)
 }
 if(noticeAt(pictureStop.pos)!=='picture')throw new Error('Picture out of reach at the dealer')
-for(const v of [...notices.visits.slice(0,3),sypose.visits[0],sadel.visits[0],
+for(const v of [...readingSpots,sypose.visits[0],sadel.visits[0],
   ostergade.visits[3],silkegade.visits[0],hvidesvane.visits[2],rodhoppe.visits[3]]){
   if(!noticeAt(v.pos))throw new Error('Paper out of reach at '+v.name)
 }

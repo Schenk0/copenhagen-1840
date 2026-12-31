@@ -122,7 +122,9 @@ export async function buildWeb(options, template, views, licenses) {
         const bytes = await readFile(path)
         const url = emit(bytes, extname(path))
         if (basename(path) === 'june.webp') sky = url
-        if (bytes.length > 42000 && !/^(?:walks|june|sward|auction|brewery|shoes|parasol|sypose|sadel|svane|hoppe|vogn|page[1-6])\.webp$/.test(basename(path))) {
+        // The newspaper reader fetches the original only when a page opens.
+        const clipping = basename(dirname(path)) === 'sources' || /^(?:auction|brewery|shoes|parasol|sypose|sadel|briller|svane|hoppe|vogn|page[1-6])\.webp$/.test(basename(path))
+        if (bytes.length > 42000 && !clipping && !/^(?:walks|june|sward)\.webp$/.test(basename(path))) {
           const paving = /^(?:setts|piksten)(?:-n)?\.webp$/.test(basename(path))
           // Keep the full grid of packed slopes and stone heights. The
           // shader samples these at a specific mip level even at a distance.

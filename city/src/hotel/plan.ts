@@ -121,7 +121,7 @@ export const hotel:District={
     look('Udsigten fra Hotel Royal',vista,point(10.506,.244),floor+1.197,
       'Look past the masts to Højbro and the weigh house. Neubourg recorded the view later that summer. Press E to try a camera at the window, Space to expose a plate and C to compare it with the original.',floor),
     look('Galeaserne ved Højbro',[88,-22],[79,-14.274],1.512,
-      'See the two masts of the little coaster nearest the bridge. Neubourg’s photograph from the hotel window shows boats moored side by side. The type and size of each vessel are estimates. Walk east along Ved Stranden to find the brass lettering over the gate.')
+      'Yesterday’s customs list puts N. Jørgensen here with herring and salmon from Christiansø. Look at the two masts nearest the bridge. Neubourg photographed boats moored side by side from the hotel window later that summer. The vessels here are estimates.')
   ],
   passages:[climb,see],level,flight,limit,blocked
 }

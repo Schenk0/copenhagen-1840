@@ -1,0 +1,45 @@
+# What was happening on Wednesday, 10 June 1840?
+
+Copenhagen had big clear spaces. A person crossing one could meet a paving gang, a cab waiting for a fare or a wagon loaded for market. In the naval yard the most conspicuous objects were often below head height. For this reconstruction, the evidence for **where people worked** is much better than the evidence for **how many were present at 08.45**.
+
+Use **M → Places** to choose a stop, then **I → Read the newspaper clippings**. Start at **Fiskekvaserne**. Turn the pages with **←** and **→**, click to enlarge and drag to read. The related walk opens on the map. At **Søartilleriet** the field notes link to two naval memoirs instead. The bookshop and newspaper office still show the actual [10 June issue](assets/papers/README.md). Only the research notes look ahead to later editions.
+
+## The live catch
+
+The strongest evidence comes from reading **two days together**.
+
+* [Wednesday’s paper, page 3](sources/arrivals.webp) gives the customs entries for **Tuesday 9 June**. Four skippers brought live plaice from the North Sea to Knippelsbro. Two from the Baltic also brought cod. Follow the word *Dito* up the column to recover the repeated berth. A further entry for the salt company behind Børsen belongs elsewhere.
+* [Thursday’s paper, page 3](sources/wednesday.webp) reports **Wednesday 10 June**. Look for Christensen, Jensen, Elling and Bidstrup. All four entries include live plaice for Knippelsbro. Elling’s also lists barley and oysters. In the searchable article text, the column breaks off before these names. The image of the page settles it.
+* Sellers actually told buyers to count boats from the city side. In April, one advertised from the [sixth on the right](sources/sixth.webp) and another from the [first on the left](sources/first.webp). On 26 June the [third and fourth on the right](sources/plaice.webp) offered live plaice priced by size.
+
+Ten entries across two days give us a busy stretch of water. Ships can leave, arrivals can come after breakfast and the adverts describe other dates. We stage **six** fishing vessels, three each side, leaving the lift clear. The rigs, crews, positions and number of boats present together are estimates.
+
+**Gammel Strand** has a better clock. [Two fishermen advertised on 21 May](sources/dawn.webp) that they sold live saltwater eels and cod every day from seven, after fishing at night. A [reader of *Politivennen*, 8 October 1831, pp. 701–02](https://nypolitivennen.blogspot.com/2016/08/om-fiskemglernes-uvsen-paa-fisketorvet.html) had complained about middlemen crowding the fish carts in the morning. The advertisement gives a selling hour. The hostile letter helps us picture the jostling, with no reliable headcount.
+
+Along the same walk, [9 June’s list](sources/arrivals.webp) puts herring and salmon from Christiansø at **Højbro**, bricks, wheat, caraway and butter at **Slotspladsen**, and a mixed cargo including potatoes and hides at **Børsen**. A berth name alone cannot tell us where to set a stack of bricks in the palace square. At **Højbro Plads** an [advertiser seeking rooms](sources/flour.webp) used the corner flour shop as a contact address. The [produce market](src/hoejbrotorv/REFERENCE.md) has its own evidence.
+
+## Stones for Hauser Plads
+
+On **Kongens Nytorv** the clearest instructions come from the drivers themselves. [Chr. Holst, 14 January 1839](sources/cabs.webp), announced that half the cabs were to wait across the square in front of the freight carts at Nyhavns Sandkiste. We split the rank between there and the hotel. A [10 June notice at d’Angleterre](sources/stable.webp) promised stabling for horses offered for sale from **16 June**. We left that event out.
+
+A [complaint of April 1835](https://nypolitivennen.blogspot.com/2016/12/besvrlige-sjouere.html) locates labourers waiting for work near Store Kongensgade. [Neighbours in 1837](https://nypolitivennen.blogspot.com/2021/08/kjbenhavn-den-18de-juni-1837.html) shut their windows against blown sand. The [municipal report of 19 May 1840](sources/paving.webp) records the decision to use better stones taken up here to pave **Hauser Plads**. [Copenhagen news dated 23 June](sources/progress.webp) says the paving of Kongens Nytorv was advancing quickly. The asphalt mentioned in the next lines is on Bredgade. We keep the [open centre, uneven ground and work sites](src/kongens/REFERENCE.md). Their exact state on the 10th is reconstructed.
+
+At **Kultorvet**, [one correspondent in 1832](https://nypolitivennen.blogspot.com/2016/09/utilbrlig-gade-sprring.html) described farmers’ wagons two or three deep and horses eating at the roadside. [Another in 1835](https://nypolitivennen.blogspot.com/2016/12/uskik-paa-kultorvet-i-frederiksborg-og.html) had to detour to reach doors on market days. Those complaints predate the attempt to relieve the congestion. On [Hauser Plads](src/hauser/REFERENCE.md) a [writer in 1833](https://nypolitivennen.blogspot.com/2016/10/hauserpladsen.html) already described heavy market traffic, muddy ground and paved margins. We show wagons waiting there and a strip of new paving. On the corner [a householder sought a servant](sources/servant.webp) in the very issue you can read in the game.
+
+## A pair of spectacles
+
+[An appeal on page 2](assets/papers/briller.webp) traces a walk from Garnisonspladsen via Strandstræde to Kongens Nytorv. The owner offers a reward upstairs at Vandkunsten 180. The paper never says when the spectacles went missing, which Strandstræde the owner took or how the finder should cross town. We use Store Strandstræde and walk on to the address.
+
+A [summer walker in 1831](https://nypolitivennen.blogspot.com/2016/08/bn-til-brolgningsvsenet.html) noticed the heaps of paving stone at **Sankt Annæ Plads**. [Another letter in the same issue](https://nypolitivennen.blogspot.com/2021/08/uordener.html) identifies **Vandkunsten** as a vegetable market. A much later [history of 1840–57, pp. 238–40](https://www.kb.dk/e-mat/dod/130018785952-bw.pdf#page=250) distinguishes small produce sales in these places from the main markets. The [two modest groups of sellers](src/smaahandel/REFERENCE.md) reflect that difference. A proposal for a major market is weak evidence that it actually happened.
+
+## Christiansholm and the shipyards
+
+[Sophus Waldemar Rasmussen, pp. 49–50](https://www.marinehist.dk/orlogsbib/Maritimk/Maritimk30.pdf#page=46) recounts how his brother walked past the guards to **Christiansholm**. He describes a large crane by the current and long ranks of cannon. A senior gunner stopped the boy. This is a family story told later, with an uncertain date. Rasmussen admits imagining parts of the encounter. [Artillery apprentice Eduard Jensen, p. 49](https://www.marinehist.dk/orlogsbib/J/Jensen-nyboder.pdf#page=52) describes his own work taking guns to Amager Fælled for testing and back to Christiansholm in winter 1840–41. [He had sailed on *Diana* in April](https://www.marinehist.dk/orlogsbib/J/Jensen-nyboder.pdf#page=48). We have no reason to put him on the island in June.
+
+These observations explain the [long storage beds and open working lanes](src/holmplads/REFERENCE.md). The [1862 inventory](https://slaegtsbibliotek.dk/924822.pdf#page=70) classified 75% of the land as unbuilt, with gun beds counted separately. This later proportion checks the scale. It cannot give us the stock on a particular morning. Visitors in the game have liberties a civilian lacked. Across **Arsenalbroen**, [Kuglegaarden](src/kuglegaard/REFERENCE.md) is a separate, enclosed shot yard.
+
+At **Nyholm**, [the 9 June list](sources/oak.webp) gives a galliot, *Sehestedt*, carrying oak from Libau. [The cutter *Neptun* was launched on 22 June](src/orlog/REFERENCE.md#what-was-happening-at-nyholm). The walk **A cutter for the Crown Prince** puts the hull on the ways and the timber on the quay. The delivery has no documented link to that particular vessel.
+
+[Original newspaper columns and archival identifiers](sources/README.md) · [Measured spaces, paintings and aerial comparisons](OPEN-GROUND.md)
+
+The *Politivennen* and *Kjøbenhavnsposten* links above go to transcriptions. The dates are publication dates. Complaints select for nuisance, advertisements for commercial opportunity, and neither measures ordinary attendance. The [Royal Danish Library’s article data](https://loar.kb.dk/items/e1fa72fb-b7d3-46de-b10a-06301f2b4f29) help find material. The printed scans control where the text and page disagree.

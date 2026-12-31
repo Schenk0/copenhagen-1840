@@ -1,6 +1,6 @@
 import type {Wing} from '../courts'
 import {turn} from '../faelled/site'
-import {along,dist} from '../geometry'
+import {along,dist,type Frame} from '../geometry'
 import {numberedHouses} from '../properties'
 import {square} from './site'
 
@@ -12,15 +12,15 @@ const [x,z]=hotel.point(span/2,-5)
 export const angleterre={name:'Hôtel d’Angleterre',x,z,omit:[lot],footprints:[outline]}
 export const palais={p:[a,b,c,d]} satisfies Wing
 
-// Leave the entrance and the crossing from Østergade open. The
-// standing lane recedes from the building towards the garden gate.
-const cab=(u:number,n:number,angle:number,coat:number,driver:number,paint:number,folded=false)=>
-  ({coach:turn(hotel,u,n,Math.PI+angle),coat,driver,paint,folded})
+// In January 1839 Holst assigned half the cabs to Nyhavns Sandkiste,
+// in front of the freight carts. Keep both hotel entrances clear.
+const cab=(coach:Frame,coat:number,driver:number,paint:number,folded=false)=>
+  ({coach,coat,driver,paint,folded})
 export const cabs=[
-  cab(7.44,8.52,-.092,0,3,0x765030),
-  cab(15.17,7.61,.086,3,5,0x3e473c,true),
-  cab(29.3,5.99,-.079,1,2,0x6d3329,true),
-  cab(36.53,4.703,.091,4,4,0x383e45)
+  cab(turn(hotel,15.17,7.61,Math.PI+.086),3,5,0x3e473c,true),
+  cab(turn(hotel,29.3,5.99,Math.PI-.079),1,2,0x6d3329),
+  cab(turn(square,66.883,34.643,1.533),0,3,0x765030,true),
+  cab(turn(square,67.369,42.747,1.431),4,4,0x383e45)
 ]
 
 // At the mouth of Nyhavn the working carters, unlike the cabmen,

@@ -1,3 +1,4 @@
+import {aabenraaSeed} from './hauser/site'
 import {knipDeck} from './bro75/site'
 import {seed as cellar} from './saebe/plan'
 import {cellarCamera,cellarWalls} from './saebe/site'
@@ -24,7 +25,7 @@ import { type P, clamp, dist, inside } from './geometry'
 export const cornerStreets = new Map(returns.map(([id,...sides]) => [propertyLines[id][1],sides]))
 export const houses = numberedHouses
   // The coach inn has two street houses on No. 12. Keep its rear gate.
-  .filter(([id,,seed])=>seed!==innSeed&&!custom.has(id)&&!replaced.has(id))
+  .filter(([id,,seed])=>seed!==innSeed&&seed!==aabenraaSeed&&!custom.has(id)&&!replaced.has(id))
 
 // Carriage gates divide the ground floor in two. Upper storeys still
 // use the original footprint and the same numbering as the street.

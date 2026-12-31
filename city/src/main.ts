@@ -1,3 +1,4 @@
+import {buildHauser} from './hauser/build'
 import {slotsTraffic} from './slotstrafik/build'
 import {soapCellar} from './saebe/build'
 import {towardsCellar} from './saebe/site'
@@ -46,7 +47,7 @@ import {smallRoomAt} from './indoorLight'
 import {buildKobbertryk} from './kobbertryk/build'
 import {buildParyk} from './paryk/build'
 import {buildSvane} from './svane/build'
-import {noticeAt,notices} from './notices/plan'
+import {noticeAt,readingSpots} from './notices/plan'
 import {bindPaper} from './notices/read'
 import {buildSophiegade} from './sophiegade/build'
 import {buildBookshop} from './wahl/build'
@@ -128,6 +129,7 @@ import {buildSouthWall} from './christiansvold/build'
 import {buildBomhus} from './ravelin/build'
 import {buildPortgade} from './portgade/build'
 import {loadMonument} from './kongens/monument'
+import {buildSmallMarkets} from './smaahandel/build'
 import {buildKongens,animateKongens} from './kongens/build'
 import {buildRasphus} from './rasphus/build'
 import {buildChristianshavn} from './christianshavn/build'
@@ -393,6 +395,7 @@ async function start(texture:T.Texture) {
   await laterModels
   const updateSlots=slotsTraffic(areas)
   buildKongens(areas)
+  buildSmallMarkets(areas)
   buildBredgade(areas)
   view.prime(areas,opening,relight.attach)
   farms(areas)
@@ -457,6 +460,7 @@ async function start(texture:T.Texture) {
   const washByPost=buildGroennelade(areas)
   const updateGronland=gronlandRoad(areas)
   buildNorrevej(areas)
+  const waitingCarts=buildHauser(areas)
   buildHoejbrotorv(areas)
   await stage('Setting out the market',91)
   const updateStock = arrangeStock(scene)
@@ -505,7 +509,7 @@ async function start(texture:T.Texture) {
   // Don't give the street the name of a workbench on the far side of
   // a wall. Inside, let the individual views take over from the plot.
   const stations=viewpoints.map(place=>({place,room:smallRoomAt(place.pos,place.height??0)}))
-  const papers=new Set(notices.visits.slice(0,3))
+  const papers=new Set(readingSpots)
   function label() {
     const interior=smallRoomAt(pos,player.root.position.y)
     let title = 'København',
@@ -615,6 +619,7 @@ async function start(texture:T.Texture) {
     if (el('copy').textContent !== text) {
       el('copy').textContent = text
       showPictures(title)
+      paper.at(title)
       el('note').scrollTop = 0
     }
   }
@@ -671,7 +676,6 @@ async function start(texture:T.Texture) {
     keys.clear()
     label()
   }
-  go(pos, yaw)
   function selectWalk(w:Walk, index?:number) {
     trail=w
     if(w.direct){
@@ -743,6 +747,7 @@ async function start(texture:T.Texture) {
   el('view').onclick = toggleView
   el('bird').onclick = () => bird(!overhead)
   const paper=bindPaper(toggleMap)
+  go(pos, yaw)
   const posting=()=>!boat.aboard&&!stable.horse&&!overhead&&player.root.position.y<1.1?noticeAt(pos):undefined
   const atLens=()=>!overhead&&!boat.aboard&&!stable.horse&&scope.ready(pos,player.root.position.y)
   function embark(){
@@ -1197,6 +1202,7 @@ async function start(texture:T.Texture) {
     garden(clock,pos)
     dancers(clock,pos)
     fuelMarket(clock,pos)
+    waitingCarts(clock,pos)
     whiteSwan(clock,pos)
     redMare(clock,pos)
     boardWagon(clock,pos)

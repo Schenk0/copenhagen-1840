@@ -8,6 +8,8 @@ At [the newspaper office](../../src/ostergade/REFERENCE.md) the two readers hold
 
 Run `bash scripts/art/issue.sh /path/to/pages` with the six presentation scans, in order 0355B, 0356A, 0356B, 0357A, 0357B and 0358A, named as below. [The crop settings](../../scripts/art/issue.sh) remove blank margins. The desk uses a 1,024 pixel wide front page. The reader uses 2,250 pixel wide copies. The web edition fetches each of those on first reading. The single HTML file carries all six.
 
+The reader opens **The live catch** on page 3. The [field notes](../../MORNING-PAPER.md) show a separate collection of [source clippings](../../sources/README.md) from several dates. That collection includes the following day’s customs report.
+
 ## Clippings
 
 | Issue in June 1840 | Digital page | Scan | Extract |
@@ -16,6 +18,7 @@ Run `bash scripts/art/issue.sh /path/to/pages` with the six presentation scans, 
 | 9 June | 4 | 0354A | [The brewery](brewery.webp), foot of right column |
 | 10 June | 2 | 0356A | [The green parasol](parasol.webp) and [the sewing bag](sypose.webp), adjacent notices under *Efterlysning* |
 | 10 June | 2 | 0356A | [A beaded purse and a boy’s cap](sadel.webp), first three lines of the right-hand column |
+| 10 June | 2 | 0356A | [The spectacles](briller.webp), upper right column, reward at Vandkunsten 180 |
 | 10 June | 2 | 0356A | [The shoes](shoes.webp), foot of middle column under *Efterlysning* |
 | 10 June | 6 | 0358A | [Board wagon](vogn.webp), first column, [Silkegaden 42](../../src/silkegade/REFERENCE.md) |
 | 10 June | 6 | 0358A | [Chestnut mare](hoppe.webp), next two lines, [Vesterbro 73](../../src/rodhoppe/REFERENCE.md) |

@@ -19,7 +19,7 @@ const {sin,cos,PI}=Math
 const tau=2*PI
 type Source=()=>number
 
-function heap(stones:Fieldstone,b:Batch,rng:Source,f:Frame,x:number,y:number,n:number,w:number,d:number,h:number,cart=false){
+export function heap(stones:Fieldstone,b:Batch,rng:Source,f:Frame,x:number,y:number,n:number,w:number,d:number,h:number,cart=false){
   const point=(a:number,t:number):V=>{
     const spread=t*(1+.047*cos(a*3+x)+.071*sin(a*5+n))
     const y0=y+h*(1-t**1.453)+t*.054*sin(a*6+t)-.082

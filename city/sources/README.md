@@ -1,0 +1,42 @@
+# Copenhagen newspaper clippings
+
+These are excerpts of the printed pages, preserved at the pixel dimensions of the Royal Danish Library’s presentation scans. Each clip opens separately. In the walk, open **I → Read the newspaper clippings** at **Fiskekvaserne**, **Hesten** or **Hauser Plads** to inspect them. On the web they load as you read.
+
+| Original scan | Date and issue page | Segment | Frame | Width × height + x + y |
+| --- | --- | --- | --- | --- |
+| [Holst divides the cab rank](cabs.webp) | [Adresseavisen 1839-01-14, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Aa2eeafdf-686f-494f-b271-fc0b8a31824f) | 4 | 0027A | `967x513+2238+3947` |
+| [Cod from the sixth vessel on the right](sixth.webp) | [Adresseavisen 1840-04-25, p. 4](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A02e09810-7daf-4d4b-a428-9dd1f2ff1496) | 10 | 0251A | `948x185+2274+681` |
+| [Cod from the first vessel on the left](first.webp) | [Adresseavisen 1840-04-27, p. 7](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Aff72da06-39a5-4de9-9256-38595fe9957f) | 28 | 0254B | `944x115+2109+2428` |
+| [Choosing stones for Hauser Plads](paving.webp) | [Adresseavisen 1840-05-19, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A169fb58f-bc2c-46d8-97ad-3fd39b5b6344) | 1 | 0303A | `949x841+369+2443` |
+| [Daily fish sales from seven](dawn.webp) | [Adresseavisen 1840-05-21, p. 6](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Ab718fc2c-0ec3-4954-a0d9-49e4d4c965c1) | 11 | 0311A | `954x184+358+426` |
+| [Waterfront deliveries on 9 June](arrivals.webp) | [Adresseavisen 1840-06-10, p. 3](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A729eada6-921e-43b7-ae2c-66e1bd3ef07f) | 14 | 0356B | `951x1044+2098+1693` |
+| [Oak for Nyholm](oak.webp) | [Adresseavisen 1840-06-10, p. 3](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A729eada6-921e-43b7-ae2c-66e1bd3ef07f) | 14 | 0356B | `952x105+2105+2721` |
+| [Immediate work on Hausergade](servant.webp) | [Adresseavisen 1840-06-10, p. 6](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Aef077f77-0e46-4ace-83c5-3d4e1ee53de8) | 24 | 0358A | `945x108+2283+1634` |
+| [At the flour shop beside Højbro Plads](flour.webp) | [Adresseavisen 1840-06-10, p. 6](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Aef077f77-0e46-4ace-83c5-3d4e1ee53de8) | 7 | 0358A | `948x139+326+3280` |
+| [Stabling starts on 16 June](stable.webp) | [Berlingske Tidende 1840-06-10, p. 3](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A147e6344-f2a6-42b1-ae01-d68b7a749da3) | 13 | 0321B | `1112x660+3528+2103` |
+| [Waterfront deliveries on 10 June](wednesday.webp) | [Adresseavisen 1840-06-11, p. 3](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A2b7b541b-4d42-482b-a72d-be7597779542) | see scan | 0359B | `950x1030+1155+1180` |
+| [Plaice from the third and fourth vessels](plaice.webp) | [Adresseavisen 1840-06-26, p. 4](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A567fe4c3-2c17-4c24-91f2-712db2c45fc6) | 35 | 0413A | `950x120+2294+3254` |
+| [Work underway on Kongens Nytorv](progress.webp) | [Dannevirke 1840-06-27, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Acd4d045a-26ae-4ea3-8ece-5db0477eeb2e) | 4 | 0327A | `944x383+1694+2295` |
+
+The fourteenth clipping is [the lost spectacles](../assets/papers/briller.webp), [10 June, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A7380b556-b08e-48e7-b2dd-99ef8cabe977), segment 24. It uses the [same crop as the street notice](../scripts/art/notices.sh).
+
+## Check an excerpt
+
+The issue pages above refer to scan order. The second page of *Dannevirke* carries the printed number 306. The Mediestream links identify individual pages. If the reader needs a login, open the images in the first column or use the library’s public batches below.
+
+* [Adresseavisen in 1839](https://loar.kb.dk/handle/1902/7935) and [1840](https://loar.kb.dk/handle/1902/7835)
+* [Berlingske Tidende](https://loar.kb.dk/handle/1902/8006)
+* [Dannevirke](https://loar.kb.dk/handle/1902/7887)
+
+Each file uses issue 01. The filename starts with `adresseavisen1759`, `berlingsketidende` or `dannevirke1838`. The library marks the scans as public domain. The original columns were extracted using ImageMagick, for example
+
+```sh
+magick adresseavisen1759-1840-06-10-01-0356B-presentation.jp2 \
+  -crop 951x1044+2098+1693 +repage -quality 91 arrivals.webp
+```
+
+The 11 June customs column breaks off after the first two entries in the article file (segment 5). The missing lines are visible in the original [column](wednesday.webp) and in the page-level ALTO text.
+
+To locate the OCR in the [1840 article file](https://loar.kb.dk/items/e1fa72fb-b7d3-46de-b10a-06301f2b4f29), use the UUID at the end of the page link followed by `-segment_` and the segment number. One segment often contains several advertisements. Segmentation, names, ditto marks and prices in the OCR can be wrong. Check the printed words before using them.
+
+See [the full 10 June issue](../assets/papers/README.md) and [what these accounts change in the city](../MORNING-PAPER.md).

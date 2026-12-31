@@ -887,6 +887,11 @@
       }
       #note summary {cursor: pointer}
       #note summary, #note a {color: var(--gold)}
+      #read-reports {color: var(--gold); padding: 14px 0 3px; font: 600 15px system-ui; text-align: left}
+      #read-reports:hover, #read-reports:focus-visible {color: white}
+      #gun-yard {margin-top: 15px; font-size: .92em}
+      #gun-yard p {margin: 8px 0 0}
+      #gun-yard a {font: 13px/1.5 system-ui}
       figcaption {
         font: 12px/1.45 system-ui;
         color: var(--gold);
@@ -1143,6 +1148,7 @@
       #leaves button:hover, #read-line:hover, #whole-page:hover, #all-sales:hover {color: white}
       #paper-story {margin: clamp(23px, 5dvh, 50px) 0}
       #page-head {font: 400 30px/1.1 Georgia,serif; margin: 0 0 12px; text-wrap: balance}
+      #source-line:not(:empty) {font: 600 14px/1.4 system-ui; color: var(--gold); margin-bottom: 10px}
       #read-line {color: var(--gold); font-weight: 600; padding-block: 5px}
       #read-line::after {content: " ↗"}
       #news-walks {
@@ -1213,6 +1219,13 @@
       </div>
       <div id="note" hidden>
         <div id="copy"></div>
+        <button id="read-reports" type="button" aria-haspopup="dialog" hidden>Read the newspaper clippings →</button>
+        <div id="gun-yard" hidden>
+          <p>Sophus Rasmussen tells how his brother slipped past the guard. He describes a crane beside the water and <i lang="da">“sine lange Rækker Kanoner”</i>, long rows of cannon. A gunner stopped his brother.</p>
+          <a href="https://www.marinehist.dk/orlogsbib/Maritimk/Maritimk30.pdf#page=46" target="_blank" rel="noopener noreferrer">Rasmussen’s family account, pp. 49–50 ↗</a>
+          <p>Artillery apprentice Eduard Jensen helped take guns out for testing and back here in the winter of 1840–41. We let you visit the guarded yard freely.</p>
+          <a href="https://www.marinehist.dk/orlogsbib/J/Jensen-nyboder.pdf#page=52" target="_blank" rel="noopener noreferrer">Jensen’s recollections, p. 49 ↗</a>
+        </div>
         <figure id="faber" hidden>
           <img alt="Shop fronts, stalls and the stone pillar in Faber’s photograph" src="1840-Faber.jpg" />
           <figcaption>Ulfeldts Plads, summer 1840. Attributed to Peter Faber.</figcaption>
@@ -1320,6 +1333,7 @@
             <button id="later-page" aria-label="Next page" aria-keyshortcuts="ArrowRight">→</button>
           </nav>
           <div id="paper-story">
+            <div id="source-line"></div>
             <h3 id="page-head"></h3>
             <p id="page-text"></p>
             <button id="read-line">Find it on the page</button>

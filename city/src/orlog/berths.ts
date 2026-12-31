@@ -2,6 +2,8 @@ import {along,type Frame} from '../geometry'
 type Rig='skiff'|'tender'|'dipping'|'lighter'|'laid'|'ketch'|'coaster'|'sloop'|'brig'|'bark'|'timber'
 type Tie=(quay:Frame,u:number,rig:Rig,length:number,ink:number,settings?:{reverse?:boolean,angle?:number,gap?:number})=>void
 
+export const timberQuay=along([1636,-936],[1586,-807])
+
 export function orlogBerths(tie:Tie){
   // The crossing to Gammelholm ran by water. Keep clear of the two
   // masting cranes, the slips at Nyholm and the entrance to the pontoon.
@@ -34,11 +36,10 @@ export function orlogBerths(tie:Tie){
   tie(anchor,25.374,'sloop',18.22,7)
   tie(anchor,52.177,'ketch',14.39,3)
   tie(anchor,96.849,'brig',24.1,1,{reverse:true})
-  const loft=along([1636,-936],[1586,-807])
-  tie(loft,31.53,'timber',27.66,6)
-  tie(loft,51.57,'timber',24.928,7)
-  tie(loft,95.67,'lighter',12.914,3)
-  tie(loft,117.91,'tender',7.65,5)
+  tie(timberQuay,31.53,'timber',27.66,6)
+  tie(timberQuay,51.57,'timber',24.928,7)
+  tie(timberQuay,95.67,'lighter',12.914,3)
+  tie(timberQuay,117.91,'tender',7.65,5)
   const jetty=along([1632,-1324],[1638,-1202])
   tie(jetty,12.732,'tender',7.367,6)
   tie(jetty,27.114,'dipping',6.739,1)

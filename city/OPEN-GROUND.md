@@ -4,6 +4,8 @@ At 08:45 on Wednesday 10 June, the answer depends on where you stand. **Keep the
 
 In the walk, press **M** to find the places below. **B** takes you up to see the shape of the square. Return to the ground and press **V** to judge how much a person, a cart or a stack actually hides.
 
+For people and activity, read [the newspaper columns, public complaints and naval memoirs](MORNING-PAPER.md). Open **I** near the statue on Kongens Nytorv, on Christiansholm by **Søartilleriet**, or at **Fiskekvaserne** on Knippelsbro.
+
 ## Distances checked against the printed scales
 
 | Line of sight | Historical plan | In the walk |

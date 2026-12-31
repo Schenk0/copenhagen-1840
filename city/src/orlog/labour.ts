@@ -21,6 +21,7 @@ import {spread} from '../wilders/earth'
 import {tree} from '../wilders/timber'
 import type {YardWork} from '../wing'
 import {prop} from '../world'
+import {timberQuay} from './berths'
 import {carriage} from './christian'
 import {at,bank,behindBrow,brad,bridgeMouth,lofts,parade,park,platform,pump,quay,s,school} from './site'
 
@@ -126,7 +127,6 @@ function parkland(w:YardWork){
   stems.finish()
   border.finish()
   for(const d of sides){
-    for(let i=0;i<6;i++)powder(w,at(park,d*26.87,-19.649-i*5.285,d*Math.PI/2))
     for(const t of [84,136,188]){
       const f=at(park,19.743*d,-t,Math.PI*.5)
       const lumber=w.body.wood
@@ -138,12 +138,9 @@ function parkland(w:YardWork){
     }
     const x=d*12.028
     onDuty(park.point(x,2.571),park.point(0,7.867),12,'sentry')
-    scene(at(park,d*35.414,-62.12),d<0?2:0)
+    onDuty(parade(d*50.69,18.55),parade(d*57,14.46),d<0?12:13,'sentry')
   }
-  marketCart(parade(18.192,52.364),heading(park)-.151,1,'tubs')
-  scene(at(park,17.152,-48.167),2)
-  for(const x of [-11.11,-6.283])powder(w,at(park,x,-47.236,Math.PI*.476))
-  marketCart(parade(-17.693,52.988),heading(park),2,'bundles')
+  barrow(parade(-35,54),heading(park)-.151,'cargo')
   cover(w,at(park,24.162,-112.568),0xd6c6a9)
   cover(w,at(park,-53.81,-180.685),0xcaba94)
   for(const [x,y,k] of [[42,368,3],[-106,205,1],[-219,295,2],[-38,242,5],[-138,369,8]]){
@@ -152,11 +149,11 @@ function parkland(w:YardWork){
   marketCart(parade(-7,213),heading(park)+1.85,4,'tubs')
   barrow(parade(-132,231),heading(park)+.29,'cargo')
   spread(w.body.group,'Kuglegaarden',park,-53,-81,54,42,[[0,-42,33,19],[0,-23,14,18]])
-  errands([parade(9,53),parade(4,80),parade(.7,176),parade(-2,240),parade(-42,247),
-    parade(-91,241),parade(-95,226),parade(-99,167),parade(-89,113),parade(-45,98),parade(-22,67),
-    parade(-3,48),parade(-1,37),parade(2,37)],[4,3,7,3,5,4,8,2,13,3,4],1.164,[1,3,9])
-  errands([parade(-9,33),parade(-25,7),parade(-15,3),parade(-3,6),parade(1,9),
-    parade(14,4),parade(25,6),parade(17,14),parade(16,43),parade(8,51)],
+  errands([parade(9,68),parade(4,80),parade(.7,176),parade(-2,240),parade(-42,247),
+    parade(-91,241),parade(-95,226),parade(-99,167),parade(-89,113),parade(-45,98),parade(-22,70),
+    parade(-3,68)],[4,3,7,3,5,4,8,2,13,3,4],1.164,[1,3,9])
+  errands([parade(0,17),parade(2,30),parade(1,48),parade(5,55),parade(34,55),
+    parade(46,52),parade(48,40),parade(48,23),parade(44,15),parade(21,14),parade(6,14)],
     [13,4,3,8,3,5,12],1.109,[2,4])
 }
 
@@ -210,6 +207,26 @@ function lower(w:YardWork){
   spread(w.body.group,'Delehaver',bank,171,-304,65,41,[[237,-267,45,19],[219,-237,11,14]])
 }
 
+// The shipping list for 9 June records oak from Libau for Nyholm.
+// Lay the long pieces on sleepers between the two coasters' bows.
+function libau({body}:YardWork){
+  const f=at(timberQuay,41.55,3.71)
+  for(const u of [-3.88,-.36,3.84])body.wood.box(tar,f,u,.13,0,.389,.262,2.426)
+  for(let i=0;i<5;i++){
+    const n=(i-2)*.469
+    beam(body.wood,i%2?oak:wood,f.pos(-5.71+.334*(i%3),.473,n),f.pos(5.58-.075*i,.473,n),.441,.425)
+  }
+  for(let i=0;i<3;i++){
+    const n=(i-1)*.471
+    beam(body.wood,i%2?wood:0x996c40,f.pos(-4.84+.13*i,.89,n),f.pos(5.19-.307*i,.89,n),.432,.41)
+  }
+  const put=dress(f)
+  put('hawser',-2.354,1.103,.161,.223,.812)
+  put('saw',2.181,1.11,.506,.182,.942)
+  footprint(f,11.44,2.447)
+  onDuty(f.point(2.197,1.847),f.point(2.175,.452),3,'stoop')
+}
+
 function northern(w:YardWork){
   const b=brad.point
   onDuty(b(17,-9.41),b(4,-4.47),3,'talk')
@@ -220,10 +237,10 @@ function northern(w:YardWork){
     scene(at(brad,x,v),k)
   }
   const guns=along([1620,-1361],[1679,-1390])
-  for(let i=0;i<6;i++)powder(w,at(guns,i*9.471+4.397,-1.533,-Math.PI*.5))
   for(let i=0;i<4;i++)powder(w,at(platform,61.35,-15-10.06*i,.271))
   footprint(platform,.636,.636)
-  for(const [x,z,i] of [[1631,-823,2],[1640,-869,0],[1717,-932,3],[1711,-984,1],[1667,-1008,6],
+  libau(w)
+  for(const [x,z,i] of [[1631,-823,2],[1717,-932,3],[1711,-984,1],[1667,-1008,6],
     [1736,-1115,2],[1698,-1027,5],[1753,-1146,4],[1756,-1176,8],[1682,-1275,2],[1708,-1341,6],
     [1671,-915,8],[1746,-824,1],[1780,-882,1],[1814,-860,0]]){
     scene(along([x,z],[x+10,z-.148]),i)

@@ -40,7 +40,7 @@ Try **The glass and the clock** for a walk from the top of St. Nicolai’s tower
 
 On **A ship in the yard**, step past a spinning wheel into a Nyboder garden. **The horse mill** takes you to a working dredger in the naval harbour. For a much smaller vessel, watch the waves in the toy shop on **A theatre in a box**.
 
-Try **The colouring table** for a walk from the bookseller’s to a working copperplate press. Keep going past the wheel to see a colourist at the window. Find **Adresseavisen** in **M → Places** and press **E** to open the paper. Use **←** and **→** to choose from four lost-property notices printed that morning. The notice about a boy’s cap leads to a saddler’s workshop. Stand by the bench and listen to the thread draw tight.
+Try **The colouring table** for a walk from the bookseller’s to a working copperplate press. Keep going past the wheel to see a colourist at the window. Find **Adresseavisen** in **M → Places** and press **E** to open the paper. Use **←** and **→** to choose from five lost-property notices printed that morning. The notice about a boy’s cap leads to a saddler’s workshop. Stand by the bench and listen to the thread draw tight.
 
 Take **Between two markets** and press **I** in Vimmelskaftet to compare the street with H. G. F. Holm’s watercolour. On **The candle dipper**, follow the path through a garden to a workshop in Christianshavn.
 
@@ -63,6 +63,8 @@ To explore on horseback, search **Places** for **ridehest** or select a horsesho
 Try a rowing boat at **Gammelholm · Færgebaad**. On the map, tap an anchor or search **Places** for **faergebaad**. Press **E** to board, **G** for the next crossing or **W S** to row and **A D** to steer. Switch to **V** to look over the bow. At a striped pennant press **E** to step ashore. **X** returns you to the landing where you boarded.
 
 Choose **Between the shipyards** or start at **Ved Trangraven**. Walk to the centre of the boat, wait for the crew to row you over and step off at [Christiansholm](city/src/holmplads/REFERENCE.md). Press **M** and find **I Barkasseskuret** to look out between the launches. You can plan a walk across from either shore. The crossing is imagined. The bridge to the Greenland warehouse came in 1866.
+
+Choose **M → Places → Fiskekvaserne** and open **I → Read the newspaper clippings**. Read the actual customs entries for 10 June, compare the next vessel with the advertisements, then choose **The live catch**. On **Hauser Plads**, find out where the city got its paving stones. At **Søartilleriet** on Christiansholm, follow the story of a boy who slipped past the guard. [See the evidence behind the walks](city/MORNING-PAPER.md).
 
 How open were the squares? See [the maps, measurements and paintings](city/OPEN-GROUND.md). Press **M**, find **Schæfferhøj** and climb the rise at the foot of the statue on Kongens Nytorv. Compare the paving works with **Søartilleriet** on Christiansholm and the market at **Amagerkonerne ved Lygterne**. Press **B** for the aerial view and **V** at ground level to look through a walker’s eyes.
 

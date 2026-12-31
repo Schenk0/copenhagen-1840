@@ -10,6 +10,10 @@ There were four principal structures, a pool open to the sky and a great deal of
 
 The [1841 map](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70200/da/) names the school and guard, crane, material house and shed for the launches. See the [building measurements](../orlog/CHRISTIANSHOLM.md). [This later photograph](https://papiroeen.dk/wp-content/uploads/2020/03/kbh-museum-8353-scaled.jpg) helps with the appearance of the western crane.
 
+## Who could enter?
+
+[Sophus Waldemar Rasmussen, pp. 49–50](https://www.marinehist.dk/orlogsbib/Maritimk/Maritimk30.pdf#page=46) describes his brother passing Bommen, the crane by the current and long ranks of guns. A senior gunner stopped him, and he was rowed back to Nyhavnshoved. Rasmussen is recounting a family story and imagines parts of the encounter. [Eduard Jensen, p. 49](https://www.marinehist.dk/orlogsbib/J/Jensen-nyboder.pdf#page=52) recalls the winter work of carrying guns to Amager Fælled for testing and back to the island. He served on *Diana* in June. See [the dated evidence and its limits](../../MORNING-PAPER.md#christiansholm-and-the-shipyards). Free exploration and our public landing are concessions to the player.
+
 ## How much was open?
 
 R. W. Bauer’s [inventory](https://slaegtsbibliotek.dk/924822.pdf#page=4) describes the naval yard as of 1 April 1862, with dated amendments. The [table on pp. 128–130](https://slaegtsbibliotek.dk/924822.pdf#page=70) uses Danish square feet. A foot here is about 0.31385 m.
