@@ -4,6 +4,8 @@ import {courses,courseTime,period as knitting} from '../holmensgade/motion'
 import {worker as knitter} from '../holmensgade/plan'
 import {period as weighing,settle} from '../teglgaard/balance'
 import {point,scales} from '../teglgaard/plan'
+import {scaleAt,weighPeriod,weightHits} from '../torvekod/signals'
+import {chains,weights} from './quay'
 import type {Hit} from './work'
 
 const pans=point(scales.x,scales.d)
@@ -44,6 +46,19 @@ export function hearTrade(hit:Hit,buzz:Buzz,near:(p:P,r:number)=>number,bearing:
         if(cue(knitting,start+2.036))hit('tap',level*.137,pan,1.299,0,knitter)
         if(cue(knitting,start+2.089))hit('board',level*.329,pan,1.098,0,knitter)
         if(cue(knitting,start+2.505))hit('board',level*.134,pan,1.501,0,knitter)
+      }
+    }
+    if(dist(p,scaleAt)<10){
+      const [down,back]=weightHits
+      const gain=near(scaleAt,10),pan=bearing(scaleAt)
+      const turn=Math.floor(time/weighPeriod)
+      if(cue(weighPeriod,down)){
+        hit(weights[turn%weights.length],gain*.234,pan,1.08,0,scaleAt)
+        hit(chains[turn%chains.length],gain*.072,pan,.889,.115,scaleAt)
+      }
+      if(cue(weighPeriod,back)){
+        hit('board',gain*.179,pan,1.138,0,scaleAt)
+        hit(weights[(turn+1)%weights.length],gain*.042,pan,1.19,.011,scaleAt)
       }
     }
     if(dist(p,pans)<9){

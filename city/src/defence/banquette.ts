@@ -2,6 +2,7 @@ import * as T from 'three'
 import {clamp,random,type P,type V} from '../geometry'
 import {hayGrass} from '../rosenborg/meadow/hay'
 import {soilMaterial} from '../rosenborg/meadow'
+import {traffic} from '../paving'
 import {local} from '../rosenborg/walks'
 import {surface} from './bank'
 
@@ -28,12 +29,22 @@ export function bankSoil(...args:Parameters<typeof soilMaterial>){
   const field=soil.onBeforeCompile
   soil.onBeforeCompile=(shader,renderer)=>{
     field.call(soil,shader,renderer)
-    const header='varying vec2 rampart;\n'
+    Object.assign(shader.uniforms,traffic.uniforms)
+    const header='varying vec4 rampart;\n'
     shader.vertexShader=header+shader.vertexShader.replace('#include <begin_vertex>',`
       #include <begin_vertex>
-      rampart=vec2(position.y,1.-abs(normal.y));
+      rampart=vec4(position.y,1.-abs(normal.y),position.xz);
     `)
-    shader.fragmentShader=header+shader.fragmentShader.replace('#include <color_fragment>',`
+    shader.fragmentShader=header+`
+      uniform vec2 wearCentre;
+      uniform float wearSpan;
+      uniform sampler2D roadMask;
+    `+shader.fragmentShader.replace('if(groundPlan.g>.529)discard;',`
+      if(groundPlan.g>.05){
+        float grit=textureLod(peaShingle,f*.237,3.8).g;
+        if(.64*groundPlan.g+.36*edge.g+1.68*(grit-.218)+.611*(stones.g-.21)>.517)discard;
+      }
+    `).replace('#include <color_fragment>',`
       #include <color_fragment>
       float incline=smoothstep(.022,.18,rampart.y);
       float exposure=texture2D(peaShingle,p*.046+drift*.51+.127*tint).g;
@@ -43,7 +54,15 @@ export function bankSoil(...args:Parameters<typeof soilMaterial>){
       vec3 sod=diffuseColor.rgb*mix(vec3(.693,.812,.654),vec3(1.374,1.128,.924),dryBank);
       sod=mix(sod,stones*vec3(.817,.637,.417),(.123+.163*incline)*smoothstep(.264,.51,scuff));
       sod*=mix(vec3(1.),vec3(.612,.86,.687),damp)*(.827+.681*longGrain.g);
-      diffuseColor.rgb=mix(sod,diffuseColor.rgb,path);
+      // The road mask runs in world space. Keep the same wheel tracks
+      // and contact shadows as the paved street through the exposed soil.
+      vec2 district=(rampart.zw-wearCentre)/wearSpan;
+      vec4 use=texture2D(roadMask,district+.5);
+      float reach=1.-smoothstep(.342,.484,max(abs(district.x),abs(district.y)));
+      float tread=smoothstep(.04,.77,use.r+.58*(longGrain.g-.263))*reach;
+      vec3 track=diffuseColor.rgb*mix(vec3(.601,.628,.689),vec3(1.11,1.043,.98),smoothstep(.217,.558,scuff));
+      track*=1.-.382*tread-.176*use.g*reach;
+      diffuseColor.rgb=mix(sod,track,path)*mix(1.,use.a,reach);
     `)
   }
   return soil

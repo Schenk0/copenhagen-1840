@@ -31,7 +31,8 @@ import {rollerMotion} from './kobbertryk/turner'
 import {point as inPrintshop,press as copperplate} from './kobbertryk/plan'
 import {mortarPeriod,taps} from './svane/grind'
 import {bookshop} from './soundscape/quill'
-import {fishTrade} from './soundscape/quay'
+import {fishTrade,type TubAction} from './soundscape/quay'
+import {marketVoices} from './torvekod/signals'
 import {shoemaker} from './soundscape/shoemaker'
 import {centre as press} from './wahl/press'
 import {brushAt} from './doorstep'
@@ -90,7 +91,7 @@ const pictureRail=picture.point(0,0)
 const chatter:Clip[]=['talk0','talk1','talk2','talk3']
 const paving=[.899,2.052,3.205]
 const pumps:Clip[]=['pump0','pump1','pump2']
-const markets:P[]=[hayAisle,[-317,-526],[-199,-236],[-204,-224],[-182,-248],[21,-147],[69,-113],[68,-85],
+const markets:P[]=[hayAisle,...marketVoices,[-317,-526],[-199,-236],[-204,-224],[-182,-248],[21,-147],[69,-113],[68,-85],
   [81,-49],[93,-38],[60,-51],[37,-22],[5,-6],[-24,6],[-71,26],
   [268,177],[317,177],[348,186],[393,206],[465,231],[611,-364],[659,-345],[407,-441],[-397,-48],[-485,-53],[220,-102],[811,540],[736,291],[835,-311],[935,-221]]
 const byre=court(16.37,48.139)
@@ -832,7 +833,7 @@ export function footsteps(button:HTMLElement,surface:Surface){
     call(p:P,species:Species){
       if(enabled)sound?.call(p,species)
     },
-    splash(p:P,action:'dip'|'drain'){
+    splash(p:P,action:TubAction){
       if(enabled)sound?.splash(p,action)
     },
     strain(p:P){

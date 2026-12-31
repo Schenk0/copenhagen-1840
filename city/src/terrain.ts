@@ -51,6 +51,7 @@ import {havnGrove} from './christianshavn/arbours'
 import {frelsersTrees} from './frelsers/plan'
 import {botanicalPlot,botanicalTrees} from './nyhavn/garden/plan'
 import {embankment,bankGrass} from './defence/grass'
+import {approachRoads} from './groennelade/road'
 import {bankLevel} from './defence/bank'
 import {rows} from './defence/avenue'
 import {curtain,rampart} from './defence/site'
@@ -83,7 +84,8 @@ export function terrain() {
   const walks=design()
   copses(walks)
   lawn(g,walks)
-  const onBank=embankment(g)
+  const {grass:onBank,surface:bankCover}=embankment(g)
+  const onDirt=approachRoads(g)
   const kitchen=beds(g)
   const south=banks(g)
   const updateBanks=bankGrass(g,watchGrass,west.grass,onBank,south.grass)
@@ -190,6 +192,8 @@ export function terrain() {
     const yard=yardSurface(p)
     if(yard)return yard
     if(parkPlot(p))return walks.grass(...local(p))?'grass':'dirt'
+    if(onDirt(p))return 'dirt'
+    if(bankLevel(p)!==undefined)return bankCover(...local(p))
     const pressure=outside.wearAt(...p)
     if(pressure<255)return pressure<117?'grass':'dirt'
   }

@@ -93,7 +93,7 @@ poplars.push(...randenTrees)
 for(const trail of randenPaths)paths.push({points:trail.map(local),width:2.41})
 
 export function banks(g:Group){
-  const cover=landscape(g,{columns:4096,lines:1536,offsetU:867,offsetN:526,scale:1.456,
+  const {grass:cover}=landscape(g,{columns:4096,lines:1536,offsetU:867,offsetN:526,scale:1.456,
     paths,yards:yards.map(at=>({at})),rows:poplars,toLocal:local,axis,faces,name:'Christianshavns Vold'})
   function grass(u:number,v:number){
     const p=local(point(u,v)),y=surface(...p)

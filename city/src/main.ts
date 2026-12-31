@@ -129,6 +129,9 @@ import {loadCasts} from './nyhavn/academy/casts'
 import {buildGates} from './gates/build'
 import {buildFrelsers} from './frelsers/build'
 import {buildNytorv} from './nytorv/build'
+import {buildTorvekod} from './torvekod/build'
+import {buildGroennelade} from './groennelade/build'
+import {buildNorrevej} from './norrevej/build'
 import {collectBorder} from './nyhavn/garden/border'
 import {buildDefence} from './defence/build'
 import {buildSpirit} from './spirit/build'
@@ -345,6 +348,7 @@ async function start(texture:T.Texture) {
   buildBomhus(areas)
   buildPortgade(areas)
   buildNytorv(areas)
+  const updateTorvekod=buildTorvekod(areas)
   buildFrelsers(areas)
   buildGates(areas)
   buildNyboder(areas)
@@ -437,6 +441,8 @@ async function start(texture:T.Texture) {
   buildPistol(areas)
   buildStrand70(areas)
   pistolResidents()
+  const washByPost=buildGroennelade(areas)
+  buildNorrevej(areas)
   await stage('Setting out the market',91)
   const updateStock = arrangeStock(scene)
   const player = createPerson(10, 0)
@@ -1161,7 +1167,8 @@ async function start(texture:T.Texture) {
     turnDisk(clock,pos)
     dip(clock,pos)
     stitch(clock,pos)
-    workAtHome(clock,pos)
+    workAtHome(clock,pos,audio.splash)
+    washByPost(clock,pos,audio.splash)
     planeBoard(clock,pos)
     morningGames(clock,pos)
     swing(clock,pos)
@@ -1201,6 +1208,7 @@ async function start(texture:T.Texture) {
     updateEnghave(clock,dt,pos)
     updateLakebank(clock,dt,pos)
     updateGadeliv(clock,dt,pos)
+    updateTorvekod(clock,pos)
     updateFarimags(clock,dt,pos)
     updateStrandvej(clock,dt,pos)
     updateRanden(clock,dt,pos)

@@ -187,10 +187,10 @@ function sail(parent:Group){
 export function nyboActivity(parent:Group){
   const spinner=spin(parent),boy=sail(parent)
   const {wash,players}=streetLife(parent),play=game(parent,players),pupils=lesson(parent)
-  return (time:number,eye:P)=>{
+  return (time:number,eye:P,splash:Parameters<typeof wash>[2])=>{
     spinner(time,eye)
     boy(time,eye)
-    wash(time,eye)
+    wash(time,eye,splash)
     play(time,eye)
     pupils(time,eye)
   }

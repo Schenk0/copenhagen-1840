@@ -21,7 +21,7 @@ export function westBanks(g:Group){
   trail(2.17,[[-21,642],[-32,647],[-43,652],[-51,665],[-36,685]])
   trail(1.659,[[-50,635],[-42,637],[-38,645],[-43,652],[-43,661],[-35,671]])
   trail(3.64,[[-20,649],[-12,661],[-8,667],[-6,681]])
-  const cover=landscape(g,{columns:2048,lines:493,offsetU:-34,offsetN:1324,scale:1.93,
+  const {grass:cover}=landscape(g,{columns:2048,lines:493,offsetU:-34,offsetN:1324,scale:1.93,
     paths,yards:[lucie,{at:local([-297,476]),post:true}],rows:voldTrees,
     toLocal:local,axis,faces,name:'Vestervold'})
   function grass(u:number,n:number){

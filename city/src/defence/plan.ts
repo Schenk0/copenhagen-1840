@@ -1,4 +1,5 @@
 import {millSites} from './yard'
+import {norreView} from '../norrevej/verge'
 import type {District} from '../district'
 import {pt} from '../rosenborg/site'
 import {visit} from '../rosenborg/plan'
@@ -8,6 +9,7 @@ import {bankLevel} from './bank'
 export const defence:District={
   sites:millSites,
   visits:[
+    norreView,
     visit('Østervold',[-137.037,16.062],[-18,8],8.63,
       'The two gates line up here. Beyond the plaster and brick of the gatehouse, the copper towers of Rosenborg rise into the morning light. There are mills along the walk in both directions.'),
     visit('Rosenborg Mølle',[-137.31,50.77],[-158.59,1.839],9.721,

@@ -1,6 +1,6 @@
 import {type Group,Mesh} from 'three'
 import {performer,smooth,staging} from '../gadeliv/stage'
-import {frame,type Frame} from '../geometry'
+import {frame,type Frame,type P} from '../geometry'
 import {MarketCloth} from '../marketCloth'
 import {shapeFingers} from '../posture'
 import {under} from '../wain'
@@ -38,6 +38,7 @@ function towel(root:Group){
     }
     pos.needsUpdate=true
     g.computeVertexNormals()
+    return pos.getY((cols/2)*(rows+1)+rows/2)
   }
 }
 
@@ -54,10 +55,12 @@ export function rinse(parent:Group,f:Frame){
   occupy(0,0,.611,.572)
   set('washTub',0,-.741,.121,1.294)
   const rim=Array.from({length:24},(_,i)=>at(.465*cos(i*PI/12),.741+.465*sin(i*PI/12)))
-  work.get('water').surface(0xffffff,rim,()=>.493,([u,v])=>[.5+u*.763,.5+v*.621])
+  const water=.493,tub=at(0,.741)
+  work.get('water').surface(0xffffff,rim,()=>water,([u,v])=>[.5+u*.763,.5+v*.621])
   set('wicker',-.815,-.635,-.117,1.354)
   put('rugs',-.815,.391,-.635,.354,1.143,0,0,0xb7bbb4)
   set('waterPail',-.725,-.065,.436)
+  let wet=false
   cue((time,d)=>{
     const t=time%8.167
     const lift=smooth(t,.643,1.684)-smooth(t,6.928,7.987)
@@ -76,9 +79,14 @@ export function rinse(parent:Group,f:Frame){
       plant(i,s*.142,.093,.119*s,0,.233*s,1)
       grasp(i,s*half,y+s*tilt,z,-1.318+s*.921*roll,.164*s,.461*s)
     }
-    linen(half,y,z,roll,tilt)
+    wet=linen(half,y,z,roll,tilt)<water
     if(d<9)fingers(time,0,0)
     expression(time+.665,d,.071+.345*glance,.471-.23*glance)
   })
-  return finish()
+  const update=finish()
+  return (time:number,eye:P,splash:(p:P,action:'wring')=>void)=>{
+    const wasWet=wet
+    update(time,eye)
+    if(wasWet&&!wet)splash(tub,'wring')
+  }
 }

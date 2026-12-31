@@ -42,6 +42,10 @@ In [**To Slangerup**](src/kladebo/REFERENCE.md), walk through the inn gate on Ro
 
 Try **M → Places → Kikkerten i Silkegade**. Press **E** to look through [the brass telescope](src/optik/REFERENCE.md). St. Nicolai’s clock is 154 metres away across the roofs and courtyards. Move the mouse to aim, scroll to zoom, then press **E** again to step back. To see the clock from both ends of the sightline, start **The glass and the clock** at the top of the fire watch.
 
+At [**Slagterne paa Nytorv**](src/torvekod/REFERENCE.md), watch the butcher set the weight on his scales. Wednesday was market day. Look past the canvas roofs towards the courthouse, then cross the square to the fountain.
+
+On [**Vejen til Ny Mølle**](src/norrevej/REFERENCE.md), follow the wheel tracks to the grain carts under Nørrevold. At [**Grønlands Gade**](src/groennelade/REFERENCE.md), someone has slung a wheel from a timber frame beside the gun stores. From **Ved Leopardlængen** follow the row of cottages to the pump. Press **V** to see the linen lift out of the water.
+
 Choose [**Halmtorvet · Halmlæssene**](src/porte/REFERENCE.md) to walk between the straw carts outside the weigh house. At [**Paa Opfyldningen**](src/opfyldning/REFERENCE.md), climb the timber crossing over one of the settling pools and look down at the hoist. Listen for wood giving way to soil, and then to grass.
 
 On [**A ship in the yard**](src/nyboder/REFERENCE.md), follow the thread from a hemp spinner’s hands to her wheel and step through the shared kitchen into the garden. [**The horse mill**](src/arsenalstrand/REFERENCE.md) takes you to the ships at Arsenaløen. Follow the sound of hooves to a dredger and watch the lighterman rake the fresh mud out of the way.

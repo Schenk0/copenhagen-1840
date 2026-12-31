@@ -3,8 +3,9 @@ import {scaleTap} from '../fishScale'
 import {weighStation} from '../strandGear'
 import type {Hit} from './work'
 
-const weights=['weight0','weight1','weight2'] as const
-const chains=['links0','links1','links2'] as const
+export type TubAction='dip'|'drain'|'wring'
+export const weights=['weight0','weight1','weight2'] as const
+export const chains=['links0','links1','links2'] as const
 const ripples=['dip0','dip1','dip2'] as const
 const drops=['drain0','drain1','drain2'] as const
 const hemp=['rope0','rope1','rope2'] as const
@@ -28,14 +29,15 @@ export function fishTrade(hit:Hit,near:(p:P,r:number)=>number,bearing:(p:P)=>num
     hit(chains[chain],gain*.058,pan,.795+.176*rng(),.127+.068*rng(),q)
   }
 
-  function splash(q:P,action:'dip'|'drain'){
+  function splash(q:P,action:TubAction){
     if(action==='dip'){
       ripple=next(ripple)
       hit(ripples[ripple],near(q,7.6)*.218,bearing(q),.776+.196*rng(),0,q)
     }else{
-      // Water falls back into the tub after the mesh has broken the surface.
+      // Water trails from a lifted cloth or fishing net back into the tub.
       drain=next(drain)
-      hit(drops[drain],near(q,6.6)*.136,bearing(q),.867+.217*rng(),.193,q)
+      const cloth=action==='wring'
+      hit(drops[drain],near(q,6.6)*(cloth?.091:.136),bearing(q),.867+.217*rng(),cloth?.406:.193,q)
     }
   }
 
