@@ -1,5 +1,5 @@
 import land from '../../data/fields.json'
-import {type P} from '../geometry'
+import {along,dist,type P} from '../geometry'
 import type {Grove} from '../rosenborg/walks'
 
 const {base,step,span,cols,rows,heights}=land
@@ -7,6 +7,27 @@ const width=span*cols+1,depth=span*rows+1
 const data=Uint8Array.from(atob(heights),c=>c.charCodeAt(0))
 
 export const drives=land.drives as P[][]
+// The four roads through the gates have room for two carts to pass.
+// The side road on Amager and the north exit from Kastellet are narrower.
+export const roads=drives.map((route,i)=>({
+  route,width:i===4?4.65:i===5?5.7:8.238,sides:i<4?[-1,1]:[0]
+}))
+
+// Keep the narrow wheel lines inside the road on long bends. Street
+// carts follow short splines, but survey points can be 300 m apart.
+export const carriageways=roads.flatMap(({route:points,width,sides})=>{
+  return sides.map(side=>{
+    const track:P[]=[]
+    for(let j=1;j<points.length;j++){
+      const a=points[j-1],b=points[j],road=along(a,b)
+      const length=dist(a,b),offset=side*width*.226
+      const pieces=Math.ceil(length/16)
+      for(let k=0;k<pieces;k++)track.push(road.point(k*length/pieces,offset))
+      if(j===points.length-1)track.push(road.point(length,offset))
+    }
+    return track
+  })
+})
 export const paths=land.paths as P[][]
 export const pastures=[
   [-630,626,28],[-971,461,22],[-827,-544,22],[-380,-1217,29],[-671,-1598,29],

@@ -5,8 +5,10 @@ import {foreshore,inn,survey} from './promenade'
 import {institute} from './institute'
 import {garden,graves} from './garden'
 import {countryHouse,waterside} from './rosendal'
+import {buildWayside} from './wayside'
 export function buildStrandvej(parent:Group){
   const cart=countryHouse(parent)
+  buildWayside(parent)
   waterside(parent)
   graves(parent)
   garden(parent)

@@ -5,7 +5,7 @@ import type {Species} from './rig'
 
 const fleece=[0xddd0b6,0xcac0ac,0xe4ddca,0xd7c2a1,0xb9afa0,0x897566,0xd6c6a9]
 const markings=[0x75624f,0x4e3e32,0xad9682,0x65594e,0x59483c,0x352c28,0x80776d]
-const cattle=[0x8c4f30,0x603824,0x965c3f,0x604639,0x8b5237,0x342c28,0x7d4329]
+const cattle=[0x704128,0x57321f,0x8f5636,0x573f34,0x814934,0x261f1b,0x693520]
 export function baseColour(species:Species,slot:number){
   return species==='cow'?cattle[slot]:species==='lamb'?0xe6dcc6:fleece[slot]
 }
@@ -45,12 +45,16 @@ const shade=`
       float crown=length((p.xy-vec2(.71,.64))*vec2(.86,1.))-.071;
       float blaze=max(.609-p.x,max(side-.014,min(crown,p.y-.617)));
       float socks=.077+.024*seed+.183*grain;
-      float flank=length((p.xy-vec2(-.147+.19*seed,.409))*vec2(.86,1.))-.129-.242*p.z;
-      float piedMask=min(min(blaze,p.y-socks),flank)+smudge+grain*.059;
-      float piebald=(seed>.48?.96:.63)*(1.-smoothstep(-.006,.002,piedMask));
-      if(seed<.48)piebald*=face;
+      // The light underside reaches unequally up each flank. Let the
+      // coat grain break its edge into patches at the hip and shoulder.
+      float hip=p.x+.132+(seed-.65)*.59+.42*p.z+.21*(p.y-.4);
+      float flank=p.y-.266-.28*max(0.,1.-5.73*abs(hip))-.064*p.z+.151*grain;
+      float piedMask=min(min(blaze,p.y-socks),flank)+smudge+.036*grain;
+      float piebald=1.-smoothstep(-.008,.003,piedMask);
+      if(seed<.48||seed>.92)piebald*=face*.51;
+      else piebald*=.892;
       hide=mix(hide,vec3(.692,.613,.504),piebald);
-      hide*=.77+.295*smoothstep(.179,.46,p.y)+.178*grain+.178*field.b;
+      hide*=.734+.317*smoothstep(.179,.46,p.y)+.214*grain+.178*field.b;
       hide=mix(hide,vec3(.492,.378,.251),.62*smoothstep(.777,.809,p.x));
     }else{
       float cheek=.24*face+smoothstep(.471,.577,p.x)*(field.b+.531*hair);

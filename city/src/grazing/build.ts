@@ -1,11 +1,12 @@
 import {extraPastures} from './fields'
+import {drove} from '../strandvej/drove'
 import * as T from 'three'
 import {resident} from '../crowd'
 import {dist,type P} from '../geometry'
 import {elevation,grade,pastures} from '../glacis/site'
 import {ease} from '../hoof'
 import {loadModel,additionalModels} from '../models'
-import {under} from '../wain'
+import {under} from '../contact'
 import livestock from '../../assets/grazing/flock.glb'
 import {baseColour,coat} from './coat'
 import {makeHerd} from './pasture'
@@ -48,7 +49,7 @@ function distant(rig:ReturnType<typeof makeRig>,species:Species,count:number){
 }
 
 export function grazing(parent:T.Group){
-  const fields=[...pastures,...extraPastures].map((p,i)=>makeHerd(i,p))
+  const fields=[...pastures,...extraPastures,drove].map((p,i)=>makeHerd(i,p))
   for(const [index,u,v,id] of [[0,12,-7,19],[3,-12,8,3],[4,12,11,8],[6,9,13,19],[8,11,-8,3],[15,8,7,19]]){
     const [x,z]=fields[index].centre
     const here:P=[x+u,z+v]

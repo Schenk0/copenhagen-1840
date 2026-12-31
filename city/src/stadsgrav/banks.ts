@@ -196,6 +196,8 @@ export function margins(parent:T.Group){
   for(const {a,b} of banks){
     const lake=littoral.has(a)
     if(!lake&&!moat.has(a))continue
+    // At Rosendal the dressed stone wall meets the water directly.
+    if(lake&&a[0]===9&&a[1]===-2020)continue
     const length=dist(a,b)
     if(length>5)reach(parent,along(a,b),length,lake,soil,tuft)
   }

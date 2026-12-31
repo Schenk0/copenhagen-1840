@@ -103,7 +103,7 @@ export async function buildWeb(options, template, views, licenses) {
           return urlModule(emit(kit.starter, '.glb'))
         }
         const url = emit(bytes, extname(path))
-        if (/^(grove|pil|plants|botany|sward)\.glb$/.test(name)) {
+        if (/^(grove|pil|poplars|plants|botany|sward)\.glb$/.test(name)) {
           // Applying node scale in place collapses sub-metre plants if
           // their positions are integers. The game supplies the textures.
           const { source } = readGLB(bytes)

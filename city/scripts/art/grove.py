@@ -271,6 +271,13 @@ def tree(shoots,seed):
         size=r(.327,.583)
         sprigs.append((j,origin,side*size,direction*size,side.cross(direction)*size))
 
+    instances=sprays(shoots,sprigs,r,clumps,crown)
+    for obj,name in [(trunk,'stem'),(wood,'wood'),(clumps,'spray'),(distant,'post'),(crown,'crown')]:
+        materialize(obj,name+str(seed))
+    return instances
+
+
+def sprays(shoots,sprigs,r,clumps,crown,upper=None):
     # Fit the opaque part of each orthographic shot. The lower edge
     # includes the wood even when the first blade starts some way up.
     windows=[]
@@ -283,7 +290,9 @@ def tree(shoots,seed):
         # Reuse the four shoot meshes. Store a local basis, root and dye
         # instead of duplicating their vertex buffers on disk.
         values=(*base,*side,*lift,*-stem,*shade)
-        instances.append([id,*[round(x,4) for x in values]])
+        high=upper and base.y>=upper[0]
+        if not high:
+            instances.append([id,*[round(x,4) for x in values]])
         (left,bottom),(right,top)=windows[id]
         for target,detail in [(clumps,True),(crown,False)]:
             v,uv=[],[]
@@ -294,9 +303,10 @@ def tree(shoots,seed):
                     bend=.016-.298*abs(u-.5)+.216*t*(u-.269)
                     v.append(base+stem*y+side*x+lift*bend)
                     uv.append(((id%2+u)*.5,1-(id//2+1-t)*.5))
-            target.mesh(v,[(0,1,4,3),(1,2,5,4)] if detail else [(0,1,3,2)],shade,0,0,uv)
-    for obj,name in [(trunk,'stem'),(wood,'wood'),(clumps,'spray'),(distant,'post'),(crown,'crown')]:
-        materialize(obj,name+str(seed))
+            faces=[(0,1,4,3),(1,2,5,4)] if detail else [(0,1,3,2)]
+            target.mesh(v,faces,shade,0,0,uv)
+            if detail and high:
+                upper[1].mesh(v,faces,shade,0,0,uv)
     return instances
 
 

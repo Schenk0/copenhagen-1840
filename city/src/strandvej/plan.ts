@@ -1,5 +1,6 @@
 import type {District} from '../district'
 import {box,line} from '../faelled/site'
+import {waysideSites} from './waysidePlan'
 import {look} from '../gates/site'
 import {elevation} from '../glacis/site'
 import type {Frame,P} from '../geometry'
@@ -16,13 +17,14 @@ export const strandvej:District={
   sites:[
     site('Rosendal',rosendal.f,rosendal.p),
     site('Østerbro',road,...others.map(v=>v.p)),
+    ...waysideSites,
     site('Ved Søen',bank,...retreat.map(v=>v.p)),
     site('Garnisons Kirkegaard',burial,keeper.p),
     site('Det kongelige Døvstumme-Institut',school,...wings.map(v=>v.p)),
     site('Strandpromenaden',shelter,...[-1,1].flatMap(x=>[-1,1].map(n=>box(shelter,x*4.67,n*3.48,.187,.187))))
   ],
   visits:[
-    sight('Østerbro i Morgenbelysning',r(-19.538,13.719),r(8.57,1.368),3.037,
+    sight('Østerbro i Morgenbelysning',r(-29.631,9.71),r(2,-1.944),8.243,
       'The yellow country house is Rosendal. Compare the cattle, the pump at the verge and the line of tall trees with the view Christen Købke painted here in the summer of 1836.'),
     sight('Ved Staffeliet',picture.point(1.612,1.142),picture.point(.203,-.793),1.39,
       'An imagined painter studies the road. The picture on his easel is the finished Østerbro painting from the national collection, four years older than this walk.'),

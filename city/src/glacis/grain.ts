@@ -8,7 +8,7 @@ import {elevation,grade} from './site'
 // middle distance. Replant only the strips that enter the surrounding grid.
 export function grassland(parent:T.Group,grass:(x:number,z:number)=>boolean){
   const {geo:blades,material}=hayGrass(81,112)
-  const radius=4,edge=28,samples=18
+  const radius=4,edge=28,samples=24
   const sections=new Map<number,T.InstancedMesh<T.BufferGeometry,T.MeshLambertMaterial>>()
   const slot=(i:number,j:number)=>{
     const l=radius*2+1
@@ -30,7 +30,7 @@ export function grassland(parent:T.Group,grass:(x:number,z:number)=>boolean){
       const reach=clamp(spread,.324,1.021)
       const y=elevation(x,z)+grade
       const s=.874+.477*r()
-      m.makeRotationY(r()*Math.PI).scale(v.set(s,(.381+r()*.514)*reach,s))
+      m.makeRotationY(r()*Math.PI).scale(v.set(s,(.415+r()*.52)*reach,s))
       m.setPosition(x,y-.018,z)
       if(!mesh){
         mesh=new T.InstancedMesh(blades,material,samples**2)
@@ -41,7 +41,7 @@ export function grassland(parent:T.Group,grass:(x:number,z:number)=>boolean){
         parent.add(mesh)
       }
       mesh.setMatrixAt(count,m)
-      mesh.setColorAt(count++,c.setHex(reach>.692?0xdeddb2:0xc2d5a5).multiplyScalar(.711+.395*r()))
+      mesh.setColorAt(count++,c.setHex(reach>.692?0xeee2be:0xd9d3a6).multiplyScalar(.711+.395*r()))
     }
     if(!mesh||!count)return
     mesh.visible=true

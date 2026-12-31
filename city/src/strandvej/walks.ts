@@ -2,7 +2,7 @@ import {promenade as outing} from '../company'
 import {errands} from '../errands'
 import {line} from '../faelled/site'
 import {along,dist,type P} from '../geometry'
-import {a,b,bank,burial,g,l,m,promenade,r,ridgePath,road,s,school,t} from './site'
+import {a,b,bank,burial,causeway,g,l,m,promenade,r,ridgePath,road,s,school,t} from './site'
 
 function returnTrip(points:P[],radius:number){
   const one:P[]=[],other:P[]=[]
@@ -30,19 +30,21 @@ function returnTrip(points:P[],radius:number){
 }
 
 export function countryWalk(){
-  // Plenty of room along the causeway for a party to stop and look.
-  outing(line(road,[-33,12],[-24,14],[-16,12.156],[-9.77,11.791],[-4,12.379],[4,20.74],
-    [17,24.42],[30,21.356],[41,11.091],[50,8.735],[55,7.166],[50,6.37],[39,6.332],
-    [19,5.811],[5,5.73],[1,6.514],[-5,9.22],[-13,8.699],[-17,6.431],[-22,5.461],[-26,5.691],[-33,7],[-38,9]),189,[
+  // Pass the easel on the lake side, returning across the verge. The wall along Sortedams Sø
+  // closes the water side of the footway at 12 metres from the road.
+  outing(line(road,[-46,9.48],[-43,10.68],[-39,10.68],[-25,10.42],[-15,10.58],[-1,10.74],[6,10.81],[14,9.67],
+    [35,8.14],[51,7.56],[55,6.78],[50,5.63],[39,5.46],[19,5.31],[5,5.26],
+    [-1,6.92],[-8,9.05],[-13,8.28],[-22,6.33],[-33,6.02],[-43,5.97],[-47.7,7.77]),189,[
     {at:37,clothes:[2,11],pause:[137,7.63]},
     {at:64,clothes:[8],pause:[34,5.561]},
     {at:107,clothes:[3,17],pause:[21,5.12]},
     {at:149,clothes:[5],pause:[3,3.8]}
   ])
-  errands(returnTrip([r(-104,5.269),r(-62,4.81),r(-31,5.883),r(-16,6.113)],.399),[7,10,5,7,9,1,7],1.134)
-  errands(returnTrip([[15,-1945],[49,-1926],[90,-1918],r(43,15)],.663),[1,8,7,11,5,6],1.161)
+  errands(returnTrip([r(-104,5.269),r(-62,4.81),r(-31,4.684),r(-16,5.114)],.399),[7,10,5,7,9,1,7],1.134)
+  errands(returnTrip([[15,-1945],[49,-1926],[90,-1918],[142,-1929]],.663),[1,8,7,11,5,6],1.161)
+  errands(returnTrip(causeway,.655),[6,11,8,7,4,10,19,3,14,2],1.152)
   errands(returnTrip([b(-123,-8),b(-84,-6),b(-47,-9),b(-24,-8),b(6,-8),b(18,-9)],.81),[4,11,1,10,9,7],1.131)
-  errands(returnTrip([b(-132,-46),[63,-1836],[98,-1845],r(-6,29)],.753),[7,5,2,7,8,5],1.148,[0,3])
+  errands(returnTrip([b(-132,-46),[63,-1836],[98,-1845],[173,-1888]],.753),[7,5,2,7,8,5],1.148,[0,3])
   errands(line(bank,[-66,-5.64],[-58,-8],[-48,-13],[-43,-18],[-29,-16],[-26,-14],[-29,-8],[-37,-6]),[8,19,3,14],1.081)
   outing(returnTrip(line(burial,[0,-6.84],[0,26.21],[0,58]),.954),134,[
     {at:3.71,clothes:[11,3],pause:[23.917,8.62]},
@@ -51,7 +53,7 @@ export function countryWalk(){
   errands(returnTrip([g(-30,27),g(0,27),g(45,27),g(59,27),[584,-1889],s(0,34)],.568),[4,2,9,8,3],1.042)
   errands(returnTrip([g(0,59),[465,-1900],[460,-1922],t(13,-6),t(3,-4),t(-9,-7)],.588),[17,3,8,19],1.028)
   errands(returnTrip([[411,-1926],[431,-1898],[455,-1851],g(-39,26)],.572),[24,5,16],1.132)
-  errands(returnTrip([[385,-1969],[338,-1951],[291,-1924],[258,-1901],r(-67,-19)],.651),[5,9,3,11],1.148)
+  errands(returnTrip([[385,-1969],[338,-1951],[291,-1924],[258,-1901],[237,-1896]],.651),[5,9,3,11],1.148)
   errands(returnTrip([t(13,-6),[487,-1943],[509,-1966],[571,-1970],s(45,28),s(26,39)],.461),[3,7,5,2,8,6],1.133)
   errands(line(school,[.246,33],[.278,18],[-2.477,10],[-8,10.324],[-10,15],[-12.132,20.746],
     [-12.78,26.511],[-9.421,31],[0,37],[5.739,35],[6.812,30.612],[6.957,26.43],[3.17,30]),[19,1,19,6,3],1.131)

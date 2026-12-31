@@ -1,5 +1,6 @@
 import {type P,clamp,dist,random} from '../geometry'
 import {ease} from '../hoof'
+import {type drove,giveWay,verge} from '../strandvej/drove'
 import {strideLength,type Species} from './rig'
 
 const {sin,cos,hypot,atan2,exp,PI}=Math
@@ -14,9 +15,11 @@ const family=[
 ]
 const cowFields=[1,4,7,9,11,12,13,15,16]
 const counts=[8,4,6,7,5,6,8,4,7,5,7,5,4,4,7,4,3]
-export function makeHerd(index:number,[x,z,r]:number[]){
+export function makeHerd(index:number,field:number[]|typeof drove){
+  const roadside=!Array.isArray(field)
+  const [x,z,r]=roadside?field.bounds:field
   const centre:P=[x,z]
-  const cattle=cowFields.includes(index)
+  const cattle=roadside||cowFields.includes(index)
   const rand=random(719+index*2359)
   const offset=index?rand()*PI*2:.27
   const spread=cattle?1.556:1.074
@@ -28,7 +31,13 @@ export function makeHerd(index:number,[x,z,r]:number[]){
       trot:0,graze:rand()<.724?1:0,hold:rand()*8.69+.61,go:0,prick:0,flight:0}
   }
   const herd:ReturnType<typeof animal>[]=[]
-  for(let i=0;i<counts[index];i++){
+  if(roadside){
+    for(const {home,yaw,colour} of field.stock){
+      const cow=animal('cow',home,yaw,colour)
+      cow.graze=0
+      herd.push(cow)
+    }
+  }else for(let i=0;i<counts[index];i++){
     const [u,v,a]=family[i]
     const home:P=[x+spread*(u*cos(offset)+v*sin(offset)),z+spread*(v*cos(offset)-u*sin(offset))]
     const colour=cattle?(index+i)%7:[0,1,3,2,6,4,5,2][i]
@@ -43,6 +52,7 @@ export function makeHerd(index:number,[x,z,r]:number[]){
     }
   }
 
+  const last:P=[x,z]
   function tick(dt:number,visitor:P){
     const smooth=1-exp(-dt*5.7)
     for(const f of herd){
@@ -60,7 +70,7 @@ export function makeHerd(index:number,[x,z,r]:number[]){
       const alarm=1.647+.62*scale
       const alert=ease(range,7.36,alarm+.68)
       f.alert+=(alert-f.alert)*smooth
-      if(range<alarm&&f.flight<.53){
+      if(!roadside&&range<alarm&&f.flight<.53){
         f.flight=(baby?1.94:2.33)+rand()*1.361
         f.go=f.flight
         f.hold=3.481+rand()*2.38
@@ -79,14 +89,33 @@ export function makeHerd(index:number,[x,z,r]:number[]){
           f.heading=direction(p,base)
         }
       }
-      const margin=dist(p,centre)/r
-      const returnTo=direction(p,centre)
+      const origin=roadside?home:centre
+      const margin=roadside?verge(home,p):dist(p,centre)/r
+      const returnTo=direction(p,origin)
       let chosen=f.heading
-      if(margin>.68)chosen+=turn(returnTo-chosen)*ease(margin,.68,.886)
+      if(roadside)chosen+=turn(returnTo-chosen)*ease(margin,.31,.726)
+      else if(margin>.68)chosen+=turn(returnTo-chosen)*ease(margin,.68,.886)
       if(range<1.46)chosen=target+PI+(margin>.71?.926:0)
       let desired=f.go<0?0:(cattle?.664:baby?.654:.529)
       if(f.flight>0)desired=(cattle?1.874:baby?1.57:1.64)*ease(f.flight,.0,.76)
       else if(baby&&lost>2.96)desired=1.231
+      if(roadside){
+        const refuge=range<7?giveWay(home,visitor,last):undefined
+        if(refuge){
+          chosen=direction(p,refuge)
+          desired=1.71*ease(dist(p,refuge),.15,1.31)
+          // Finish the turn if the body is clear but the head is still
+          // across the track.
+          if(desired<.91&&range<3.9&&Math.abs(gaze)<1.65){
+            chosen=target+PI
+            desired=.91
+          }
+          f.flight=.59
+        }else if(margin>.99){
+          desired=.83
+          chosen=returnTo
+        }
+      }
       let avoid=0
       for(const other of herd){
         if(other===f)continue
@@ -118,10 +147,11 @@ export function makeHerd(index:number,[x,z,r]:number[]){
       }
       for(const other of herd)if(other!==f)space(other.p,(scale+other.scale)*.474)
       space(visitor,.41+scale*(.327+.42*cos(gaze)**2))
-      const outside=dist(p,centre)
-      if(outside>r-2){
-        p[0]=x+(p[0]-x)*(r-2)/outside
-        p[1]=z+(p[1]-z)*(r-2)/outside
+      const outside=roadside?verge(home,p,true):dist(p,centre)
+      const limit=roadside?1:r-2
+      if(outside>limit){
+        p[0]=origin[0]+(p[0]-origin[0])*limit/outside
+        p[1]=origin[1]+(p[1]-origin[1])*limit/outside
       }
       const speed=(f.pace+.169*Math.abs(rotation)/Math.max(dt,.0001))/scale
       f.walk+=(ease(speed,.034,.36)-f.walk)*smooth
@@ -133,9 +163,11 @@ export function makeHerd(index:number,[x,z,r]:number[]){
       f.look+=(clamp(interest,-.951,.951)*(1-.636*f.graze)-f.look)*smooth
       const pause=sin(.616*f.age+f.colour)>.862
       const chew=pause||f.prick>0||f.flight>0?0:.974+.026*sin(f.age*.77)
-      const down=chew*(1-f.alert)*(1-.451*f.walk)
+      const down=chew*(1-f.alert)*(1-.451*f.walk)*(roadside?.29:1)
       f.graze+=(down-f.graze)*(1-exp(-dt*(f.flight>0?8.21:alert>.52?5.27:2.697)))
     }
+    last[0]=visitor[0]
+    last[1]=visitor[1]
   }
   return {herd,centre,r,tick,cattle}
 }

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {under} from '../contact'
 import {clamp} from '../geometry'
 import {ease} from '../hoof'
 
@@ -133,14 +134,17 @@ function stride(joints:Joint[],front:boolean,s:number){
   const [hip,high,knee,ankle,toe]=joints.map(j=>j.rest)
   const a=high.distanceTo(knee),b=knee.distanceTo(ankle)
   const angles=joints.slice(0,4).map(({rest},i)=>atan2(joints[i+1].rest.y-rest.y,joints[i+1].rest.x-rest.x))
-  return (phase:number,walk:number,trot:number,bob:number,pitch:number,graze:number)=>{
+  return (phase:number,walk:number,trot:number,bob:number,pitch:number,graze:number,cow:boolean)=>{
     const t=(phase+2-(s>0?.5:0)-(front?.226+.274*trot:0))%1
     const stance=.639-trot*.164,v=Math.max(0,(t-stance)/(1-stance))
     const cycle=t/stance
     const reach=stance*.5*strideLength(trot)
     const advance=reach*(cycle<1?1-2*cycle:2*v*v*(3-2*v)-1)-.047*sin(tau*v)
-    const strict=front?.042:-.027
-    const dx=walk*advance+(1-walk)*s*strict*(.442+.558*graze)
+    // At rest keep a cow's feet staggered and planted while it lowers
+    // its head. The last stride determines how far each leg stays back.
+    const stand=cow?(front?.083:-.072)*(.862+.138*cos(tau*phase+(front?0:1)))
+      :(front?.042:-.027)*(.442+.558*graze)
+    const dx=walk*advance+(1-walk)*s*stand
     const lift=sin(PI*v)
     const tilt=(cycle<1?.047*(1-ease(cycle,0,.127))-.481*ease(cycle,.841,1):
       -.48+.506*ease(v,.33,.833)-.643*lift*lift)*walk
@@ -188,6 +192,9 @@ export function makeRig(meshes:ReturnType<typeof prepare>,material:T.Material){
   skin.castShadow=skin.receiveShadow=true
   skin.boundingSphere=new T.Sphere(new T.Vector3(.175,.467,0),1.016)
   root.add(skin)
+  const feet=flank.flatMap(({front,back})=>[front,back].map(({joints})=>({
+    hoof:joints[4].bone,spot:under(root,0,0,1,1)
+  })))
   // Do not change the outline of an animal the walker is looking at.
   let close:Species|undefined
   function pose(species:Species,range:number,time:number,phase:number,walk:number,trot:number,
@@ -232,8 +239,17 @@ export function makeRig(meshes:ReturnType<typeof prepare>,material:T.Material){
       ear.bone.rotation.set(s*(.087*sin(2.372*time)+.274*twitch-.181*alert-.123*canter),
         s*(.38*twitch+.26*alert-.11*graze),0)
       lid.bone.position.y=lid.rest.y-head.rest.y-.0137*blink
-      front.step(phase,walk,trot,bob,pitch,graze)
-      back.step(phase,walk,trot,bob,pitch,graze)
+      front.step(phase,walk,trot,bob,pitch,graze,cow)
+      back.step(phase,walk,trot,bob,pitch,graze,cow)
+    }
+    // At close range the four cloven hooves sit outside the pooled
+    // shadow under the belly. Follow each toe until it leaves the road.
+    for(const {hoof,spot} of feet){
+      const pressure=ease(hoof.position.y,.087,.036)*ease(range,10,6)
+      spot.visible=pressure>.025
+      if(!spot.visible)continue
+      spot.position.set(hoof.position.x+.007-.039*hoof.rotation.z,.009,hoof.position.z)
+      spot.scale.set(.219*pressure,.148*pressure,1)
     }
   }
   return {root,skin,pose}

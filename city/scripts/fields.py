@@ -10,13 +10,29 @@ import json
 import numpy as np
 from shapely import LineString, Point, Polygon, box, contains_xy, union_all
 
-from waters import ROOT, fields, roads, surfaces, water
+from waters import ROOT, fields, lakes, roads, surfaces, water
 
 
 # The north exit of the citadel and four roads through the glacis. The
 # secondary tracks are staged walks following the shore and field divisions.
 drives = roads + [[(1002, -1796), (1006, -1821), (1025, -1871), (973, -1936),
                    (930, -1960), (815, -1988), (770, -1980), (719, -1909), (555, -1824), (420, -1779)]]
+
+# On Sterm's Østerbro plate the carriage road follows the end of
+# Sortedams Sø. Plot 109 faces the corner where the shore turns south.
+south, north = np.array(lakes[2][5:7], dtype=float)
+axis = (north - south) / np.linalg.norm(north - south)
+across = np.array([axis[1], -axis[0]])
+
+
+def strandvej(u, n):
+    return tuple(np.round(north + axis*(u-16.48) + across*(n-12.4), 5))
+
+
+drives[2] = [*roads[2][:4], strandvej(-202, 0), strandvej(0, 0), strandvej(121, 0),
+             *roads[2][6:]]
+
+
 def bleach(u,n):
     l = np.hypot(226,305)
     return (round(-761 + (226*u - 305*n)/l,2), round(-1239 - (305*u + 226*n)/l,2))
@@ -25,7 +41,7 @@ def bleach(u,n):
 footways = [
     # Old lakes and the waterworks. The walks stay on one bank.
     [(-999, -866), (-825, -888), (-690, -1036), (-545, -1191),
-     (-416, -1364), (-252, -1562), (-107, -1784), (13, -1976), (42, -2037)],
+     (-416, -1364), (-252, -1562), (-107, -1784), (13, -1976), strandvej(-198, 0)],
     [(-662, -792), (-676, -849), (-658, -921), (-614, -984), (-575, -1052),
      (-579, -1154), (-545, -1191)],
     [(-658, -921), (-615, -899), (-587, -813), (-566, -732)],
@@ -109,6 +125,9 @@ def bake():
     bleachfields = Polygon([bleach(-417,0),bleach(1030,0),
                             bleach(1030,249),bleach(-417,249)])
     flats = flats.union(bleachfields)
+    # Keep the floors, yard and pump level with the carriageway.
+    flats = flats.union(Polygon([strandvej(-114, -35), strandvej(113, -35),
+                                 strandvej(113, 24), strandvej(-114, 24)]))
     open_land = exterior.buffer(-11).difference(flats)
     z, x = np.mgrid[0:rows*span+1, 0:cols*span+1].astype(float)
     x, z = x*step + base[0], z*step + base[1]

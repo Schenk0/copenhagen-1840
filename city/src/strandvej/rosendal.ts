@@ -4,7 +4,7 @@ import {box,turn} from '../faelled/site'
 import {cottage} from '../faelled/village'
 import {dray,flax,floor,iron,oak,pile,rail,split,stand,tar,tether,Yard} from '../faelled/yard'
 import {Batch,dist,type Frame,type P} from '../geometry'
-import {arch,archFace,sides} from '../mason'
+import {sides} from '../mason'
 import {dress} from '../models'
 import {rod} from '../moulding'
 import {picturePlane} from '../nyhavn/academy/painter'
@@ -13,82 +13,13 @@ import {texture} from '../surfaces'
 import {beam} from '../timbers'
 import {sphere} from '../trinity/carving'
 import {wagon} from '../wain'
-import {buildWing,front,type Exterior} from '../wing'
 import {overheadGate,prop} from '../world'
 import painting from './KMS844.jpg'
-import {arcade,b,bank,others,picture,pump,r,retreat,road,rosendal} from './site'
-
-const buff=0xdcae5e,pink=0xbf8062,umber=0x59432e,slate=0x50443e,stone=0xb39b7e
-
-// The salmon centre carries a low triangular tympanum above the main
-// roof, a short iron balcony below. Leave the gate to its left open.
-function house(w:Yard){
-  const {f,d}=rosendal
-  const sill=floor(f),half=d*.5
-  const {body,trim}=w
-  const colour=0xe0ceae
-  const wall:Exterior={family:'render',colour:buff,wood:umber,sash:0xe5dab4,cap:colour,
-    rows:[[.883,2.694],[3.77,6.102]],bays:11}
-  const end={...wall,bays:4}
-  const field=turn(f,0,half+.596)
-  const width=11.766
-  const rise=2.443
-  w.raise(sill,()=>{
-    buildWing(w,rosendal,{
-      front:{...wall,blind:[3,4,5,6,7]},back:{...wall,door:[5]},end,otherEnd:end,
-      roof:{high:6.858,rise:4.617,tile:slate,hip:.46,stacks:[.063,.939]}
-    },1836)
-    front(w,turn(field,-width/2,0),width,9.546,{...wall,colour:pink,door:[2],bays:5,
-      rows:[[.92,2.696],[3.77,6.108],[7.25,8.666]],sash:0xe8dbc4,cap:0xd9b695},64)
-    const cap=(u:number,z:number)=>field.pos(u,9.546+rise*(1-Math.abs(u)*2/width),z)
-    const plaster=body.get('render')
-    plaster.tri(pink,cap(-width/2,0),cap(0,0),cap(width/2,0))
-    for(const s of sides){
-      const x=width*.5*s
-      body.stone.box(pink,field,x,4.794,-.337,.103,9.558,.77)
-      plaster.quad(pink,field.pos(x,6.744,-.635),field.pos(x,9.546,-.635),
-        field.pos(x,9.546,-4.885),field.pos(x,6.744,-4.885))
-      const uv=width*.254
-      body.roof.quad(slate,cap(x*1.028,.24),cap(0,.24),cap(0,-5.914),cap(x*1.028,-5.914),
-        2.97,uv)
-      beam(body.wood,colour,cap(x*1.038,.251),cap(0,.251),.201,.188)
-      beam(body.wood,umber,cap(x*1.031,.361),cap(0,.361),.076,.05)
-    }
-    body.stone.box(colour,field,0,6.855,.032,width+.21,.166,.229)
-    body.stone.box(0x887567,field,0,3.376,.457,5.697,.297,1.303)
-    for(const y of [3.623,4.361])body.iron.box(iron,field,0,y,1.072,5.577,.049,.043)
-    for(let i=0;i<27;i++)trim.iron.box(iron,field,(i-13)*.212,3.937,1.072,.026,.873,.026)
-    for(const s of sides){
-      const x=2.756*s
-      body.iron.box(iron,field,x,4.361,.529,.053,.054,1.071)
-      for(let j=1;j<=5;j++)trim.iron.box(iron,field,x,3.923,j*.212,.029,.884,.029)
-      for(const u of [.773,2.244])beam(trim.stone,stone,field.pos(s*u,2.621,0),field.pos(s*u,3.26,.911),.224,.247)
-    }
-  })
-  body.stone.box(0x837665,f,0,sill-.095,0,26.03,.54,d+.051)
-  body.stone.box(0x837665,field,0,sill-.1,-.38,width,.536,.78)
-  for(const s of sides)body.stone.box(0xa3886c,field,0,sill+.026+s*.08,.466-s*.22,2.81,.21,.492)
-  prop(box(field,0,-.302,width,.572))
-  const base=floor(arcade)
-  for(const s of sides){
-    const u=s*3.13
-    body.get('render').box(pink,arcade,u,base+2.358,0,2.907,4.806,.769)
-    for(let j=0;j<9;j++)trim.stone.box(0xb58165,arcade,u,base+.443*j+.247,.386,2.839,.404,.119)
-    body.stone.box(stone,arcade,s*1.821,base+1.545,0,.273,3.167,.973)
-    body.stone.box(colour,arcade,s*1.821,base+2.972,0,.416,.182,1.181)
-    prop(box(arcade,u,0,2.931,.942))
-  }
-  const top=archFace(arcade,0,base+2.998,1.707,1.117)
-  arch(trim.stone,stone,top,0,.226,-.435,.936)
-  for(let i=0;i<16;i++){
-    const u=i*Math.PI/16,v=(i+1)*Math.PI/16
-    const x=1.707*Math.cos(u),end=1.707*Math.cos(v)
-    const h=base+2.998+1.117*Math.sin((u+v)*.5)
-    body.get('render').box(pink,arcade,(x+end)*.5,(base+4.752+h)*.5,0,x-end+.008,base+4.752-h,.761)
-  }
-  body.stone.box(colour,arcade,0,base+4.759,0,9.494,.234,1.13)
-  overheadGate(box(arcade,0,0,3.5,.933),base+3.018)
-}
+import {embankment} from './embankment'
+import {carriageGate,pickets} from './gaard'
+import {lakeHouses} from './lodge'
+import {countrySeat,neighbour} from './rosenfront'
+import {b,bank,others,picture,pump,r,retreat,road} from './site'
 
 function artist(w:Yard){
   const f=picture,h=floor(f)
@@ -119,6 +50,16 @@ function cistern(w:Yard){
   const put=dress(pump),h=floor(pump)
   const angle=.371,c=Math.cos(angle),s=Math.sin(angle)
   put('pump',0,h,0)
+  // The wash stops at the dark hoops of the existing bored timber
+  // stock. The small white plate in Købke's view appears to read 8.
+  for(const [a,b,r0,r1] of [[.362,.864,.176,.172],[1.214,2.833,.166,.158],[2.901,3.122,.158,.157]])
+    w.body.wood.post(0xb18a57,pump.point(0,0),h+a,h+b,r0,r1,24)
+  const plate=turn(pump,0,0,.549)
+  w.trim.wood.box(0xebe4ce,plate,0,h+2.996,.16,.156,.187,.016)
+  for(const sign of sides){
+    const point=(i:number)=>plate.pos(.022*Math.cos(i*Math.PI/6),h+2.994+.031*(sign+Math.sin(i*Math.PI/6)),.171)
+    for(let i=0;i<12;i++)rod(w.trim.iron,iron,point(i),point(i+1),.005,4)
+  }
   put('leverBeam',0,h+3.554,-.17,0,1,angle)
   put('pumpRod',0,h+3.554-.047*c-.438*s,-.17+.047*s-.438*c)
   put('piston',0,h+3.554+.026*c+.17*s,-.17+.17*c-.026*s)
@@ -131,12 +72,16 @@ function cistern(w:Yard){
 
 export function countryHouse(parent:T.Group){
   const w=new Yard()
-  house(w)
+  embankment(w)
+  countrySeat(w)
+  neighbour(w)
+  carriageGate(w)
   artist(w)
   cistern(w)
-  others.forEach((v,i)=>cottage(w,v,[1,7,5,2,14,9,0,6,3][i]))
-  rail(w,r(-24.4,-8.776),r(-13.351,-8.771),'boards')
-  rail(w,r(22.068,-8.713),r(38.33,-8.776),'boards')
+  lakeHouses(w)
+  for(const [i,id] of [[1,7],[2,5],[3,2],[4,14],[6,0],[7,6]])cottage(w,others[i],id)
+  pickets(w,-32.82,-13.107)
+  pickets(w,21.991,38.33)
   rail(w,r(-1.417,-27),r(22,-27))
   rail(w,r(24,-25),r(24,-11))
   rail(w,r(-62.85,-23.32),r(-60.25,-34.271))
@@ -151,8 +96,11 @@ export function countryHouse(parent:T.Group){
   stand(road,28.468,-4.114,28,-5.86,4,'tend')
   stand(road,25.852,-5.327,28.427,-5.772,1)
   stand(road,5.221,9.544,16,13,19)
-  others.forEach(({f},j)=>{
+  others.forEach(({f:face},j)=>{
     if(![1,3,5].includes(j))return
+    // At the lake put the pitcher on the garden side of the cottage.
+    // The street side is the footpath between the two lines of traffic.
+    const f=j===5?turn(face,-.724,0,Math.PI):face
     const put=dress(f)
     const y=pile(f,'table',2.45,5.536)+.793
     put(j===1?'posy':j===3?'greens':'pitcher',2.444,y,5.514,.931)

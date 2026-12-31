@@ -21,12 +21,14 @@ import {grassland} from './grain'
 import {roundel} from '../vestre/site'
 import * as T from 'three'
 import {along,dist,random,type P} from '../geometry'
-import {soilMaterial} from '../rosenborg/meadow'
+import {yardSoil} from '../fladen/soil'
 import {pt} from '../rosenborg/site'
 import {local} from '../rosenborg/walks'
 import type {Bed} from '../rosenborg/thicket'
-import {grid,pastures,plots,drives,paths,elevation,grade,countryTrees} from './site'
+import {grid,pastures,plots,drives,roads,paths,elevation,grade,countryTrees} from './site'
 import {relief} from './relief'
+import {walks} from '../walks'
+import {nearest} from '../world'
 
 const x0=1576,z0=2320,columns=4096,lines=3776
 const reserved=plots.concat(pastures)
@@ -64,14 +66,13 @@ export function country(parent:T.Group){
     line(route,2.77,'#73001e')
     line(route,1.332+seed()*.737,'#d10011')
   }
-  for(const [i,route] of drives.entries()){
-    const width=i===4?4.65:i===5?5.7:8.238
+  for(const {route,width,sides} of roads){
     line(route,width+4.476,'#450033')
     line(route,width+2.291,'#97002f')
     line(route,width,'#d9000b')
     for(let j=1;j<route.length;j++){
       const a=route[j-1],b=route[j],l=dist(a,b),f=along(a,b)
-      for(const side of [-1,1])for(const rut of [-.79,.79]){
+      for(const side of sides)for(const rut of [-.79,.79]){
         const marks:P[]=[]
         for(let k=0;k<=Math.ceil(l/4);k++){
           const x=l*k/Math.ceil(l/4)
@@ -167,6 +168,20 @@ export function country(parent:T.Group){
   banks(tree,bush)
   spinneys(tree,bush)
 
+  // Some walks cross grass without a marked path. Keep a shoulder's
+  // width beyond the tree trunks even if a new road changes the seed
+  // sequence. Leave deliberately planted avenues and garden trees alone.
+  for(const {path} of walks){
+    const xs=path.map(p=>p[0]),zs=path.map(p=>p[1])
+    const x0=Math.min(...xs)-1,x1=Math.max(...xs)+1
+    const z0=Math.min(...zs)-1,z1=Math.max(...zs)+1
+    for(let i=countryTrees.length-1;i>=0;i--){
+      const p=countryTrees[i].at
+      if(p[0]<x0||p[0]>x1||p[1]<z0||p[1]>z1)continue
+      if(path.some((a,j)=>j>0&&dist(p,nearest(p,path[j-1],a))<1))countryTrees.splice(i,1)
+    }
+  }
+
   // Add new clearings after planting so a gate or trail in one suburb
   // cannot change the random sequence and plant trees in another.
   tendFaelled(g,countryTrees,plants)
@@ -208,7 +223,7 @@ export function country(parent:T.Group){
   const texture=new T.CanvasTexture(sheet)
   texture.flipY=false
   texture.anisotropy=4
-  relief(parent,soilMaterial(texture,x0,z0,columns,lines))
+  relief(parent,yardSoil(texture,x0,z0,columns,lines))
   function grass(u:number,n:number){
     const [x,z]=pt(u,n)
     if(grassAt(x,z))return grade+elevation(x,z)

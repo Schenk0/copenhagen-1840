@@ -7,11 +7,14 @@ import * as T from 'three'
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import branches from '../assets/trees/grove.json'
 import {type P,random,dist} from './geometry'
+import type {Grove} from './rosenborg/walks'
 import { texture } from './surfaces'
 import {waterTime} from './materials'
 import { loadModel } from './models'
 import { bourseTrees,rampLevel } from './boursePlan'
 import trees from '../assets/trees/grove.glb'
+import poplar from '../assets/poplars/poplars.glb'
+import spires from '../assets/poplars/poplars.json'
 import pollard from '../assets/pil/pil.glb'
 import wands from '../assets/pil/pil.json'
 import willowSpray from '../assets/pil/spray.webp'
@@ -23,9 +26,12 @@ import sprig from '../assets/trees/spray.webp'
 import elevations from '../assets/treeline/crowns.webp'
 
 const meshes=new Map<string,T.BufferGeometry>()
+// Sheet order matches the numeric suffixes of the Blender meshes.
+const crowns=[...branches,wands,spires]
+const willowId=crowns.indexOf(wands),poplarId=crowns.indexOf(spires)
 
 export async function buildGarden(){
-  for(const gltf of await Promise.all([loadModel(trees),loadModel(pollard)])){
+  for(const gltf of await Promise.all([loadModel(trees),loadModel(pollard),loadModel(poplar)])){
     gltf.updateMatrixWorld()
     gltf.traverse(obj=>{
       if(obj instanceof T.Mesh){
@@ -33,9 +39,8 @@ export async function buildGarden(){
       }
     })
   }
-  // Reassemble the close crowns once when the kit loads so
-  // each kit contains four shoots and a short list of transforms.
-  const crowns=[...branches,wands]
+  // Reassemble the close crowns from four shoots and a short list
+  // of transforms. The poplar shares its shoots with the limes.
   crowns.forEach((placements,tree)=>{
     const prefix=placements===wands?'pil':''
     for(const [part,name] of [['blade','leaf'],['twig','twigs']]){
@@ -113,9 +118,10 @@ function canopy(individual:boolean,spray=sprig){
   return foliage
 }
 
-type Tree={at:P;model:T.Matrix4;colour:T.Color;willow:boolean}
+export type Planting=Grove & {poplar?:boolean}
+type Tree={at:P;model:T.Matrix4;colour:T.Color;species:number}
 
-const lastCrown=643
+const lastCrown=643,horizonLimit=2193
 
 // One static buffer for the open harbour and roof views. Each row of the
 // Blender sheet shows one of the existing crowns from four directions.
@@ -130,7 +136,7 @@ function treeline(all:Tree[]){
   const mesh=new T.InstancedMesh(geometry,material,all.length)
   const rows=new Float32Array(all.length)
   all.forEach((tree,i)=>{
-    rows[i]=tree.willow?2:i%2
+    rows[i]=tree.species
     mesh.setMatrixAt(i,tree.model)
     mesh.setColorAt(i,tree.colour)
   })
@@ -175,12 +181,12 @@ function treeline(all:Tree[]){
   }
   function horizon(reach:number){
     mesh.visible=reach>0
-    range.z=lastCrown+(2193-lastCrown)*reach
+    range.z=lastCrown+(horizonLimit-lastCrown)*reach
   }
   return {mesh,range,horizon}
 }
 
-export function createTrees(points:P[],planted:{at:P;scale:number;height:number}[] = []) {
+export function createTrees(points:P[],planted:Planting[] = []) {
   const group=new T.Group()
   group.name='Garden avenues'
   const rnd=random(1840)
@@ -197,12 +203,13 @@ export function createTrees(points:P[],planted:{at:P;scale:number;height:number}
     `)
   }
   const leaf=canopy(true),lime=canopy(false),willow=canopy(false,willowSpray)
-  function grow(at:P,avenue=false,specimen?:{scale:number;height:number}):Tree{
+  const all:Tree[]=[]
+  function grow(at:P,avenue=false,specimen?:Planting){
     const h=rampLevel(at)??bankLevel(at)??voldLevel(at)??southLevel(at)??shoreLevel(at)??countryLevel(at)??0
     const scale=specimen?.scale??(avenue?.894+.187*rnd():1.21+.811*rnd())
     const stretch=specimen?.height??(avenue?.869+.149*rnd():scale*(.78+rnd()*.29))
     const angle=rnd()*Math.PI*2
-    const lean=specimen&&willowAngle(at)
+    const lean=specimen&&!specimen.poplar?willowAngle(at):undefined
     const model=new T.Matrix4().makeRotationY(lean===undefined?angle:lean+(angle-Math.PI)*.202)
     model.scale(new T.Vector3(scale,stretch,scale*(.96+.13*rnd())))
     model.setPosition(at[0],h,at[1])
@@ -211,23 +218,33 @@ export function createTrees(points:P[],planted:{at:P;scale:number;height:number}
       colour.g*=1.082
       colour.b*=1.962
     }
-    return {at,model,colour,willow:lean!==undefined}
+    if(specimen?.poplar){
+      colour.r*=.727
+      colour.g*=.698
+      colour.b*=1.24
+    }
+    const species=lean!==undefined?willowId:specimen?.poplar?poplarId:all.length%branches.length
+    all.push({at,model,colour,species})
   }
-  const all=points.map(p=>grow(p)).concat(bourseTrees.map(({point})=>grow(point,true)))
-  for(const t of planted)all.push(grow(t.at,false,t))
-  const far=treeline(all)
+  for(const p of points)grow(p)
+  for(const {point} of bourseTrees)grow(point,true)
+  for(const t of planted)grow(t.at,false,t)
+  // Keep the few tall spires on their narrow 3D crowns all the way
+  // to the horizon. The skyline sheet only contains spreading trees.
+  const far=treeline(all.filter(tree=>tree.species!==poplarId))
   group.add(far.mesh)
-  const batches=[lime,lime,willow].map((spray,id)=>{
-    const plants=all.filter((t,i)=>t.willow?spray===willow:i%2===id)
+  const batches=crowns.map((_,id)=>{
+    const spray=id===willowId?willow:lime
+    const plants=all.filter(t=>t.species===id)
     const parts=[
-      {stem:trunk,leaf,twigs:tips},
+      {stem:trunk,leaf,twigs:tips,...(id===poplarId?{upper:spray}:{})},
       {wood:trunk,spray},
       {post:trunk,crown:spray}
     ]
     const levels=parts.map((list,level)=>{
       const meshesAtLevel=Object.entries(list).map(([name,material])=>{
         const mesh=new T.InstancedMesh(meshes.get(name+id)!,material,plants.length)
-        mesh.name=(spray===willow?'Pil ':'Lindetræ ')+name+id
+        mesh.name=(id===poplarId?'Poppel ':id===willowId?'Pil ':'Lindetræ ')+name+id
         // The close canopies also cast off-screen shadows through layer 1.
         mesh.userData.streetInstances=level===2
         if(material.userData.silhouette){
@@ -244,18 +261,18 @@ export function createTrees(points:P[],planted:{at:P;scale:number;height:number}
       })
       return {members:[] as Tree[],meshesAtLevel}
     })
-    return {plants,levels}
+    return {plants,levels,limit:id===poplarId?horizonLimit:lastCrown}
   })
   let last:P=[Infinity,Infinity]
   function update(at:P){
     if(dist(last,at)<1.17)return
     last=[...at]
     far.range.set(at[0],at[1],far.range.z)
-    for(const {plants,levels} of batches){
+    for(const {plants,levels,limit} of batches){
       for(const {members} of levels)members.length=0
       for(const tree of plants){
         const d=dist(at,tree.at)
-        if(d>lastCrown)continue
+        if(d>limit)continue
         levels[d<9.43?0:d<87?1:2].members.push(tree)
       }
       for(const {members,meshesAtLevel} of levels){
