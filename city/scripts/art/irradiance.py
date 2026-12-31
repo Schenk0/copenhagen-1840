@@ -128,7 +128,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     compact = (
         'nikolaj','spirit','hospital','domhus','lodging','school','north','amager','west','east',
-        'cottages','garrison','arsenal','theatre','magasin','spring','drill','holms','garnison',
+        'cottages','garrison','arsenal','theatre','magasin','spring','drill','holms','gunsmiths','garnison',
         'kunst','ward','society','enghave','bager','saebe','skomager','vaertshuus','wahl','svane','paryk','kobbertryk',
         'parasol','sypose','sadel','lys','optik','peblinge','nybo','frimand','oesterbroegade','little','overgade','parkvej','kladebo','hotel','ostergade','holmensgade','teglgaard','sophiegade','frelsers','christians','holm','study','academy'
     )

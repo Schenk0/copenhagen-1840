@@ -67,6 +67,14 @@ An [advertisement of 24 November 1840](sources/watch.webp) describes the route a
 
 The [court announcement of 7 May](sources/lyngby.webp) puts the king and queen at their summer residence in Lyngby from the afternoon of 6 May. Another [military order](sources/parole.webp) keeps the issuing of the watchword at Amalienborg at nine on the last Monday of each month. Neither establishes where the king was at 08.45 on Wednesday 10 June or gives reason to stage a guard ceremony then.
 
+## The naval gunsmith
+
+Look in the middle of [the Navy’s February 1840 census, folio 171](https://api.rigsarkivet.dk/ao/v1/images/153859), just above Tigergaden. A gunsmith at **Haregaden 46** shares his home with his wife, five children, two journeymen aged 30 and 23, two apprentices aged 21 and 16 and two servants. The handwritten surname looks like *Jessing*. How can we tell who he was?
+
+A [notice on 21 October 1841](sources/jessen.webp) asks people proposing exhibits to contact **Bøssemager Jessen** at that very address. A [list of honours printed in July 1840](sources/honours.webp) gives his trade and name. The [state calendar, col. 69](https://slaegtsbibliotek.dk/908091.pdf#page=54) supplies his full name and employer. **Niels Staal Jessen** worked for the Navy.
+
+His home was in Nyboder. His [workshop was on Christiansholm](src/holmplads/REFERENCE.md#inside-the-school-building). We have staged five men at work there. A household list cannot tell us who came in that morning. The island was guarded and our freedom to walk indoors is a liberty.
+
 ## Christiansholm and the shipyards
 
 [Sophus Waldemar Rasmussen, pp. 49–50](https://www.marinehist.dk/orlogsbib/Maritimk/Maritimk30.pdf#page=46) recounts how his brother walked past the guards to **Christiansholm**. He describes a large crane by the current and long ranks of cannon. A senior gunner stopped the boy. This is a family story told later, with an uncertain date. Rasmussen admits imagining parts of the encounter. [Artillery apprentice Eduard Jensen, p. 49](https://www.marinehist.dk/orlogsbib/J/Jensen-nyboder.pdf#page=52) describes his own work taking guns to Amager Fælled for testing and back to Christiansholm in winter 1840–41. [He had sailed on *Diana* in April](https://www.marinehist.dk/orlogsbib/J/Jensen-nyboder.pdf#page=48). We have no reason to put him on the island in June.

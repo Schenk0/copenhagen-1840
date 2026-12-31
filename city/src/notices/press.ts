@@ -28,6 +28,8 @@ import outrider from '../../sources/outrider.webp'
 import watch from '../../sources/watch.webp'
 import parole from '../../sources/parole.webp'
 import lyngby from '../../sources/lyngby.webp'
+import jessen from '../../sources/jessen.webp'
+import honours from '../../sources/honours.webp'
 
 const stones='Stones for Hauser Plads'
 export const catchWalk='The live catch'
@@ -35,6 +37,7 @@ export const wagonWalk='The fish wagons'
 const wells='Back from the wells'
 const passage='A squeeze at the colonnade'
 const chain='A watch on a gold chain'
+const gunsmith='The naval gunsmith'
 
 // These are the player's research notes. Keep later reports separate from
 // the six pages someone could have read in Østergade that morning.
@@ -154,5 +157,13 @@ export const reports=[
   {src:lyngby,paper:'Berlingske Tidende',date:'7 May 1840',page:1,walk:chain,
     places:['Kongens Palæ'],
     title:'Summer at Sorgenfri',
-    text:'The king and queen reached their summer residence in Lyngby at half past six the previous afternoon. This dates their move. It cannot tell us where they were at a quarter to nine on 10 June.'}
+    text:'The king and queen reached their summer residence in Lyngby at half past six the previous afternoon. This dates their move. It cannot tell us where they were at a quarter to nine on 10 June.'},
+  {src:honours,paper:'Aarhuus Stiftstidende',date:'3 July 1840',page:3,walk:gunsmith,
+    places:['Østgavlen paa Christiansholm','Vagten paa Christiansholm','Skurekammeret','Bøssemagernes Smedie'],
+    title:'Find the gunsmith',
+    text:'Look halfway down the column under Dannebrogsmænd. Bøssemager Jessen appears on the line just above Lund and Jensen. The state calendar gives his full name, Niels Staal Jessen, and confirms that he worked for the Navy.'},
+  {src:jessen,paper:'Kjøbenhavnsposten',date:'21 October 1841',page:1156,walk:gunsmith,
+    places:['Bøssemagerværkstedet','Bøssemagerens Contoir'],
+    title:'At home in Haregade',
+    text:'The last line gives the name, trade and home address of the man receiving notices for the Industrial Association. In the 1840 census the gunsmith at Haregade 46 lives with his family, two journeymen, two apprentices and two servants.'}
 ]

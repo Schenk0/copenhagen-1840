@@ -7,6 +7,8 @@ const name=process.argv[3]??'exchange'
 const contents=`
 import {Group} from 'three'
 import {terrace as holms,rooms} from './src/kalvebod/terrace'
+import {guardSchool} from './src/orlog/guardSchool'
+import {barracks} from './src/orlog/site'
 import {buildSalon} from './src/broend/salon'
 import {buildDrill} from './src/broend/drill'
 import {buildChurch} from './src/garnison/church'
@@ -267,6 +269,12 @@ if(name==='bager'){
 }else if(name==='garrison'){
   garrisonChurch(elements)
   paving(-40,40,-30,30)
+}else if(name==='gunsmiths'){
+  const w={body:new Work(),trim:new Work()}
+  guardSchool(w,barracks)
+  w.body.finish(elements,name,[x,z])
+  w.trim.finish(elements,name+' fittings',[x,z])
+  paving(-14,40,-9,16)
 }else if(name==='holms'){
   const w={body:new Work(),trim:new Work()}
   holms(w,0)

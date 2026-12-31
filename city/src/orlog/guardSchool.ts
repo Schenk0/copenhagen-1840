@@ -7,6 +7,8 @@ import {casement,pierced} from '../palace/masonry'
 import {pitched} from '../pitched'
 import type {YardWork} from '../wing'
 import {fod} from './site'
+import {door,head} from '../holmplads/workrooms'
+import {gunsmiths} from '../holmplads/gunsmiths'
 
 const eave=21*fod,rise=3.884,paint=0xdeb978,cream=0xe6d7b6
 
@@ -58,7 +60,14 @@ export function guardSchool(work:YardWork,h:House){
   for(let i=0;i<4;i++){
     const {w,f}=face(h,i)
     const lights=rows(w,i%2?5:16,[[.937,1.851],[3.973,1.902]],1.168)
-    if(i!==2){
+    if(i===2){
+      for(const light of lights.slice(2,16))light.type='clear'
+    }else if(i===3){
+      lights[0].type=lights[1].type='clear'
+      lights[2]={x:w/2,y:.012,w:door*2,h:head,type:'passage'}
+      for(const s of sides)body.stone.box(cream,f,w/2+s*(door+.067),head/2,.021,.135,head,.19)
+      course(body.stone,cream,f,w/2-door-.21,w/2+door+.21,head+.08,[[-.067,0],[.073,.1],[.116,.245],[.166,.245],[.177,0]])
+    }else{
       const j=i===0?8:2,x=lights[j].x
       lights[j]={x,y:.341,w:1.314,h:2.447,type:'door',tone:teal}
       for(const s of sides)body.stone.box(cream,f,x+s*.724,1.565,.021,.135,2.493,.19)
@@ -69,6 +78,7 @@ export function guardSchool(work:YardWork,h:House){
     if(i%2===0)skylights(work,f,w,h.depth,i===2)
     if(i>=2)attic(work,f,w,i===2)
   }
+  gunsmiths(work)
 }
 
 // The little masonry store east of the mast pond predates the 1847

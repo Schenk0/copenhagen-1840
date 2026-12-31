@@ -16,7 +16,7 @@ export function onDuty(here:P,facing:P,id:number,action:Activity='wait'){
   resident(here,Math.atan2(facing[0]-here[0],facing[1]-here[1]),id,action)
 }
 
-export type Bay=Light&{type?:'door'|'hatch'|'cellar'|'store';tone?:number}
+export type Bay=Light&{type?:'door'|'hatch'|'cellar'|'store'|'passage'|'clear';tone?:number}
 type Wall={eave:number,paint:number,base?:number,sash?:number,cap?:number,drain?:boolean}
 
 export function plank(work:YardWork,f:Frame,{x,y,w,h,tone=teal}:Bay,n:number){
@@ -60,10 +60,20 @@ export function elevation(work:YardWork,f:Frame,w:number,wallStyle:Wall,bays:Bay
   const {body,trim}=work
   const {paint,eave,base=.385,sash=0xb9ae95,cap=lime}=wallStyle
   pierced(body.get('render'),f,w,paint,eave,bays)
-  body.stone.box(0x9a8b7b,f,w*.5,base*.5-.041,.001,w,base+.048,.083)
+  let start=0
+  for(const bay of bays)if(bay.type==='passage'){
+    const end=bay.x-bay.w/2
+    body.stone.box(0x9a8b7b,f,(start+end)/2,base*.5-.041,.001,end-start,base+.048,.083)
+    start=bay.x+bay.w/2
+  }
+  body.stone.box(0x9a8b7b,f,(w+start)*.5,base*.5-.041,.001,w-start,base+.048,.083)
   cornice(body,f,w,eave-.024,cap)
   const index=Math.round(Math.abs(f.x*13+f.z*71))
   for(const [j,v] of bays.entries()){
+    if(v.type==='passage'){
+      recess(body.stone,f,v,cap,.28)
+      continue
+    }
     if(v.type==='door'){
       doorLeaf(work,f,v,.221,v.tone??teal)
       const num=Math.round(v.y/.17)
@@ -86,7 +96,8 @@ export function elevation(work:YardWork,f:Frame,w:number,wallStyle:Wall,bays:Bay
     }else{
       const p=(u:number,z:number)=>f.pos(u,z,-.205)
       const c=tone??sash
-      glass(body.panes,c,index+j,p(l,y),p(l,y+h),p(r,y+h),p(r,y),v.type==='store'?warehouse:-1,true)
+      if(v.type==='clear')body.get('crownGlass').quad(0xcfdad7,p(l,y),p(l,y+h),p(r,y+h),p(r,y),4,6)
+      else glass(body.panes,c,index+j,p(l,y),p(l,y+h),p(r,y+h),p(r,y),v.type==='store'?warehouse:-1,true)
       for(const u of [l+.027,x,r-.027])trim.wood.box(c,f,u,y+h*.5,-.157,.056,h,.122)
       for(const t of [y+.031,y+h*.656,y+h-.041])trim.wood.box(c,f,x,t,-.159,width,.066,.099)
     }

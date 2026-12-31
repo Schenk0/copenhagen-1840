@@ -53,6 +53,7 @@ import {petriVolume} from './latin/petriprobes'
 import {kapelVolume} from './latin/kapelProbes'
 import {vorFrue} from './latin/probes'
 import {portico} from './ridebane/arcadePlan'
+import {shop as armourer,width as length,depth as breadth,ceiling as beams} from './holmplads/workrooms'
 import {cross,portal} from './ridebane/site'
 
 // The offline ray tracer and live renderer share a sampling lattice.
@@ -129,6 +130,10 @@ export const volumes={
   },
   spring:springVolume,
   drill:drillVolume,
+  gunsmiths:{
+    frame:armourer,origin:[-.5,-.5],size:[62,15,7],
+    contains:(u,n,h)=>u>-.16&&u<length&&n>.076&&n<breadth&&h<beams
+  },
   holms:{
     frame:flat,origin:[-5,-9.5],size:[21,21,6],
     contains:(u,n,h)=>Math.abs(u)<cottageSpan*.5&&n<0&&n> -8.733&&h<2.486

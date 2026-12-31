@@ -1,5 +1,6 @@
 import type {destination} from './atlas'
 import {metres} from './walks'
+import {shopViews} from './holmplads/workrooms'
 
 const pictures=Object.entries({
   faber:['Ulfeldts Plads','Paa første Sal','Cameraet paa Torvet','Ved Skamstøtten'],
@@ -13,6 +14,7 @@ const pictures=Object.entries({
 }).map(([id,names])=>({figure:document.getElementById(id)!,names}))
 
 export function showPictures(title:string){
+  document.getElementById('workshop')!.hidden=!shopViews.some(v=>v.name===title)
   for(const {figure,names} of pictures)figure.hidden=!names.includes(title)
   document.getElementById('gun-yard')!.hidden=!['Christiansholm','Søartilleriet','Arsenalbroen','Vagten paa Christiansholm','Barkasseskuret','I Barkasseskuret','Mastegraven paa Christiansholm'].includes(title)
 }

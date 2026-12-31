@@ -94,6 +94,8 @@ At **Tømmerbroen**, climb the timber staging over the working yard. Back at str
 
 At **Amalienborg**, choose **A squeeze at the colonnade**. Walk between the drays, soldiers and a waiting carriage to the queen dowager’s stables. A [reader’s complaint](city/sources/sentries.webp) explains why all that traffic met here. For a longer walk, **A watch on a gold chain** retraces a [lost property notice](city/sources/watch.webp) from the garrison church to the trees below the citadel.
 
+**The naval gunsmith** follows the working quay past the guard into the rooms under the artillery school. Follow the sound of the hammer. The east entrance and four rooms come from a [naval inventory](city/src/holmplads/REFERENCE.md#inside-the-school-building). At the last window press **I** to see how a census return and a newspaper notice identify the master.
+
 ## Build locally
 
 With Node.js 24 and pnpm installed, run the following from the repository root.

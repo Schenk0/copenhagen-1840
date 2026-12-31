@@ -33,6 +33,7 @@ import kunstSamples from '../assets/interiors/kunst.bin'
 import garnisonSamples from '../assets/interiors/garnison.bin'
 import springSamples from '../assets/interiors/spring.bin'
 import holmsSamples from '../assets/interiors/holms.bin'
+import gunsmithSamples from '../assets/interiors/gunsmiths.bin'
 import drillSamples from '../assets/interiors/drill.bin'
 import magasinSamples from '../assets/interiors/magasin.bin'
 import theatreSamples from '../assets/interiors/theatre.bin'
@@ -148,6 +149,7 @@ const west=grid(westSamples,volumes.west,true)
 const east=grid(eastSamples,volumes.east,true)
 const arsenal=grid(arsenalSamples,volumes.arsenal,true)
 const holms=grid(holmsSamples,volumes.holms,true)
+const gunsmiths=grid(gunsmithSamples,volumes.gunsmiths,true)
 const spring=grid(springSamples,volumes.spring,true)
 const garnison=grid(garnisonSamples,volumes.garnison,true)
 const svane=grid(svaneSample,volumes.svane,true)
@@ -193,7 +195,7 @@ export function smallRoomAt([x,z]:P,ground:number){
     if(!distance && (area!==sadel&&area!==svane||ground>.26) && area.volume.contains(u,n,ground+.12))return area.volume
   }
 }
-const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study,holm,cottages,garrison,west,east,arsenal,theatre,magasin,drill,spring,holms,garnison,kunst,ward,society,enghave,...smallRooms]
+const rooms=[market,gallery,grid(pavilionSamples,volumes.pavilions),church,riding,petri,chapel,tower,spirit,hospital,domhus,lodging,school,north,amager,frelsers,christians,academy,study,holm,cottages,garrison,west,east,arsenal,theatre,magasin,drill,spring,holms,garnison,kunst,ward,society,enghave,gunsmiths,...smallRooms]
 // Every fragment in a view uses the same room. Choose its colour response
 // here so adding interiors doesn't grow every plaster and cloth shader.
 const response=new Map<typeof market,{base:T.Vector3;gain:T.Vector3}>()
@@ -204,7 +206,7 @@ function lightFor(areas:typeof market[],base:[number,number,number],gain:[number
 lightFor([market],[.017,.016,.014],[1,1,1])
 const neutral={base:new T.Vector3(.008,.008,.009),gain:new T.Vector3(1,1,1)}
 lightFor([west,east,north,amager],[.025,.024,.021],[1.834,1.926,1.969])
-lightFor([holms,cottages],[.022,.018,.014],[2.108,2.035,1.843])
+lightFor([holms,cottages,gunsmiths],[.022,.018,.014],[2.108,2.035,1.843])
 lightFor([spring,drill,magasin,theatre,garrison,arsenal],[.015,.014,.013],[1.621,1.734,1.825])
 lightFor([school,academy,study,holm],[.014,.013,.012],[1.534,1.683,1.745])
 lightFor([frelsers,christians],[.015,.014,.013],[1.562,1.683,1.728])
@@ -375,6 +377,10 @@ export function metering(camera:T.PerspectiveCamera,focus:P,attention:number){
     }
     if(area===holms){
       const cover=clamp(Math.min(-n,8.733+n)*.983,0,1)
+      return 1+cover*clamp(1.109*(.018+ambient/weight)**-.748-1,0,14.31)
+    }
+    if(area===gunsmiths){
+      const cover=clamp(u*.77,0,1)
       return 1+cover*clamp(1.109*(.018+ambient/weight)**-.748-1,0,14.31)
     }
     if(area===drill){

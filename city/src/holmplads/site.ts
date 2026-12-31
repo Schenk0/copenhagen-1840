@@ -47,7 +47,7 @@ export const holmViews=[
   look('Søartilleriet',stores,quay(71.93,19.5),.895,
     'The fleet stored its guns on long beds here. The old outdoor practice battery was removed in 1827. The beds follow a later inventory. Their positions and how many lay in each row are estimates.'),
   look('Vagten paa Christiansholm',quay(52.148,30.136),quay(27.5,17.036),3.798,
-    'The northern range housed the watch, offices and artillery school. A gunsmith worked here from 1826 to 1841. Most of the dormers gave way to iron roof lights in 1839.'),
+    'The watch, offices and artillery school shared this building with a gunsmith’s shop from 1826. Follow the open door at the east end. Most of the dormers gave way to iron roof lights in 1839.'),
   look('Mastegraven paa Christiansholm',quay(59.851,121.327),quay(3.34,115.217),-.408,
     'Rows of piles mark the old mast pond. In maps the outline looks like part of the island. Water occupied the corner between the crane and the boat shed.')
 ]

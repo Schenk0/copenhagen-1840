@@ -42,7 +42,8 @@ const chambers=[
   [volumes.drill,1.08,'passage'],[volumes.spring,.697,'passage'],[volumes.magasin,.95,'passage'],
   [volumes.theatre,.871,'wood'],[volumes.arsenal,1.22],[volumes.garrison,1.55],
   [volumes.west,.93,'passage'],[volumes.east,.919,'passage'],[volumes.cottages,.312,'wood'],
-  [volumes.holms,.293,'wood'],[volumes.study,.583,'wood'],[volumes.lodging,.316,'wood']
+  [volumes.holms,.293,'wood'],[volumes.study,.583,'wood'],[volumes.lodging,.316,'wood'],
+  [volumes.gunsmiths,.386,'wood']
 ] as const
 
 export function chamber([x,z]:P,y:number){

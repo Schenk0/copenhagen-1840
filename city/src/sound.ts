@@ -349,7 +349,7 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     if(action==='knead')return baker.knead(q,localTime)
     if(action==='cobble')return cobble(q,localTime,pos)
     if(action==='portion')return soap(localTime,pos)
-    if(action==='forge')return iron.smith(q,localTime,pos)
+    if(action==='forge'||action==='armourer')return iron.smith(q,localTime,pos)
     if(action==='ram'){
       const phase=localTime%5.172
       const last=rammers.get(q)

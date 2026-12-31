@@ -12,8 +12,10 @@ These excerpts preserve the pixel dimensions of the Royal Danish Library and Cop
 | [No. 75, No. 3 and the first vessel](saltwater.webp) | [Adresseavisen 1840-06-10, p. 5](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Ab6fb0be8-5479-48e6-b05a-2a36369cc58f) | scan | 0357B | `960x451+2097+1434` |
 | [Both wagons and two offers at No. 4](wagons.webp) | [Adresseavisen 1840-06-10, p. 5](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Ab6fb0be8-5479-48e6-b05a-2a36369cc58f) | scan | 0357B | `960x383+2097+2046` |
 | [An outrider in the queen dowager’s stables](outrider.webp) | [Adresseavisen 1840-06-11, p. 8](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Afe2cd0c4-cc8b-43c1-b760-2dedbf319ce0) | 1 | 0362A | `954x143+300+403` |
+| [The gunsmith on the honours list](honours.webp) | [Aarhuus Stiftstidende 1840-07-03, p. 3](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Afbfb2078-7d3e-497a-b3de-adda4859d846) | 1 | 0703B | `972x1225+72+783` |
 | [The lost enamel watch](watch.webp) | [Adresseavisen 1840-11-24, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A940e87eb-1c01-419f-b71d-51847fa7c47a) | 8 | 0436A | `954x177+1180+436` |
 | [H. Duus signs his notice](duus.webp) | [Adresseavisen 1841-06-24, p. 6](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Ac2cf4f87-9d48-4f78-aa1e-5fcd16a6f6c5) | 1 | 0596A | `970x202+220+500` |
+| [A trade and an address](jessen.webp) | [Kjøbenhavnsposten 1841-10-21, p. 1156](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A40daee01-d3e7-4f8f-a939-d8f93aefdd81) | 5 | 0592A | `1120x593+400+2482` |
 | [Holst divides the cab rank](cabs.webp) | [Adresseavisen 1839-01-14, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Aa2eeafdf-686f-494f-b271-fc0b8a31824f) | 4 | 0027A | `967x513+2238+3947` |
 | [Cod from the sixth vessel on the right](sixth.webp) | [Adresseavisen 1840-04-25, p. 4](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A02e09810-7daf-4d4b-a428-9dd1f2ff1496) | 10 | 0251A | `948x185+2274+681` |
 | [Cod from the first vessel on the left](first.webp) | [Adresseavisen 1840-04-27, p. 7](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Aff72da06-39a5-4de9-9256-38595fe9957f) | 28 | 0254B | `944x115+2109+2428` |
@@ -46,6 +48,8 @@ The [Copenhagen Libraries collection](https://bibliotek.kk.dk/din/bag-om-kobenha
 | [Straw under the casks](casks.webp) | 27 March 1841, 1317 | 203 | [206](https://user-9y8ca5x.cld.bz/Politivennen-1841-haefte-101-102/206/) | `626x466+43+132` |
 
 ## Check an excerpt
+
+The July honours list is from the [Aarhus batch](https://loar.kb.dk/handle/1902/7837). In the [1841 batch](https://loar.kb.dk/handle/1902/7894), page 1156 of *Kjøbenhavnsposten* is the fourth page of the issue. Both Jessen references were checked against the print. Compare the [Navy’s census for Haregaden 46, image 144](https://arkivalieronline.rigsarkivet.dk/da/billedviser?bsid=6546#6546,153859). The manuscript surname looks like Jessing. The two printed sources and the state calendar use Jessen.
 
 The issue pages above refer to scan order. The second page of *Dannevirke* carries the printed number 306. The Mediestream links identify individual pages. If the reader needs a login, open the images in the first column or use the library’s public batches below.
 

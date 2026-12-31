@@ -2,13 +2,14 @@ import {north,tender,wharves} from '../trangraven/canal'
 import type {District,Site} from '../district'
 import type {P} from '../geometry'
 import {aisleWalk,bridgeRoad,holmViews,limits,onBoards,yardWalk} from '../holmplads/site'
+import {schoolWalls,shopViews,workshopRoof} from '../holmplads/workrooms'
 import {look} from '../gates/site'
 import {bedLimits,courtLimits,courtPaths,courtViews,crossing,underGallery,wings} from '../kuglegaard/site'
 import {rectangle,type House} from '../holmen/yard/plan'
 import {timberQuay} from './berths'
 import {brow,height,ship,shipCamera,shipLevel,shipLimit} from './gangway'
 import {blocked,deck,flight,footprint,level,limit} from './ascent'
-import {arch,arsenal,barracks,behindBrow,brad,bridgeMouth,cradles,crane,frigate,high,keel,launches,
+import {arch,arsenal,behindBrow,brad,bridgeMouth,cradles,crane,frigate,high,keel,launches,
   masts,mastSlots,mat,nyholm,parade,passages,quay,ribs,s,school,small,smallHalf,stacks,stocks} from './site'
 
 function yard(name:string,[x,z]:P,houses:House[],extra:P[][]=[],omit:string[]=[]):Site{
@@ -32,9 +33,9 @@ export const orlog:District={
   flight,
   level:(p,y)=>level(p,y)??shipLevel(p,y)??tender.level(p),
   limit:(p,y,d)=>limit(p,y,d)??shipLimit(p,y,d)??tender.limit(p,y,d),
-  blocked:(p,y)=>blocked(p,y)??shipCamera(p,y)??(y>2.66&&onBoards(p)||y>3.1&&underGallery(p)?true:undefined),
+  blocked:(p,y)=>blocked(p,y)??shipCamera(p,y)??workshopRoof(p,y)??(y>2.66&&onBoards(p)||y>3.1&&underGallery(p)?true:undefined),
   sites:[
-    yard('Christiansholm',quay(93,84),[barracks,mat],[rectangle(small,-smallHalf,smallHalf,-smallHalf,smallHalf),...limits],['Holmen']),
+    yard('Christiansholm',quay(93,84),[mat],[rectangle(small,-smallHalf,smallHalf,-smallHalf,smallHalf),...schoolWalls,...limits],['Holmen']),
     yard('Arsenalet',arch,[...arsenal,...wings],courtLimits),
     yard('Kuglegaarden',parade(0,34),[],bedLimits),
     yard('Frederiksholm',s(1193,760),stacks.filter(h=>h!==school),mastSlots),
@@ -47,6 +48,7 @@ export const orlog:District={
   visits:[
     ...wharves,
     ...holmViews,
+    ...shopViews,
     ...courtViews,
     look('Søndre Takkelagehuus',s(824,585),s(957,604),5.752,
       'Coils of heavy line lie on raised racks. Follow the loading doors past the gun carriage and block makers to the beer stall under the gallery between the two rigging stores.'),

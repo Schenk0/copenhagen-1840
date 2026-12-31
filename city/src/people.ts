@@ -38,7 +38,7 @@ const tau=2*PI
 const thigh=hypot(.429,.035),shin=hypot(.415,.036)
 const upperRest=atan2(-.035,.429),lowerRest=atan2(.036,.415)
 
-export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'carter'|'haul'|'sentry'|'write'|'bookkeeper'|'paint'|'draw'|'forge'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'offer'|'choose'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'splice'|'keys'|'grind'|'coif'|'knead'|'sweep'|'sip'|'listen'|'weigh'|'wave'|'shade'|'cobble'|'portion'|'showPicture'|'seePicture'|'fishwife'
+export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'carter'|'haul'|'sentry'|'write'|'bookkeeper'|'paint'|'draw'|'forge'|'armourer'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'offer'|'choose'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'splice'|'keys'|'grind'|'coif'|'knead'|'sweep'|'sip'|'listen'|'weigh'|'wave'|'shade'|'cobble'|'portion'|'showPicture'|'seePicture'|'fishwife'
 
 export type Partner={start:number;rate:number;turn:number;side:1|-1}
 
@@ -82,7 +82,8 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const upstairs=activity==='wave'||activity==='shade'
   const picture=activity==='showPicture'||activity==='seePicture'
   const serves=activity==='portion'
-  const matched=serves||picture||upstairs||playingBall||activity==='weigh'||activity==='sweep'||activity==='splice'||activity==='keys'||activity==='grind'||activity==='coif'||activity==='knead'||activity==='forge'||activity==='ram'||activity==='demonstrate'||easel||boy||trade||player||sitting||watch||activity==='brew'||seated||writing||activity==='pump'
+  const hammering=activity==='forge'||activity==='armourer'
+  const matched=serves||picture||upstairs||playingBall||activity==='weigh'||activity==='sweep'||activity==='splice'||activity==='keys'||activity==='grind'||activity==='coif'||activity==='knead'||hammering||activity==='ram'||activity==='demonstrate'||easel||boy||trade||player||sitting||watch||activity==='brew'||seated||writing||activity==='pump'
   const scale=playingBall?stature[participant]:boy?(atCart?.756:.697+.112*rand()):matched?1:(.937+(rand()-.5)*.116+(dress?-.018:.026))
   const style=player||atCart||watch?0:streetDye(seed)
   const {actor,pose,detail,face}=dressed(id,style,activity==='bookkeeper'||activity==='sip'||activity==='shade'||cobbler,carter)
@@ -108,7 +109,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
     activity==='knead'?kneading(root,pose):
     cobbler?cobble(root,pose):
     activity==='sweep'?sweeping(root,pose):
-    activity==='forge'?shoeing(root,pose):
+    hammering?shoeing(root,pose,activity==='armourer'):
     activity==='ram'?pavingStones(root,pose):
     activity==='demonstrate'?demonstrate(pose):
     writing?accounts(root,pose,activity==='bookkeeper'):watch?sentryPose(pose):

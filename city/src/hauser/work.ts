@@ -1,3 +1,4 @@
+import {workingAnvil} from '../anvil'
 import {barrow} from '../carts'
 import {turn} from '../faelled/site'
 import {random} from '../geometry'
@@ -48,25 +49,15 @@ function huntingCart({body,trim}:YardWork){
   onDuty(f.point(.389,1.563),f.point(.439,.7),4,'browse')
 }
 
-// The working face meets the existing smith animation at 82 cm.
 export function workshop(w:YardWork){
-  const {body,trim}=w
+  const {trim}=w
   legend(trim,lassen,7.23,3.966,.127,4.717,.458,['LASSEN   ·   SMEDEMESTER'])
   const put=dress(lassen)
   put('forewheel',1.291,.567,.644,-.119,1,.202,0,0xcc8742)
   put('hindwheel',2.583,.669,.585,.107,1,.217,0,0xd29660)
   prop(rectangle(lassen,1.948,.612,2.457,.571))
   huntingCart(w)
-  const f=turn(lassen,11.44,2.97,1.17)
-  const a=f.point(0,0)
-  body.wood.post(oak,a,.007,.596,.307,.243,11)
-  for(const h of [.112,.417])trim.iron.post(iron,a,h,h+.047,.31-h*.095,.305-h*.095,11)
-  body.iron.box(iron,f,0,.612,0,.322,.082,.468)
-  body.iron.box(iron,f,0,.721,0,.138,.152,.338)
-  body.iron.box(0x826d59,f,0,.789,0,.238,.076,.519)
-  rod(trim.iron,iron,f.pos(0,.788,.199),f.pos(0,.788,.417),.044)
-  prop(rectangle(f,0,.046,.612,.704))
-  onDuty(f.point(.654,0),a,1,'forge')
+  workingAnvil(w,turn(lassen,11.44,2.97,1.17))
   ring(trim.iron,iron,lassen,13.21,.061,2.786,.581,.031,Math.PI*.5,22)
   stand(lassen)('tub',12.912,1.532,-.244)
 }

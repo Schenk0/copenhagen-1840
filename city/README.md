@@ -149,6 +149,8 @@ Take **Between the shipyards** to see a curved oak timber lifted at [**Wilders P
 
 In 1840 the island had a bridge to the Arsenal. The bridge to the Greenland warehouse came in 1866. The civilian passage by boat is an invention for this walk.
 
+On **The naval gunsmith**, go through the green doors at the east end of the school. Press **V** at the forge, then follow the north windows to the office. **I** opens the [sources for this household](MORNING-PAPER.md#the-naval-gunsmith). The daylight in the four rooms is precomputed. Run `python scripts/art/irradiance.py --room gunsmiths` after changing their walls, fittings or openings.
+
 Across the harbour, find [**Travaille-Challoupen**](src/dokplads/REFERENCE.md) on Gammelholm. Watch the shipwright drive caulking into the seams and listen with **F**. Follow the tar store wall to **Kalkgaarden**.
 
 [What did people report that Wednesday?](MORNING-PAPER.md) Start at **Ferskvandsvognen**, **Hesten** or **Hauser Plads**. Press **I → Read the newspaper clippings**. Turn with **←** and **→**, click or tap to enlarge, and choose a related walk. The field notes include the following morning’s record of Wednesday’s deliveries and a reader’s account of the crowd at Børsen. At **Søartilleriet** the notes link to two naval memoirs.

@@ -30,6 +30,14 @@ Those categories explain why counting roofs alone misses much of the scene. The 
 
 [The fitting out of *Holsten* in 1779](https://www.marinehist.dk/MHS-udgivelser/MHS21.pdf#page=90) describes guns laid in rows by ship and [shot stacked here and across the bridge](https://www.marinehist.dk/MHS-udgivelser/MHS21.pdf#page=88). [Bauer, pp. 294–295](https://slaegtsbibliotek.dk/924822.pdf#page=156) records eight beds along the west side, ten along the north and four on part of the east. His lengths add up to about 685 m. We used those later lengths for scale. Stock levels, row locations, surface materials, work crews, paths and cart traffic are estimates. The central well drew water too brackish to drink. Its exact position and windlass are imagined.
 
+## Inside the school building
+
+[P. Andersen, pp. 121–22](https://www.marinehist.dk/orlogsbib/a/AndersenArtil.pdf#page=123), dates the shop to July 1826 and its permanent establishment to 4 August 1828. Jessen succeeded Ridiger on 27 September 1829. The post included lodging in Nyboder and six to seven hours’ daily work on Holmen. The establishment then provided for three journeymen and an apprentice. The [1840 household](../../MORNING-PAPER.md#the-naval-gunsmith) suggests a different balance. We use its two journeymen and two apprentices as a guide to the roles on view. The master’s job is also in [Andersen’s roster, p. 175](https://www.marinehist.dk/orlogsbib/a/AndersenArtil.pdf#page=176).
+
+Our earlier closing date of 1841 came from misreading the fifteen years in [Bauer, p. 287](https://slaegtsbibliotek.dk/924822.pdf#page=152). They run from [the closure at Gammelholm in 1811](https://slaegtsbibliotek.dk/924822.pdf#page=55) to the opening here in 1826. [Andersen, p. 150](https://www.marinehist.dk/orlogsbib/a/AndersenArtil.pdf#page=151), records the move to Klejnsmedien on Nyholm in early summer **1865**.
+
+[Bauer, pp. 288–89](https://slaegtsbibliotek.dk/924822.pdf#page=153), describes the ground floor in a survey for 1 April 1862 with later additions. Enter at the east gable. Counting the north windows gives five bays for cleaning, two for the forge, six for gunsmiths and one for the master’s office and workroom. The guard entered from the west. We project this arrangement back to 1840. Room depth, internal doors, furniture, stock, colours and the work in progress are reconstructed.
+
 ## Why some older features have gone
 
 * **Arsenalbroen.** The two rostral columns visible in [the 1764 print](https://digitalesamlinger.kb.dk/images/billed/2010/okt/billeder/object396469/da/) had disappeared by 1780, according to [Bauer, p. 274](https://slaegtsbibliotek.dk/924822.pdf#page=145). The [fixed pile bridge](https://slaegtsbibliotek.dk/924822.pdf#page=81) connected the island to the Arsenal. [Kongebroen](https://slaegtsbibliotek.dk/924822.pdf#page=79) was on Nyholm.

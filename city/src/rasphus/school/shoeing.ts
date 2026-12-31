@@ -27,14 +27,15 @@ function hammer(root:T.Group){
 
 // The tong jaws grip the outside of the shoe throughout the lift.
 // The two heels narrow towards their free ends.
-function ironwork(root:T.Group){
+function ironwork(root:T.Group,bar:boolean){
   const b=new Batch(),shoe=new Batch(),jaw=new T.Group()
   const at=(i:number,edge:number,y:number):V=>{
     const t=i/28,a=PI*(t*1.328-.664)
     const r=.063+edge*(.012-.003*Math.abs(t*2-1))
     return [sin(a)*r,y,.093*cos(a)+edge*.01*cos(a)-.018]
   }
-  for(let i=0;i<28;i++){
+  if(bar)shoe.box(0xde6324,frame([0,0],1,0),-.023,0,-.021,.194,.019,.032)
+  else for(let i=0;i<28;i++){
     const c=i<5||i>23?0xc64a1a:0xff8c32
     for(const s of [-1,1]){
       const y=s*.006
@@ -54,9 +55,9 @@ function ironwork(root:T.Group){
 
 export const forgeCycle=7.814
 export const hitTimes=[.656,1.376,2.214,3.682,4.47,5.184,5.891]
-export function shoeing(root:T.Group,pose:ReturnType<typeof armature>){
+export function shoeing(root:T.Group,pose:ReturnType<typeof armature>,bar=false){
   const grasp=reaching(pose),plant=footingPose(pose)
-  const head=hammer(root),tong=ironwork(root)
+  const head=hammer(root),tong=ironwork(root,bar)
   const hold=new T.Vector3(),grip=new T.Quaternion(),tilt=new T.Euler()
   const hot=new T.MeshBasicMaterial({color:0xff9d42})
   const scale=new T.InstancedMesh(new T.OctahedronGeometry(.0042),hot,7)
