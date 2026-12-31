@@ -38,6 +38,9 @@ import nygaard from '../../sources/nygaard.webp'
 import brass from '../../sources/brass.webp'
 import kanneworff from '../../sources/kanneworff.webp'
 import keys from '../../sources/keys.webp'
+import topazes from '../../sources/topazes.webp'
+import eegholm from '../../sources/eegholm.webp'
+import schade from '../../sources/schade.webp'
 
 const stones='Stones for Hauser Plads'
 export const catchWalk='The live catch'
@@ -48,6 +51,7 @@ const chain='A watch on a gold chain'
 const gunsmith='The naval gunsmith'
 const porters='Waiting for work'
 const outfit='An outfit for 28 rigsbankdaler'
+const bracelet='Three topazes'
 
 // These are the player's research notes. Keep later reports separate from
 // the six pages someone could have read in Østergade that morning.
@@ -76,7 +80,7 @@ export const reports=[
     places:['Sankt Annæ Plads','Store Strandstræde','Vandkunsten','Vandkunsten 180'],
     title:'A pair of spectacles',
     text:'The loss occurred between Garnisonspladsen and Kongens Nytorv. The owner wrote only Strandstræde. We take Store Strandstræde. The finder can claim a reward at Vandkunsten 180, two floors up.'},
-  {src:flour,date:'10 June 1840',page:6,walk:catchWalk,
+  {src:flour,date:'10 June 1840',page:6,walk:bracelet,
     places:['Højbro Plads','Højbro Plads · Blomstervognen','Amagerkonerne ved Lygterne'],
     title:'Ask at the flour shop',
     text:'Someone looking for a little room with a kitchen asks readers to call at the flour shop on the corner of Østergade and Højbro Plads. The shop is a contact address. The notice gives no count of stalls outside.'},
@@ -207,5 +211,17 @@ export const reports=[
   {src:keys,date:'10 June 1840',page:2,walk:outfit,
     places:['Norgesgade 202'],
     title:'Eight keys and a handkerchief',
-    text:'A brown leather bag was lost on the road from Lyngby between seven and eight on Whit Monday. Today’s notice asks the finder to return it to Norgesgade, also called Bredgade, No. 202. This is the return address. The bag was lost elsewhere.'}
+    text:'A brown leather bag was lost on the road from Lyngby between seven and eight on Whit Monday. Today’s notice asks the finder to return it to Norgesgade, also called Bredgade, No. 202. This is the return address. The bag was lost elsewhere.'},
+  {src:topazes,date:'10 June 1840',page:2,walk:bracelet,
+    places:['Østergade 37'],
+    title:'Third floor on the left',
+    text:'Three gilded chains and a gold clasp set with three topazes. The bracelet went missing between Nørreport and Frederiksberg via Vesterport. The address for the reward tells us how high the house at the market corner stood.'},
+  {src:eegholm,paper:'Kjøbenhavns Veiviser',date:'1840',page:128,walk:bracelet,
+    places:['Hjørnet af Østergade'],
+    title:'Hardware on the corner',
+    text:'P. Eegholm was a hardware dealer at Østergade 37. His sign is visible over the corner door in a later picture of the house. The goods in his windows are imagined.'},
+  {src:schade,date:'2 December 1840',page:6,walk:bracelet,
+    places:['Schades Meelbod'],
+    title:'Peas for the voyage',
+    text:'Joh. S. Schade signs this later advertisement for peas from Lolland, split peas and yellow peas for ships’ provisions. It ties the flour shop in the June notice to No. 37. We do not know which sacks were open that morning.'}
 ]

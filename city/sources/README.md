@@ -4,6 +4,8 @@ Each clip opens separately. In the walk, open **I → Read clippings & records**
 
 | Original scan | Date and issue page | Segment | Frame | Width × height + x + y |
 | --- | --- | --- | --- | --- |
+| [Three topazes](topazes.webp) | [Adresseavisen 1840-06-10, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A7380b556-b08e-48e7-b2dd-99ef8cabe977) | 24 | 0356A | `986x211+2283+2123` |
+| [Peas for the voyage](schade.webp) | [Adresseavisen 1840-12-02, p. 6](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A2bcfcea8-ac18-40fc-ab0d-af3c7465e7f2) | 4 | 0464A | `972x236+199+1257` |
 | [Lost keys, return to No. 202](keys.webp) | [Adresseavisen 1840-06-10, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A7380b556-b08e-48e7-b2dd-99ef8cabe977) | 24 | 0356A | `955x178+2305+1943` |
 | [The sellers’ green tub](tubs.webp) | [Adresseavisen 1840-01-20, p. 4](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A23ce8911-f3ed-469e-b944-79b9d25402b9) | scan | 0035A | `960x281+338+755` |
 | [Lund opens for business](lund.webp) | [Adresseavisen 1840-04-28, p. 3](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Ab4294112-1b64-4ce8-b889-54b4da341dc0) | scan | 0256B | `963x266+2164+2619` |
@@ -58,6 +60,7 @@ The directory crops use the viewer’s full JPEG. For the exhibition catalogue, 
 
 | Excerpt | Printed page | Image | Width × height + x + y |
 | --- | --- | --- | --- |
+| [P. Eegholm at 37](eegholm.webp) | 128 | [1840 directory, 132](https://cld.bz/bookdata/SzMSxse/common/page-substrates/page0132.png) | `713x44+62+1009` |
 | [S. Nygaard at 215](nygaard.webp) | 424 | [1840 directory, 428](https://user-9y8ca5x.cld.bz/Kraks-Vejviser-1840/428/) | `551x63+53+737` |
 | [L. J. Kanneworff at 204](kanneworff.webp) | 289 | [1840 directory, 293](https://user-9y8ca5x.cld.bz/Kraks-Vejviser-1840/293/) | `566x96+37+785` |
 | [J. F. Jørgensen’s work in brass](brass.webp) | 13 | [Industriudstillingen 1840, 22](https://www.kb.dk/e-mat/dod/130018503019.pdf#page=22) | `888x202+78+1240` |

@@ -4,6 +4,15 @@ Copenhagen had big clear spaces. A person crossing one could meet a paving gang,
 
 Use **M → Places** to choose a stop, then **I → Read clippings & records**. Start at **Fiskekvaserne**. Turn the pages with **←** and **→**, click to enlarge and drag to read. The related walk opens on the map. At **Søartilleriet** the field notes link to two naval memoirs instead. The bookshop and newspaper office still show the actual [10 June issue](assets/papers/README.md). Only the research notes look ahead to later editions.
 
+## Three topazes
+
+What would a stranger do at the corner of Østergade and Højbro Plads? On 10 June there were at least two reasons to go there besides buying food.
+
+* **Ask about a room.** On [page 6](sources/flour.webp), someone looking for a small room with a kitchen directs replies to the flour shop. No shopkeeper is named. The [February census, Øster quarter, image 54](https://api.rigsarkivet.dk/ao/v1/images/151326) places Schade, a flour dealer aged 28, in the cellar at No. 37. In a [signed notice on 2 December](sources/schade.webp) Joh. S. Schade gives the shop, the corner and the number together. His peas for ships’ provisions are evidence of his trade later that year.
+* **Return a bracelet.** The [notice on page 2](sources/topazes.webp) describes three gilded chains and a gold clasp set with three topazes. Someone lost the bracelet on the way from Nørreport via Vesterport to Frederiksberg. For the reward, go to No. 37, third floor on the left. The notice tells us where to take it. We have no evidence anyone did.
+
+From the middle of the square you can see the third floor above **P. Eegholm**. The [1840 directory, p. 128](sources/eegholm.webp) lists the hardware dealer at the same address. [The later view of the house](https://digitalesamlinger.kb.dk/images/billed/2010/okt/billeder/object307667/da/) shows his shop. These sources fix a busy address at the edge of the vegetable market. They cannot give us a count of people in the open space.
+
 ## The fish wagons
 
 Begin at **Ferskvandsvognen**. On the [fifth page](assets/papers/page5.webp) of *Adresseavisen*, the right column opens a window on a working morning. Searchable article text misses these notices entirely. Look for the two little printed fish.

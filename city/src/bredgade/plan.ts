@@ -1,3 +1,4 @@
+import {stair} from '../cellarStairs'
 import type {District} from '../district'
 import {look} from '../gates/site'
 import {along,dist,type Frame} from '../geometry'
@@ -27,23 +28,7 @@ const other=along(low[1],low[2]),returnTo=along(ninth[0],ninth[1])
 const draper=clothFront.point(3.2,0),shop=house.point,tin=side.point
 export const grocer={f:house,x:dist(corner[0],corner[1])*5.5/7,half:.641,run:1.381,drop:1.006}
 export const tinker={f:side,x:dist(neighbor[0],neighbor[1])*.7,half:.604,run:1.123,drop:.898}
-function stair({f,x,half,run}:typeof grocer){
-  return block(f,x-half-.134,x+half+.134,run+.055)
-}
 
-// Keep the edge of each cut under the stone cheeks and the closed door.
-export const excavation=`
-  bool cornerStairs(vec2 p) {
-    vec2 here=abs(p-vec2(${house.x},${house.z}));
-    if(max(here.x,here.y)>14.)return false;
-    ${[grocer,tinker].map(({f,x,half,run},i)=>{
-      const [u,n]=f.point(x,0)
-      return `vec2 axis${i}=vec2(${f.dx},${f.dz}),delta${i}=p-vec2(${u},${n});
-        float depth${i}=dot(delta${i},vec2(axis${i}.y,-axis${i}.x));
-        if(depth${i}>-.309 && depth${i}<${run+.025} && abs(dot(delta${i},axis${i}))<${half+.047})return true;`
-    }).join('\n')}
-    return false;
-  }`
 function block(f:Frame,left:number,right:number,n:number,back=0){
   return [f.point(left,n),f.point(right,n),f.point(right,back),f.point(left,back)]
 }

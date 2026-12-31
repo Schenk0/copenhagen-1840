@@ -6,15 +6,15 @@ import {leaf} from '../nyhavn/lodging/joinery'
 import {recess,type Hole} from '../palace/masonry'
 import {turnings} from '../trinity/carving'
 import type {YardWork} from '../wing'
-import {grocer,tinker} from './plan'
+import type {Stair} from '../cellarStairs'
 
 const dark=0x43382e,green=0x364b42,gold=0xd4a55e,iron=0x433c36
 
 // Closed cellar doors, a half flight below the pavement. The source gives
 // the relationship between the steps, signs and displays, not the bay.
-export function cellar(work:YardWork,cuts:Hole[],stairs:typeof grocer){
+export function cellar(work:YardWork,cuts:Hole[],stairs:Stair,merchant:string,sign:string,food=true){
   const {body,trim}=work,{x,f,run,half,drop}=stairs
-  const food=stairs===grocer,count=food?6:5,top=food?1.612:1.393,c=food?green:dark
+  const count=food?6:5,top=food?1.612:1.393,c=food?green:dark
   const o={x,y:-.09,w:2*half,h:top+.09}
   cuts.push(o)
   recess(body.stone,f,{...o,y:-drop,h:top+drop},0x89705c,.32)
@@ -38,13 +38,12 @@ export function cellar(work:YardWork,cuts:Hole[],stairs:typeof grocer){
     body.stone.box(0xb29f84,f,x,-i*drop/count-.042,n,2*half+.017,.083,run/count+.025)
   }
   body.stone.box(0xa1917e,f,x,-drop-.052,-.15,half*2,.128,.362)
-  legend(trim,f,x,top+.249,.126,1.825,.414,[food?'S. NYGAARD':'J. F. JØRGENSEN'])
+  legend(trim,f,x,top+.249,.126,1.825,.414,[merchant])
   // A projecting trade sign can be read from either side along the walk.
   const u=x-half-.337,arm=1.167
   rod(body.iron,iron,f.pos(u,2.831,0),f.pos(u,2.831,arm+.193),.026)
   rod(trim.iron,iron,f.pos(u,3.47,0),f.pos(u,2.831,.911),.017)
   for(const n of [.263,1.043])rod(trim.iron,iron,f.pos(u,2.858,n),f.pos(u,2.493,n),.012)
-  const sign=food?'EDDIKE':'BLIK'
   for(const s of sides){
     const face=frame(f.point(u-.043*s,.654),f.dz*s,-f.dx*s)
     legend(trim,face,0,2.365,.021,1.114,.449,[sign],!food)
@@ -77,9 +76,9 @@ function brass(b:Work,f:Frame,x:number,y:number,n:number,urn:boolean){
   }
 }
 
-export function display({body,trim}:YardWork,f:Frame,cuts:Hole[],x:number,kind:'vinegar'|'spices'|'brass'|'linen'|'wool'){
-  const high=kind==='linen'||kind==='wool',c=high?0x364453:kind==='brass'?dark:green
-  const y=high?.923:.264,h=high?2.178:kind==='brass'?1.13:1.319,w=high?1.347:1.211
+export function display({body,trim}:YardWork,f:Frame,cuts:Hole[],x:number,kind:'vinegar'|'spices'|'brass'|'linen'|'wool'|'meal'|'hardware'){
+  const hardware=kind==='hardware',high=kind==='linen'||kind==='wool',c=high?0x364453:kind==='brass'?dark:green
+  const y=hardware?2.176:high?.923:.264,h=hardware?1.563:high?2.178:kind==='brass'?1.13:1.319,w=hardware?1.213:high?1.347:1.211
   const pos=(u:number,v:number,n:number)=>f.pos(x+u,y+v,n),l=w*.5
   const o={x,w,h,y}
   cuts.push(o)
@@ -89,7 +88,7 @@ export function display({body,trim}:YardWork,f:Frame,cuts:Hole[],x:number,kind:'
     body.wood.box(c,f,x+l*s,y+h*.5,-.021,.123,h+.176,.165)
     body.wood.box(c,f,x,y+(s>0?h:0),-.02,w+.171,.103,.155)
   }
-  const level=high?.856:h*.56,put=dress(f)
+  const level=hardware?.755:high?.856:h*.56,put=dress(f)
   for(const v of [0,level]){
     body.wood.box(0x997149,f,x,y+v-.029,-.517,w,.059,.832)
     if(high){
@@ -99,9 +98,20 @@ export function display({body,trim}:YardWork,f:Frame,cuts:Hole[],x:number,kind:'
         const colour=linen?[0xb3a38b,0xe3dbc1,0xcbbea4]:[0x5d3734,0x354c56,0x927c50]
         raised(trim.get('floorboards'),colour[j%3],f,x-.365+(j%2)*.032,y+v+.049+j*.094,-.837,.411,.109,.605-j*.005,.037)
       }
-    }else if(kind==='brass'){
-      brass(trim,f,x-.238,y+v,-.415,v===0)
-      brass(trim,f,x+.223,y+v,-.419,v!==0)
+    }else if(kind==='meal'){
+      for(let i=0;i<3;i++){
+        const u=x+(i-1)*.356,base=y+v
+        if(!v)put('sack',u,base,-.368+.049*Math.cos(x+i),.726*x-i*.34,.696+.067*Math.sin(x*3+i))
+        else{
+          const colour=[0xb7a078,0xe6be72,0xf5ebca][(i+Math.floor(x))%3]
+          turnings(trim.wood,0x96663f,f,u,-.327,[[base,.116],[base+.178,.152],[base+.193,.142]],12)
+          turnings(trim.stone,colour,f,u,-.327,[[base+.186,.141],[base+.241,.076],[base+.261,0]],12)
+        }
+      }
+    }else if(kind==='brass'||hardware){
+      const single=hardware&&Math.floor(x)%3===(v?1:0)
+      brass(trim,f,single?x:x-.238,y+v,-.415,single||v===0)
+      if(!single)brass(trim,f,x+.223,y+v,-.419,v!==0)
     }else if(kind==='vinegar'&&v===0){
       put('cask',x-.256,y,-.492,-.322,.756)
       put('cask',x+.269,y,-.484,.229,.655)

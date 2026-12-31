@@ -116,7 +116,7 @@ export function baroque(work:YardWork){
     if(i===0||i===6)door(work,f,cuts,x,.918,1.112,3.126,0x564738,1.272)
     else{
       level(work,f,cuts,x,2.327,1.018,1.884,78+i,0xe4d8c2,light)
-      if(i===5)cellar(work,cuts,grocer)
+      if(i===5)cellar(work,cuts,grocer,'S. NYGAARD','EDDIKE')
       else if(i===3||i===4)display(work,f,cuts,x,i===4?'vinegar':'spices')
       else level(work,f,cuts,x,.435,.966,.639,91+i,0xbca887)
     }
@@ -142,7 +142,7 @@ export function baroque(work:YardWork){
   for(let i=1;i<5;i++){
     const x=(i+.5)*u/5
     level(work,v,doors,x,i===3?2.16:1.946,1.089,i===3?1.834:2.048,450+i)
-    if(i===3)cellar(work,doors,tinker)
+    if(i===3)cellar(work,doors,tinker,'J. F. JØRGENSEN','BLIK',false)
     else if(i===2||i===4)display(work,v,doors,x,'brass')
     else level(work,v,doors,x,.387,.965,.73,476+i,0x836452)
   }

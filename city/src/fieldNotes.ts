@@ -15,6 +15,7 @@ const pictures=Object.entries({
 
 export function showPictures(title:string){
   document.getElementById('cloth')!.hidden=!['Kanneworffs Gaard','Hos Kanneworff'].includes(title)
+  document.getElementById('meal')!.hidden=!['Hjørnet af Østergade','Schades Meelbod','Østergade 37'].includes(title)
   document.getElementById('cellar-shops')!.hidden=!['Hos Nygaard','Ved Kjeldertrappen','Blikkenslageren'].includes(title)
   document.getElementById('workshop')!.hidden=!shopViews.some(v=>v.name===title)
   for(const {figure,names} of pictures)figure.hidden=!names.includes(title)

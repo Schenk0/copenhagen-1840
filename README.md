@@ -96,6 +96,8 @@ At **Amalienborg**, choose **A squeeze at the colonnade**. Walk between the dray
 
 **The naval gunsmith** follows the working quay past the guard into the rooms under the artillery school. Follow the sound of the hammer. The east entrance and four rooms come from a [naval inventory](city/src/holmplads/REFERENCE.md#inside-the-school-building). At the last window press **I** to see how a census return and a newspaper notice identify the master.
 
+In **Three topazes**, follow the morning paper through Højbro Plads. A [room wanted and a lost bracelet](city/MORNING-PAPER.md#three-topazes) lead to the same house. Look for flour below the hardware shop.
+
 **Waiting for work** leads from Hôtel d’Angleterre to the two corners of Store Kongensgade. Look down at the cellar shops and listen to the men by the steps. At **Ved Jernkæderne** watch the boys at play between the grille and the posts. **An outfit for 28 rigsbankdaler** crosses to the cloth merchant and ends at the return address for a bag of keys in the morning paper. [Read the accounts behind both walks](city/MORNING-PAPER.md#waiting-for-work).
 
 ## Build locally

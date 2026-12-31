@@ -13,6 +13,7 @@ import {rectangle,stand} from '../placement'
 import {post} from '../waterwork'
 import {prop} from '../world'
 import {flowerCart,greensCart} from './barrow'
+import {schade} from './schade'
 
 // A pitch runs along the row of baskets. Positive depth faces the buyer.
 function pitch(x:number,z:number,yaw:number){
@@ -206,6 +207,7 @@ function nearTheWater(){
 }
 
 export function buildHoejbrotorv(parent:Group){
+  schade(parent)
   const w=new Chapel(),cloth=new MarketCloth()
   atTheLamps(w,cloth)
   byTheCarts(w,cloth)

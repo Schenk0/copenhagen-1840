@@ -133,6 +133,8 @@ On a touchscreen, use the lower left stick and drag the scene with another finge
 
 ## Reading the reconstruction
 
+Try **M → Walks → Three topazes** to follow two notices to opposite ends of the same house. Compare the [records for Østergade 37](MORNING-PAPER.md#three-topazes) from cellar to third floor.
+
 **M → Walks → Waiting for work** takes you from the hotel to the grocer’s steps and the children playing at Hesten. **An outfit for 28 rigsbankdaler** leads to the cloth merchant at the fork. Open **I** and select **Read clippings & records** to compare [letters, ads and directory entries](MORNING-PAPER.md#waiting-for-work). At **Hos Kanneworff** the notes also link to a customer’s memoir.
 
 Choose **Ved Hôtel d’Angleterre** on the map to find [the two ranks](src/kongens/REFERENCE.md#hôtel-dangleterre-and-the-two-ranks). The passenger carriages stand outside the hotel. The freight wagons wait across the square by the canal. Watch the paving crew at Schæfferhøj or listen as the horses toss their heads.

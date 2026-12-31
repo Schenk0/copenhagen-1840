@@ -1,5 +1,7 @@
 import {excavation as cellar} from './saebe/site'
-import {excavation as corners} from './bredgade/plan'
+import {grocer,tinker} from './bredgade/plan'
+import {stairShader} from './cellarStairs'
+import {meal} from './hoejbrotorv/plan'
 import {excavation} from './dokken/site'
 import {bankShader,tides} from './coast'
 import * as T from 'three'
@@ -13,6 +15,7 @@ import { texture } from './surfaces'
 import { roadUse } from './traffic'
 import type {P} from './geometry'
 
+const corners=stairShader([grocer,tinker,meal])
 export const traffic=roadUse()
 const surface=new T.MeshStandardMaterial({roughness:.79,polygonOffset:true,polygonOffsetUnits:1.8})
 const shape=`
