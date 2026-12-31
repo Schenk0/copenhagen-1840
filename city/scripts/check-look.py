@@ -179,7 +179,7 @@ if __name__ == "__main__":
             "--use-angle=gl-egl", "--ozone-platform=headless",
         ])
         page = browser.new_page(viewport={"width": 1080, "height": 640}, offline=True)
-        page.goto(Path("dist/Copenhagen-1840.html").resolve().as_uri(), timeout=120000)
+        page.goto(Path("dist/Copenhagen-1840.html").resolve().as_uri()+'#walk=market-morning', timeout=120000)
         page.locator("#load").wait_for(state="hidden", timeout=90000)
         check(page)
         browser.close()

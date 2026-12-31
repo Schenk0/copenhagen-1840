@@ -8,6 +8,10 @@
     />
     <link rel="icon" href="data:," />
     <title>København · 10 June 1840</title>
+    <script>
+      if (location.hash === '#ride' || (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches))
+        document.documentElement.classList.add('approach')
+    </script>
     <style>
       * {
         box-sizing: border-box;
@@ -298,6 +302,13 @@
       #hud.rowing #bar {gap: 12px}
       #hud.rowing #return {margin-left: auto}
       #hud.rowing #walk {margin-left: 0}
+      #hud[data-mode="arrival"] :is(#dial, .date),
+      #hud[data-mode="arrival"] #bar > :not(#sound, #walk, #map) {display: none}
+      #hud[data-mode="arrival"] #bar {justify-content: flex-end; gap: 1.8em}
+      #hud[data-mode="arrival"] #place {
+        font: normal clamp(26px, 3.8vw, 65px)/1.1 Georgia, serif;
+        letter-spacing: -.025em;
+      }
       @media (max-width: 1330px) {
         #hud.rowing #bar .minor, #hud.rowing #bar #pace {display: none}
       }
@@ -582,6 +593,89 @@
         #hint {display:none}
       }
 
+      #arrival-screen {display: none}
+      .approach #hud, .approach #arrival, .approach #load :is(.keys, .touch) {display: none}
+      .approach #arrival-screen {
+        display: block;
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        text-shadow: 0 2px 9px #080f13aa;
+        --edge: max(5.5vw, env(safe-area-inset-left));
+      }
+      .approach #arrival-still {
+        background: #354c55 url('amagerport-start.jpg') center / cover;
+        position: absolute;
+        inset: 0;
+      }
+      #arrival-screen::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(transparent 57%, #0c171c24 69%, #061117c7);
+      }
+      #arrival-title {
+        position: absolute;
+        left: var(--edge);
+        bottom: 13.4%;
+        z-index: 1;
+      }
+      #arrival-title time {
+        display: block;
+        margin: 0 0 .45em .39em;
+        font: 520 clamp(11px, 1.15vw, 23px)/1.3 system-ui, sans-serif;
+        text-transform: uppercase;
+        letter-spacing: .22em;
+      }
+      #arrival-title h2 {
+        font: normal min(9.2vw, 17vh, 214px)/1.08 Georgia, 'Times New Roman', serif;
+        letter-spacing: -.047em;
+      }
+      #arrival-options {
+        display: flex;
+        align-items: center;
+        position: absolute;
+        bottom: max(4vh, env(safe-area-inset-bottom));
+        right: var(--edge);
+        gap: max(22px, 2.8vw);
+        z-index: 1;
+      }
+      #arrival-options :is(a,button) {
+        pointer-events: auto;
+        color: inherit;
+        font: 550 clamp(14px, 1.11vw, 20px)/1.4 system-ui, sans-serif;
+        text-decoration: none;
+        padding: 10px 0;
+        text-shadow: inherit;
+      }
+      #arrival-options :is(a,button):is(:hover,:focus-visible) {color: var(--gold)}
+      #arrival-options b {color: var(--gold); margin-right: .4em}
+      #arrival-screen:has(+ #load:not([hidden])) #arrival-skip {display: none}
+      html.approach #load {
+        position: absolute;
+        inset: auto auto max(4vh, env(safe-area-inset-bottom)) 5.5vw;
+        width: min(36vw, 640px);
+        padding: 0;
+        display: block;
+        background: none;
+        text-shadow: 0 1px 5px #061117;
+      }
+      .approach #arrival-foot {
+        font-size: clamp(13px, 1.02vw, 18px);
+        gap: .35em;
+        flex-direction: row;
+      }
+      .approach #arrival-foot progress {margin: 0}
+      @media (max-aspect-ratio: 1/1) {
+        #arrival-title {bottom: 23%}
+        #arrival-title h2 {font-size: 15.6vw}
+        #arrival-options {right: auto; left: var(--edge); gap: 5vw}
+        html.approach #load {bottom: 14%; width: 89vw}
+      }
+      @media (max-height: 490px) and (orientation: landscape) {
+        #arrival-title {bottom: 19%}
+        #arrival-title time {font-size: 10px}
+      }
       #load {
         position: absolute;
         inset: 0;
@@ -1275,6 +1369,17 @@
         </div>
         <div id="hover" hidden></div>
         <div id="message" role="status" hidden></div>
+      </div>
+    </section>
+    <section id="arrival-screen" aria-labelledby="arrival-title">
+      <div id="arrival-still"></div>
+      <div id="arrival-title">
+        <time datetime="1840-06-10T08:45">Wednesday · 10 June 1840</time>
+        <h2>København</h2>
+      </div>
+      <div id="arrival-options">
+        <a href="#walk=market-morning">Start on foot</a>
+        <button id="arrival-skip" type="button" aria-keyshortcuts="Space">Skip flight</button>
       </div>
     </section>
     <div id="load">

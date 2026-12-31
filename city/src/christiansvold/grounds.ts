@@ -1,3 +1,4 @@
+import {thorns} from './brink'
 import {randenPaths,randenTrees} from '../randen/site'
 import type {Group} from 'three'
 import {along,clamp,dist,inside,random,type P} from '../geometry'
@@ -154,5 +155,6 @@ export function banks(g:Group){
         gain:.681+rnd()*.386,tone:rim?0xd4c476:0xb8cd88})
     }
   }
+  thorns(plants)
   return {plants,grass}
 }

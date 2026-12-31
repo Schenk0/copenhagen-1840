@@ -34,8 +34,8 @@ import {bakery} from '../src/bager/plan'
 import {approaches} from '../src/approaches'
 import type {Visit} from '../src/district'
 import {footpath} from '../src/footpaths'
-import {posts} from '../src/mounted/plan'
-import {ridingHorse} from '../src/mounted/bridle'
+import {amagerPost,posts} from '../src/mounted/plan'
+import {entry,ridingHorse} from '../src/mounted/bridle'
 import {boatMotion,traffic} from '../src/hyre/channel'
 import {comeAlongside,pierAt,stages} from '../src/hyre/stages'
 import {firstCourse,pilot,voyages} from '../src/hyre/voyage'
@@ -358,6 +358,22 @@ for(const post of posts){
   }
   if(horse.lap||dist(post.origin,horse.pos)>.01||!horse.getDown(clear))throw new Error('Could not dismount at '+post.place)
   ridden+=post.distance
+  if(post===amagerPost){
+    horse.rideIn()
+    if(horse.galloping!==1||horse.speed<=0)throw new Error('The ride should start at a gallop')
+    horse.advance(.069,1,0,true,clear)
+    if(horse.arriving||horse.lap)throw new Error('The rider could not take control')
+    horse.rideIn()
+    while(horse.arriving){
+      const from=horse.progress
+      if(horse.advance(.087,0,0,false,clear)||horse.progress<=from)
+        throw new Error('Arrival blocked at '+horse.pos)
+    }
+    // Speed includes the distance covered in the last partial stride.
+    horse.advance(.087,0,0,false,clear)
+    if(horse.progress!==entry.end||horse.speed!==0||!horse.getDown(clear))
+      throw new Error('Cannot arrive and dismount inside the gate')
+  }
 }
 
 console.log(

@@ -24,6 +24,7 @@ const views = new Map()
 for (const name of ['1840-Faber', '1844-Henriques', '1839-Petersen', '1840-Neubourg', '1840-Holm', '1836-Koebke', '1800-Juel', '1852-Kyhn']) {
   views.set(name, await readFile('../research/views/' + name + '.jpg'))
 }
+views.set('amagerport-start', await readFile('assets/amagerport-start.jpg'))
 await mkdir('dist', { recursive: true })
 if (!process.argv.includes('--web')) {
   const result = await build(options)

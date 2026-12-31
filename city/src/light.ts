@@ -7,6 +7,8 @@ import {openingNotices} from './shop'
 import {finishSurfaces} from './surfaces'
 import {handTools} from './handwork'
 import {ledgerPage} from './leaf'
+import {contact} from './buildings'
+import {casement} from './detail'
 import {atmosphere} from './airlight'
 import {streetVisibility} from './visibility'
 import {metering} from './indoorLight'
@@ -435,7 +437,7 @@ export function streetView(
   function compile(root:T.Object3D,focus:T.Vector3,attach:(material:T.Material)=>void,wait:boolean){
     const nearby=new T.Group()
     function prepareMesh(mesh:T.Object3D){
-      if(!(mesh instanceof T.Mesh||mesh instanceof T.Points)||!mesh.layers.test(camera.layers))return
+      if(!(mesh instanceof T.Mesh||mesh instanceof T.Points||mesh instanceof T.Sprite)||!mesh.layers.test(camera.layers))return
       const material=mesh.material
       if(Array.isArray(material))return
       if(material.userData.depthFirst||mesh.userData.depthFirst)material.onBeforeRender=cover
@@ -486,6 +488,17 @@ export function streetView(
       // Shadow passes inherit the lights, but render without scene fog.
       const shadows=new T.Scene()
       const plane=new T.PlaneGeometry()
+      // On the bridge there are no house fronts at walking distance.
+      // Prepare their first appearance in the water and through the gate.
+      const wall=new T.PlaneGeometry()
+      wall.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(12),3))
+      for(const finish of [contact,casement])prepareMesh(new T.Mesh(wall,finish))
+      for(const mesh of nearby.children){
+        if(!(mesh instanceof T.InstancedMesh&&mesh.customDepthMaterial))continue
+        const probe=new T.InstancedMesh(mesh.geometry,mesh.customDepthMaterial,1)
+        if(mesh.instanceColor)probe.setColorAt(0,new T.Color())
+        shadows.add(probe)
+      }
       const depth=new T.MeshDepthMaterial({side:T.DoubleSide})
       // A pair of skiffs reaches the moving shadow map at Højbro.
       // Their instanced depth pass still inherits the hull texture.

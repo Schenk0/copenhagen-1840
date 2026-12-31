@@ -9,6 +9,26 @@ const square=marketAxis.pos,quay=strand.pos
 type Formation=[distance:number,side:number,height:number]
 type Course={species:Species;speed:number;start:number;points:V[];mates:Formation[]}
 
+// Three gulls crest the outer bridgehead, glide down to the moat and
+// climb back across the road well above the horse and bridge grille.
+// Their line continues over both arms of the ditch after the descent.
+const amager:Course={
+  species:'gull',speed:9.88,start:-37.1,
+  points:[
+    [1111,7.621,763.7],[1107,6.012,743],[1116,4.871,721],[1138,3.126,705],
+    [1160,1.872,693],[1181,2.81,691],[1199,3.974,701],[1204,5.316,718],
+    [1193,6.717,734],[1170,8.827,741],[1138,11.027,747],[1103,12.98,755],
+    [1073,11.9,769],[1049,9.96,792],[1036,8.46,815],[1038,7.86,834],
+    [1054,9.977,844],[1075,14.121,836],[1090,16.117,816],[1110.37,14.928,804.2],
+    [1118.16,10.55,783.38],
+  ],
+  mates:[[0,.12,-.15],[6.71,3.98,4.76],[18.9,-2.814,2.38]],
+}
+
+// Replaying the approach resets just this crossing. The first launch
+// and ordinary exploration both use the simulation clock from zero.
+export const gullsAtGate={start:0}
+
 // Courses in metres along the square and Løvstræde, then along the
 // waterside. The swifts dip underneath the linen on the way downhill.
 const courses:Course[]=[
@@ -148,6 +168,7 @@ const courses:Course[]=[
     ],
     mates:[[0,0,0],[17.31,-2.2,1.15],[203,.79,.69]],
   },
+  amager,
 ]
 
 const up=new T.Vector3(0,1,0)
@@ -171,6 +192,7 @@ function flight(course:Course,add:ReturnType<typeof flock>['add'],seed:number){
   const point=(d:number,out:T.Vector3)=>path.getPointAt((d/span%1+1)%1,out)
   return (time:number,eye:T.Vector3)=>{
     if(!bounds.containsPoint(eye))return
+    if(course===amager)time-=gullsAtGate.start
     const centre=speed*time+start+sin(time*.568)*1.21
     for(const {gap,side,rise,phase,size,rate,tint} of members){
       const seconds=time+.83*phase

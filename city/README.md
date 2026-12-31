@@ -2,7 +2,11 @@
 
 **Wednesday 10 June 1840, 08.45.** Open the [playable release](https://github.com/Schenk0/copenhagen-1840/releases/latest) or the locally built `dist/Copenhagen-1840.html` in a browser with WebGL 2 and hardware acceleration. That file contains the entire demo. It works offline and can be copied anywhere. Press **6** for the Børsen ramp. You can cross the exchange on foot and leave by the stairs at the far end. The map menu also takes you directly to the auction hall and Schubothe’s bookshop.
 
-Start at the south end of Ulfeldts Plads. Press **2** to try a narrow street, **V** for eye level, **F** for the sounds of the city, and **H** for an unobstructed view. Press **I** to see Faber’s summer view alongside the square. **G** follows the walk to the advertised nine o’clock textile auction. Move at any time to take over. **B** lifts the camera above the roofs for a close look at the layout. Use **M** and **Whole city** for the complete plan.
+The first view looks over the moat at Amagerport. Press **F** for sound during loading. The camera comes down behind a galloping horse. **Space** skips the flight. Use **WASD** to take the reins or leave the horse to slow down at the arch and stop inside the gate. Press **E** on clear ground to step down.
+
+Choose **Start on foot** or press **R** to begin at the market. Shared destinations and walks open directly. With reduced motion enabled the game starts on foot. Append `#ride` to the address to replay the entrance.
+
+At Ulfeldts Plads, press **2** to try a narrow street, **V** for eye level, **F** for the sounds of the city, and **H** for an unobstructed view. Press **I** to see Faber’s summer view alongside the square. **G** follows the walk to the advertised nine o’clock textile auction. Move at any time to take over. **B** lifts the camera above the roofs for a close look at the layout. Use **M** and **Whole city** for the complete plan.
 
 Turn left as the [green vegetable wagon](assets/TORVEVOGN.md) passes to see its two tiers of willow baskets. Look above the shop windows for the [locksmith’s key and the bakers’ crowned kringles](src/skyggeside.md).
 
@@ -69,7 +73,7 @@ At the lakes, try **Under Sejl paa Sortedamssøen**, **Fortøjningen ved Østerb
 | Input | Effect |
 | --- | --- |
 | W A S D | Walk relative to the camera |
-| Shift | Run, including during the guided walk |
+| Shift | Run on foot, gallop while steering or trot on a riding circuit |
 | Mouse | Click the scene or start walking with WASD to hide the cursor. Move the mouse to turn and tilt. If the browser blocks mouse capture, drag to look. |
 | Scroll | Move the camera, or zoom in up to 2.5× at eye level. V or a new map stop resets the zoom. |
 | V | Switch between third person and eye level |
@@ -85,7 +89,7 @@ At the lakes, try **Under Sejl paa Sortedamssøen**, **Fortøjningen ved Østerb
 | 1 to 5 | Go to a stop on the original market walk |
 | 6 | Go to the ramp at Børsen |
 | B | Switch between the rooftop and street views |
-| R | Return to the start |
+| R | Return to Ulfeldts Plads on foot |
 | H | Hide or restore the display |
 | Escape | Release the cursor. With the cursor free, close the map or leave the walk and restore the display. |
 
@@ -107,7 +111,7 @@ Select **Walk** beside a place to plot a route from your current position. This 
 
 Follow [**A morning of street acts**](src/gadeliv/REFERENCE.md) from the grindstone to a juggler, puppets and a balancing act. **F** brings in the audience, clacking stage and grinder. Take [**From Tre Hjorter to the mills**](src/farimags/REFERENCE.md) along the outer bank or try [**The catch and the canter**](src/fladerne/REFERENCE.md) for the lift net and riding lesson.
 
-For a [ride](src/mounted/REFERENCE.md), select a horseshoe on the map or search **Places** for **ridehest**. Press **E** to mount, **W** to ride forward, **S** to back up and **A** or **D** to turn. Hold **Shift** to trot. Press **G** to ride the circuit from the rail, and **V** to look between the horse’s ears. **E** steps down on clear ground. Your horse waits there until you choose another destination. **X** while mounted takes you back to the rail.
+For a [ride](src/mounted/REFERENCE.md), select a horseshoe on the map or search **Places** for **ridehest**. Press **E** to mount, **W** to ride forward, **S** to back up and **A** or **D** to turn. Hold **Shift** with **W** to gallop. In a riding circuit **Shift** sets a trot. Press **G** to ride the circuit from the rail, and **V** to look between the horse’s ears. **E** steps down on clear ground. Your horse waits there until you choose another destination. **X** while mounted takes you back to the rail.
 
 Take [**The smith’s wheel**](src/parkvej/REFERENCE.md) under the arch on Gothersgade. Look for the length of red iron in the tongs. Watch the wheel turn into the water after the last blow. Use **F** to hear the hammer, bellows and hiss of steam.
 
@@ -129,7 +133,7 @@ At **Ved Børsrampen**, look between Holmens Kirke and the stock exchange, along
 
 The original walk is a proposed route, including a 16 m approach to the first viewing point. The newspaper advertised the sale for this morning. It does not establish that the sale took place. The hour, weather, crowd, clothing, goods, shop signs and mooring positions are staged. The lighting stays fixed.
 
-The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,245 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 31 bridge crossings. The 736 district views include multiple viewpoints at some sites, such as the foot and top of a tower.
+The plan covers the town within the ramparts, Christianshavn and the harbour islands. A single property can include several wings. Detailed models, including the postal yard, replace parts of the generated street plan. Some sites have several viewpoints such as the foot and top of a tower.
 
 The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand and Børsen. Use **M** to visit the flower sellers, the pump, the live fish tubs or the landing steps. The [back lots](src/backyards/REFERENCE.md) include 288 open passages, 1,288 rear wings and 416 places to see trades and domestic life. The yard layouts and their occupants are conjectural. Roofs, facade colours, quay heights, outer earthworks and the edges of the city are approximate. You can explore the interior of Børsen, including the bookshop and auction hall. Most other doors are closed. Christian VIII has a walkable gangway and deck. Larger ships elsewhere remain scenery. Small props and passers-by may overlap you. The simplified camera may move very close to the character on narrow streets.
 

@@ -41,6 +41,8 @@ function post(place:string,lane:number,start:number,side:-1|1,colour:number,deta
   return {place,origin,f,forward,visit,colour,at,heading,distance,course}
 }
 
+export const amagerPost=post('Amagerport',7,246,1,6,'The street rises to the gate through the Christianshavn earthworks.')
+
 // Side is relative to the direction of travel. The horse starts off
 // the line of traffic, facing the same way as the wagons.
 export const posts=[
@@ -49,7 +51,7 @@ export const posts=[
   post('Børsen',3,-12.957,1,5,'Ride the long stone quay at the Exchange, past the timber and the boats.'),
   post('Kongens Nytorv',6,112,-1,0,'Circle the planted square between the theatre and the head of Nyhavn.'),
   post('Vesterport',8,370,-1,1,'Follow traffic through the gate and over the bridge.'),
-  post('Amagerport',7,246,1,6,'The street rises to the gate through the Christianshavn earthworks.'),
+  amagerPost,
   post('Vesterbro',10,124,-1,0,'The obelisk stands between the two streams of traffic on the western road.'),
   post('Nørrebro',11,338,-1,5,'Follow the wagons across the lakes and out towards the country.'),
   post('Østerbro',12,702,-1,3,'There are long views between the trees on the approach to Østerport.'),

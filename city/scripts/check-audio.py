@@ -217,7 +217,7 @@ if __name__ == '__main__':
             '--use-angle=gl-egl', '--ozone-platform=headless',
         ])
         page = browser.new_page(viewport={'width': 960, 'height': 540}, offline=url.startswith('file:'))
-        page.goto(url, timeout=120000)
+        page.goto(url if '#' in url else url+'#walk=market-morning', timeout=120000)
         page.locator('#load').wait_for(state='hidden', timeout=90000)
         result = record(page, args.seconds, args.sprint)
         browser.close()

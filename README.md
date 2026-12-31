@@ -1,6 +1,8 @@
 # Copenhagen, 10 June 1840
 
-It is Wednesday morning. Walk from the bookshop and butchers’ booths on Ulfeldts Plads through Løvstræde towards an advertised nine o’clock auction. Take a detour to the fish sellers on Gammel Strand or cross the canal to walk through Børsen.
+Gallop across the moat towards Amagerport on a Wednesday morning. Let the horse carry you through the arch or take the reins with **WASD**. Press **F** during loading for sound or **Space** during the descent to skip to the saddle.
+
+Choose **Start on foot** or press **R** to walk from the bookshop and butchers’ booths on Ulfeldts Plads through Løvstræde towards an advertised nine o’clock auction. Take a detour to the fish sellers on Gammel Strand or cross the canal to walk through Børsen.
 
 **[Download the latest playable build](https://github.com/Schenk0/copenhagen-1840/releases/latest)**. Save `Copenhagen-1840.html` and open it in a browser with WebGL 2 and hardware acceleration. All models, textures, sounds and field notes are included. The file works offline.
 
@@ -56,7 +58,7 @@ In **M → Places**, choose **Walk** beside a name for directions from where you
 
 Try **A morning of street acts** for the juggler, puppet theatre and balancing act. **From Tre Hjorter to the mills** leads beyond the gates to gardens and post mills, while **The catch and the canter** follows the fishing nets and riders on Amager.
 
-To explore on horseback, search **Places** for **ridehest** or select a horseshoe on the map. Press **E** to mount or dismount. Try **V** and **G** at **Vesterport · Ridehest** to ride through the gate, or take the reins with **WASD** and hold **Shift** to trot. **X** takes you back to the rail.
+To explore on horseback, search **Places** for **ridehest** or select a horseshoe on the map. Press **E** to mount or dismount. Try **V** and **G** at **Vesterport · Ridehest** to ride through the gate, or take the reins with **WASD** and hold **Shift** to gallop. During a guided ride **Shift** sets a trot. **X** takes you back to the rail.
 
 Try a rowing boat at **Gammelholm · Færgebaad**. On the map, tap an anchor or search **Places** for **faergebaad**. Press **E** to board, **G** for the next crossing or **W S** to row and **A D** to steer. Switch to **V** to look over the bow. At a striped pennant press **E** to step ashore. **X** returns you to the landing where you boarded.
 

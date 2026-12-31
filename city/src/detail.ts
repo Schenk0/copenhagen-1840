@@ -11,7 +11,7 @@ import { opened } from './windows'
 
 export const casement=new T.MeshStandardMaterial({
   transparent:true,opacity:.32,depthWrite:false,roughness:.088,metalness:.334,
-  color:0x546862,side:T.DoubleSide
+  color:0x546862,side:T.DoubleSide,forceSinglePass:true
 })
 const zinc=0x5d5a50
 const boot=0x373a35

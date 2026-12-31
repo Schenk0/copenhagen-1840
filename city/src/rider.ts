@@ -8,6 +8,7 @@ import * as T from 'three'
 import {clamp,type P} from './geometry'
 import {dressed} from './costume'
 import {draught} from './draught'
+import type {HoofContact} from './hoof'
 import {reaching} from './handwork'
 import {line,under} from './wain'
 import {paint} from './materials'
@@ -39,8 +40,9 @@ export function mount(id:Rider,coat?:number){
   actor.updateMatrix()
   body.add(actor)
   under(root,0,0,2.77,1.076)
-  function update(time:number,metres:number,speed:number,distance:number,steer:number,look:number,seated=true,trotting=trot?1:0){
-    const step=horse.update(time,metres,speed,distance,steer,look,trotting)
+  function update(time:number,metres:number,speed:number,distance:number,steer:number,look:number,seated=true,trotting=trot?1:0,
+                  gallop=0,onContact?:HoofContact){
+    const step=horse.update(time,metres,speed,distance,steer,look,trotting,gallop,onContact)
     actor.visible=seated
     if(!seated){leather.visible=false;return step}
     detail(distance)
@@ -48,15 +50,23 @@ export function mount(id:Rider,coat?:number){
     const t=time+id*2.761
     const moving=clamp(speed/.76,0,1)
     const balance=sin(phase)*moving
-    const thrust=sin(2*phase-.36)*moving
-    const rise=cos(2*phase+.86)*moving
+    const thrust=((1-gallop)*sin(2*phase-.36)+gallop*sin(phase-1.31))*moving
+    const rise=((1-gallop)*cos(2*phase+.86)+gallop*cos(phase-.7))*moving
+    // Rise a little through the stirrups on compression. Fold from the
+    // hips to keep the feet under the rider and the gaze over the ears.
+    const forward=gallop*(.081-.035*thrust)
     const ease=.015*sin(t*1.292)
-    pelvis.bone.position.y=.937+(trot?.007:.004)*(moving-rise)
-    pelvis.bone.rotation.set(.033+(trot?.054:.023)*thrust,.021*balance,aside?.024:-.018*balance)
+    pelvis.bone.position.y=.937+(trot?.007:.004)*(moving-rise)+gallop*(.019-.006*rise)
+    pelvis.bone.rotation.set(.033+(trot?.054:.023)*thrust+forward,.021*balance,aside?.024:-.018*balance)
     spine.bone.rotation.set(.036-(trot?.091:.051)*thrust+ease,.17*steer-.027*balance,-.018*balance)
     chest.bone.rotation.set(-.019+.013*rise-ease*.59,.186*steer+.03*sin(t*.71),.071*steer)
     pose.head.bone.rotation.set(-.016+.038*sin(t*1.318)+.022*thrust+.117*Math.abs(look),
       .42*steer+.096*sin(t*.81)+look*.312,-.025*sin(t*1.37))
+    if(gallop>0){
+      spine.bone.rotation.x+=gallop*(.308+.049*thrust+.52*body.rotation.z)
+      chest.bone.rotation.x+=gallop*(.089+.026*thrust)
+      pose.head.bone.rotation.x-=gallop*(.426-.36*body.rotation.z)
+    }
     if(face.visible&&face.morphTargetInfluences){
       const blinks=Math.abs((t+.211*sin(t))%4.071-2.054)
       face.morphTargetInfluences[0]=1-T.MathUtils.smoothstep(blinks,.014,.103)
@@ -72,14 +82,16 @@ export function mount(id:Rider,coat?:number){
     }
     for(const [i,{s,hip,train,hem,eye}] of sides.entries()){
       eye.bone.rotation.y=.28*steer+.041*sin(t*1.46)
-      hip.bone.rotation.x=-.023*thrust-.012*balance*s
-      train.bone.rotation.x=(.061+.04*sin(t*2.3)+.036*balance)*moving
+      hip.bone.rotation.x=-.023*thrust-.012*balance*s-forward
+      train.bone.rotation.x=(.061+.04*sin(t*2.3)+.036*balance)*moving+gallop*(.193+.083*sin(phase-1.7+s*.4))
       train.bone.rotation.z=s*(.038+.026*sin(t*2.68)+.021*rise)
-      hem.bone.rotation.x=(.028+.03*sin(t*2.55)-.032*balance)*moving
+      hem.bone.rotation.x=(.028+.03*sin(t*2.55)-.032*balance)*moving+gallop*(.079-.045*rise)
       hem.bone.rotation.z=-s*.026*sin(t*1.357)
       const hand=grip.set(s*(aside?.061:.082)+.053*steer,
         1.047-.011*s+.009*rise+.012*sin(t*2.11+s),
         .413+.019*thrust+.008*sin(t*1.775+s)+.046*steer*s)
+      hand.z+=gallop*(.129-.18*neck.rotation.z)
+      hand.y+=gallop*(-.016+.24*neck.rotation.z)
       reach(i,hand,axis.set(-s*.106,.981,.063).normalize())
       sides[i].knuckle.bone.rotation.z=-s*1.037
       sides[i].tips.bone.rotation.z=-s*1.164
@@ -121,7 +133,7 @@ export function mount(id:Rider,coat?:number){
     }
     return step
   }
-  return {root,feet:horse.feet,actor,update}
+  return {root,feet:horse.feet,actor,update,get phase(){return horse.phase}}
 }
 
 // Independent tracks keep the horses clear of one another, even when a

@@ -6,7 +6,11 @@ Sterm’s [1839 plan](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/korta
 
 The [1840 view towards the inside of the gate](https://www.lokalhistorier.dk/Christianshavn/images/Tur_11.PDF#page=1) informed the span, upper windows, hipped roof, quoins, guardhouse and sight line down the street. Compare [the drawings of the bridge and portals](https://www.hovedstadshistorie.dk/christianshavn/amagerport/). The inscription follows the drawing. The [local archive on the guardhouse](https://www.chrarkiv.dk/wp-content/uploads/2014/06/torvegade_75_-_vagtboligen.pdf) describes the later move. The present location would give the wrong alignment.
 
-The tunnel length, arch profile, missing face of the gate and timber structure are reconstructions. The outer works and several stages of the crossing are simplified into a continuous bridge. The cart and pedestrians are imagined traffic. Daylight in the arch is sampled from the model.
+The [exterior drawing attributed to L. Both](https://www.hovedstadshistorie.dk/wp-content/uploads/2024/12/Amagerport.-Tegning-af-L.-Both-Det-Kgl.-BIbliotek-RED.jpg) shows a crowned date, paired pilasters, open shutters, stone piers and a red grille. The three pale marks under its curve are interpreted as carved wooden pendants. Eckersberg’s [view from the Amager side in 1809](https://www.hovedstadshistorie.dk/wp-content/uploads/2023/11/C.-W.-Eckersberg-Amagerport-1809-Koebenhavns-Museum-1024x672.jpg) also shows the red timberwork. The masonry profiles, colours, wear, individual timbers and fittings are interpretations.
+
+[Rawert’s 1837 watercolour](https://www.hovedstadshistorie.dk/wp-content/uploads/2016/12/Lille-og-Breslaus-M%C3%B8lle.-Akvarel-af-Ole-Rawert.-1837-Det-Kgl.-Bibliotek-RED.jpg) shows low clumps on the bank, pale ground at the waterline and reed beds extending into the ditch. The painting looks towards the mills along this stretch of rampart. The planting beside the bridge follows that pattern around the bastions. The sloping margin follows the mapped turns, with more silt in the sheltered corners. The widths of the shallows, patches of bare earth and plant species are interpretations. The walkable edge and the open lines of fire have been retained.
+
+The tunnel length, arch profile and timber structure are reconstructions. The outer works and several stages of the crossing are simplified into a continuous bridge. The cart and pedestrians are imagined traffic. Daylight in the arch is sampled from the model.
 
 ## Three mills above the street
 

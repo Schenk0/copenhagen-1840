@@ -57,6 +57,10 @@ import {buildGadeliv} from './gadeliv/build'
 import {buildFarimags} from './farimags/build'
 import {buildFladerne} from './fladerne/build'
 import {ridingSchool} from './mounted/build'
+import {amagerPost} from './mounted/plan'
+import {arrival} from './mounted/arrival'
+import {entry} from './mounted/bridle'
+import {gullsAtGate} from './flight'
 import {buildLakebank} from './lakebank/build'
 import {buildStrandvej} from './strandvej/build'
 import {buildRanden} from './randen/build'
@@ -203,6 +207,12 @@ import {
 
 const canvas = el('world') as HTMLCanvasElement
 const loading = el('load')
+const flight=arrival()
+let surface:ReturnType<typeof terrain>['surface']|undefined
+const audio=footsteps(el('sound'),p=>surface?.(p))
+addEventListener('keydown',e=>{
+  if(!loading.hidden&&flight.active&&e.code==='KeyF'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey)void audio.toggle()
+})
 introduce(destination(location.hash))
 async function start(texture:T.Texture) {
   const renderer = new T.WebGLRenderer({ canvas, powerPreference: 'high-performance' })
@@ -215,7 +225,6 @@ async function start(texture:T.Texture) {
   const dome = sky(scene,renderer,texture)
   const sun = new T.DirectionalLight(0xffe0b1, 9.83)
   const relight = reflectedLight(renderer,scene,sun,daylight,dome.skyUniforms)
-  const audio=footsteps(el('sound'),p=>land.surface(p))
   const plate=daguerreotype(camera,renderer,el,audio.slide)
   const view=streetView(renderer,scene,camera,relight.uniforms,plate.render)
   const scope=eyepiece(camera,el('lens'),cut,plate)
@@ -252,7 +261,9 @@ async function start(texture:T.Texture) {
   scene.add(sun, sun.target, new T.HemisphereLight(0xb6d5ff, 0xffe6c6, 1.42))
   await stage('Laying out the streets',32)
   const land=terrain()
-  const opening=new T.Vector3(route[0][0],1.7,route[0][1])
+  surface=land.surface
+  const startAt=flight.active?amagerPost.at(entry.chase):route[0]
+  const opening=new T.Vector3(startAt[0],1.7,startAt[1])
   // Let the driver link the paving, banks and trees while the stalls
   // are being built. Later passes skip materials already submitted.
   scene.add(land.group)
@@ -369,7 +380,7 @@ async function start(texture:T.Texture) {
   growCrops(areas)
   const flag=pier(areas)
   const graze=grazing(areas)
-  const spires=skyline(areas)
+  const spires=skyline(areas,flight.active)
   scene.add(areas)
   fittings()
   neighboursAtWork(designs)
@@ -571,8 +582,9 @@ async function start(texture:T.Texture) {
     }
     if(stable.horse){
       const h=stable.horse
-      if(h.lap)title=h.home.place+' · '+Math.ceil(h.home.distance-h.progress)+' m'
-      text='W to ride, A and D to turn, S to back up. Hold Shift to trot. Press G to follow the circuit from the rail, E to dismount or X to return. Your horse waits where you leave it until you choose another place on the map.'
+      if(h.arriving)title=h.home.place
+      else if(h.lap)title=h.home.place+' · '+Math.ceil(h.home.distance-h.progress)+' m'
+      text='W to ride, A and D to turn, S to back up. Hold Shift to gallop. Press G to follow the circuit at a walk or a trot, E to dismount or X to return. Your horse waits where you leave it until you choose another place on the map.'
     }
     if (el('place').textContent !== title) el('place').textContent = title
     if (el('copy').textContent !== text) {
@@ -614,6 +626,7 @@ async function start(texture:T.Texture) {
     el('view').innerHTML = firstPerson ? '<b>V</b> Third person' : '<b>V</b> Eye level'
   }
   function go(p: P, a: number, tilt?:number, height=0) {
+    if(stable.horse?.arriving)flight.finish()
     boat.leave()
     stable.reset()
     player.root.visible=true
@@ -800,7 +813,7 @@ async function start(texture:T.Texture) {
       b.innerHTML='<b>E</b> '+action
     }
     el('walk').hidden=boat.aboard&&!boat.prompt(pos)
-    const mode=mounted?'saddle':boat.aboard?'rowing':'walking'
+    const mode=stable.horse?.arriving?'arrival':mounted?(stable.horse?.lap?'circuit':'saddle'):boat.aboard?'rowing':'walking'
     const hud=el('hud')
     if(hud.dataset.mode!==mode){
       hud.dataset.mode=mode
@@ -810,7 +823,7 @@ async function start(texture:T.Texture) {
       el('return').innerHTML=mounted?'<b>X</b> Return':'<b>X</b> Return to shore'
       el('dismount').hidden=!mounted
       el('movement').innerHTML=mounted?'<b>W S</b> Ride <b>A D</b> Steer':boat.aboard?'<b>W S</b> Row <b>A D</b> Steer':'<b>W A S D</b> Move'
-      el('pace').innerHTML=mounted?'<b>Shift</b> Trot':boat.aboard?'<b>Shift</b> Pull hard':'<b>Shift</b> Run'
+      el('pace').innerHTML=mounted?'<b>Shift</b> '+(mode==='circuit'?'Trot':'Gallop'):boat.aboard?'<b>Shift</b> Pull hard':'<b>Shift</b> Run'
     }
     const warning=el('shallow')
     warning.hidden=mounted?clock>=stable.dismountWarningUntil:!held||!!landing||!boat.aboard
@@ -824,6 +837,7 @@ async function start(texture:T.Texture) {
   el('info').onclick = note
   el('hide').onclick = hide
   const look = bindLook(canvas, el, (dx, dy) => {
+    if(flight.active)flight.finish()
     if(scope.using())return scope.look(dx,dy)
     yaw += dx / camera.zoom
     if (overhead) tilt = clamp(tilt + dy / camera.zoom, 0.56, 1.51)
@@ -838,6 +852,10 @@ async function start(texture:T.Texture) {
   })
   addEventListener('keydown', (e) => {
     if (!loading.hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat) return
+    if(flight.active&&e.code!=='KeyF'&&e.code!=='Tab'&&!e.code.startsWith('Shift')&&e.code!=='Enter'){
+      flight.finish()
+      if(e.code==='Escape'||e.code==='Space'){e.preventDefault();return}
+    }
     if(paper.dialog.open){
       if(e.code==='Escape'||e.code==='KeyE'){
         e.preventDefault()
@@ -872,7 +890,7 @@ async function start(texture:T.Texture) {
     if (e.code === 'KeyG') walk()
     if (e.code === 'KeyR') {
       selectWalk(morning,0)
-      bookmark('')
+      bookmark(walkLink(morning))
     }
     if (e.code === 'KeyI') note()
     if (e.code === 'KeyH') hide()
@@ -949,7 +967,7 @@ async function start(texture:T.Texture) {
     if(!boat.aboard&&!stable.horse)pos=crossing
     const before = pos
     const previousHeight = player.root.position.y
-    audio.update(clock,pos,yaw,overhead,previousHeight,stable.horse?.speed)
+    audio.update(clock,pos,yaw,overhead,previousHeight,stable.horse?.speed,flight.active?camera.position.y:0)
     pump(clock,pos)
     horses.update(clock,dt,pos,audio.wheel)
     if (guide && (x || z)) guiding(false)
@@ -1081,8 +1099,10 @@ async function start(texture:T.Texture) {
       player.actor.layers.disable(0)
       camera.position.set(pos[0], ground + (saddle?2.277+saddle.bob:1.62+gait.bob), pos[1])
       if(saddle){
-        camera.position.x-=.081*Math.sin(saddle.heading)
-        camera.position.z+=.081*Math.cos(saddle.heading)
+        const seat=.201*saddle.galloping-.081
+        camera.position.x+=seat*Math.sin(saddle.heading)
+        camera.position.z-=seat*Math.cos(saddle.heading)
+        camera.position.y-=.075*saddle.galloping
       }
       camera.lookAt(pos[0] - dx, camera.position.y - Math.tan(pitch), pos[1] - dz)
     } else {
@@ -1102,12 +1122,14 @@ async function start(texture:T.Texture) {
       const lift=saddle?0:crowdLift*(1-close)*(1-onSteps)*(1-T.MathUtils.smoothstep(Math.abs(pitch),.078,.34))
       const tilt=pitch+lift+downhill*Math.max(0,.576-pitch)*clamp(1+pitch*1.617,0,1)
       const back=reach*Math.cos(Math.max(-.57,tilt))
-      const shoulder=Math.min(.806+.238*close,back*(.186+.347*close))*(1-.442*onSteps)
+      // The guided horses keep to the right of oncoming traffic under
+      // the gates. Sight past the left shoulder to clear the jambs.
+      const shoulder=saddle?-.716:Math.min(.806+.238*close,back*(.186+.347*close))*(1-.442*onSteps)
       const length = Math.hypot(back, shoulder)
       const ax = (dx * back + dz * shoulder) / length
       const az = (dz * back - dx * shoulder) / length
       const slope=Math.max(-.62,reach*Math.sin(tilt))/length
-      const base=saddle?1.937:1.298+.243*close
+      const base=saddle?1.937+.36*saddle.bob:1.298+.243*close
       arm = Math.min(horses.arm(pos,ax,az,boom(pos,ax,az,length,slope,ground,base),slope),arm+dt*9)
       if (arm <= (saddle?1.18:1.425)){
         player.actor.layers.disable(0)
@@ -1123,6 +1145,7 @@ async function start(texture:T.Texture) {
       const aim = camera.position.y - Math.tan(tilt)*back*arm/length
       camera.lookAt(pos[0] + dz * shift, aim, pos[1] - dx * shift)
     }
+    if(flight.active)flight.frame(camera,stable.horse)
     crowd.update(clock,dt,pos,(p,v)=>{
       if(!overhead)audio.play(p,false,v)
     },audio.splash,audio.hear,audio.greet,stable.body,plate.crowdAt())
@@ -1190,7 +1213,7 @@ async function start(texture:T.Texture) {
     const reach=Math.max(aboveRoofs,harbourView(pos))
     animateBreeze(clock,dt,pos,camera,reach,dog(clock,dt,pos))
     updateHouses(scene,pos,camera.position.y,reach)
-    spires(reach)
+    spires.show(reach)
     land.horizon(reach)
     const rangeLimit=681+1512*reach
     const zoom=scope.using()?scope.zoom():overhead||!firstPerson?1:Math.abs(camera.zoom-focus)<.001?focus:
@@ -1254,10 +1277,24 @@ async function start(texture:T.Texture) {
     if (fence) pending.push(fence)
   }
   function arrive(link:ReturnType<typeof destination>){
-    if(!link)return
+    if(!link&&location.hash!=='#ride'&&!flight.active)return
     if(paper.dialog.open)paper.dialog.close()
     if(!el('atlas').hidden)toggleMap()
     el('note').hidden=true
+    if(!link){
+      if(firstPerson)toggleView()
+      go(amagerPost.visit.pos,amagerPost.visit.angle)
+      embark()
+      const h=stable.horse!
+      h.rideIn()
+      pos=h.pos
+      yaw=h.angle
+      player.root.position.y=h.ground
+      gullsAtGate.start=clock
+      flight.start()
+      return
+    }
+    flight.finish()
     // Open a shared walk at rest, even when the link opens in a background tab.
     if(link.walk)selectWalk(link.walk,link.index??0)
     else visit(link.place)
@@ -1265,13 +1302,14 @@ async function start(texture:T.Texture) {
   const openingLink=destination(location.hash)
   arrive(openingLink)
   addEventListener('hashchange',()=>arrive(destination(location.hash)))
-  await stage(openingLink?'Lighting the streets':'Lighting Ulfeldts Plads',95)
+  await stage(flight.active?'Lighting Amagerport':openingLink?'Lighting the streets':'Lighting Ulfeldts Plads',95)
+  await spires.ready
   update(0.001)
   await Promise.all([view.prepare(relight.attach),bodies])
   // Bind the walking-distance costumes before drawing the opening frame.
   update(0.001)
   view.render()
-  await stage(openingLink?'Preparing the view':'Opening the square',99)
+  await stage(flight.active?'Opening the gate':openingLink?'Preparing the view':'Opening the square',99)
   // The first complete shadow map enables the cube of reflected streets.
   // Keep the six initial faces and their one-off uploads out of walking time.
   update(0.001)

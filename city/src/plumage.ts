@@ -183,9 +183,11 @@ export function flock(group:T.Group,species:Species,count:number){
   const beats=new T.InstancedBufferAttribute(new Float32Array(count*4),4)
   model.setAttribute('beat',beats)
   const mesh=new T.InstancedMesh(model,material,count)
+  // The first flock may still be beyond the reach of the opening camera.
+  mesh.setColorAt(0,new T.Color())
   mesh.name=species
   mesh.layers.enable(1)
-  mesh.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking})
+  mesh.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
   mesh.customDepthMaterial.onBeforeCompile=rig
   mesh.castShadow=mesh.receiveShadow=true
   mesh.frustumCulled=false

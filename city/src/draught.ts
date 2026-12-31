@@ -3,7 +3,7 @@ import {under} from './contact'
 import {additionalModels,loadModel} from './models'
 import {clamp,type Frame,type P} from './geometry'
 import {horsecoat} from './horsecoat'
-import {ease,strideLength,legPose,limbs,type Gait} from './hoof'
+import {ease,strideLength,legPose,limbs,type Gait,type HoofContact} from './hoof'
 import animals from '../assets/cast/horses.glb'
 import saddles from '../assets/cast/saddle.glb'
 
@@ -188,7 +188,8 @@ export function draught(variant:number,tack:boolean|'saddle'|'sidesaddle'=true,g
   let phase=0
   let glance=0,last=0
   let prev='_far'
-  function update(time:number,metres:number,speed:number,distance:number,steer=0,look=0,trotting=trot?1:0){
+  function update(time:number,metres:number,speed:number,distance:number,steer=0,look=0,trotting=trot?1:0,
+                  gallop=0,onContact?:HoofContact){
     const lod=distance<9.5?'':distance<29?'_mid':'_far'
     if(lod!==prev){
       skin.geometry=pieces.get('roan'+lod)!
@@ -196,6 +197,8 @@ export function draught(variant:number,tack:boolean|'saddle'|'sidesaddle'=true,g
       silhouette.geometry=pieces.get('roan'+(lod===''?'_mid':'_far'))!
       prev=lod
     }
+    // The lifted tail extends beyond the cart horse's bounds.
+    bounds.radius=1.747+.318*gallop
     phase=(metres/strideLength[gait]+phaseOffset)%1
     const t=time+phaseOffset*19
     const walk=ease(speed,0,.747)
@@ -203,7 +206,10 @@ export function draught(variant:number,tack:boolean|'saddle'|'sidesaddle'=true,g
     const sway=sin(a)*walk
     const swish=Math.pow(Math.max(0,sin(.873*t)),6)*sin(6.217*t)*(tack?1:.49)
     const beat=(.015+.018*trotting)*cos(2*a+.21+.216*trotting)-.013-.005*trotting
-    const bob=beat*walk+.004*sin(t*1.58)
+    // In gallop the trunk has one flight arc per stride, rocking from
+    // hind to fore support. The shoulders and hips follow opposite arcs.
+    const flight=gallop>0?.048*cos(a-.7)-.033:beat
+    const bob=(beat+gallop*(flight-beat))*walk+.004*sin(t*1.58)
     const idle=Math.sin(.386*t)
     const lean=clamp(steer,-.3,.3)
     let alert=clamp(look,-.426,.426)*(1-walk)
@@ -241,6 +247,18 @@ export function draught(variant:number,tack:boolean|'saddle'|'sidesaddle'=true,g
        -.036-.12*Math.abs(swish)-.081*walk)
     switchbone.bone.rotation.set(.21*sin(t*1.37-.58)+.63*swish,.022*idle,.048+sway*.113)
     tuft.bone.rotation.set(-.164*sin(t*2.684)+.13*sway,0,.038*sin(t*1.873))
+    if(gallop>0){
+      body.bone.rotation.z+=gallop*(.063*cos(a-1.56)-.024*sin(2*a))
+      // Extend the poll, let the muzzle reach ahead and trail the tail
+      // in three overlapping waves, each lagging behind the previous one.
+      neck.bone.rotation.z+=gallop*(-.045+.047*cos(a-1.03)-neck.bone.rotation.z)
+      head.bone.rotation.z+=gallop*(.147-.082*cos(a-1.08)-head.bone.rotation.z)
+      forelock.bone.rotation.z-=gallop*(.342+.073*cos(a-.5))
+      tail.bone.rotation.x*=1-.63*gallop
+      tail.bone.rotation.z+=gallop*(-.648+.098*cos(a-.93))
+      switchbone.bone.rotation.z-=gallop*(.265-.129*cos(a-2.1))
+      tuft.bone.rotation.z-=gallop*(.134-.106*cos(a-3.52))
+    }
     let footfall=false
     const blink=(t+.526*sin(t*.781))%4.639
     const close=Math.max(ease(blink,1.61,1.684)*ease(blink,1.836,1.715),.75*ease(age,.016,.081)*ease(age,.31,.104))
@@ -256,15 +274,19 @@ export function draught(variant:number,tack:boolean|'saddle'|'sidesaddle'=true,g
       lid.bone.position.x+=.0043*close
       lid.bone.position.y-=.0219*close
       lid.bone.position.z+=s*.004*close
-      const flare=.26*breath+exhale
+      const flare=.26*breath+exhale+gallop*(.54+.34*cos(a-1.8))
       nostril.bone.position.copy(nostril.rest).sub(head.rest)
       nostril.bone.position.x+=.005+.002*flare
       nostril.bone.position.z+=s*.004*flare
       nostril.bone.rotation.y=s*(.427+.049*flare)
       nostril.bone.scale.y=1+.088*flare
-      for(const {joints,step} of [front,back]){
-        const {contact,pose}=step(phase,walk,.813*bob,.68*(1-walk),trotting)
-        if(contact)footfall=true
+      for(const {joints,step,front:fore} of [front,back]){
+        const heave=.813*bob+gallop*(.187*bob+joints[0].rest.x*body.bone.rotation.z)
+        const {contact,pose}=step(phase,walk,heave,.68*(1-walk),trotting,gallop)
+        if(contact){
+          footfall=true
+          onContact?.(s<0,fore)
+        }
         for(let i=0;i<joints.length;i++){
           const {bone,rest}=joints[i]
           bone.position.set(pose[i].x,pose[i].y,rest.z+s*.013*walk*ease(pose[i].y,.127,.352))

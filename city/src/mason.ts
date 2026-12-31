@@ -21,12 +21,13 @@ const projects:{at:P;far:number;group:T.Group}[]=[]
 
 // The skyline uses the same world coordinates as the street masonry.
 // Hand each exterior over at its own sight distance, including in the water.
-export function skyline(parent:T.Group){
+export function skyline(parent:T.Group,opening=false){
   const distant=new T.Group()
   const pairs:{near:T.Group;far:T.Mesh}[]=[]
   const clay=new T.MeshLambertMaterial({vertexColors:true,flatShading:true,side:T.DoubleSide,userData:{outdoors:true}})
   parent.add(distant)
-  playing.then(()=>read(towers,'low')).then(bytes=>loadModel(bytes)).then(kit=>{
+  const data=opening?read(towers,'high'):playing.then(()=>read(towers,'low'))
+  const ready=data.then(bytes=>loadModel(bytes)).then(kit=>{
     for(const shape of [...kit.children]){
       if(!(shape instanceof T.Mesh))continue
       const project=projects.find(p=>p.group.name===shape.userData.name)
@@ -38,10 +39,11 @@ export function skyline(parent:T.Group){
       distant.add(shape)
     }
   }).catch(error=>console.warn('Missing distant landmarks',error))
-  return (reach:number)=>{
+  function show(reach:number){
     distant.visible=reach>0
     if(distant.visible)for(const {near,far} of pairs)far.visible=!near.visible
   }
+  return {show,ready:opening?ready:Promise.resolve()}
 }
 
 export function updateCraft([x,z]:P){

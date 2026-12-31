@@ -1,14 +1,13 @@
 import {standingHorse} from '../footpaths'
 import type {Scene,Group} from 'three'
 import {dist,type P} from '../geometry'
-import {strideLength} from '../hoof'
 import {lettering} from '../latin/inscriptions'
 import {sides,Work} from '../mason'
 import {rod} from '../moulding'
 import {rectangle} from '../placement'
 import {horseBox,mount,sand} from '../rider'
 import {clearance,type teams} from '../teams'
-import {prop} from '../world'
+import {bridge,prop} from '../world'
 import {ridingHorse} from './bridle'
 import {posts,type Post} from './plan'
 
@@ -84,7 +83,7 @@ export function ridingSchool(scene:Scene,areas:Group,traffic:ReturnType<typeof t
     return p
   }
   function update(clock:number,dt:number,p:P,go:number,turn:number,fast:boolean,first:boolean,
-                  hoof:(left:boolean,trot:number,grass:boolean)=>void){
+                  hoof:(left:boolean,trot:number,soft:boolean,gallop:number,front:boolean)=>void){
     for(const entry of stock){
       if(entry===current)continue
       const {horse,rider}=entry
@@ -102,21 +101,24 @@ export function ridingSchool(scene:Scene,areas:Group,traffic:ReturnType<typeof t
     if(!current)return
     const {horse,rider}=current
     const held=horse.advance(dt,go,turn,fast,blocked)
-    const {pos,angle,ground,metres,steer,speed,grade,trotting}=horse
+    const {pos,angle,ground,metres,steer,speed,grade,trotting,galloping}=horse
     const [x,z]=pos
     rider.root.visible=true
     rider.root.position.set(x,ground,z)
     rider.root.rotation.set(0,PI/2-angle,grade,'YXZ')
     rider.actor.layers.enable(0)
     if(first)rider.actor.layers.disable(0)
-    const step=rider.update(clock,metres,speed,first?1.4:2.9,steer,0,true,trotting)
-    const soft=x< -916||z< -1674||x>1100&&z>749
+    const soft=(x< -916||z< -1674||x>1100&&z>749)&&!bridge(pos)
+    rider.update(clock,metres,speed,first?1.4:2.9,steer,0,true,trotting,galloping,
+      (left,front)=>hoof(left,trotting,soft,galloping,front))
     current.kick(clock,soft?speed:0,1)
-    if(step)hoof(metres%strideLength.trot<strideLength.trot/2,trotting,soft)
     const dx=sin(angle),dz=-cos(angle)
     head[0]=x+1.38*dx;head[1]=z+1.38*dz
     tail[0]=x-.84*dx;tail[1]=z-.84*dz
-    return {pos,heading:angle,ground,held,bob:cos(metres*4*PI/strideLength.trot)*Math.min(1,speed)*(.016+.017*trotting)}
+    const phase=rider.phase*2*PI
+    const bob=Math.min(1,speed)*((1-galloping)*cos(2*phase+.86)*(.016+.017*trotting)+
+      galloping*.039*cos(phase-.7))
+    return {pos,heading:angle,ground,held,bob,galloping}
   }
   return {update,board,dismount,reset,nearby,
     get horse(){return current?.horse},

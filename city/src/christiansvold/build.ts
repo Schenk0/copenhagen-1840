@@ -1,3 +1,5 @@
+import {traces} from './traces'
+import {ditch} from './brink'
 import {quartermasters} from './streets'
 import {powderHouses} from './magazine'
 import {assembly} from './people'
@@ -14,6 +16,8 @@ export function buildSouthWall(parent:Group){
   porter(w)
   approach(w.body)
   assembly(w.body)
+  ditch(parent)
+  traces(w.body.group)
   w.body.finish(parent,'Amagerport',amager.point(0,-17.21),825)
   w.trim.finish(parent,'Amagerport · detaljer',amager.point(0,-17.21),134)
   powderHouses(parent)

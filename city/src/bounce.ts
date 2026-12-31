@@ -271,7 +271,9 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
           if(busy&&obj.material.userData.silhouette)cutouts.set(obj,obj.material)
         }
       }
-      if(busy && (obj.userData.moving || (obj instanceof T.Mesh&&!obj.castShadow)))hidden.push(obj)
+      // Dust and steam face the eye. Their square planes must never
+      // become opaque occluders in the cached street lighting.
+      if(busy && (obj instanceof T.Sprite || obj.userData.moving || (obj instanceof T.Mesh&&!obj.castShadow)))hidden.push(obj)
     })
     if(!busy){
       field.step(renderer)

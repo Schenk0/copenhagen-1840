@@ -43,26 +43,29 @@ export function horseSounds(ctx:AudioContext,hit:Strike,land:ReturnType<typeof w
       call=t+36+rand()*56
       breath=t+4
     }else if(t>breath){
-      const effort=Math.min(1,speed/4.38)
+      const effort=Math.min(1,speed/4.38)+.68*Math.min(1,Math.max(0,(speed-4.38)/7))
       hit(mounted('breath')??'breathe',.125+.066*effort,(rand()-.5)*.24,.91+rand()*.15)
       breath=t+(3.74+rand()*1.96)/(1+1.78*effort)
     }
     pace=speed
   }
-  function hoof(t:number,q:P,left:boolean,trot:number,soft:boolean){
+  function hoof(t:number,q:P,left:boolean,trot:number,soft:boolean,gallop:number,front:boolean){
     // The diagonal pair lands together at a trot. A frame boundary can
     // split a single contact into two callbacks a few milliseconds apart.
-    if(trot>.8&&t-last<.04)return
+    if(trot>.8&&gallop<.15&&t-last<.04)return
     last=t
     const pan=(left?-1:1)*(.113+.074*rand())
-    hit(foot(q,mounted,soft),(.377+.082*trot)*(.91+.19*rand()),pan,.946+.106*rand())
+    // At a gallop the leading forefoot takes more weight. Four recorded
+    // contacts per stride leave room for the quiet interval in flight.
+    const impact=(.377+.082*trot)*(1+gallop*(front?(left?-.13:.049):-.29))
+    hit(foot(q,mounted,soft),impact*(.91+.19*rand()),pan,.946+.106*rand()-.052*gallop)
     if(--reins<=0){
       hit(mounted('harness')??'buckle',.035+.013*trot,-pan,.94+rand()*.123,.045+.042*rand())
-      reins=3+Math.floor(rand()*4)
+      reins=3+Math.floor(rand()*4+3*gallop)
     }
     if(--seat<=0){
       hit(mounted('saddle')??'stitch',.048+.025*trot,pan*.57,.887+rand()*.173,.078)
-      seat=2+Math.floor(rand()*3)
+      seat=2+Math.floor(rand()*3+2*gallop)
     }
   }
   function team(q:P,gain:number,pan:number,delay:number){

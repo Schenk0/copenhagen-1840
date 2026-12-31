@@ -43,7 +43,7 @@ for (const [seed, [key, p]] of houses.entries()) {
 }
 
 // The ground edge fades towards the road to ground the building in shadow.
-const contact = matte(
+export const contact = matte(
   paint(2, 64, (g) => {
     const fade = g.createLinearGradient(0, 0, 0, 64)
     fade.addColorStop(0, '#2d1f1100')
@@ -54,6 +54,7 @@ const contact = matte(
 )
 contact.transparent = true
 contact.depthWrite = false
+contact.forceSinglePass = true
 const bookshop = 'Wahlske Boghandling'
 const ads: Record<string, string> = {
   'Frimands:123': 'BRYGGERIE',

@@ -73,7 +73,7 @@ if __name__ == "__main__":
         ])
         scale = 2 if args.route else 1
         page = browser.new_page(viewport={"width": 960 * scale, "height": 540 * scale}, offline=args.url.startswith("file:"))
-        page.goto(args.url, timeout=120000)
+        page.goto(args.url if '#' in args.url else args.url+'#walk=market-morning', timeout=120000)
         page.locator("#load").wait_for(state="hidden", timeout=90000)
         if args.route:
             print("Market morning, 65 seconds with sound")
