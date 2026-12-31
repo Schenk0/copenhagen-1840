@@ -11,6 +11,7 @@ import {strandgadeTrees} from './strandgade/site'
 import {garnisonTrees} from './garnison/site'
 import {kalleTrees} from './kalleboder/site'
 import {borgerTrees} from './borgergade/site'
+import {willows} from './udkant78/flats'
 import {fortLimes} from './frederik77/planting'
 import {watchTrees} from './patrouille/site'
 import {hospitalTrees} from './hospital/site'
@@ -178,7 +179,9 @@ export function terrain() {
     barrier([[x-r,z],[x,z-r],[x+r,z],[x,z+r]])
   }
   const groves=[...treePoints,regensenTree,...churchyardLimes,...holmenLimes,...latinTrees,...nyhavnTrees,...nikolajTrees,...frelsersTrees,...christiansTrees,...soelvgadeTrees,...oestervoldTrees]
-  const trees=createTrees(groves,planted)
+  // The southern groves stand beyond the walking limit. Leave them out
+  // of the street collision and avenue indexes.
+  const trees=createTrees(groves,[...planted,...willows])
   g.add(trees.group)
   return {group:g,horizon:trees.horizon,avenues:[...groves,...planted.map(t=>t.at),...bourseTrees.map(t=>t.point)],update(p:P){
     trees.update(p)

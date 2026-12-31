@@ -162,6 +162,11 @@ export const sampleSkylight=`
     float coverage=(1.-smoothstep(.325,.467,max(abs(delta.x),abs(delta.y))))*(1.-smoothstep(15.,23.,at.y));
     vec3 zenith=vec3(1.13,1.534,2.14);
     vec3 farLight=mix(vec3(.69,.519,.378),zenith,.5+.5*n.y);
+    // Beyond the local light probes, lower floors along a street see
+    // less of the sky than roofs and gables above the opposite eaves.
+    float street=mix(.68,1.,smoothstep(.18,13.7,at.y));
+    float exposure=mix(.782,1.,smoothstep(.02,.84,n.y));
+    farLight*=mix(1.,exposure*street,smoothstep(34.,124.,distance(cameraPosition,p)));
     if(coverage<=0.)return farLight;
     vec2 q=delta+.5;
     float f=clamp(log2(.909+max(.0,at.y))*1.6,.0,6.999);

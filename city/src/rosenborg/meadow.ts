@@ -147,10 +147,20 @@ export function soilMaterial(plan:T.Texture,u:number,n:number,w:number,h:number)
         // Dry crowns of the bastions, greener gullies and grain left
         // standing along their edges. Use the same coordinates on slopes.
         if(field.w>1000.){
-          float crown=.412*sin(.171*p.x-.117*p.y)+.261*cos(.281*p.y)+.283*sin(.453*p.x+.165*p.y);
-          float spur=sin(.923*acres.x+2.7*sin(.142*acres.y))*.173;
+          // From a spire, intersecting sine waves made every meadow look
+          // chequered. Bend the edges of a broad, uneven drying pattern.
+          vec2 swale=acres*vec2(.017,.036)+.221*sin(.061*acres.yx+.393*sin(.137*p));
+          vec2 cell=floor(swale),v=fract(swale);
+          v=v*v*(3.-2.*v);
+          vec4 east=cell.x+vec4(0.,1.,0.,1.),north=cell.y+vec4(0.,0.,1.,1.);
+          vec4 cuts=fract(sin(29.157*east+45.991*north)*12481.497);
+          vec2 band=mix(cuts.xz,cuts.yw,v.x);
+          float crown=1.583*(mix(band.x,band.y,v.y)-.456);
+          // Let fine ripples merge into the sward when seen from a tower.
+          float closeGrass=1.-smoothstep(74.,241.,length(vViewPosition));
+          float spur=sin(.923*acres.x+2.7*sin(.142*acres.y))*.173*closeGrass;
           float dry=smoothstep(-.044,.932,crown+spur+.814*(scatter-.452));
-          float weaving=cos(acres.y*2.311+.699*cos(.76*acres.x)+8.*tint.x);
+          float weaving=cos(acres.y*2.311+.699*cos(.76*acres.x)+8.*tint.x)*closeGrass;
           lawn*=mix(vec3(.735,.812,.687),vec3(1.746,1.187,.886),dry)*(.966+.066*weaving);
           lawn=mix(lawn,stones*vec3(.921,.818,.682),.27*smoothstep(.384,1.071,dry+.663*mottling+.11*weaving));
         }

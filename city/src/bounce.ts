@@ -2,6 +2,7 @@ import {trinityLight} from './trinity/radiance'
 import type {SkyUniforms} from './light'
 import {overcast} from './airlight'
 import {horizonLight} from './daySky'
+import {shellRange} from './skyline'
 import {roomUniforms,interiorLight} from './indoorLight'
 import * as T from 'three'
 import {span,skylight,sampleSkylight} from './skylight'
@@ -37,6 +38,7 @@ export const capture = new T.ShaderMaterial({
 const lightHelpers=sampleSkylight+overcast+`
   uniform sampler2DShadow sunlight;
   uniform mat4 sunSpace;
+  uniform float sunLift;
   uniform vec3 lightAnchor;
   uniform mat4 laneSpace;
   uniform sampler2D laneSun;
@@ -95,7 +97,7 @@ const lightHelpers=sampleSkylight+overcast+`
     float buildings=t<1.?sunlightAt(p,normal):1.;
     float clouds=cloudShadow(p);
     if(t==0.)return clouds*min(local,buildings);
-    vec3 s=(sunSpace*vec4(p+normal*.048,1.)).xyz*.5+.5;
+    vec3 s=(sunSpace*vec4(p+normal*sunLift,1.)).xyz*.5+.5;
     float farEdge=max(abs(s.x-.5),abs(s.y-.5));
     float vis=penumbra(sunlight,vec3(s.xy,s.z-.000073),.817/4096.);
     return clouds*min(local,mix(buildings,mix(vis,1.,smoothstep(.43,.5,farEdge)),t));
@@ -118,7 +120,8 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
   const laneCentre=new T.Vector3(Infinity,0,Infinity)
   const overhead = new T.OrthographicCamera(-span/2,span/2,span/2,-span/2,1,73)
   overhead.up.set(0,0,-1)
-  const wide = new T.OrthographicCamera(-149,149,149,-149,9,518)
+  const streetRange=149
+  const wide = new T.OrthographicCamera(-streetRange,streetRange,streetRange,-streetRange,9,518)
   const roofs=new T.WebGLRenderTarget(1536,1536,{depthTexture:depth(1536)})
   const sunlight=depth(4096)
   sunlight.compareFunction=T.LessEqualCompare
@@ -131,6 +134,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
     weatherTime:{value:0},
     sunlight:{value:sunlight},
     sunSpace:{value:sunSpace},
+    sunLift:{value:.048},
   }
   const field=skylight(roofs.depthTexture!,streets.texture,common)
   const reflections=probes(renderer,scene)
@@ -164,13 +168,15 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
             float skyline=smoothstep(fogFar*mix(.612,.662,highView),fogFar,eyeDistance);
             // Beyond the range of the shafts, skylight lifts distant
             // shadowed facades. Only the sunward haze tends to ochre.
-            float fogAmount=1.-exp(-mix(.00091,.00067,highView)*airDistance)*(1.-skyline);
+            float rooftop=highView*smoothstep(3.,39.,streetPoint.y);
+            float extinction=mix(.00081,.000543,highView)*(1.-.294*rooftop);
+            float fogAmount=1.-exp(-extinction*airDistance)*(1.-skyline);
             ${indoor?'fogAmount*=1.-.94*(roomType>1?probeShelter(roomLocation(streetPoint)):inRoom);':''}
             vec3 wind=normalize(-vViewPosition*mat3(viewMatrix));
             float forwardScatter=max(.0,dot(wind,normalize(vec3(85.,81.,34.))));
             vec3 morning=${horizonLight};
-            vec3 veil=mix(vec3(.276,.343,.473),vec3(.466,.581,.749),highView)
-              +vec3(.326,.238,.163)*pow(forwardScatter,4.);
+            vec3 veil=mix(vec3(.294,.357,.471),vec3(.416,.495,.634),highView)
+              +vec3(.352,.252,.158)*pow(forwardScatter,3.);
             vec3 distantLight=mix(gl_FragColor.rgb,veil,fogAmount);
             gl_FragColor.rgb=mix(distantLight,morning,skyline*skyline);
            }
@@ -248,8 +254,12 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
     const busy=moved||roofsDue||streetsDue
     if(high!==outside){
       high=outside
-      const extent=high?467:149
-      Object.assign(wide,{left:-extent,right:extent,bottom:-extent,top:extent,far:high?1574:518})
+      // From a spire, use the whole district of solid houses. Scale the
+      // bias with each texel, including when a reflection uses this map.
+      const extent=high?shellRange:streetRange
+      const scale=extent/streetRange
+      common.sunLift.value=.048*scale
+      Object.assign(wide,{left:-extent,right:extent,bottom:-extent,top:extent,far:518*scale})
       wide.updateProjectionMatrix()
     }
     scene.traverseVisible(obj=>{
@@ -304,7 +314,7 @@ export function reflectedLight(renderer:T.WebGLRenderer, scene:T.Scene, sun:T.Di
       if(streetsDue){
         renderer.autoClearColor=clearColour
         capture.colorWrite=true
-        wide.position.set(ix,0,iz).addScaledVector(direction,high?6.532:2.079)
+        wide.position.set(ix,0,iz).addScaledVector(direction,2.079*wide.right/streetRange)
         wide.lookAt(ix,0,iz)
         wide.updateMatrixWorld()
         sunSpace.multiplyMatrices(wide.projectionMatrix,wide.matrixWorldInverse)

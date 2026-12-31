@@ -119,6 +119,11 @@ def bake():
             if not tile.is_empty:
                 skirts.extend(surfaces(tile))
 
+    # From the church spire one sees past the relief grid to Sundby.
+    # Continue the low coast to the southern limit of the water plan.
+    south = base[1] + rows*cells
+    skirts.extend(surfaces(exterior.intersection(box(0, south, 2500, 2500))))
+
     # Crop the relief well inside shorelines so the coarse outer grid
     # never spans a ditch or lifts a pier out of its foundations.
     flats = union_all([*(LineString(p).buffer(11) for p in drives),
@@ -131,6 +136,8 @@ def bake():
     # Keep the floors, yard and pump level with the carriageway.
     flats = flats.union(Polygon([strandvej(-114, -35), strandvej(113, -35),
                                  strandvej(113, 24), strandvej(-114, 24)]))
+    # Faste Batteri stands on the low ground beside Kalvebod Strand.
+    flats = flats.union(box(445, 1240, 678, 1484))
     open_land = exterior.buffer(-11).difference(flats).difference(outer_ditch.buffer(11))
     z, x = np.mgrid[0:rows*span+1, 0:cols*span+1].astype(float)
     x, z = x*step + base[0], z*step + base[1]
@@ -141,6 +148,9 @@ def bake():
              .13*np.sin(x*.067+np.sin(z*.039)*3.1) +
              .082*np.sin(z*.086+x*.037)*np.cos(x*.071))
     relief = slope*soft*soft*(3-2*soft)
+    # Fade out the final hill before the flat extension, well past
+    # the edge of the walk. The water and ground share the same datum.
+    relief *= np.clip((south-z)/70, 0, 1)
     # A low rampart returns around the tip of Norges Ravelin. Keep its
     # shoulders off the road and at least one grid diagonal from the moat.
     embankment = union_all([

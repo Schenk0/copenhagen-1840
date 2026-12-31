@@ -11,7 +11,7 @@ import * as T from 'three'
 import { Batch, type Frame, type P, along, dist } from './geometry'
 import { matte, paint } from './materials'
 import { glass, glazing } from './windows'
-import {distant,distantWall,roofHaze} from './skyline'
+import {distant,distantWall,roofHaze,shellRange} from './skyline'
 import {roofOutlines} from './tage/outlines'
 import { elevation, lights, windowWidth, masonry, timber, tiles } from './facade'
 import {blind,canvas} from './shop'
@@ -319,7 +319,7 @@ function build(block: Block, details: boolean) {
   return g
 }
 
-const shellRange=688,atticRange=315
+const atticRange=315
 const walker={value:new T.Vector2()}
 let panorama:T.Group|undefined
 

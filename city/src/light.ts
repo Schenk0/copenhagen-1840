@@ -115,22 +115,34 @@ const resolve = `
     return max(.349,exp2(-shade*.241));
   }
   float contact(vec3 p,float seed){
-    if(-p.z>64.)return 1.;
+    // At street level the shadow belongs to an individual step. From
+    // above, use a larger footprint to catch roof valleys and the foot
+    // of a warehouse by the water. Fade before distant depth loses precision.
+    float eye=-p.z;
+    float high=smoothstep(8.5,26.,worldFromView[3].y);
+    if(eye>64. && (high==0. || eye>=1068.))return 1.;
+    float ground=1.-smoothstep(37.,64.,eye);
+    float aerial=high*(1.-ground)*(1.-smoothstep(390.,1068.,eye));
+    float scale=1.+high*clamp((eye-37.)*.024,0.,9.);
+    float bias=.061+high*min(.21,eye*.00023);
     vec3 n=normalAt(p);
     float theta=6.283185*seed;
     vec2 dir=vec2(cos(theta),sin(theta));
     float shade=0.;
-    vec2 radius=min(.16,.88/-p.z)/slope;
-    for(int i=0;i<13;i++){
-      float t=(float(i)+.46+.47*fract(seed*6.023))/13.;
+    vec2 radius=min(.16,.88*scale/eye)/slope;
+    // At distance the footprint covers only a handful of distinct pixels.
+    int taps=eye>64.?7:13;
+    for(int i=0;i<taps;i++){
+      float t=(float(i)+.46+.47*fract(seed*6.023))/float(taps);
       vec2 uv=coord+dir*(radius*t*t+pixel);
+      if(high>0.)uv=mix(uv,(floor(uv/pixel)+.5)*pixel,high);
       vec3 delta=unproject(uv)-p;
       float d2=dot(delta,delta);
       float angle=dot(n,delta)*inversesqrt(d2+.00008);
-      shade+=max(0.,angle-.061)*max(0.,1.-d2*.317);
+      shade+=max(0.,angle-bias)*max(0.,1.-d2*.317/(scale*scale));
       dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
     }
-    float strength=1.-smoothstep(37.,64.,-p.z);
+    float strength=(ground+aerial*.837)*13./float(taps);
     return max(.218,exp2(-shade*.517*strength));
   }
   // Recover the short contact shadow at the foot of a wall or wheel

@@ -4,11 +4,13 @@ export const overcast=`
   uniform float weatherTime;
   float cloudShadow(vec3 p){
     vec2 q=(p.xz-p.y*vec2(85.,34.)/81.)-vec2(1.,-.281)*weatherTime*1.83;
-    float wave=sin(dot(q,vec2(.042,.027))+.737)*.57+
-               sin(dot(q,vec2(-.024,.071))-.38)*.33+
-               cos(dot(q,vec2(.086,.042))+.881)*.18+
-               cos(dot(q,vec2(.031,-.117))-.793)*.11;
-    return 1.-.525*smoothstep(.046,.863,wave);
+    // Larger patches laid across the city, with smaller, uneven edges.
+    vec2 weather=vec2(dot(q,vec2(.0162,-.0048)),dot(q,vec2(.0071,.0182)));
+    float bank=.401*sin(weather.x-.14)+.315*cos(weather.y-.942);
+    float edge=.355*sin(dot(q,vec2(.042,.027))+.737+bank*1.6)+
+               .198*sin(dot(q,vec2(-.024,.071))-.38-bank*1.238)+
+               .124*cos(dot(q,vec2(.086,.042))+.881);
+    return 1.-.719*smoothstep(.074,.92,bank+edge);
   }
 `
 

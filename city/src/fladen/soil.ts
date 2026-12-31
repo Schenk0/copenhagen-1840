@@ -1,3 +1,4 @@
+import {start,stretch} from '../udkant78/flats'
 import {traffic} from '../paving'
 import {impressions,shoePrints} from '../ridebane/impressions'
 import {soilMaterial} from '../rosenborg/meadow'
@@ -17,6 +18,12 @@ export function yardSoil(...args:Parameters<typeof soilMaterial>){
       uniform float wearSpan;
       uniform sampler2D roadMask,yardDirt;
     `+shader.fragmentShader
+      // Beyond the walk, the country atlas continues south at a smaller
+      // scale. Keep the uncompressed coordinates for the ground detail.
+      .replace('vec3 groundPlan=',`
+        float meadowZone=step(1000.,field.w)*step(0.,p.x)*step(${start}.,p.y);
+        xy.y-=meadowZone*(p.y-${start}.)*(1.-1./${stretch}.)/field.w;
+        vec3 groundPlan=`)
       .replace('#include <color_fragment>',`
         #include <color_fragment>
         vec2 district=(p-wearCentre)/wearSpan;
@@ -28,7 +35,7 @@ export function yardSoil(...args:Parameters<typeof soilMaterial>){
         vec4 bedrock=texture2D(yardDirt,acres*.081);
         // Group exposed stones in decimetre patches. The high-frequency
         // normal and sand grain should never punch holes through the soil.
-        float shore=.194*groundPlan.g+.806*edge.g;
+        float shore=(.194*groundPlan.g+.806*edge.g)*(1.-meadowZone);
         if(shore>.075){
           float coarse=textureLod(yardDirt,acres*.081,4.28).a-.564;
           float fine=textureLod(yardDirt,p*.249,3.951).a-.565;
@@ -48,6 +55,10 @@ export function yardSoil(...args:Parameters<typeof soilMaterial>){
         turf=mix(turf,sand,.249*smoothstep(.185,.58,trample+soilLine+.356*(yardDry-.5)));
         float margin=smoothstep(.183,.327,shore);
         diffuseColor.rgb=mix(turf,sand,path)*(1.-.233*edge.g-.26*margin);
+        if(meadowZone>.5){
+          vec3 grazing=groundPlan*(.846+.672*tint.g+.473*longGrain.r);
+          diffuseColor.rgb=mix(diffuseColor.rgb,grazing,smoothstep(${start}.,${start+39}.,p.y));
+        }
       `)
       .replace('#include <roughnessmap_fragment>',`
         float roughnessFactor=.931-path*(.31*polish+.092*track);

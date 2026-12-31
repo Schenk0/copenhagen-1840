@@ -3,6 +3,9 @@ import {type V, type Batch,type P} from './geometry'
 import { texture } from './surfaces'
 import aging from '../assets/details/concrete_wall_003.webp'
 
+// Beyond this distance the skyline replaces the shadow-casting houses.
+export const shellRange=688
+
 // Carry the primary colours, storey pitch and plinth
 // through the block boundary. Unmarked walls and roof gables use UV zero.
 export function distantWall(wall:Batch,c:number,at:(u:number,v:number)=>V,length:number,count:number,

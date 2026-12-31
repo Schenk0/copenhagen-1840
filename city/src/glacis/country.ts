@@ -22,6 +22,7 @@ import {grassland} from './grain'
 import {roundel} from '../vestre/site'
 import * as T from 'three'
 import {along,dist,random,type P} from '../geometry'
+import {flats} from '../udkant78/flats'
 import {yardSoil} from '../fladen/soil'
 import {pt} from '../rosenborg/site'
 import {local} from '../rosenborg/walks'
@@ -225,6 +226,7 @@ export function country(parent:T.Group){
     g.fillStyle=shadow
     g.fillRect(x-9,z-9,18,18)
   }
+  flats(g,parent,countryTrees)
   const texture=new T.CanvasTexture(sheet)
   texture.flipY=false
   texture.anisotropy=4
