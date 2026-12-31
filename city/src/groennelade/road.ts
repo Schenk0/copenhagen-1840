@@ -5,7 +5,7 @@ import {corner,stores} from './site'
 
 // Leave the sett paving exposed in islands. The green channel of the
 // existing yard shader cuts through to it, blue carries the worn wheel marks.
-function street(parent:Group,f:Frame,edge:P[],seed:number){
+export function street(parent:Group,f:Frame,edge:P[],seed:number){
   const outside=edge.map(p=>f.point(...p))
   const cobbles='#c6ff32',r=random(seed)
   const {g,lay}=roadbed(f,[outside],cobbles,5)
@@ -60,8 +60,9 @@ function street(parent:Group,f:Frame,edge:P[],seed:number){
 }
 
 export function approachRoads(parent:Group){
-  const east=street(parent,stores,[[-15,-4],[-14,27],[24,28],[69,18],[89,-17],
-    [78,-32],[41,-20],[28,-27],[14,-14]],1841)
+  const east=street(parent,stores,[[-57,-17],[-62,30],[-38,35],[-5,31],[24,28],[69,18],[89,-10],
+    [158,-26],[178,-19],[193,-9],[201,-26],[185,-48],[133,-53],[102,-49],[76,-36],
+    [41,-20],[28,-27],[14,-14],[-16,-24]],1841)
   east.patch(21.3,9.3,16.9,6.12,.071,'#cf443a')
   east.patch(46,4.311,13.8,5.73,-.112,'#c75238')
   east.road(4.89,[-17,2.1],[-6,.81],[8,-.52],[23,.02],[34,.26],[48,-1.8],
@@ -69,6 +70,22 @@ export function approachRoads(parent:Group){
   east.road(2.84,[-11,14.7],[5,7.89],[16,3.816],[27,-.78],[39,-8.42],[74,-35])
   east.road(3.42,[26,-26],[22,-15.2],[22,-7.03],[26,1],[32.6,6.4],[45,9],[56,12],[72,21])
   east.road(2.38,[1,31],[17,22],[34,19],[53,15],[64,9])
+  // Continue the path from the sailcloth works through the fork. The
+  // dust thins by the gables and gives way to stone at the gate itself.
+  east.patch(-42.1,13.2,12.6,6.3,.169,'#c74344')
+  east.patch(-22.8,25.9,19.5,4.41,-.236,'#c85b41')
+  east.road(5.1,[-66,21],[-48,22],[-33,18.3],[-15,12.1],[-3,6.81],[12,.42])
+  east.road(3.2,[-60,3.8],[-44,3.3],[-33,9.3],[-20,17.1],[2,22.4],[32,19])
+  east.road(2.67,[-36,-19],[-39,-4.43],[-35,3.3],[-25,3.1],[-11,1.31])
+  east.road(3.1,[-18,-23],[-22,-11],[-20,-1.47],[-23,13.18],[-18,23],[-8,33])
+  east.road(2.31,[-57,35],[-47,25.03],[-37,18.8],[-22.3,15.44],[-1.42,14.01])
+  east.patch(96.4,-30.33,9.13,4.47,-.529,'#c15435')
+  east.patch(161,-38.7,14.1,6.273,.015,'#cf453e')
+  east.road(4.63,[64,-6.8],[78,-13],[92,-20.3],[121,-31],[145,-39.4],
+    [170,-41.3],[186,-37.4],[196,-27.1],[202,-19])
+  east.road(2.411,[77,-40],[79,-29.22],[88,-25.1],[109,-21],[116,-15.92])
+  east.road(2.941,[121,-54],[137,-41.67],[144,-37.8],[161,-34.53],[175,-31.6],[196,-2.61])
+  east.road(2.36,[87,-41.02],[96,-36],[112,-31.27],[149,-46.91],[161,-50.19],[194,-39])
   const storesRoad=east.finish('Grønlands Gade · hjulspor')
 
   const south=street(parent,corner,[[-17,-10],[-8,10],[28,29],[46,26],

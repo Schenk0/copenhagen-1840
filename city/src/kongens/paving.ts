@@ -13,7 +13,7 @@ import {groundContact} from '../traffic'
 import type {YardWork} from '../wing'
 import {barrier,prop} from '../world'
 import {Fieldstone} from './fieldstone'
-import {at,team as site} from './site'
+import {at,grade,square,team as site} from './site'
 
 const {sin,cos,PI}=Math
 const tau=2*PI
@@ -160,6 +160,55 @@ function repairs({body,trim}:YardWork,stones:Fieldstone,rng:Source,south:Frame,w
   onDuty(cart.point(4.256,1.119),cart.point(3.695,.091),4,'talk')
 }
 
+// A torn-up run by the hotel approach, then the end of the new work
+// on the Store Kongensgade side. The two cuts leave the crossing open.
+function lifted({body,trim}:YardWork,stones:Fieldstone,rng:Source){
+  const west=along(at(-27.9,-16.37),at(-24.6,-22.1))
+  heap(stones,body.stone,rng,west,.27,0,0,2.414,1.363,1.124)
+  heap(stones,body.stone,rng,west,-3.04,0,.473,1.378,.961,.673)
+
+  const bed=along(at(-20.869,29.744),at(-8.089,35.87)),p=bed.point
+  bedding(body.group,bed)
+  // Follow the irregular leading edge of the stone courses into the
+  // sand. Short runs of older cobbles stand clear of the new level.
+  for(let row=0;row<12;row++){
+    const count=Math.floor(13+rng()*6+2*Math.sin(.63*row))
+    for(let i=0;i<count;i++){
+      const n=(row-5.5)*.216+.027*(rng()-.5)
+      const x=-5.66+.203*i+.091*(row%2)+.32*n
+      stones.add(bed,x,.036+rng()*.021,n,.112,false)
+    }
+  }
+  for(const s of [-1,1]){
+    for(const x of [-5.62,-.18,5.334]){
+      body.wood.box(0x846446,bed,x,.325,1.632*s,.093,.768,.09)
+      trim.wood.box(0xbea586,bed,x,.622,1.632*s,.098,.056,.099)
+    }
+    const a=bed.pos(-5.62,.558,1.632*s),b=bed.pos(-.18,.561,1.632*s),c=bed.pos(5.334,.542,1.632*s)
+    rod(trim.wood,0x90714c,a,b,.012)
+    rod(trim.wood,0x90714c,b,c,.012)
+    barrier([p(-5.62,1.632*s),p(5.334,1.632*s)],'rail')
+  }
+  heap(stones,body.stone,rng,bed,8.107,0,.777,2.018,1.392,1.382)
+  const cart=turn(bed,5.719,3.717,2.663)
+  barrow(cart.point(0,0),Math.atan2(cart.dz,cart.dx),'empty')
+  heap(stones,body.stone,rng,cart,0,.751,0,.803,.503,.412,true)
+  onDuty(p(-1.238,-.599),p(-1.961,-.23),3,'ram')
+  onDuty(p(-1.08,.706),p(-2.141,.507),1,'stoop')
+  onDuty(p(4.861,2.47),p(6.362,1.776),5,'tend')
+  onDuty(p(6.362,1.776),p(4.861,2.47),4,'watch')
+  stand(bed)('waterPail',1.814,2.47,.53)
+  // Isolated stones left behind on the uneven shoulder. No continuous
+  // kerb or garden edge around the monument yet.
+  for(const [angle,arc] of [[.694,.731],[2.65,.53],[4.339,.581]]){
+    for(let i=0;i<78;i++){
+      const a=angle+rng()*arc,r=18.72+2.581*sin(5*a)+2.594*rng()
+      const x=r*cos(a),n=r*sin(a)
+      stones.add(square,x,grade(at(x,n))+.006,n,.04+.068*rng())
+    }
+  }
+}
+
 // Villads Christensen records the heaped cobbles and the popular dig at
 // the mayor, “Schæfferhøj”. The crew and exact positions are imagined.
 export function resurfacing(work:YardWork){
@@ -174,5 +223,6 @@ export function resurfacing(work:YardWork){
   heap(stones,work.body.stone,rng,west,.18,0,-.31,2.712,1.963,1.623)
   heap(stones,work.body.stone,rng,west,5.791,0,.336,2.265,1.891,1.214)
   repairs(work,stones,rng,south,west)
+  lifted(work,stones,rng)
   stones.finish(work.trim.group)
 }

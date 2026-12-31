@@ -27,8 +27,10 @@ const marks:Mark[]=[
 const {sin,cos,atan2,hypot}=Math
 function turn(a:number){return atan2(sin(a),cos(a))}
 
+export function townDog(){return houndRig(parts)}
+
 export function marketHound(scene:T.Scene,crowd:ReturnType<typeof neighbours>,horses:ReturnType<typeof teams>,camera:T.Camera){
-  const {root,pose}=houndRig(parts)
+  const {root,pose}=townDog()
   under(root,-.031,0,1.247,.521)
   scene.add(root)
   let p:P=[marks[0][0],marks[0][1]],yaw=2.926
@@ -38,7 +40,7 @@ export function marketHound(scene:T.Scene,crowd:ReturnType<typeof neighbours>,ho
   return (time:number,dt:number,eye:P)=>{
     const range=dist(p,eye)
     root.visible=range<59
-    if(!root.visible){crowd.greetHound(undefined);return}
+    if(!root.visible)return
     nearby.length=0
     if(range<3.1)nearby.push(eye)
     let boy=false
@@ -110,7 +112,6 @@ export function marketHound(scene:T.Scene,crowd:ReturnType<typeof neighbours>,ho
     root.rotation.y=yaw
     const c=camera.position
     pose(time,phase,pace,sniff,look,lean,hypot(p[0]-c.x,p[1]-c.z,c.y-.366),beg)
-    crowd.greetHound(p)
     return p
   }
 }

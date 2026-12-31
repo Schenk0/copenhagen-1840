@@ -1,4 +1,4 @@
-import {clamp} from './geometry'
+import {clamp,type P} from './geometry'
 
 const {PI,cos,sin,sqrt,hypot}=Math
 const tau=2*PI
@@ -6,6 +6,7 @@ export const stride=1.548
 export type Gait='road'|'walk'|'trot'
 export const strideLength={road:stride,walk:1.324,trot:2.156,gallop:4.92}
 export type HoofContact=(left:boolean,front:boolean,elapsedFraction:number)=>void
+export type PassingBeat=(q:P,trot:boolean,left:boolean,late:number)=>void
 export type MountedBeat={left:boolean;front:boolean;trot:number;gallop:number;soft:boolean;late:number}
 // The mounted controller scales travelled metres by this same length.
 export function cycleLength(trotting:number,gallop=0){

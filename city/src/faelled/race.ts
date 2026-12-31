@@ -6,6 +6,7 @@ import {elevation} from '../glacis/site'
 import {sides} from '../mason'
 import {dress} from '../models'
 import {mount} from '../rider'
+import type {PassingBeat} from '../hoof'
 import {prop} from '../world'
 import {box,course,length,lodge,racing as f,turn} from './site'
 import {blue,canopy,dray,floor,ground,madder,pennon,pile,rail,split,stand,tether,Yard} from './yard'
@@ -96,8 +97,6 @@ function carpentry(w:Yard){
   pennon(w,g.point(-6.617,0),4.413,blue)
 }
 
-export type Hooves=(q:P,d:number,pace:number,step:boolean,i:number)=>void
-
 export function practice(parent:Group){
   const w=new Yard()
   courseRails(w)
@@ -113,7 +112,7 @@ export function practice(parent:Group){
   let last=-1
   // Follow the fall of the ground, easing to a halt when someone steps
   // in front of the horse. The men are exercising, not contesting a race.
-  return (time:number,p:P,wheel?:Hooves)=>{
+  return (time:number,p:P,hoof?:PassingBeat)=>{
     const range=dist(p,centre)
     group.visible=range<211
     if(!group.visible){last=-1;return}
@@ -145,8 +144,7 @@ export function practice(parent:Group){
       root.rotateY(-Math.atan2(f.dz,f.dx)-b.turn)
       const steer=Math.abs(b.x)>length?-.071:0
       const attention=clamp((5.56-d)*.457,0,1)*clamp((along+2.42)*.47,0,1)
-      const step=h.mount.update(time,h.progress,h.pace,d,steer,clamp(-side*.321,-1,1)*attention)
-      if(d<34)wheel?.(pos,d,0,step,-64-i)
+      h.mount.passing(time,h.progress,h.pace,d,steer,clamp(-side*.321,-1,1)*attention,dt,pos,hoof)
     }
   }
 }

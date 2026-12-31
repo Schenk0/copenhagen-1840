@@ -6,6 +6,7 @@ import {marketCart} from '../farm'
 import {type Frame} from '../geometry'
 import {onDuty} from '../holmen/yard/exterior'
 import type {MarketCloth} from '../marketCloth'
+import {sailcloth} from '../husargaard/canvas'
 import {sides} from '../mason'
 import {dress} from '../models'
 import {rod} from '../moulding'
@@ -121,6 +122,7 @@ function rack({body,trim}:YardWork,f:Frame,count:number){
 }
 
 export function artillery(w:YardWork,cloth:MarketCloth){
+  sailcloth(w,cloth)
   const f=street,p=f.point,set=stand(f)
   tilt(w,cloth,turn(f,9.183,5.31,-.571))
   lift(w,turn(f,9.024,-4.254,1.186))

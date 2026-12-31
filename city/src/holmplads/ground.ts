@@ -2,10 +2,11 @@ import {CatmullRomCurve3,type Group,Vector3} from 'three'
 import {roadbed} from '../roadbed'
 import {random,type P} from '../geometry'
 import {sides} from '../mason'
+import {beds} from './beds'
 import {holmTracks,island as f,local,quay} from '../orlog/site'
 
 // A loose brown surface under the carriages grades into intact quay
-// paving. Keep exposed stone by the pillars, store doors and ferry.
+// paving. Keep exposed stone at Arsenalbroen, store doors and ferry.
 export function ground(parent:Group){
   const edge:P[]=[[1,1],[138,1],[134,85],[134,92],[131.7,175],[56.9,167.3],
     [57.9,154.6],[56.1,152.6],[59,93],[26,92.4],[-5.3,91.4],[-4.5,59]]
@@ -67,13 +68,23 @@ export function ground(parent:Group){
   }
   g.globalCompositeOperation='source-over'
   const hard:P[][]=[edge,[[9,20],[51,20]],[[58,155],[117,162]],[[112,85.5],[136,86.4]],
-    [[-1,18],[6,18]],[[62,102],[86,102]],[[56,7],[106,7]]]
+    [[-1,18],[6,18]],[[68,102],[82,102]]]
   for(const p of hard){
     line(p)
     if(p===edge)g.closePath()
     stroke('#c55c63',8.147)
     stroke('#c89343',6.268)
     stroke('#d9ff40',4.538)
+  }
+  // Hard strips below the stone sleepers with compacted lanes between rows.
+  for(const {f:row,length} of beds){
+    line([0,length].map(x=>{
+      const [u,n]=local(f,row.point(x,0))
+      return [u,-n]
+    }))
+    stroke('#b84659',4.028)
+    stroke('#a48a53',2.92)
+    stroke('#aedd51',2.339)
   }
   return lay(parent,'Christiansholm · slæbespor')
 }

@@ -21,6 +21,7 @@ export function horseSounds(ctx:AudioContext,hit:Strike,land:ReturnType<typeof w
   const passing=takes(bank,tackCuts,9717)
   const grouped=decode(ctx,rides,'high')
   const beats=takes(grouped,ridingCuts,9271)
+  const street=takes(grouped,ridingCuts,9462)
   let ready=false
   void grouped.then(()=>{ready=true},()=>{})
   const pavement=['hoof0','hoof1','hoof2','hoof3','hoof4','hoof5','hoof6','hoof7'] as const
@@ -89,8 +90,10 @@ export function horseSounds(ctx:AudioContext,hit:Strike,land:ReturnType<typeof w
       seat=2+Math.floor(rand()*3+2*gallop)
     }
   }
-  function team(q:P,gain:number,pan:number,delay:number){
-    hit(foot(q,passing),(.241+rand()*.097)*gain,pan,.939+rand()*.123,delay,q)
+  function team(q:P,gain:number,pan:number,delay:number,trot=false,left=false){
+    const pair=trot&&street(pairs[surface(q)])
+    if(pair)hit(pair,gain*(left?.339:.316),pan,(left?.955:.989)+.049*(rand()-.5),delay,q)
+    else hit(foot(q,passing),(.241+rand()*.097)*gain,pan,.939+rand()*.123,delay,q)
     if(rand()<.24)hit(passing('harness')??'buckle',gain*.047,pan,.929+rand()*.151,delay+.059,q)
   }
   return {riding,hoof,team,passing}

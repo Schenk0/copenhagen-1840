@@ -1,4 +1,5 @@
 import {riders} from './rider'
+import type {PassingBeat} from './hoof'
 import {hitched} from './farm'
 import * as T from 'three'
 import {type P,clamp,dist} from './geometry'
@@ -50,7 +51,8 @@ const journeys:[lane:number,at:number,pace:number,coat:number,goods:Load][]=[
   [6,410.621,1.249,3,'grain'],
   [16,54,1.344,4,'casks'],
   [16,211,1.293,0,'grain'],
-  [16,383,1.369,2,'greens']
+  [16,383,1.369,2,'greens'],
+  [17,1.45,1.236,3,'timber']
 ]
 
 // Both animals face the hitching rail along the stable wall.
@@ -114,7 +116,8 @@ export function teams(scene:T.Scene){
   })
   const obstacles:Obstacle[]=[]
   const close:Obstacle[]=[]
-  function update(time:number,dt:number,p:P,onWheel:(q:P,distance:number,speed:number,step:boolean,index:number,breath?:P)=>void){
+  function update(time:number,dt:number,p:P,onWheel:(q:P,distance:number,speed:number,step:boolean,index:number,breath?:P)=>void,
+                  onRider:PassingBeat){
     yard(time,p)
     market(time,p)
     obstacles.length=0
@@ -164,7 +167,7 @@ export function teams(scene:T.Scene){
           breath?[horse.x+horse.dx*1.24,horse.z+horse.dz*1.24]:undefined)
       }
     }
-    school(time,dt,p,obstacles,close,onWheel)
+    school(time,dt,p,obstacles,close,onRider)
   }
 
   function separate(p:P,boxes=close){

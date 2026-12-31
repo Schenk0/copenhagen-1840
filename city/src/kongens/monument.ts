@@ -2,13 +2,14 @@ import {collectRelief} from './theatre/figures'
 import * as T from 'three'
 import model from '../../assets/kongens/hesten.glb'
 import {along,dist,type Batch,type P,type V} from '../geometry'
-import {loadModel} from '../models'
-import {rod} from '../moulding'
+import {dress,loadModel} from '../models'
+import {sentryBox} from '../sentry'
+import {outline,turnings} from '../trinity/carving'
 import {metal} from '../siding'
 import {groundContact} from '../traffic'
 import type {YardWork} from '../wing'
 import {barrier} from '../world'
-import {fence,horse,middle,openings,posts} from './site'
+import {box,chains,crown,fence,horse,middle} from './site'
 
 let figures:T.Group
 
@@ -111,31 +112,39 @@ function grille({body,trim}:YardWork){
   }
 }
 
-function circle({body,trim}:YardWork){
-  // Sterm shows a circle of dots in the open space. Low rails and posts
-  // surround the inner grille in Koch’s 1845 view. Leave eight entrances.
-  posts.forEach((p,i)=>{
-    const q=posts[(i+1)%posts.length]
-    const f=along(p,q),w=dist(p,q)
-    body.stone.post(0x877b69,p,0,.733,.185,.17,9)
-    body.stone.post(0xa89885,p,.733,.849,.17,.052,9)
-    trim.iron.post(soot,p,.823,.92,.029,.041,6)
-    groundContact(p,0,.527,.527,.791)
-    if(openings.includes(i))return
-    barrier([p,q],'rail')
-    const m=f.point(w*.5,0)
-    body.iron.post(soot,m,0,.846,.037,.03,6)
-    trim.iron.post(brass,m,.846,.915,.041,.002,6)
-    const at=(u:number)=>f.pos(w*u,.783-.139*Math.abs(Math.sin(u*2*Math.PI)),0)
-    for(let k=0;k<8;k++){
-      rod(body.iron,soot,at(k/8),at((k+1)/8),.021,5)
+// The compact enclosure in the early photographs is still present while
+// the ground for the much larger circle shown on Sterm’s plate is prepared.
+function bollards({body,trim}:YardWork){
+  const stone=[0xa49887,0xb7aa96,0xab9e8d,0xbcaf98,0xb7ae9f]
+  for(const [side,a] of chains.entries()){
+    const b=chains[(side+1)%4],f=along(a,b),put=dress(f)
+    const count=side%2?6:7,span=dist(a,b)/count
+    for(let i=0;i<count;i++){
+      if(side===1&&i===4)continue
+      const x=span*i,p=f.point(x,0)
+      turnings(body.stone,stone[(i+side*2)%stone.length],f,x,0,
+        [[-.039,.204],[.153,.203],[.768,.176],[.833,.156],[.922,.097],[.951,0]],10)
+      groundContact(p,0,.62,.62,.79)
+      outline(trim.iron,soot,f,x,.948,0,.038,.051,.014,8)
+      // Unslung chains give access to the narrow strip between
+      // the posts and the grille from the theatre and college approaches.
+      if(side===1&&i===3||side===2&&i===0)continue
+      barrier([p,f.point(x+span,0)],'rail')
+      const sag=.353+.052*Math.sin(2.35*i+side)
+      const y=(t:number)=>crown+.764-4*sag*t*(1-t)
+      const length=span-.302
+      for(let j=0;j<5;j++){
+        const t=j/5,dx=length/5,dy=y((j+1)/5)-y(t)
+        put('hoejChain',x+.151+t*length,y(t),0,0,[Math.hypot(dx,dy),.82,.82],0,Math.atan2(dy,dx))
+      }
     }
-  })
+  }
 }
 
 export function monument(work:YardWork){
   plinth(work.body.stone)
   grille(work)
-  circle(work)
+  bollards(work)
+  sentryBox(work.body,box,Math.atan2(horse.dz,-horse.dx))
   work.body.group.add(figures)
 }

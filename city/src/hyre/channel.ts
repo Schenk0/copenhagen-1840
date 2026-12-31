@@ -1,4 +1,5 @@
 import {island} from '../holmen/yard/basin'
+import {booms} from '../holmplads/site'
 import {rope,span} from '../krudtloeb/passage'
 import {channel,width} from '../trangraven/canal'
 import {bankDistance} from '../coast'
@@ -22,6 +23,9 @@ export function sailingChart(){
   add(berth,-Math.atan2(ship.dz,ship.dx),57,7.53)
   for(const [x,z,u,v,width] of bridges){
     add([(x+u)/2,(z+v)/2],-Math.atan2(v-z,u-x),Math.hypot(u-x,v-z),width*.5)
+  }
+  for(const [[x,z],[u,v]] of booms){
+    add([(x+u)/2,(z+v)/2],-Math.atan2(v-z,u-x),Math.hypot(u-x,v-z),.34)
   }
   for(const {f,reach} of stages)add(f.point(0,-reach/2),-Math.atan2(f.dz,f.dx),3.22,reach/2)
   // The Gammelholm swimming school is enclosed by floating booms.

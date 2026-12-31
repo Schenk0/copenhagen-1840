@@ -15,7 +15,7 @@ function wharves(parent:Group){
   const w=new Work(),b=w.wood,tar=0x342921,oak=0x91663e
   for(const s of sides){
     const u=s<0?0:width,x=u+s*1.471
-    for(const n of [-2.461,2.461]){
+    if(s<0)for(const n of [-2.461,2.461]){
       const p=f.point(x,n)
       b.post(tar,p,-.138,1.235,.187,.178,10)
       b.post(0xdac6a0,p,1.21,1.324,.179,.144,10)
@@ -23,10 +23,12 @@ function wharves(parent:Group){
       for(let j=0;j<4;j++)ring(b,0x92714c,f,x,.673+.058*j,n,.201,.037,Math.PI/2,12)
       prop(rectangle(f,x-.192,x+.192,n-.192,n+.192))
     }
-    const sign=at(f,x,2.461*s,s*Math.PI/2)
-    b.box(oak,sign,0,1.62,0,.146,2.02,.148)
-    b.box(0x803a2c,sign,0,2.278,0,2.42,.619,.133)
-    legend(w,sign,0,2.278,.081,2.329,.539,[s<0?'CHRISTIANSHOLM':'GRØNLANDSKE HANDEL'])
+    // At the launch shed the sign hangs from the tie above the aisle.
+    const sign=s<0?at(f,x,-2.461,-Math.PI/2):at(f,u+.69,0,Math.PI/2)
+    if(s<0)b.box(oak,sign,0,1.62,0,.146,2.02,.148)
+    const height=s<0?2.278:2.931
+    b.box(0x803a2c,sign,0,height,0,2.42,.467,.133)
+    legend(w,sign,0,height,.081,2.329,.427,[s<0?'CHRISTIANSHOLM':'GRØNLANDSKE HANDEL'])
     for(let i=0;i<planks;i++)b.box(i%2?oak:0x7d5639,f,u+s*(i*tread+.017),.016,0,tread-.006,.119,jettyWidth)
     for(const n of [-1.813,1.813])b.box(tar,f,u+s*.695,.093,n,1.594,.079,.13)
   }

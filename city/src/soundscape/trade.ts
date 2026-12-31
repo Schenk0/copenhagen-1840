@@ -3,6 +3,7 @@ import {dist,type P} from '../geometry'
 import {caulkingHits,caulkingCycle,caulkingAt} from '../dokplads/signals'
 import {courses,courseTime,period as knitting} from '../holmensgade/motion'
 import {worker as knitter} from '../holmensgade/plan'
+import {axle,reel,windingAt} from '../husargaard/site'
 import {period as weighing,settle} from '../teglgaard/balance'
 import {point,scales} from '../teglgaard/plan'
 import {scaleAt,weighPeriod,weightHits} from '../torvekod/signals'
@@ -10,6 +11,7 @@ import {chains,weights} from './quay'
 import type {Hit} from './work'
 
 const pans=point(scales.x,scales.d)
+const handle=reel.point(axle.x,-axle.z)
 type Source=(p:P)=>number
 type Buzz=(gain:number,pan:number,pitch:number)=>void
 
@@ -23,6 +25,17 @@ export function hearTrade(hit:Hit,buzz:Buzz,near:(p:P,r:number)=>number,bearing:
     }else if(active)buzz(0,0,1)
     active=orchard
     if(previous<0||time-previous>.19)return
+    // The operator takes the weight of the reel as the crank comes up.
+    if(dist(p,handle)<9){
+      const {angle,phase}=windingAt(time)
+      const turns=(a:number)=>Math.floor(a/(2*Math.PI)+.25)
+      const beat=turns(angle)
+      if(beat!==turns(windingAt(previous).angle)){
+        const weight=near(handle,9)*(.72-.28*Math.cos(phase)),pan=bearing(handle)
+        hit('board',weight*.107,pan,1.353+.118*Math.sin(beat*2.52),0,handle)
+        hit('squeal',weight*.034,pan,1.434-.292*Math.cos(phase),.063,handle)
+      }
+    }
     function cue(span:number,t:number){
       return Math.floor((time-t)/span)!==Math.floor((previous-t)/span)
     }

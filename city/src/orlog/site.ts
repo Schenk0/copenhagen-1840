@@ -22,14 +22,18 @@ export function local(f:Frame,[x,z]:P):P{
 
 // Christiansholm. The top of Sterm's sheet is the western harbour face,
 // opposite Gammelholm. The Vagt faces into the yard from the north.
-// The 18 launch bays follow the sloping bank of Trangraven. Stop short
-// of the simulated crossing at the SE corner so the walk can continue.
+// Bauer gives dimensions in Danish feet. The second launch bay opens
+// onto the simulated crossing, a little in from the southeast corner.
+export const fod=.31385
 export const island=along([1200.01,-334.07],[1329.82,-284.68])
 export const quay=(x:number,v:number)=>island.point(x,-v)
 export const small=at(island,1.617,-64.485,-Math.PI/2)
-export const barracks=house(quay(47.59,19.351),quay(11.461,19.351),12.27)
-export const boats=house(quay(114.115,174.697),quay(57.181,168.115),12.4)
-export const mat=house(quay(64.42,103.12),quay(84.59,103.12),9.33)
+export const smallHalf=36.5*fod/2
+const schoolHalf=107.5*fod/2
+export const barracks=house(quay(29.5255+schoolHalf,19.351),quay(29.5255-schoolHalf,19.351),100*fod/3)
+const frontage=along(quay(130.032,176.27),quay(55.53,168.39))
+export const boats=house(frontage.point(0,0),frontage.point(237*fod,0),136*fod/3)
+export const mat=house(quay(74.505-36.5*fod/2,103.12),quay(74.505+36.5*fod/2,103.12),21.5*fod)
 
 // A central passage in the long wing links the bridge with the court.
 export const arch=s(345,604)
@@ -145,7 +149,7 @@ export const orlogFires=[smithy,hammer,workshop,watch,barracks].map((h,i)=>({
 }))
 
 export const holmTracks:P[][]=[
-  [quay(119.4,169),quay(120.7,155),quay(114.5,139),quay(113.8,113),quay(116,86),quay(131,86)],
+  [quay(125.1,158),quay(121,151),quay(114.5,139),quay(113.8,113),quay(116,86),quay(131,86)],
   [quay(6,23),quay(9,41),quay(12,65),quay(26,79),quay(45,82),quay(74,86),quay(118,86),quay(130,86)],
   [quay(87,149),quay(92,126),quay(93,92),quay(96,66),quay(60,37),quay(40,28),quay(14,32)],
 ]

@@ -1,0 +1,9 @@
+# The road past Christiansborg
+
+The view south-east from the square is close to [H. G. F. Holm’s drawing towards Knippelsbro](https://commons.wikimedia.org/wiki/File:H.G.F._Holm_-_B%C3%B8rsen_og_B%C3%B8rsgade_set_fra_Slotspladsen_mod_Knippelsbro.png). On the left a carriage has stopped. A dog trots ahead of children in the middle distance. Adults talk in small groups along the line of sight to Børsen. Here the dog returns to a boy between runs, while riders can pass on either side of the family.
+
+[Holm’s view of 1838](https://commons.wikimedia.org/wiki/File:H.G.F._Holm_-_Folkeliv_foran_Christiansborg_og_Slotskirken_-_1838.png) puts the largest gathering beyond Højbro and leaves air between the figures on the palace side. The [later view across the canal](https://commons.wikimedia.org/wiki/File:The_second_Christiansborg_Palace.png) also shows people gathered along the quay and mounted traffic crossing the open space. The cab uses the [theatre model](../kongens/REFERENCE.md), based on a Danish coachmakers’ plate of 1843.
+
+The artist under the linen shade is an invented observer. [Danish painters were working outdoors by the 1820s](https://www.perspectivejournal.dk/en/for-pleasure-and-for-prizes-danish-plein-air-painting-of-the-1820s/). [Købke often studied his own Copenhagen neighbourhood](https://www.nationalgallery.org.uk/artists/christen-kobke). [Johann Adam Klein’s travelling artists](https://www.nga.gov/artworks/139678-painters-their-travels-die-maler-auf-der-reise) suggest the portable shade. The study on the easel is original and shows the gables, masts and spire beyond the brush.
+
+Through Nordre Løngang the timber wagon passes the old carriage yard. [The November 1840 account and museum plans](../vogngaard/REFERENCE.md) describe the removal of roofing and beams. The route, a second cart carrying tubs, the people and their business are interpretations for 10 June. The passage through the arch and the centre of the square remain open.

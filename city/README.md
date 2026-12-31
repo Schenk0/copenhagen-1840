@@ -151,6 +151,10 @@ In 1840 the island had a bridge to the Arsenal. The bridge to the Greenland ware
 
 Across the harbour, find [**Travaille-Challoupen**](src/dokplads/REFERENCE.md) on Gammelholm. Watch the shipwright drive caulking into the seams and listen with **F**. Follow the tar store wall to **Kalkgaarden**.
 
+[How open were the squares?](OPEN-GROUND.md) Compare the measured plans with the view from **B**. Look across the paving works on **Kongens Nytorv** from **Hesten**. At **Amagerkonerne ved Lygterne**, take the narrow lane through [the morning market](src/hoejbrotorv/REFERENCE.md). Cross **Arsenalbroen** to walk along the gun beds and down the aisles of [the 74 m launch shed](src/orlog/CHRISTIANSHOLM.md).
+
+Three short walks follow the traffic. **The painter’s view** leads out to [the palace forecourt](src/slotstrafik/REFERENCE.md) with an easel set up towards the Exchange. **Six shops by the gate** follows the timber carts along [Toldbodveien](src/toldvejen/REFERENCE.md). On **The sailcloth road**, listen for the [yarn reel](src/husargaard/REFERENCE.md) and the trot of the passing coach horses with **F**.
+
 For the harbour skyline, choose [**Udsigten fra Gammelholm**](src/gammelholm/REFERENCE.md#the-view-across-to-christianshavn) and press **V**. Look from the spire of Vor Frelsers past the [brig](assets/BRIG.md) to the twin gables of [Brogade 1](src/brogade/REFERENCE.md). Across the bridge, the [red corner house on Nybørs](src/strand70/REFERENCE.md) has a grocer's shop and a trading office.
 
 For a view over the city choose **Taarnvagten**. Look down the slopes of the [clay roofs](assets/fronts/README.md#vingetegl) for [curved dormers, skylights and raised party walls](src/tage/REFERENCE.md). Back on the ground, follow [the different treatments of corners and upper storeys](src/streetOrders.md) along Nørregade and the narrow streets around Sankt Petri. In **Frugthaven**, look through the [clover and tall summer grass](assets/rosenborg/sward.md) below the orchard trees.

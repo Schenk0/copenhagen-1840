@@ -1,4 +1,5 @@
 import type {District, Visit} from '../district'
+import {look} from '../gates/site'
 import {along, frame, type P} from '../geometry'
 import type {Plan} from '../courts'
 
@@ -52,6 +53,12 @@ export const churchQuarter:District={
       footprints:[rectangle(g.left,g.x-g.half,g.far,g.near),rectangle(g.x+g.half,g.right,g.far,g.near)]}
   ],
   visits:[
+    look('Maleren paa Slotspladsen',[160.37,70.901],[164.277,72.383],1.213,
+      'Look over the painter’s shoulder and find the dragon spire of Børsen in his sketch. H. G. F. Holm drew the view from this square. Our artist and the children playing beside him are imagined.'),
+    look('Paa Slotspladsen',[155,69],[176.34,88.82],1.23,
+      'Two riding horses take different lines past the waiting coach. Compare the horse at a walk with the quicker diagonal steps of the trot. Look towards Knippelsbro for the masts beyond the church.'),
+    look('Tømmer fra Vogngaarden',[45.847,97.821],[56.816,91.329],1.015,
+      'The king gave the old carriage house to the city for Thorvaldsen’s museum. By November 1840 the accounts record the taking down of the roof. This early load of salvaged timber is imagined.'),
     visit('Christiansborg Slotskirke',[-66.13,27.32],[c,-5],10.37,
       'C. F. Hansen retained the walls of the earlier chapel. Four Ionic columns stand in front of the plain east wall. His drawing showed figures in the niches and the pediment. Neither was installed.'),
     visit('Nordre Løngang',[-28.56,13.94],[g.x,g.near],6.78,

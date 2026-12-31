@@ -48,6 +48,7 @@ import {theatre} from './soundscape/theatre'
 import {hearDrill} from './soundscape/parade'
 import {punt} from './krudtloeb/passage'
 import {onLanding,tender} from './trangraven/canal'
+import {onBoards} from './holmplads/site'
 import {tradeCalls} from './backyards/tradesCalls'
 import {players,catchAt} from './garden/play'
 import {svane,rim} from './garden/site'
@@ -671,6 +672,10 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     snuffle=!snuffle
     hit(mounts.passing('snort')??(snuffle?'snuffle':'blow'),.313*near(q,13),bearing(q),.966+rng()*.078,0,q)
   }
+  function rider(q:P,trot:boolean,left:boolean,late:number){
+    const d=dist(q,pos),gain=near(q,34)/(1+.147*d)
+    mounts.team(q,gain,bearing(q),d/343+Math.max(0,.023-late),trot,left)
+  }
   function wheel(q:P,d:number,pace:number,step:boolean,i:number,breath?:P){
     let c=carts.get(i)
     if(!c){
@@ -683,7 +688,7 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     if(tick-c.last<.084&&tick>=c.last&&!step)return
     const gain=near(q,34)/(1+.147*d)
     if(tick-c.last>.084||tick<c.last){
-      if(i>=0)c.rumble(gain*.334*pace,bearing(q),.48+pace*.416)
+      c.rumble(gain*.334*pace,bearing(q),.48+pace*.416)
       c.last=tick
     }
     if(step)mounts.team(q,gain,bearing(q),d/343)
@@ -718,7 +723,7 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     const gain=strength*(.894+shoeRandom()*.19)
     const upper=hallLevel(q)!==undefined&&roomCoords(q)[0]<stair.start
     const timber=room?.wood||upper||plankLevel(q)!==undefined||punt.level(q)!==undefined||tender.level(q)!==undefined||dokken.level?.(q)!==undefined||
-      jettyHeight(q)!==undefined||pierHeight(q)!==undefined||landing(q)||onLanding(q)||bridge(q)&&stoneLevel(q)===undefined||
+      jettyHeight(q)!==undefined||pierHeight(q)!==undefined||landing(q)||onLanding(q)||onBoards(q)||bridge(q)&&stoneLevel(q)===undefined||
       height>.24&&(gammelholm.level?.(q,height)!==undefined||orlog.level?.(q,height)!==undefined)
     const earth=!room&&footing(q)
     const ground=timber?'wood':ridingSurface(q)!==undefined||sandUnderfoot(q)?'dirt':
@@ -757,7 +762,7 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     hit('board',open?.213:.157,-.216,open?.967:1.174)
     hit('buckle',.084,.159,open?1.216:.964,.082)
   }
-  return {audible,step,wheel,update,oar,splash:fish.splash,strain,hear,greet,call,hoof,millStep,flush,wingBeat,slide}
+  return {audible,step,wheel,rider,update,oar,splash:fish.splash,strain,hear,greet,call,hoof,millStep,flush,wingBeat,slide}
 }
 
 // Decode only after a gesture. Suspend the whole graph while hidden or
@@ -831,6 +836,9 @@ export function footsteps(button:HTMLElement,surface:Surface){
     },
     wheel(p:P,d:number,pace:number,step:boolean,i:number,breath?:P){
       if(enabled)sound?.wheel(p,d,pace,step,i,breath)
+    },
+    rider(p:P,trot:boolean,left:boolean,late:number){
+      if(enabled)sound?.rider(p,trot,left,late)
     },
     call(p:P,species:Species){
       if(enabled)sound?.call(p,species)

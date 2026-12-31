@@ -4,6 +4,7 @@ import {look} from '../gates/site'
 import {box,door,home,hospital,inside,passage,path,post,pt,rows,school,stores,watch,watchShed} from './site'
 import {blocked,clear,flight,household,level,opening,rooms,solids,spindleWalk,wall} from './elephant'
 import {groenneViews} from '../groennelade/site'
+import {roadViews} from '../husargaard/site'
 
 const cottages=rows.flatMap(r=>{
   const o=passage.find(p=>p.row===r)
@@ -63,7 +64,7 @@ export const nyboder:District={
       'The higher rows belong to an expansion of Nyboder begun in the eighteenth century. Behind the street doors more than one family could live on each floor.'),
     look('Søetatens Drengeskole',pt(1017,444),pt(1075,400),2.605,
       'The Navy brought 240 boys to its new school on Gaasegade in 1816. They received food and uniforms and were enrolled for naval service. This outdoor lesson imagines a teacher calling on his pupils.'),
-    ...household,...groenneViews
+    ...household,...groenneViews,...roadViews
   ],
   passages:[diagonal,traverse,street,path([157,777],[829,777]),path([939,234],[939,692]),
     path([1019,301],[1019,596]),path([781,169],[781,751]),spindleWalk]

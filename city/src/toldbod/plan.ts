@@ -23,6 +23,10 @@ export const toldbod:District={
       piers.map(x=>rectangle(arcade.f,x-1.04,x+1.04,.02,-1.34)))
   ],
   visits:[
+    look('Boderne ved Toldboden',[1087.598,-1234.544],[1105.32,-1233.113],1.791,
+      'Six wooden shops let by the wine house sold drink and supplies for the ships. In the 1834 survey they stood against a garden. The long wall behind them here is a simplification.'),
+    look('Toldbodveien',[1109,-1249],[1086,-1249],1.445,
+      'Follow the ruts back towards Amaliegade. Carriages waited among the trees opposite the wine house. The passengers and the wagon bringing supplies to the ships are imagined.'),
     point('Kornpakhusene',[-116,145],[-172,133],9.2,
       'The twin grain stores of 1787 stand apart. Walk through the slot between them to find the cart entrances on Toldbodgade.'),
     point('Larsens Plads',[-8,134],[-22,174],4.21,

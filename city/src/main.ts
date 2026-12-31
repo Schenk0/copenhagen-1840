@@ -1,3 +1,4 @@
+import {slotsTraffic} from './slotstrafik/build'
 import {soapCellar} from './saebe/build'
 import {towardsCellar} from './saebe/site'
 import {buildHvideSvane} from './hvidesvane/build'
@@ -104,6 +105,7 @@ import {buildSoelvgade} from './soelvgade/build'
 import {buildVestre} from './vestre/build'
 import {grazing,loadGrazers} from './grazing/build'
 import {buildToldbod} from './toldbod/build'
+import {buildToldvejen} from './toldvejen/build'
 import {buildExercise} from './exercise/build'
 import {buildGammelholm,updateGammelholm} from './gammelholm/build'
 import {buildDokplads} from './dokplads/build'
@@ -134,7 +136,9 @@ import {buildGates} from './gates/build'
 import {buildFrelsers} from './frelsers/build'
 import {buildNytorv} from './nytorv/build'
 import {buildTorvekod} from './torvekod/build'
+import {buildHoejbrotorv} from './hoejbrotorv/build'
 import {buildGroennelade} from './groennelade/build'
+import {gronlandRoad} from './husargaard/build'
 import {buildNorrevej} from './norrevej/build'
 import {collectBorder} from './nyhavn/garden/border'
 import {buildDefence} from './defence/build'
@@ -370,6 +374,7 @@ async function start(texture:T.Texture) {
   await stage('Building the dockyards',76)
   buildToejhus(areas)
   buildToldbod(areas)
+  const updateToldvejen=buildToldvejen(areas)
   buildExercise(areas)
   buildGammelholm(areas)
   const caulkLaunch=buildDokplads(areas)
@@ -386,6 +391,7 @@ async function start(texture:T.Texture) {
   buildChristians(areas)
   await stage('Finishing the streets',86)
   await laterModels
+  const updateSlots=slotsTraffic(areas)
   buildKongens(areas)
   buildBredgade(areas)
   view.prime(areas,opening,relight.attach)
@@ -449,7 +455,9 @@ async function start(texture:T.Texture) {
   buildStrand70(areas)
   pistolResidents()
   const washByPost=buildGroennelade(areas)
+  const updateGronland=gronlandRoad(areas)
   buildNorrevej(areas)
+  buildHoejbrotorv(areas)
   await stage('Setting out the market',91)
   const updateStock = arrangeStock(scene)
   const player = createPerson(10, 0)
@@ -986,7 +994,7 @@ async function start(texture:T.Texture) {
     const previousHeight = player.root.position.y
     audio.update(clock,pos,yaw,overhead,previousHeight,stable.horse?.speed,flight.active?camera.position:undefined)
     pump(clock,pos)
-    horses.update(clock,dt,pos,audio.wheel)
+    horses.update(clock,dt,pos,audio.wheel,audio.rider)
     if (guide && (x || z)) guiding(false)
     const sprint = key('ShiftLeft') || key('ShiftRight')
     const ride=boat.update(clock,dt,pos,clamp(z,-1,1),clamp(x,-1,1),!!sprint,firstPerson&&!overhead)
@@ -1182,6 +1190,7 @@ async function start(texture:T.Texture) {
     stitch(clock,pos)
     workAtHome(clock,pos,audio.splash)
     washByPost(clock,pos,audio.splash)
+    updateGronland(clock,pos)
     planeBoard(clock,pos)
     morningGames(clock,pos)
     swing(clock,pos)
@@ -1210,13 +1219,15 @@ async function start(texture:T.Texture) {
     updateBackyards(pos,clock,dt)
     updateBorgergade(pos,clock,dt)
     updateFladen(pos,clock,dt)
+    updateToldvejen(clock,pos)
     updateShipwrights(pos,clock,dt)
     updateGuard(pos,clock)
     updatePatrouille(pos,clock,dt)
     updateExercits(pos,clock,dt)
     updatePalace(clock,pos)
+    const courtDog=updateSlots(clock,pos,dt)
     updateAmalienborg(pos,clock)
-    updateCommon(clock,pos,audio.wheel)
+    updateCommon(clock,pos,audio.rider)
     updateAmager(clock,pos)
     updateFladerne(clock,pos)
     updateDitch(clock,pos)
@@ -1238,7 +1249,9 @@ async function start(texture:T.Texture) {
     // Extend the same sight line for the ships and the skyline behind them.
     const aboveRoofs=T.MathUtils.smoothstep(camera.position.y,8.5,34.8)
     const reach=Math.max(aboveRoofs,harbourView(pos))
-    animateBreeze(clock,dt,pos,camera,reach,dog(clock,dt,pos))
+    const nearbyDog=dog(clock,dt,pos)??courtDog
+    crowd.greetHound(nearbyDog)
+    animateBreeze(clock,dt,pos,camera,reach,nearbyDog)
     updateHouses(scene,pos,camera.position.y,reach)
     spires.show(reach)
     land.horizon(reach)

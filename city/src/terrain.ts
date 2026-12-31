@@ -58,6 +58,7 @@ import {forecourt} from './porte/forecourt'
 import {gates} from './porte/approaches'
 import {north} from './gates/site'
 import {approachRoads} from './groennelade/road'
+import {customsRoad} from './toldvejen/road'
 import {bankLevel} from './defence/bank'
 import {rows} from './defence/avenue'
 import {curtain,rampart} from './defence/site'
@@ -91,7 +92,7 @@ export function terrain() {
   copses(walks)
   lawn(g,walks)
   const {grass:onBank,surface:bankCover}=embankment(g)
-  const roads=[approachRoads(g),holmGround(g),apron(g),forecourt(g,north),...gates.map(({f})=>forecourt(g,f))]
+  const roads=[approachRoads(g),customsRoad(g),holmGround(g),apron(g),forecourt(g,north),...gates.map(({f})=>forecourt(g,f))]
   const kitchen=beds(g)
   const south=banks(g)
   const updateBanks=bankGrass(g,watchGrass,west.grass,onBank,south.grass)

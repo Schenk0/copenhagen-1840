@@ -46,6 +46,7 @@ export const placeLink=(name:string)=>'#place='+slug(name)
 export const walkLink=(w:Walk,index?:number)=>'#walk='+slug(w.name)+(index===undefined?'':'/'+(index+1))
 
 export function destination(hash:string){
+  if(hash==='#place=kongebroen')hash=placeLink('Arsenalbroen')
   if(hash.startsWith('#place=')){
     const place=entries.find(v=>placeLink(v.name)===hash)
     if(place)return {place}

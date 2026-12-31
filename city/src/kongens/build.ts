@@ -8,11 +8,11 @@ import type {P} from '../geometry'
 import {waiting} from './theatre/carriage'
 import {buildTheatre} from './theatre/build'
 import {resurfacing} from './paving'
-import {parade} from './square'
+import {crossings} from './square'
 import type * as T from 'three'
 import {Work} from '../mason'
 import {monument} from './monument'
-import {middle} from './site'
+import {crown,middle} from './site'
 
 let arrivals:ReturnType<typeof waiting>[]=[]
 export function animateKongens(clock:number,pos:P){
@@ -28,9 +28,16 @@ export function buildKongens(parent:T.Group){
   arrivals=[waiting(parent),...cabs.map(c=>waiting(parent,c))]
   const plaza={body:new Work(),trim:new Work()}
   monument(plaza)
-  parade(plaza)
-  callers()
-  resurfacing(plaza)
-  plaza.body.finish(parent,'Kongens Nytorv',middle,445)
+  for(const w of [plaza.body,plaza.trim]){
+    w.group.position.y=crown
+    w.group.updateMatrix()
+  }
+  plaza.body.finish(parent,'Hesten',middle,445)
   plaza.trim.finish(parent,'Hesten · gitter og kæder',middle,142)
+  crossings()
+  callers()
+  const works={body:new Work(),trim:new Work()}
+  resurfacing(works)
+  works.body.finish(parent,'Kongens Nytorv',middle,445)
+  works.trim.finish(parent,'Schæfferhøj · brosten',middle,142)
 }

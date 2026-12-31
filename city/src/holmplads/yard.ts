@@ -8,7 +8,6 @@ import {pile} from '../gammelholm/layout'
 import {store} from '../gammelholm/timber'
 import type {Frame,P} from '../geometry'
 import {onDuty} from '../holmen/yard/exterior'
-import {anchor} from '../holmen/yard/forge'
 import {windlass} from '../holmen/yard/winch'
 import {sides} from '../mason'
 import {rod} from '../moulding'
@@ -16,8 +15,10 @@ import {tally} from '../nyhavn/merchant'
 import {carriage} from '../orlog/christian'
 import {at,quay} from '../orlog/site'
 import type {YardWork} from '../wing'
-import {school} from './battery'
-import {monument,stacks} from './columns'
+import {ordnanceBeds} from './beds'
+import {colours} from './colours'
+import {mastPond,well} from './pond'
+import {stacks} from './shot'
 import {gate,point} from './site'
 
 const {PI}=Math
@@ -45,9 +46,9 @@ function wharf(w:YardWork){
   line(w.body.wood,hemp,drive.pos(.165,1.418,0),axis.pos(-19.459,.727,.092),.038,.386)
   block(point(4.41,53.256,.239),0,0,12.137,.106,.074)
   tally(point(16.527,32.811,2.997))
-  for(const [x,v,a,l,d,h] of [[15.11,45.212,-.119,12.381,2.546,1.573],
-    [20.82,49.76,.021,19.147,2.792,1.347],[31.181,86.079,.024,21.938,3.774,1.791],
-    [111.784,23.172,.163,12.616,3.377,1.274]]){
+  for(const [x,v,a,l,d,h] of [[14.531,45.212,-.069,9.948,2.546,1.573],
+    [15.067,49.76,.018,10.433,2.492,1.347],[31.181,86.079,.024,21.938,3.774,1.791],
+    [109.924,40.272,.059,16.618,3.377,1.274]]){
     const f=point(x,v,a)
     store(w,pile(f,0,0,l,d,h,true))
     block(f,0,0,l,d+.147)
@@ -63,8 +64,8 @@ function wharf(w:YardWork){
   worker(.914,.085,1.808,-1.989,3,'stoop')
   worker(.058,-1.571,-1.671,.044,4,'watch')
   place('tub',-.807,-2.595)
-  barrow(quay(17.68,59.488),yaw(point(0,0,.139)),'cargo')
-  onDuty(quay(16.134,58.578),quay(17.68,59.488),3,'watch')
+  barrow(quay(16.72,59.488),yaw(point(0,0,.139)),'cargo')
+  onDuty(quay(15.174,58.578),quay(16.72,59.488),3,'watch')
 }
 
 // Upright sweep oars, cut blades, trestles and a launch under repair.
@@ -108,25 +109,14 @@ function boats(w:YardWork){
   onDuty(quay(106.442,123.192),quay(105.337,122.791),3,'tend')
 }
 
-// At the east landing keep the two sentinel columns silhouetted against
-// the sky. Low stacks leave an uninterrupted view through to the arch.
+// Keep the bridge clear between the stacks of shot.
 function gatehouse(w:YardWork){
-  monument(w)
   const beds:[Frame,number,number][]=[]
   for(const s of sides){
     beds.push([at(gate,s*5.746,-6.782),10,6],[at(gate,s*7.535,-1.664),8,5],
       [at(gate,s*8.112,-6.782),8,6])
     gun(w,at(gate,s*11.772,-4.051,-PI/2))
   }
-  // The evacuation account mentions stocks of anchors as well as guns.
-  // Leave their middle aisle open to the class coming from the guard.
-  const rests=point(59.491,33.639,.071)
-  for(const u of [0,4.236,8.472,15.675,23.996]){
-    anchor(w,rests,u,0)
-    block(rests,u,.156,3.151,2.034)
-  }
-  hands(rests).man(8.784,-1.813,8.698,0,3,'watch')
-  hands(rests).man(7.418,-1.93,8.449,-1.814,4,'talk')
   const cart=point(97.893,66.842,2.283)
   marketCart(cart.point(0,0),yaw(cart),3,'tubs')
   const {man,set}=hands(cart)
@@ -141,7 +131,7 @@ function gatehouse(w:YardWork){
   gunner(.294,-1.233,-.283,.027,3,'tend')
   put('hawser',.171,.015,1.239,.463,.814)
   beds.push([point(100.576,79.494,-.172),7,5],[point(103.297,80.407,.044),8,5],
-    [point(93.714,13.386),6,4],[point(61.937,12.827),6,4],[point(18.392,73.822),9,5],
+    [point(97.714,30.386),6,4],[point(66.937,31.827),6,4],[point(18.392,73.822),9,5],
     [point(107.314,31.29),10,5],[point(110.412,31.29),12,6])
   stacks(w,beds)
   tally(point(120.635,98.531,-PI/2))
@@ -150,20 +140,25 @@ function gatehouse(w:YardWork){
 
 function workers(){
   const path=(p:P[])=>p.map(([x,v])=>quay(x,v))
-  errands(path([[120,150],[116,133],[112,122],[110,105],[112,86],[119,71],[125,48],
-    [117,30],[96,26],[77,22],[55,24],[41,27],[21,27],[9,30],[7,44],[8.8,50.43],[12.991,52.437],[17.334,54.64],[28,59],
-    [46,65],[68,80],[83,85],[92,93],[94,119],[90,135],[92,144],[106,148]]),
+  errands(path([[120,150],[116,133],[112,122],[110,105],[112,86],[119,71],[122,48],
+    [119,30],[96,27.56],[77,28.4],[55,27.65],[41,27],[21,27],[9,30],[7,44],[8.4,51.75],[13.46,53.151],
+    [13.31,57.37],[14.932,62.924],[18.742,65.374],[21.52,66.94],[24.339,68.54],[24.435,71.62],[24.435,74.986],[26.156,75.84],[30.13,75.621],
+    [45,80.247],[68,80],[83,85],[92,93],[94,119],[90,135],[92,144],[106,148]]),
     [3,4,8,3,7,5,13,3,11,3,4,5,3,4,2,7],1.137,[0,3,7,12])
-  errands(path([[127,86],[118,82],[103,73],[92,75],[86,57],[73,45],[55,39],[39,32],
-    [32,38],[43,51],[57,63],[76,77],[96,84],[111,89],[121,88]]),
+  errands(path([[127,86],[118,82],[103,73],[92,75],[86,57],[72,43],[55,32.2],[43.24,29.24],
+    [37.381,29.96],[37.028,32.617],[37.921,35.88],[38.04,43],[38.04,58.74],[38.04,72.23],[39.21,76.53],
+    [49.29,78.89],[57,77.863],[74,79.8],[96,84],[111,89],[121,88]]),
     [4,5,3,7,3,12,4,8,3],1.063,[3,7])
-  promenade(path([[45,24],[56,18],[68,18],[81,19],[99,17],[107,10],[105,4],[92,2.5],
-    [77,2.5],[62,2.5],[53,6],[51,17],[47,21],[33,24],[30,27]]),148,[
+  promenade(path([[45,24],[56,27.4],[68,27.42],[81,27.4],[90.05,27.49],[89.19,16],[89.319,3.218],[81,2.5],
+    [73,2.5],[62,2.5],[49.8,3.482],[49.43,17],[47,21],[33,24],[30,27]]),143,[
       {at:11,clothes:[3,4],pause:[37.56,6.14]},{at:62,clothes:[5,13]},{at:93,clothes:[3]}])
 }
 
 export function artilleryYard(w:YardWork){
-  school(w)
+  colours(w,point(85.693,7.625,-.884))
+  ordnanceBeds(w)
+  mastPond(w)
+  well(w)
   wharf(w)
   boats(w)
   gatehouse(w)

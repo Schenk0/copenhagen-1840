@@ -1,3 +1,4 @@
+import {fromHighBridge,byTheQuay} from './slotstrafik/road'
 import {standingHorse} from './footpaths'
 import {fladerneRide} from './fladerne/site'
 import {guardRide} from './vestervold/site'
@@ -8,7 +9,7 @@ import * as T from 'three'
 import {clamp,type P} from './geometry'
 import {dressed} from './costume'
 import {draught} from './draught'
-import type {HoofContact} from './hoof'
+import type {HoofContact,PassingBeat} from './hoof'
 import {reaching} from './handwork'
 import {line,under} from './wain'
 import {paint} from './materials'
@@ -133,7 +134,15 @@ export function mount(id:Rider,coat?:number){
     }
     return step
   }
-  return {root,feet:horse.feet,actor,update,get phase(){return horse.phase}}
+  // A trot recording already contains the opposite forefoot.
+  function passing(time:number,metres:number,speed:number,distance:number,steer:number,look:number,
+                   dt:number,p:P,hear?:PassingBeat){
+    const step:HoofContact|undefined=hear&&distance<34?(left,front,elapsed)=>{
+      if(!trot||!front)hear(p,trot,left,elapsed*dt)
+    }:undefined
+    update(time,metres,speed,distance,steer,look,true,undefined,0,step)
+  }
+  return {root,feet:horse.feet,actor,passing,update,get phase(){return horse.phase}}
 }
 
 // Independent tracks keep the horses clear of one another, even when a
@@ -231,11 +240,12 @@ export function sand(scene:T.Scene,{root,feet}:ReturnType<typeof mount>){
 
 export function riders(scene:T.Scene){
   const school=[track(20),track(21),track(22),track(21,promenade),track(22,escort),track(20,exerciseCanter),track(22,exerciseWalk),track(20,hussarRide),track(20,guardRide),track(20,fladerneRide),
-    track(20,schoolCircuit,{ground:floor,coat:1,range:68})]
+    track(20,schoolCircuit,{ground:floor,coat:1,range:68}),
+    track(20,fromHighBridge,{ground:.008,coat:2}),track(21,byTheQuay,{ground:.008,coat:3})]
   for(const {rider} of school)scene.add(rider.root)
   const kick=sand(scene,school[0].rider)
   return function update(time:number,dt:number,p:P,obstacles:Obstacle[],close:Obstacle[],
-      hoof:(q:P,distance:number,speed:number,step:boolean,index:number)=>void){
+      hoof:PassingBeat){
     for(const [i,stall] of stalls.entries()){
       const {horse,box}=stall
       const x=p[0]-stall.p[0],z=p[1]-stall.p[1]
@@ -268,13 +278,12 @@ export function riders(scene:T.Scene){
       root.position.set(q.x,m.ground,q.z)
       root.rotation.y=q.yaw
       const attention=clamp((5.56-distance)*.457,0,1)*clamp((front+2.42)*.47,0,1)
-      const step=rider.update(time,m.metres,m.speed,distance,q.steer,clamp(-side*.319,-1,1)*attention)
+      rider.passing(time,m.metres,m.speed,distance,q.steer,clamp(-side*.319,-1,1)*attention,dt,[q.x,q.z],hoof)
       if(i===0)kick(time,m.speed,distance)
       if(distance>38)continue
       const body=horseBox(q.x,q.z,q.yaw)
       obstacles.push(body)
       if(distance<16)close.push(body)
-      hoof([q.x,q.z],distance,0,step,-1-i)
     }
   }
 }

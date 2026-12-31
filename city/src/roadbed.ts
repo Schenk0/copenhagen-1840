@@ -17,9 +17,11 @@ export function roadbed(f:Frame,plots:P[][],base:string,res=4){
   g.fillRect(0,0,canvas.width,canvas.height)
   g.setTransform(res*f.dx,res*f.dz,res*f.dz,-res*f.dx,res*(f.x-x),res*(f.z-z))
   g.lineCap=g.lineJoin='round'
-  function lay(parent:Group,name:string,level=.014){
+  function lay(parent:Group,name:string,level=.014,relief?:(b:Batch)=>void){
     const b=new Batch()
     for(const plot of plots)b.surface(0xffffff,plot,()=>level,p=>p)
+    // A raised bed can share the level road’s surface and footstep mask.
+    relief?.(b)
     const {texture,pixels}=readPathMask(g)
     const mesh=b.mesh(parent,yardSoil(texture,-x,-z,w,h),false)!
     mesh.name=name

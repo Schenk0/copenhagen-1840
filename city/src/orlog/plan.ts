@@ -1,13 +1,13 @@
 import {north,tender,wharves} from '../trangraven/canal'
 import type {District,Site} from '../district'
 import type {P} from '../geometry'
-import {aisleWalk,bridgeRoad,holmViews,limits,yardWalk} from '../holmplads/site'
+import {aisleWalk,bridgeRoad,holmViews,limits,onBoards,yardWalk} from '../holmplads/site'
 import {look} from '../gates/site'
 import {rectangle,type House} from '../holmen/yard/plan'
 import {brow,height,ship,shipCamera,shipLevel,shipLimit} from './gangway'
 import {blocked,deck,flight,footprint,level,limit} from './ascent'
 import {arch,arsenal,barracks,behindBrow,brad,bridgeMouth,cradles,crane,frigate,high,keel,launches,
-  masts,mastSlots,mat,nyholm,parade,passages,quay,ribs,s,school,small,stacks,stocks,wings} from './site'
+  masts,mastSlots,mat,nyholm,parade,passages,quay,ribs,s,school,small,smallHalf,stacks,stocks,wings} from './site'
 
 function yard(name:string,[x,z]:P,houses:House[],extra:P[][]=[],omit:string[]=[]):Site{
   return {name,x,z,omit,footprints:[...houses.map(h=>h.p),...extra]}
@@ -29,9 +29,9 @@ export const orlog:District={
   flight,
   level:(p,y)=>level(p,y)??shipLevel(p,y)??tender.level(p),
   limit:(p,y,d)=>limit(p,y,d)??shipLimit(p,y,d)??tender.limit(p,y,d),
-  blocked:(p,y)=>blocked(p,y)??shipCamera(p,y),
+  blocked:(p,y)=>blocked(p,y)??shipCamera(p,y)??(y>2.66&&onBoards(p)?true:undefined),
   sites:[
-    yard('Christiansholm',quay(93,84),[barracks,mat],[rectangle(small,-5.969,5.969,-5.969,5.969),...limits],['Holmen']),
+    yard('Christiansholm',quay(93,84),[barracks,mat],[rectangle(small,-smallHalf,smallHalf,-smallHalf,smallHalf),...limits],['Holmen']),
     yard('Arsenalet',arch,[...arsenal,...wings]),
     yard('Frederiksholm',s(1193,760),stacks.filter(h=>h!==school),mastSlots),
     yard('Kanonchalupskurene',s(1450,1253),[],cradles),

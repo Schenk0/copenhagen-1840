@@ -49,7 +49,7 @@ export const posts=[
   post('Ulfeldts Plads',0,40,-1,6,'The stalls fill the square, leaving a lane around the west side for the carts.'),
   // Measure back from the circuit origin to keep this rail beside Børsen.
   post('Børsen',3,-12.957,1,5,'Ride the long stone quay at the Exchange, past the timber and the boats.'),
-  post('Kongens Nytorv',6,112,-1,0,'Circle the planted square between the theatre and the head of Nyhavn.'),
+  post('Kongens Nytorv',6,112,-1,0,'Ride past the paving works between the theatre and the head of Nyhavn.'),
   post('Vesterport',8,370,-1,1,'Follow traffic through the gate and over the bridge.'),
   amagerPost,
   post('Vesterbro',10,124,-1,0,'The obelisk stands between the two streams of traffic on the western road.'),

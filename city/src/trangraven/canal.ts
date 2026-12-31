@@ -38,7 +38,7 @@ export function ferryLeg(a:P,b:P){
 }
 export const wharves=[
   look('Ved Trangraven',south,north,2.638,
-    'Walk onto the middle of the boat. Wait while the crew rows across and walk off the far end. The crew returns when you approach either landing. This crossing is imagined. In 1840 the only bridge to Christiansholm led east to the Arsenal.'),
+    'Walk to the middle of the boat. Let go of the keys while the crew rows across. Walk through the open doors into the yard. This crossing is imagined. The only bridge in 1840 led east to the Arsenal.'),
   look('Fra Christiansholm',north,south,2.348,
     'Walk to the middle of the deck for the passage back to the Greenland warehouse. The rowing boat is an interpretation. The bridge to the warehouse side came later.')
 ]

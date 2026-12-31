@@ -62,6 +62,14 @@ function freight(){
 }
 
 function bystanders(){
+  // Politivennen, 11 April 1835. Day labourers waited for hire at the
+  // grocer’s corner of Store Kongensgade, just off the cellar steps.
+  handcart(turn(square,-67.43,76.8,2.84),'empty')
+  onDuty(at(-70.964,77.82),at(-72.13,77.26),1,'talk')
+  onDuty(at(-72.13,77.26),at(-70.964,77.82),3,'talk')
+  onDuty(at(-70.758,76.833),at(-72.13,77.26),5,'watch')
+  onDuty(at(-72.31,75.284),at(-71,69),4,'wait')
+
   // Porters at the north end, and a print being shown outside the
   // Academy. The central lines of sight to Hesten stay clear.
   handcart(turn(square,-44.22,72.716,2.974),'cloth')

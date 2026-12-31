@@ -160,13 +160,13 @@ function parkland(w:YardWork){
     [13,4,3,8,3,5,12],1.109,[2,4])
 }
 
-function training(w:YardWork){
+function artilleryStores(w:YardWork){
   artilleryYard(w)
   const shelter=point(89.393,38.684,.351)
   cover(w,shelter,0xd3be93)
   for(const x of [-3.721,3.721])for(const n of [-2.114,0,2.114])footprint(at(shelter,x,n),.161,.164)
-  for(const [x,v,k] of [[57,52,0],[119,53,6],[103,145,4],[45,42,2],[49,78,2],[119,118,0],
-    [80,102,2],[14,26,0],[30,46,2],[73,62,4],[115,68,4]])scene(point(x,v),k)
+  for(const [x,v,k] of [[57,52,0],[119,53,6],[103,145,4],[39,33,2],[49,78,2],[119,118,0],
+    [80,102,2],[14,26,0],[25,32,2],[73,62,4],[115,68,4]])scene(point(x,v),k)
   onDuty(quay(27.159,21.963),quay(28.021,26.111),12,'sentry')
   onDuty(quay(32.063,21.991),quay(30.398,25.391),13,'sentry')
 }
@@ -249,7 +249,7 @@ function northern(w:YardWork){
 
 export function bustle(district:District){
   district('Æblealléen',parade(0,176),284,parkland,486)
-  district('Barkasser',quay(73,77),156,training,447)
+  district('Barkasser',quay(73,77),156,artilleryStores,447)
   district('Ankere',s(1233,806),344,lower,619)
   district('Sixtus',brad.point(-74,-52),317,northern,694)
 }
