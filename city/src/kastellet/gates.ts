@@ -3,30 +3,34 @@ import {through} from '../archway'
 import {deck} from '../defence/topography'
 import type {Frame} from '../geometry'
 import {arch,archFace,shifted,sides} from '../mason'
-import {dress} from '../models'
+import {approach,towerBack} from '../frederik77/gates'
 import {rod} from '../moulding'
 import {pitched} from '../pitched'
 import {beam} from '../timbers'
 import {buildWing,type Exterior,type YardWork} from '../wing'
 import {crossing,depth,gates,half,king,norway,opening,rise,spring} from './banks'
 import {box,houses,rear} from './plan'
-import {project,triangle} from './buildings'
+import {project} from './buildings'
 
 const red=0x9f3e29,ash=0xd6c6a9,sand=0xc3ac8a,lead=0x4b4339,green=0x526555
 
-function drawbridge({body,trim}:YardWork){
-  // The paint, radial braces and iron suspension rods follow Købke's
-  // northern bridge. The long beams sit outboard of the footway.
-  const f=norway,p=f.pos,n=10.4,x=2.34
-  body.wood.box(red,f,0,5.08,n,5.98,.31,.36)
+export function drawbridge({body,trim}:YardWork,f:typeof norway,n:number){
+  // Use Købke’s northern bridge as a reference for the lifting gear
+  // marked at both crossings of Sjællands Ravelin on the 1841 plate.
+  const p=f.pos,x=f.width/2-.16
+  body.wood.box(red,f,0,5.08,n,2*x+1.3,.31,.36)
   const bow=archFace(f,0,3.54,x,1.15)
   arch(body.wood,red,bow,0,.14,n-.09,.18,12)
   for(const s of sides){
     const u=s*x
     body.wood.box(red,f,u,2.52,n,.34,5.4,.34)
     body.wood.box(0xa34b32,f,u,5.46,n+1.52,.25,.38,8.52)
-    body.wood.box(red,f,u*1.22,2.28,n,.19,4.55,.18)
-    body.wood.box(red,f,u*1.12,2.13,n,.96,.21,.23)
+    // The thin outer cheeks cradle the lever axles. Carry their feet
+    // back to the main post where the frame overhangs the deck.
+    body.wood.box(red,f,u*1.22,3.713,n,.19,3.461,.18)
+    body.wood.box(red,f,u*1.11,2.13,n,.22*x+.342,.21,.23)
+    beam(body.wood,red,p(u,.472,n),p(u*1.22,1.98,n),.158,.158)
+    trim.iron.box(lead,f,u*1.22,5.25,n,.225,.289,.262)
     beam(body.wood,red,p(u,3.84,n),p(u*.52,5.04,n),.22,.21)
     for(const k of sides){
       beam(body.wood,red,p(u,.1,n+1.94*k),p(u,3.52,n),.216,.205)
@@ -34,14 +38,14 @@ function drawbridge({body,trim}:YardWork){
       rod(body.iron,lead,p(u,.23,station),p(u,5.53,station),.027)
       trim.iron.box(0x5d4535,f,u,5.43,station,.302,.44,.096)
     }
-    rod(body.iron,lead,p(u*.87,5.25,n),p(u*1.16,5.25,n),.062)
+    rod(body.iron,lead,p(u*.87,5.25,n),p(u*1.296,5.25,n),.062)
     for(let i=0;i<11;i++){
       const n0=n-i*.21
       body.wood.box(red,f,u,1.12,n0,.16,2,.157)
       body.wood.post(red,f.point(u,n0),2.09,2.25,.107,.005,4)
     }
   }
-  body.wood.box(red,f,0,5.7,n+4.8,5.09,.27,.25)
+  body.wood.box(red,f,0,5.7,n+4.8,2*x+.41,.27,.25)
 }
 
 function bastion(work:YardWork,f:Frame,royal:boolean){
@@ -56,6 +60,7 @@ function bastion(work:YardWork,f:Frame,royal:boolean){
     for(const v of [f,rear(f)]){
       const h=roofLevel
       body.stone.box(v===f?ash:sand,v,s*(half+opening)/2,h/2,-.038,half-opening,h,.076)
+      if(v===f&&royal)continue
       body.stone.box(sand,v,s*(half-.48),h/2,.081,.693,h,.218)
       for(let j=0;j<10;j++)
         trim.stone.box(j<2?0xa9987f:ash,v,s*(half-.48),h*(j+.5)/10,.218,.76,h/10-.014,.203)
@@ -63,34 +68,28 @@ function bastion(work:YardWork,f:Frame,royal:boolean){
     }
     const n=crossing+s*3
     body.stone.box(lead,f,0,deck+.094,n,2*half,.173,.247)
-    for(let j=-4;j<=4;j++)body.iron.box(lead,f,j*1.18,deck+.557,n,.06,1.04,.061)
+    for(let j=-3;j<=3;j++)body.iron.box(lead,f,j*half/3,deck+.557,n,.06,1.04,.061)
     for(const h of [.59,1.14])body.iron.box(lead,f,0,deck+h,n,2*half+.21,.066,.067)
   }
   const inside=rear(f)
   for(const v of [f,inside]){
     const tall=royal||v===inside
-    const h=tall?8.82:5.58
+    const h=v===inside?8.82:royal?9.447:5.58
     const d=v===f?6.7:8.61
     body.get('straw').box(tall?0xc7ac7d:ash,v,0,(deck+h)/2,-d/2,2*half,h-deck,d)
     body.stone.box(ash,v,0,h-.136,-d/2,2*half+.24,.25,d+.25)
+    if(v===f)approach(work,f,h)
     if(tall){
+      towerBack(work,v,d,h)
       pitched(body,box(v,0,-d/2,half*2,d),h,2.53,0xa15439)
       if(v===inside){
         for(let i=-1;i<=1;i++){
-          const x=i*2.7
+          const x=i*2.182
           body.wood.box(green,v,x,7,.055,1.41,2.19,.162)
           body.wood.box(0x3f4339,v,x,7,.143,1.23,1.99,.031)
           for(const j of [-1,0,1])body.wood.box(green,v,x+j*.594,7,.194,.053,2.046,.072)
           for(let j=-2;j<=2;j++)body.wood.box(green,v,x,7+j*.482,.192,1.26,.051,.07)
           body.stone.box(ash,v,x,5.95,.16,1.52,.104,.364)
-        }
-      }else{
-        const crest=dress(v)
-        triangle(work,v,half-.16,5.43,1.91,.37,sand)
-        crest('giltCrown',0,7.23,.422,0,1.14)
-        for(const s of sides){
-          crest('festoon',s*1.82,7.52,.125,0,[.77,1.1,1.06])
-          body.stone.box(ash,v,s*(half-.47),6.86,.089,.51,3.85,.26)
         }
       }
     }
@@ -102,7 +101,7 @@ export function gatesAndBridge(parent:Group){
     const kingGate=f===king
     project(parent,kingGate?'Kongeporten':'Norgesporten',[f.x,f.z],work=>{
       bastion(work,f,kingGate)
-      if(!kingGate)drawbridge(work)
+      drawbridge(work,f,kingGate?39.72:10.4)
       for(const b of houses){
         if(b.gate!==f)continue
         const face:Exterior={family:'straw',colour:0xbba477,wood:green,sash:0xd9ccb4,cap:ash,

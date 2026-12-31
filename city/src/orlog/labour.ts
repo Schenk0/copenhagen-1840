@@ -185,11 +185,6 @@ function training(w:YardWork){
 
 function lower(w:YardWork){
   const f=school.f
-  for(let j=0;j<7;j++){
-    const g=at(f,-8.342+j*8,6.278)
-    anchor(w,g,0,0)
-    footprint(g,2.184,2.041)
-  }
   scene(at(f,1.318,1.444),1)
   scene(at(f,34.232,3.721),3)
   for(const [x,v,k] of [[712,595,4],[845,724,1],[1274,659,2],[1723,592,0],
@@ -207,9 +202,7 @@ function lower(w:YardWork){
   for(const [i,h] of lofts.entries()){
     const x=h.w*.5
     marketCart(h.f.point(x,2.398),heading(h.f),i+2,i?'bundles':'tubs')
-    for(let j=0;j<5;j++){
-      scene(at(h.f,8+j*25,1.326),i+j)
-    }
+    for(const [j,u] of [22.8,56.9,88.78,103.89,120.61].entries())scene(at(h.f,u,1.326),i+j)
   }
   const spring=along(pump,s(1604,956))
   w.body.stone.post(0x918272,pump,-.13,.77,1.274,1.276,12)
@@ -229,7 +222,6 @@ function lower(w:YardWork){
 }
 
 function northern(w:YardWork){
-  spread(w.body.group,'Beddingerne',brad,-186,-86,72,37,[[-120,-49,48,18],[-71,-43,18,24],[-149,-42,29,25]])
   const b=brad.point
   onDuty(b(17,-9.41),b(4,-4.47),3,'talk')
   onDuty(b(15.862,-9.612),b(17,-9.41),5,'watch')

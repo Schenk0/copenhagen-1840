@@ -1,4 +1,6 @@
 import type {Group} from 'three'
+import {balcony} from '../anker77/altan'
+import {anchorIsland} from '../anker77/yard'
 import type {P} from '../geometry'
 import {Work} from '../mason'
 import type {YardWork} from '../wing'
@@ -6,7 +8,7 @@ import {anchorage} from './anchorage'
 import {fitOut} from './christian'
 import {hoist} from './crane'
 import {berth} from './gangway'
-import {brad,centre,lofts,parade,quay,s} from './site'
+import {bank,brad,centre,lofts,parade,quay,s} from './site'
 import {armada,mastHouses,shipbuilding} from './ways'
 import {artillery,deals,guard,lumberYard,magazine,ordnance,timberStores} from './yards'
 import {bustle} from './labour'
@@ -30,6 +32,8 @@ export function buildOrlog(parent:Group){
       mastHouses(w,i)
     },982)
   }
+  district('Ankerøen',bank.point(344,43),146,anchorIsland,528)
+  district('Altanen',bank.point(254,-19),132,balcony,521)
   district('Kanonbåde',s(851,1367),171,w=>{
     deals(w)
     for(let i=0;i<3;i++)armada(w,i)

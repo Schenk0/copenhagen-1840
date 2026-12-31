@@ -1,6 +1,8 @@
 import * as T from 'three'
 import {breezeShader,windTime} from '../breeze'
 import {reedBed,type Plant} from '../bred75/shallows'
+import land from '../../data/waters.json'
+import {channel} from '../frederik77/north'
 import {banks} from '../coast'
 import {along,Batch,clamp,dist,random,type Frame,type P,type V} from '../geometry'
 import {jetty} from '../glacis/lots'
@@ -105,7 +107,7 @@ function boulder(stone:Batch,f:Frame,u:number,n:number,y:number,size:number,r:()
 
 // The surveyed bank and the collision boundary stay fixed. All the
 // relief descends on the water side, hiding the straight retaining wall.
-function reach(parent:T.Group,f:Frame,length:number,lake:boolean,soil:T.Material,tuft:ReturnType<typeof sedge>){
+function reach(parent:T.Group,f:Frame,length:number,lake:boolean,soil:T.Material,tuft:ReturnType<typeof sedge>,outwork:boolean){
   const seed=Math.floor(1541*f.x+1837*f.z)
   const r=random(seed),steps=Math.ceil(length/(lake?1.06:1.55)),tiles=Math.ceil(length/114)
   const stride=length/steps
@@ -124,12 +126,13 @@ function reach(parent:T.Group,f:Frame,length:number,lake:boolean,soil:T.Material
     const start=Math.floor(steps*tile/tiles),end=Math.floor(steps*(tile+1)/tiles)
     const at=f.point((start+end)*.5*stride,0)
     const w=new Work(),plants:Plant[]=[]
-    const shallows=lake?reedBed(f,length):undefined
+    const shallows=lake||outwork?reedBed(f,length):undefined
     const positions:number[]=[],uv:number[]=[],colours:number[]=[],faces:number[]=[]
     const rows=6
     for(let i=start;i<=end;i++){
       const {u,thick,curl,lip,slope,y}=section(i)
-      const foot=lip+slope,top=y+.065+.053*curl+.031*sin(2.07*u)
+      const deck=outwork&&bridge(f.point(u,0))
+      const foot=lip+slope,top=deck?.028:y+.065+.053*curl+.031*sin(2.07*u)
       function layer(n:number,h:number,tone:number,gain:number,alpha=1){
         positions.push(...f.pos(u,h,n))
         uv.push(u*.377,(n-h)*.311)
@@ -151,6 +154,7 @@ function reach(parent:T.Group,f:Frame,length:number,lake:boolean,soil:T.Material
       }
       const p=f.point(u,0)
       if(dist(p,jetty)<2.78||!lake&&bridge(p))continue
+      if(outwork&&(bridge(f.point(u,foot))||bridge(f.point(u,foot+3))))continue
       shallows?.section(u,lip,foot,y)
       function plant(n:number,base:number,w:number,h:number){
         plants.push({p:f.pos(u-.53*r(),base,n),w,h,azimuth:PI*2*r(),gain:.636+.487*r()})
@@ -199,12 +203,17 @@ export function margins(parent:T.Group){
   // Both halves of the ditch meet at this cut. The coast survey drops
   // the artificial seam so there is no bank through the middle of it.
   const moat=new Set(water.filter(loop=>loop.some(([x,z])=>x===-886.49&&z===-450.56)).flat())
+  // The cut western and eastern shores meet the new earthwork at
+  // either end of the notch. Keep the stone of the bastions bare.
+  const ravelins=new Set([...channel,...land.ravelin,[1004.28,-1799.22],
+    [783.57,-1946.36],[1205.73,-1830.72]].map(p=>p.join(',')))
   for(const {a,b} of banks){
     const lake=littoral.has(a)
-    if(!lake&&!moat.has(a))continue
+    const outwork=ravelins.has(a.join(','))&&ravelins.has(b.join(','))
+    if(!lake&&!moat.has(a)&&!outwork)continue
     // At Rosendal the dressed stone wall meets the water directly.
     if(lake&&a[0]===9&&a[1]===-2020)continue
     const length=dist(a,b)
-    if(length>5)reach(parent,along(a,b),length,lake,soil,tuft)
+    if(length>5)reach(parent,along(a,b),length,lake,soil,tuft,outwork)
   }
 }

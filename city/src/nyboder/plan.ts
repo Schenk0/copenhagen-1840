@@ -20,7 +20,7 @@ export const diagonal=path([131,582],[164,574],[326,511],[464,452],[625,388],[76
 const street=path([465,453],[465,783],[465,998])
 const behind=pt(425,624)
 const schoolyard=pt(1062,378)
-const ward=pt(350,384)
+const ward=hospital.f.point(0,-5.56)
 const tower=pt(854,59)
 const store=pt(1106,269)
 export const nyboder:District={
@@ -40,7 +40,7 @@ export const nyboder:District={
   sites:[
     {name:'Nyboder',x:behind[0],z:behind[1],omit:['Nyboder'],footprints:[...cottages,...solids]},
     {name:'Nyboders Vagt',x:watch.f.x,z:watch.f.z,omit:[],footprints:[watch.p,watchShed.p]},
-    {name:'Søetatens Hospital',x:ward[0],z:ward[1],omit:[],footprints:hospital.map(v=>v.p)},
+    {name:'Søetatens Hospital',x:ward[0],z:ward[1],omit:[],footprints:hospital.footprints},
     {name:'Søetatens Drengeskole',x:schoolyard[0],z:schoolyard[1],omit:[],footprints:school.map(v=>v.p)},
     {name:'Krudttaarnet',x:tower[0],z:tower[1],omit:[],footprints:[post.p]},
     {name:'Ved Grønland',x:store[0],z:store[1],omit:[],footprints:stores.map(v=>v.p)}
@@ -56,12 +56,12 @@ export const nyboder:District={
       'In the old houses two households could share the passage and the cooking fire. Look towards the garden. Limited space left the families little privacy.'),
     look('Rævegade',b.point(-11.286,6.18),b.point(12.024,.576),1.41,
       'The streets east of Adelgade took animal names. The fox, hare, camel and elephant are all neighbours. Along the fronts the house numbers run down one side of the street and back along the other.'),
-    look('Søetatens Hospital',pt(347,529),pt(358,479),3.1,
-      'Between Nellikegade and Balsomgade the naval hospital occupies a pair of long wings. To the east, look for the timber frame of the watch bell above the cottages.'),
+    look('Søetatens Hospital',hospital.f.point(-2.107,8.369),hospital.f.point(1.424,-10.65),4.697,
+      'A porter checks visitors at the gate. The naval hospital opened in 1806 for sailors and their families. Above the central door a carving shows a patient travelling in an open boat.'),
     look('Delfingade',pt(939,688),pt(942,572),2.117,
       'The higher rows belong to an expansion of Nyboder begun in the eighteenth century. Behind the street doors more than one family could live on each floor.'),
     look('Søetatens Drengeskole',pt(1017,444),pt(1075,400),2.605,
-      'The boys’ school occupies the wedge of land beside Grønland. Beyond the school the last few streets turn to follow the long building on the edge of the fortress grounds.'),
+      'The Navy brought 240 boys to its new school on Gaasegade in 1816. They received food and uniforms and were enrolled for naval service. This outdoor lesson imagines a teacher calling on his pupils.'),
     ...household
   ],
   passages:[diagonal,traverse,street,path([157,777],[829,777]),path([939,234],[939,692]),

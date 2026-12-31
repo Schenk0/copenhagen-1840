@@ -517,8 +517,8 @@ bridges = [
     (602, -181, 574, -165, 5),  # yard
     (692.44, 53.42, 704.14, 47.41, 3.8),  # South footbridge across Banegraven
     (1238, -89, 1255, -140, 6),  # Christiansholm
-    (968, -1498, 1020, -1252, 7),  # Kastellet south gate
-    (1001, -1683, 1004, -1915, 5),  # Kastellet north gate
+    (968, -1498, 994, -1375, 7),  # Kastellet south gate
+    (1001, -1683, 1003.25, -1857, 5),  # Kastellet north gate
     (-781, 75, -889, 138, 11),  # Vesterport
     (-483, -641, -570, -718, 10),  # Nørreport
     (487, -1550, 445, -1693, 10),  # Østerport
@@ -902,11 +902,32 @@ quays = [
 water = water.difference(union_all(quays + list(map(Polygon, outworks))))
 
 
+# The approaches to Sjællands Ravelin meet at an angle on Sterm’s 1841
+# plate. Fit its shoulders between the existing banks. Append the outer
+# span after identifying the gate axes above.
+ravelin = [(983.45, -1397.18), (973.63, -1376.45), (1024.05, -1323.38),
+           (1041.75, -1380.71), (994.12, -1399.99)]
+# Sterm’s 1839 plan shows the second northern bridge crossing obliquely
+# from Norges Ravelin. Keep its axis on the Kastelsvej carriageway. The
+# two ends of this outline join the existing moat between the old cuts.
+norges = [
+    (1060.96, -1816.37), (1068, -1838), (1059, -1861), (1041, -1902),
+    (1030, -1911), (1007, -1906), (979, -1897), (960, -1890),
+    (938, -1892), (890, -1906), (858, -1917), (860, -1906),
+    (872, -1896), (904, -1878), (944, -1861), (966, -1864),
+    (980, -1879), (998, -1876), (1023.2, -1880.8), (1034, -1869),
+    (1045, -1837), (1007.39, -1811.06),
+]
+channel = water.difference(Polygon(ravelin)).union(Polygon(norges))
+bridges.append((1014.46, -1365.25, 1015.32, -1252.7, 7))
+bridges.append((1025, -1871, 973, -1936, 6.32))
+
+
 # Short projecting ends keep the handrails from blocking the streets.
 def deck(axis):
     x, z, u, v, width = axis
     line = LineString([(x, z), (u, v)])
-    crossing = line.intersection(water)
+    crossing = line.intersection(channel)
     assert crossing.geom_type == "LineString" and crossing.length > 3, axis
     start, stop = [line.project(Point(q)) for q in crossing.coords]
     assert 0 < start < stop < line.length, axis
@@ -996,6 +1017,26 @@ def surfaces(g):
     return result
 
 
+def water_rings():
+    # Carve only this ditch. Re-splitting every water polygon at the
+    # ravelin latitude would change distant quays and their cut edges.
+    rings = surfaces(water)
+    island = Polygon(ravelin)
+    i = next(i for i, ring in enumerate(rings) if Polygon(ring).contains(island))
+    cut = LineString([(1016, -1455), ravelin[-1], ravelin[2], (1026, -1282)])
+    a, b = split(Polygon(rings[i]).difference(island), cut).geoms
+    assert a.is_valid and b.is_valid and not a.interiors and not b.interiors
+    rings[i] = coords(list(a.exterior.coords)[:-1])
+    rings.append(coords(list(b.exterior.coords)[:-1]))
+    # The outer channel joins the northern ditch at a mapped corner.
+    start = list(norges[-1])
+    shore = next(ring for ring in rings if start in ring)
+    i = shore.index(start)
+    shore[i:i] = coords(norges[:-1])
+    assert Polygon(shore).is_valid
+    return rings
+
+
 def check_walk(g):
     walk = json.loads((ROOT / "walk.geojson").read_text())
     project = Transformer.from_crs(4326, 25832, always_xy=True)
@@ -1014,9 +1055,10 @@ def check_walk(g):
 
 if __name__ == "__main__":
     data = dict(
-        water=surfaces(water),
+        water=water_rings(),
         green=surfaces(green),
         bridges=bridges,
+        ravelin=ravelin,
         ridges=[coords(r.coords) for r in ridges],
     )
     check_walk(union_all(list(map(Polygon, data["water"]))))

@@ -1,4 +1,4 @@
-import {path as navyStreet,rows as navyHouses} from './nyboder/site'
+import {path as navyStreet,rows as navyHouses,school as navySchool,hospital as navyHospital} from './nyboder/site'
 import {squareTracks} from './amalienborg/traffic'
 import {carriageways} from './glacis/site'
 import {kultorvTracks} from './kultorv/site'
@@ -53,7 +53,8 @@ const tracks:P[][]=[
   navyStreet([858,178],[859,337],[858,598],[861,754]),
   navyStreet([939,234],[936,426],[939,692]),
   navyStreet([1019,301],[1021,458],[1019,596]),
-  ...squareTracks,...carriageways
+  ...squareTracks,...carriageways,
+  navyStreet([1017,444],[1042,424],[1071,398],[1105,365],[1137,339])
 ]
 const groundContacts:{x:number,z:number,angle:number,a:number,b:number,strength:number}[]=[]
 /** Elliptical area blocked from skylight by a crate, cask, or other street furniture. */
@@ -98,6 +99,12 @@ function roadPlan(){
   }
   for(const {p:[a,b]} of [post.house,post.wing,post.stalls])edges.push({a,b,gutter:1.39})
   edges.push({a:brew.point(0,0),b:brew.point(12.38,0),gutter:1.39})
+  for(const {p} of navySchool){
+    p.forEach((a,i)=>edges.push({a,b:p[(i+1)%p.length],gutter:i===0?1.39:0}))
+  }
+  for(const p of navyHospital.footprints){
+    p.forEach((a,i)=>edges.push({a,b:p[(i+1)%p.length],gutter:0}))
+  }
   // The gutter of a naval house runs 1.233 m outside the front wall.
   for(const {f,width} of navyHouses){
     edges.push({a:f.point(0,0),b:f.point(width,0),gutter:1.233})

@@ -1,9 +1,10 @@
+import {riggingStore,schoolhouse} from '../anker77/loft'
 import {type Frame,random} from '../geometry'
 import {elevation,rows,tar,teal} from '../holmen/yard/exterior'
 import {office,timberHall,warehouse} from '../holmen/yard/houses'
 import {face,type House} from '../holmen/yard/plan'
 import {MarketCloth} from '../marketCloth'
-import {arch,archFace,legend,sides,wall} from '../mason'
+import {arch,archFace,sides,wall} from '../mason'
 import {rod} from '../moulding'
 import {pediment} from '../palace/masonry'
 import {pitched} from '../pitched'
@@ -68,24 +69,12 @@ export function artillery(w:YardWork){
   warehouse(w,mat,{bays:5,eave:3.947,rise:3.367,paint:0xb48960,hatches:[1,3],ends:true})
 }
 export function magazine(w:YardWork,i:number){
-  const h=lofts[i]
-  warehouse(w,h,{upper:true,eave:7.426,rise:6.332,paint:0xe3c184,tile:i?0x9a4933:0xa45134,
-    hatches:[2,9,16,23,30,37],bays:40,frame:teal,plaster:true})
+  riggingStore(w,lofts[i],i)
   office(w,offices[i],{bays:3,one:true,door:1,eave:3.831,rise:3.851,paint:ochre})
-  for(const j of [0,2]){
-    const {w:width,f}=face(h,j)
-    for(let a=0;a<41;a+=2)w.body.stone.box(0xe4c489,f,width*a/40,3.74,.043,.382,7.04,.179)
-    for(let a=2;a<40;a+=7){
-      const x=width*(a+.5)/40
-      for(const d of sides)w.trim.stone.box(putty,f,x+1.434*d,1.78,.114,.215,3.411,.251)
-      w.trim.stone.box(pale,f,x,3.519,.103,3.186,.218,.314)
-    }
-  }
   if(i){
     warehouse(w,northStore,{bays:7,eave:5.318,rise:3.66,paint:yellow,hatches:[1,5]})
     office(w,material,{bays:3,one:true,eave:3.694,rise:3.59,door:1,paint:yellow,wood:true})
-    office(w,school,{bays:9,door:4,paint:yellow,eave:6.872,rise:4.074,chimney:[.156,.841]})
-    legend(w.trim,school.f,school.w*.5,3.483,.219,3.119,.454,['Takel Contoir'])
+    schoolhouse(w,school)
   }else{
     office(w,workshop,{bays:9,door:4,paint:yellow,eave:5.672,rise:3.391,wood:true,chimney:[.5]})
     office(w,smithy,{bays:3,door:1,one:true,paint:brick,eave:3.698,rise:4.084,chimney:[.5]})

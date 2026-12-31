@@ -1,6 +1,7 @@
 import {along,frame,type Frame,type P} from '../geometry'
 import {box,line,turn} from '../faelled/site'
 import {waysideHomes,waysideTracks} from './waysidePlan'
+import {cape,coast} from '../langelinie/site'
 import {drives} from '../glacis/site'
 
 const {PI}=Math
@@ -66,6 +67,7 @@ export const causeway=[b(29,-6),b(53,-6),b(64,-7),r(-181,8.56),r(-115,8.56),r(-6
 export const yardRoad:P[]=[r(-8.57,-5.911),r(-8.53,-10.77),r(-10.4,-15.31),r(-11.5,-18.54),
   r(-13.68,-22.62),r(-16.88,-26.91),r(-11.13,-38.12),r(-33,-39.55),r(-73,-41.8),r(-101,-46),
   r(-127,-51.33),r(-166,-52.44),[50,-2066],[90,-2030],[130,-2015],[172,-1988],[202,-1971],[241,-1957],[291,-1924]]
+export const landingWay:P[]=[[1101,-1856],[1083,-1846],...cape,[1083,-1911]]
 export const strandvejTracks:P[][]=[
   lakeside,cemetery,hedge,promenade,cut,
   [b(0,-8),b(-1,-18),b(7,-32),[19,-1943],[49,-1926],[90,-1918],[142,-1929],[151,-1940]],
@@ -85,6 +87,6 @@ export const strandvejTracks:P[][]=[
   [m(8,-5),[619,-1683],[641,-1669],[682,-1702],[728,-1741],[740,-1806],[720,-1845],[684,-1831]],
   [[991,-1915],a(-19,-18),a(-7,-16),a(24,-20),[1084,-1911]],
   causeway,yardRoad,
-  [l(-4,1),l(-6,-18),[1107,-1875],[1101,-1856],[1083,-1846],[1046,-1845],[1024,-1872]],
-  [l(13,1),l(12,-18),[1132,-1858],[1101,-1856]],ridgePath,...waysideTracks
+  [l(-4,1),l(-6,-18),[1107,-1875],...landingWay],
+  [l(13,1),l(12,-18),[1132,-1858],[1101,-1856]],ridgePath,coast,...waysideTracks
 ]

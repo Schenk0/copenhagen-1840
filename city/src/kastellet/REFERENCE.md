@@ -1,6 +1,6 @@
 # Kastellet, 10 June 1840
 
-The south entrance opens onto the city bridge. The north entrance looks over the outer works. Both vaulted passages run below a continuous walk along the five bastions. The only building interior accessible off the parade is the garrison church.
+Two timber bridges link the city to the south entrance across Sjællands Ravelin. To the north the road bends around the guardhouse of Norges Ravelin and crosses a second pair of bridges. Both vaulted passages run below a continuous walk along the five bastions. The only building interior accessible off the parade is the garrison church.
 
 ## Plan and dating
 
@@ -13,4 +13,15 @@ The south entrance opens onto the city bridge. The north entrance looks over the
 
 [Christen Købke's northern drawbridge at the National Gallery](https://www.nationalgallery.org.uk/paintings/christen-kobke-the-northern-drawbridge-to-the-citadel-in-copenhagen) informed the red lever beams, arched bracing, hangers and the contrast of sentries with pedestrians. The location on the existing bridge deck is approximate. [Hovedstadshistorie, Kastellet](https://www.hovedstadshistorie.dk/oestervold-2/kastellet/) illustrates the surviving gate masonry, open timber guard porches, church front, barrack gables and bakery. These modern views inform the silhouettes. They cannot establish exact 1840 finishes.
 
-The rampart profiles, elevations, gardens, footpaths and tunnel dimensions are estimates for walking. Sentries, drill, flour deliveries and washing are staged daily activities. They do not identify specific residents, a regiment or events recorded that Wednesday. Free access to the grounds and ramparts is an exploration convention.
+[Kastellets Venner, Kongeporten](https://kastelletsvenner.dk/j4/index.php/find-vej-i-kastellet?id=15&view=category) gives a passage width of 3.5 m, a height of 4.7 m and a length of 21.3 m. We use its width and height at both gates. The 30 m passage in the simulation includes the returns beneath the full depth of the modelled bank. The dimensions at Norgesporten and its defensive piers are inferred. Købke's [1834 view looking out between the piers](https://www.nationalgalleries.org/exhibition/christen-kobke-danish-master-light) informed their silhouette. The royal stonework, date, cipher and sculptural relief above Kongeporten are original interpretations of the surviving gate.
+
+The [municipal guide to the outworks](https://kk.sites.itera.dk/apps/kk_pub2/pdf/018_Kastelogudev.pdf) describes the thorn planting. The Museum of Copenhagen report above places an earlier materials yard between the barracks. The flanking beds, fences and yard take their cues from the plans reproduced on pages 18–20. Jantzen's 1853 plan postdates the replacement yard. We infer the earlier shed and keep a passage through it along the walking route. The planting, colours and exact placement are conjectural.
+
+## Sjællands Ravelin and Norges Ravelin
+
+The 1841 Sterm plate and the municipal guide show the southern bridges meeting at a bend on a detached work. Fitting the five bastion tips to the game’s moat suggests a short inner span. A literal transfer of the plan projects the eastern shoulder onto the existing Esplanade bank. We retained the two mainland approaches and narrowed the island to fit the ditch. These are reconstruction dimensions. The inner span measures about 57 m, the outer span about 62 m. The low defensive banks, road through them, rails and wooden lifting frames are interpretations. The guardhouse stands clear of both crossings. Its barred windows refer to the cells mentioned in [the account of the outworks](https://dengang.dk/kastellet-flere-historier-4/).
+
+Købke’s bridge pictures inform the narrow iron rails and the yellow one-storey guardhouse across the northern water.
+The [1839 plan by Sterm](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object79102/da/) shows the north road turning past the guardhouse and a shorter oblique crossing to the countryside. We cut the ditch back into the coarse outer bank, keeping the bridge at Norgesporten and the existing road beyond the second span. The new span measures about 37 m in the model. The shape, height and western end of the outer ditch are approximate. We kept the western ridge walk and the shore trail toward Strandvejen, turning the latter around the new water. The sentry and lifting gear here are reconstructions.
+
+The rampart profiles, elevations and footpaths are estimates for walking. Sentries, drill, flour deliveries and washing are staged daily activities. They do not identify specific residents, a regiment or events recorded that Wednesday. Free access to the grounds and ramparts is an exploration convention.

@@ -33,6 +33,8 @@ import cornice from '../assets/workshop/gesims.glb'
 import corniceSizes from '../assets/workshop/gesims.json'
 import timber from '../assets/workshop/tommerbro.glb'
 import timberSizes from '../assets/workshop/tommerbro.json'
+import port77 from '../assets/frederik77/port77.glb'
+import portSizes from '../assets/frederik77/port77.json'
 import hoist from '../assets/workshop/hoejbro.glb'
 import hoistSizes from '../assets/workshop/hoejbro.json'
 import strand70Kit from '../assets/workshop/strand70.glb'
@@ -62,7 +64,7 @@ import { type Frame,type P, type V, clamp } from './geometry'
 export const dimensions={
   ...stockSizes,...fittingSizes,...marketSizes,...wheelSizes,...wagonSizes,...produceSizes,
   ...corniceSizes,...timberSizes,...hoistSizes,...strand70Sizes,...brogadeSizes,...amalieSizes,...signSizes,
-  ...stoneSizes,...festoons,...royalSizes,...bourseSizes,...pierSizes,...salonSizes,
+  ...portSizes,...stoneSizes,...festoons,...royalSizes,...bourseSizes,...pierSizes,...salonSizes,
   ...shopSizes,...springSizes,...fruitSizes,...shoreSizes,...fishSizes
 }
 const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder)
@@ -172,14 +174,14 @@ export async function loadWagons(){
 }
 
 export async function finishStock(wagons:ReturnType<typeof loadWagons>){
-  const kits=[classic,bourse,pier,salon,shops,spring,fruit,shores,fish,royal,
+  const kits=[classic,port77,bourse,pier,salon,shops,spring,fruit,shores,fish,royal,
     pediments,signwork,cornice,timber,hoist,strand70Kit,brogadeKit,amalieKit]
   const [goods,...scene]=await Promise.all([wagons,...kits.map(loadModel)])
   const book=wares(daybook()),cloth=airing(),stonework=wares('ashlar')
   const cod=swimming(false),eel=swimming(true)
   for(const kit of scene)kit.traverse(o=>{
     if(!(o instanceof T.Mesh))return
-    if(/^(hoej|brogade|amalie)/.test(o.name))o.material=stonework
+    if(/^(hoej|brogade|amalie|kastel)/.test(o.name))o.material=stonework
     else if(o.name.startsWith('ledger'))o.material=book
     else if(/^(sheet|towel)/.test(o.name))o.material=cloth
     else if(o.name.startsWith('cod'))o.material=cod
@@ -355,7 +357,7 @@ export function arrangeStock(parent:T.Scene){
     small:name in marketSizes||name in produceSizes||name in salonSizes||name in shopSizes,
     bindings:name==='calf'||name==='volumes'||name==='books',
     monument:name==='dragons',
-    sculpture:name in royalSizes||name in festoons||name==='ionic',
+    sculpture:name in portSizes||name in royalSizes||name in festoons||name==='ionic',
     near:batch(name,items.length),
     far:source.has(name+'_far')?batch(name+'_far',items.length):undefined
   }))

@@ -2,6 +2,8 @@ import {CanvasTexture,type Group} from 'three'
 import {Batch,type P,type V} from '../geometry'
 import {bankSoil,markBank} from '../defence/banquette'
 import {court,faces,gates,patrol,yard} from './banks'
+import {lane as outerRoad} from '../frederik77/redoubt'
+import {wheelRuts} from '../frederik77/planting'
 import {citadelTracks} from '../patrouille/site'
 import {citadelLimes,depots,sheds,houses,powder,ranks,church,command,wings,jail} from './plan'
 
@@ -50,7 +52,7 @@ export function ground(parent:Group){
     lane(3.1,[-68,s*61],[-90,s*51],[-97,s*37])
   }
   lane(31,[-98,0],[83,0])
-  lane(29,[-32,-84],[-28,-15])
+  lane(13,[-18,-23],[-18,-43])
   lane(27,[98,-5],[98,5])
   for(const a of [51,66])lane(6,[a,-101],[60,-73],[67,-17],[68,83])
   lane(9.9,[52,-119],[47,-103],[26,-89])
@@ -58,7 +60,9 @@ export function ground(parent:Group){
     path([f.point(0,-29),f.point(0,-45),f.point(0,-52)],7.4)
     path([f.point(-11,-39),f.point(12,-39)],7)
   }
+  path(outerRoad,6.42,'#d00024')
   citadelTracks(g)
+  wheelRuts(g)
   for(const {at,scale} of citadelLimes){
     g.fillStyle='#650077'
     g.beginPath()

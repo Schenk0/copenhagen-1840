@@ -16,4 +16,4 @@ The [Ordrupgaard catalogue, no. 6](https://www.kb.dk/e-mat/dod/130023485967-bw.p
 
 ## Limits
 
-The existing water outlines combine some detached works and channels. One long bridge already serves Kongeporten. Two short spans keep the promenade continuous where the game cuts or pinches its banks. The heights, paths, gate, guns, vessels and daily activities are interpretations. The scene omits the later harbour expansion, yacht pavilion, English church and public park.
+The existing water outlines combine some detached works and channels. Two bridges and [Sjællands Ravelin](../kastellet/REFERENCE.md) lead to Kongeporten. Two short spans keep the promenade continuous where the game cuts or pinches its banks. The heights, paths, gate, guns, vessels and daily activities are interpretations. The scene omits the later harbour expansion, yacht pavilion, English church and public park.

@@ -1,3 +1,5 @@
+import {outworks} from '../frederik77/posts'
+import {quarter} from '../frederik77/yard'
 import {duty} from './life'
 import type {Group} from 'three'
 import {postMill} from '../defence/post'
@@ -14,6 +16,8 @@ export function buildKastellet(parent:Group){
   chapel(parent)
   gatesAndBridge(parent)
   duty(parent)
+  quarter(parent)
+  outworks(parent)
   project(parent,mill.name,[742,-1616],work=>postMill(work,mill,3),1460)
   return blades(parent,mill,3)
 }

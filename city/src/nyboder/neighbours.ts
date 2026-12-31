@@ -68,10 +68,12 @@ export function neighbours(){
   onDuty(r.point(11.651,2.676),r.point(13,1.4),7,'watch')
   onDuty(r.point(12.739,.411),r.point(11.651,2.676),4,'talk')
   const s=school[0],x=s.width*.5
-  onDuty(s.f.point(x-.741,1.318),s.f.point(x+1.87,1.736),2,'talk')
+  onDuty(s.f.point(x-1.236,1.935),s.f.point(x+1.87,1.736),2,'talk')
   onDuty(s.f.point(x+1.872,1.816),s.f.point(x-.741,1.318),19,'watch')
-  const h=hospital[0]
-  onDuty(h.f.point(h.width*.5-1.11,1.193),h.f.point(24,7),7,'wait')
+  const gate=hospital.f.point
+  onDuty(gate(1.184,.824),gate(-1.25,1.731),25,'sentry')
+  onDuty(gate(-1.25,1.731),gate(1.184,.824),7,'talk')
+  onDuty(gate(-1.87,2.553),gate(.385,.371),19,'watch')
   for(const {f,width} of stores){
     const u=width*.459
     const set=stand(f)

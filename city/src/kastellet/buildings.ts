@@ -14,6 +14,7 @@ export function project(parent:Group,name:string,at:P,build:(work:YardWork)=>voi
 }
 
 const chalk=0xe6dcc6,brick=0xb65032,lead=0x5c5144,ochre=0xd6a356
+const doors=[0x697565,0x646e60,0x54605b,0x526554,0x625e49,0x585e51]
 const tiles=[0xa75a41,0xa54d34,0x96442e,0x9e4e32,0xad5939,0xa75735]
 const tones=[0xb54b32,0xa9412d,0xc3573a,0xb84d30,0xae4731,0xb6492e]
 
@@ -26,16 +27,25 @@ function barracks(work:YardWork,b:typeof ranks[number]){
   const bays=count*3
   const door=Array.from({length:count},(_,j)=>j*3+1)
   const wallFace:Exterior={family:'render',colour:tone,bays,rows:[[.53,2.1],[3.17,4.87]],
-     sash:chalk,cap:0xd9c298,wood:chalk,blind:[]}
+     sash:chalk,cap:0xd9c298,wood:doors[i],blind:[]}
   const bay=w/bays
   const eave=5.56,loft=7.65,ridge=10.4
   for(const k of [0,2]){
     const a=along(p[k],p[k+1])
-    front(work,a,w,eave,{...wallFace,door:k?[]:door},i*113+k*369)
+    const shutter=door.filter((_,key)=>(i+k+key)%3===0).map(j=>j+1)
+    front(work,a,w,eave,{...wallFace,door:k?[]:door,shutter},i*113+k*369)
     for(const j of k?[]:door){
       const x=(j+.5)*bay
-      body.wood.box(0xa89b80,a,x,1.08,.031,1.22,2.09,.063)
-      body.wood.box(chalk,a,x,1.11,.066,1.16,1.93,.041)
+      body.wood.box(doors[i],a,x,1.132,.025,1.646,1.926,.047)
+      body.stone.box(0x9d8c75,a,x,.082,.269,2.061,.177,.557)
+      body.wood.box(chalk,a,x,2.234,.137,2.126,.138,.416)
+      for(const s of sides)trim.wood.box(chalk,a,x+s*.923,1.17,.071,.089,2.029,.167)
+    }
+    for(let j=1;j<count;j+=2){
+      const x=j*bay*3
+      rod(body.iron,lead,a.pos(x,.214,.084),a.pos(x,5.221,.084),.066,7)
+      rod(trim.iron,lead,a.pos(x,.219,.079),a.pos(x,.136,.395),.075,7)
+      rod(trim.iron,lead,a.pos(x,5.216,.084),a.pos(x,5.486,.258),.07,7)
     }
     const loftFace=shifted(a,0,-.52)
     wall(body.get('render'),tone,loftFace,0,w,eave,loft)

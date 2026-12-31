@@ -40,6 +40,7 @@ const {water:canals,bridges:crossings,green,ridges}=land as {
   bridges: [number, number, number, number, number][]
   green: P[][]
   ridges: P[][]
+  ravelin: P[]
 }
 
 export {green,ridges}

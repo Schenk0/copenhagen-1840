@@ -23,6 +23,13 @@ const carters=[
   [0xdacdb6,0x7d5e41,0x403f38,0x704635,0x3f3430],
   [0xe4d9ba,0x384e63,0x7b6a54,0x873f2a,0x635342],
 ]
+// The naval school issues the same wool coat and linen trousers in
+// three states of wear. The six street dyes still dress other children.
+const school=[
+  [0x273b4d,0x354256,0xded7bf,0xdfd2b2,0x35312d],
+  [0x30485c,0x293d53,0xe9e0ca,0xd8c6a9,0x3c3935],
+  [0x223447,0x354961,0xcfc5ab,0xe2d6c2,0x302c28],
+]
 const aprons=[0,0xe4dbc3,0x62808b,0xc0ad8e,0x64786b,0xcdbea5]
 const dresses=[
   [0x923f34,0xd4c9ae,0x414937,0xebdaba,0x745443],
@@ -111,7 +118,7 @@ const peaks=new WeakMap<T.BufferGeometry,Float32Array>()
 export function tint(source:T.BufferGeometry,id:number,style:number,carter=false){
   const dress=id>=6&&id<=11||id>=14&&id<=18
   const palette=carter?carters[style]:id===0?[0x374e68,0,0xb19d83]:id===25?[0x2d475b,0,0x4a606b]:
-    dress?dresses[(id-6+style-1)%6]:coats[(id+style-1)%6]
+    id===19&&style>=6?school[style-6]:dress?dresses[(id-6+style-1)%6]:coats[(id+style-1)%6]
   const {array:col,count,itemSize}=source.getAttribute('color')
   const ids=source.getAttribute('uv1')
   const g=new T.BufferGeometry()

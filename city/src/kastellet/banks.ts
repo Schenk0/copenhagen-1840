@@ -1,5 +1,6 @@
 import {along,clamp,frame,inside,type P,type V} from '../geometry'
 import {deck} from '../defence/topography'
+import {mound} from '../frederik77/redoubt'
 import {bridgeHead,position} from '../gates/site'
 
 // The five salients and curtain walls traced for the 1839 moat (waters.py).
@@ -13,7 +14,7 @@ export const shoreline:P[]=[
 ]
 
 export const king=bridgeHead(18),norway=bridgeHead(19),gates=[king,norway]
-export const depth=30,half=4.83,opening=2.14,spring=2.94,rise=1.84
+export const depth=30,half=3.55,opening=1.75,spring=2.95,rise=1.75
 export const crossing=-14.55
 const foot=.029
 const sections=[
@@ -71,7 +72,9 @@ for(const [i,a] of profiles.entries()){
   }
 }
 
-const near=([x,z]:P)=>x>=657&&x<=1181&&z>=-1874&&z<=-1342
+mound(add)
+
+const near=([x,z]:P)=>x>=657&&x<=1181&&z>=-1874&&z<=-1323
 function portal(p:P){
   for(const f of gates){
     if(Math.abs(p[0]-f.x)>34||Math.abs(p[1]-f.z)>34)continue

@@ -25,11 +25,11 @@ export function duty(parent:Group){
   for(const g of gates){
     const f=rear(g),guard=cast(f)
     project(parent,'Vagten',[f.x,f.z],({body})=>{
-      const hut=f.point(4.09,2.1)
+      const hut=f.point(2.94,2.1)
       sentryBox(body,hut,facing(hut,f.point(1,7.6)))
     })
-    guard(3.43,3.04,1.1,10,12,'sentry')
-    guard(-3.29,1.71,-.5,9,12,'sentry')
+    guard(2.421,3.04,1.1,10,12,'sentry')
+    guard(-2.659,1.71,-.5,9,12,'sentry')
     const n=g===king?7.2:5.7
     guard(6.39,n+1.66,7.54,n+1.86,13,'talk')
     guard(7.54,n+1.86,6.39,n+1.66,3)
@@ -97,7 +97,7 @@ export function duty(parent:Group){
     [60,73],[64,39],[62,0],[64,-31],[57,-73],[47,-85],[33,-93]),379,[
     {at:12,clothes:[12,13]},{at:38,clothes:[7]},{at:85,clothes:[19,5]},{at:156,clothes:[13]},
     {at:207,clothes:[12,12]},{at:269,clothes:[8]},{at:332,clothes:[6]}])
-  promenade(walk([-62,-44],[-61,-8],[-60,20],[-56,64],[-52,96],[-46,103],[-46,96],
+  promenade(walk([-61.06,-44],[-60.5,-8],[-60,20],[-56,64],[-52,96],[-46,103],[-46,96],
     [-53,66],[-54,12],[-53,-35],[-53,-70],[-57,-75],[-61,-68]),277,[
     {at:19,clothes:[3]},{at:83,clothes:[11,8]},{at:151,clothes:[12]},{at:247,clothes:[6,7]}])
 }

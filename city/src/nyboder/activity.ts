@@ -1,4 +1,7 @@
 import {Vector3,type Group} from 'three'
+import {game} from '../garden/play'
+import {streetLife} from '../raeve77/street'
+import {lesson} from '../raeve77/lesson'
 import {Activity} from '../exercits/activity'
 import {box,oval,performer,piece,smooth,tau} from '../gadeliv/stage'
 import {dist,type Batch,type Frame,type P,type V} from '../geometry'
@@ -183,8 +186,12 @@ function sail(parent:Group){
 
 export function nyboActivity(parent:Group){
   const spinner=spin(parent),boy=sail(parent)
+  const {wash,players}=streetLife(parent),play=game(parent,players),pupils=lesson(parent)
   return (time:number,eye:P)=>{
     spinner(time,eye)
     boy(time,eye)
+    wash(time,eye)
+    play(time,eye)
+    pupils(time,eye)
   }
 }

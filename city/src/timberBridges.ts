@@ -12,7 +12,7 @@ export function timberBridge(d:Docks,f:Frame,l:number,w:number,i:number){
   const place=dress(f),rand=random(591+i)
   const knip=i===6,gate=i===21||i===23
   const city=i===1||i===2||i===4
-  const railing=i===1||i===2||knip?'brojern':gate?'brostakit':'brovaern'
+  const railing=i===1||i===2||i===19||i===25||knip?'brojern':gate?'brostakit':'brovaern'
   const edge=w*.5-.16
   const mid=knip?centre(l):l*.5
   const half=leafHalf,leaf=2.12,lead=3.21

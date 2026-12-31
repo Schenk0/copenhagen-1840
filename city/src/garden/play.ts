@@ -7,7 +7,7 @@ import {pt} from '../rosenborg/site'
 export const players=[pt(170.886,46.13),pt(172.039,51.207)]
 export const stature=[.741,.818]
 const flight=[1.11,.84],hold=[1.13,.774],out=flight[0]+hold[1],cycle=out+flight[1]+hold[0]
-const span=dist(players[0],players[1]),extension=.579,high=1.332
+const extension=.579,high=1.332
 
 // The same clock drives the ball, both pairs of hands and the catch
 // sound, including the first frame when the walkers come into earshot.
@@ -28,10 +28,11 @@ function throwFrom(t:number){
   return {forward:extension-.267*dip,y:high-dip*(.114+.414*scoop),lean:.141*dip}
 }
 
-export function game(parent:T.Group){
+export function game(parent:T.Group,ends=players){
+  const span=dist(ends[0],ends[1])
   const ball=new T.Mesh(new T.SphereGeometry(.082,18,14),
     new T.MeshStandardMaterial({color:0xac5534,roughness:.689}))
-  ball.name='Boldspil i Haven'
+  ball.name='Boldspil'
   ball.castShadow=ball.receiveShadow=true
   ball.material.userData.actor=true
   const band=new T.Mesh(new T.TorusGeometry(.081,.0032,5,24),new T.MeshStandardMaterial({color:0xd9b57a}))
@@ -39,11 +40,11 @@ export function game(parent:T.Group){
   ball.add(band)
   parent.add(ball)
   return (clock:number,p:P)=>{
-    ball.visible=dist(p,players[0])<50
+    ball.visible=dist(p,ends[0])<50
     if(!ball.visible)return
     const {side:i,time,duration}=phase(clock)
     const j=1-i
-    const a=players[i],b=players[j]
+    const a=ends[i],b=ends[j]
     const t=Math.min(1,time/duration)
     const grip=throwFrom(Math.max(0,time-duration)/hold[j])
     const z=time<duration?(1-t)*extension*stature[i]+t*(span-extension*stature[j]):span-grip.forward*stature[j]

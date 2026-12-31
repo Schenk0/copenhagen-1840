@@ -10,7 +10,7 @@ import json
 import numpy as np
 from shapely import LineString, Point, Polygon, box, contains_xy, union_all
 
-from waters import ROOT, fields, lakes, roads, surfaces, water
+from waters import ROOT, fields, lakes, norges, roads, surfaces, water
 
 
 # The north exit of the citadel and four roads through the glacis. The
@@ -104,6 +104,7 @@ def bake():
                           if Polygon(r).area > 300_000])
     # Simple rings for the continuous shoreline. Interior hills can sit
     # directly on this layer since both use the same material and UVs.
+    outer_ditch = Polygon(norges)
     skirts = []
     step, span = 6, 36
     cells = step * span
@@ -113,6 +114,8 @@ def bake():
         for j in range(rows):
             x, z = base[0] + i*cells, base[1] + j*cells
             tile = exterior.intersection(box(x, z, x+cells, z+cells))
+            if tile.intersects(outer_ditch):
+                tile = tile.difference(outer_ditch)
             if not tile.is_empty:
                 skirts.extend(surfaces(tile))
 
@@ -128,7 +131,7 @@ def bake():
     # Keep the floors, yard and pump level with the carriageway.
     flats = flats.union(Polygon([strandvej(-114, -35), strandvej(113, -35),
                                  strandvej(113, 24), strandvej(-114, 24)]))
-    open_land = exterior.buffer(-11).difference(flats)
+    open_land = exterior.buffer(-11).difference(flats).difference(outer_ditch.buffer(11))
     z, x = np.mgrid[0:rows*span+1, 0:cols*span+1].astype(float)
     x, z = x*step + base[0], z*step + base[1]
     soft = sum(contains_xy(open_land.buffer(-depth), x, z).astype(float)
@@ -137,8 +140,20 @@ def bake():
              .37*np.sin(x*.021-z*.033) + .25*np.cos(.046*x+z*.007) +
              .13*np.sin(x*.067+np.sin(z*.039)*3.1) +
              .082*np.sin(z*.086+x*.037)*np.cos(x*.071))
-    height = np.clip(np.round(100*slope*soft*soft*(3-2*soft)),0,255).astype('uint8')
-    data = dict(surfaces=skirts,drives=drives,paths=footways,plots=clearings,
+    relief = slope*soft*soft*(3-2*soft)
+    # A low rampart returns around the tip of Norges Ravelin. Keep its
+    # shoulders off the road and at least one grid diagonal from the moat.
+    embankment = union_all([
+        LineString([(887,-1880),(931,-1856),(969,-1852),(979,-1866),(1003,-1865)]),
+        LineString([(1023,-1835),(1031,-1842),(1025,-1853)]),
+    ])
+    rim = exterior.difference(outer_ditch).buffer(-8.56)
+    street = LineString(drives[5]).buffer(8.341)
+    bank = sum(contains_xy(embankment.buffer(w), x, z).astype(float)
+               for w in (3, 5, 6, 8, 11, 13))/6
+    level = np.where(contains_xy(rim.difference(street), x, z), bank*2.612, 0)
+    height = np.clip(np.round(100*np.maximum(level, relief)),0,255).astype('uint8')
+    data = dict(surfaces=skirts,norges=norges,drives=drives,paths=footways,plots=clearings,
                 cols=cols,rows=rows,base=base,span=span,step=step,
                 heights=b64encode(height.tobytes()).decode())
     target = ROOT/'city/data/fields.json'

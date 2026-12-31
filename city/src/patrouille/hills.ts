@@ -1,3 +1,4 @@
+import {thorns} from '../frederik77/planting'
 import {inside,random} from '../geometry'
 import {faces,level,shoreline,court} from '../kastellet/banks'
 import {shoreField} from '../langelinie/grounds'
@@ -86,5 +87,6 @@ export function bankPatches(){
     const x=r()*6.114-3.057,n=r()*2.983-1.487
     leaves(x,n,3.073-.86*(n/1.53)**2,.684,.29+r()*.322)
   }
+  thorns(patches)
   return patches
 }

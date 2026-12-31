@@ -3,6 +3,7 @@ import {blegdammeGround} from '../blegdamme/ground'
 import {amagerbierGround} from '../amagerbier/ground'
 import {blegedamGround} from '../blegedam/ground'
 import {vestersoeGround} from '../vestersoe/ground'
+import {ditch,northBank} from '../frederik77/north'
 import {storkeneGround} from '../storkene/meadow'
 import {kalvebodstiGround} from '../kalvebodsti/ground'
 import {sundstiGround} from '../sundsti/ground'
@@ -53,6 +54,9 @@ export function country(parent:T.Group){
     g.closePath()
   }
   g.fill()
+  // Keep the earlier planting sequence outside Norges Ravelin. Cut
+  // the ditch out of the planting mask only after the common is sown.
+  ditch(g,'#000000')
   function line(points:P[],width:number,tone:string){
     g.beginPath()
     for(const a of points)g.lineTo(...a)
@@ -199,6 +203,7 @@ export function country(parent:T.Group){
   blegdammeGround(g,countryTrees,plants)
   amagerbierGround(g,countryTrees,plants)
   storkeneGround(g,countryTrees,plants)
+  northBank(g,countryTrees,plants)
   read()
   function pasture([x,z]:P){
     return extraPastures.some(([u,v,r])=>(x-u)**2+(z-v)**2<(r+2)**2)

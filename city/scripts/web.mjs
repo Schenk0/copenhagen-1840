@@ -27,6 +27,7 @@ const distant = {
   'brig.glb': null,
   'bourse.glb': null,
   'royal.glb': null,
+  'port77.glb': null,
   'petzold.glb': null,
   'hoejbro.glb': null,
   'tommerbro.glb': null,

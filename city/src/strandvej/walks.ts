@@ -2,7 +2,7 @@ import {promenade as outing} from '../company'
 import {errands} from '../errands'
 import {line} from '../faelled/site'
 import {along,dist,type P} from '../geometry'
-import {a,b,bank,burial,causeway,g,l,m,promenade,r,ridgePath,road,s,school,t} from './site'
+import {a,b,bank,burial,causeway,g,l,landingWay,m,promenade,r,ridgePath,road,s,school,t} from './site'
 
 function returnTrip(points:P[],radius:number){
   const one:P[]=[],other:P[]=[]
@@ -69,6 +69,5 @@ export function countryWalk(){
     ...promenade.slice(10,15),l(-36,-9),l(-17,-2),l(-4,1)],.498),[17,2,7,9,3,11,4,12,8,1,17,5,11],1.126)
   errands(returnTrip([l(14,1),l(25,-7),[1158,-1829]],.63),[4,3,7,11,5],1.137,[2])
   errands(returnTrip(ridgePath,.581),[3,5,11,8,2],1.158)
-  errands([[1101,-1856],[1083,-1846],[1046,-1845],[1033,-1865],[1041,-1874],
-    [1061,-1895],[1083,-1911],l(-36,-9),l(-6,-18),[1107,-1875]],[3,7,8,5,24,1],1.182)
+  errands([...landingWay,l(-36,-9),l(-6,-18),[1107,-1875]],[3,7,8,5,24,1],1.182)
 }

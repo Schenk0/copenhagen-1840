@@ -1,3 +1,4 @@
+import {hospitalSurvey} from '../raeve77/survey'
 import {along,dist,frame,type Frame,type P,random} from '../geometry'
 
 // Coordinates on Sterm's St. Annæ Vester sheet, cropped at (1200,800).
@@ -125,10 +126,7 @@ export function building(a:P,b:P,depth:number){
 }
 export const watch=building(pt(404,493),pt(429,483),7.415)
 export const watchShed=building(pt(429,483),pt(438.2,479.32),5.41)
-export const hospital=[
-  building(pt(324,494),pt(324,294),8.167),
-  building(pt(373.5,281),pt(373.5,473),8.167)
-]
+export const hospital=hospitalSurvey(pt)
 export const school=[
   building(pt(1103,348),pt(1035,408),8.214),
   building(pt(1035,466),pt(1139,370),8.214)

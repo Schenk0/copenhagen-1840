@@ -1,4 +1,5 @@
 import type {Frame} from '../geometry'
+import {pitch} from '../raeve77/edges'
 import {sides} from '../mason'
 import {rod} from '../moulding'
 import type {YardWork} from '../wing'
@@ -54,11 +55,10 @@ export function tiles(w:YardWork,r:Row,washes:number[]){
   const {f,width,eaves,deep,rise,seed,count}=r
   const p=f.pos,high=eaves+rise,n=-deep*.5
   const run=width+.156,toe=.272-n,length=Math.hypot(rise,toe)
-  const color=[0xa95234,0xad4f31,0x96462d,0xa45b42,0x9e5037][seed%5]
+  const dip=pitch(w.body.roof,r,1,toe,length)
+  pitch(w.body.roof,r,-1,toe,length)
   for(const s of sides){
     const edge=n+toe*s
-    w.body.roof.quad(color,p(-.078,eaves,edge),p(-.078,high,n),p(width+.078,high,n),p(width+.078,eaves,edge),
-      run/2.13,length/1.978)
     w.body.wood.box(soot,f,width/2,eaves-.029,edge-s*.145,run,.091,.318)
     w.body.wood.box(0x8c644a,f,width/2,eaves-.063,edge,run,.115,.071)
     for(const x of [-.053,width+.053]){
@@ -74,7 +74,8 @@ export function tiles(w:YardWork,r:Row,washes:number[]){
     stack(w,r,i,washes[(seed+i)%washes.length])
     if(m%5<2){
       const t=.467+.051*(m%4)
-      roofLight(w,f,bay(r,i)+(i%2?-1:1)*1.431,high-t*rise,n+toe*t,rise/toe,m%3===0?1.18:.924)
+      const x=bay(r,i)+(i%2?-1:1)*1.431
+      roofLight(w,f,x,high-t*rise-dip(x,1-t),n+toe*t,rise/toe,m%3===0?1.18:.924)
     }
   }
 }

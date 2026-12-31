@@ -1,11 +1,13 @@
 import type {Group} from 'three'
 import {Batch,dist,type P} from '../geometry'
 import {finishDomestic} from '../backyards/domesticPlants'
+import {households} from '../raeve77/street'
 import {Work} from '../mason'
 import {home,hospital,post,pt,rows,school,stores,watch,yards} from './site'
 import {attach,terrace} from './terrace'
 import {cottage,garden} from './home'
 import {guardhouse,wings} from './watch'
+import {hospitalYard} from '../raeve77/wards'
 import {neighbours} from './neighbours'
 import {interiors} from './house'
 import {yard} from './yard'
@@ -26,6 +28,7 @@ export function buildNyboder(parent:Group){
       cottage(w,home.l)
       cottage(w,home.r)
     }
+    households(w.trim,houses)
     attach(numbers,w.trim)
     finishDomestic(w.trim)
     const points=houses.flatMap(({f,width,deep})=>[f.point(0,-deep/2),f.point(width,-deep/2)])
@@ -41,7 +44,7 @@ export function buildNyboder(parent:Group){
   }
   const west=works(),east=works()
   guardhouse(west)
-  wings(west,hospital,'hospital')
+  hospitalYard(west,hospital)
   wings(east,school,'school')
   wings(east,stores,'store')
   wings(east,[post],'powder')

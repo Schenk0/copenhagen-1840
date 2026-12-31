@@ -11,6 +11,7 @@ import type {YardWork} from '../wing'
 import {ceiling,head,opening,wall as thickness} from './elephant'
 import {door,elephant,isOpen,type Row} from './site'
 import {tiles} from './tiles'
+import {channel} from '../raeve77/edges'
 
 const washes=[0xeadcbd,0xdec9a3,0xe8ddc8,0xe4d2ae,0xe9d5af,0xe2d6c3]
 const paints=[0x46534a,0x45473c,0x415344,0x6a392a]
@@ -123,7 +124,7 @@ function shuttersAt(w:YardWork,f:Frame,o:Hole,tone:number,closed:boolean,span=9)
     const hinge=closed?width*.5+.017:width*.5+.029
     const limit=Math.min(.171*span-.012,.26*span-opening-.075)
     const len=closed?hinge-.008:Math.min(width*.497,limit-hinge)
-    const angle=closed?0:.036+.033*((Math.round(x*13)+s+1)%5)
+    const angle=closed?0:.031+.077*((Math.round(f.x*8+x*13)+s+1)%5)
     const p=(u:number,v:number,n=0)=>f.pos(x+s*(hinge+(closed?-u:u)*len),y+v,.044+angle*u+n)
     w.body.wood.quad(tone,p(0,0),p(0,h),p(1,h),p(1,0))
     w.trim.wood.quad(tone,p(1,0,-.044),p(1,h,-.044),p(1,h),p(1,0))
@@ -151,7 +152,8 @@ function facade(w:YardWork,r:Row,numbers:Batch,back:boolean){
     const open=isOpen(r,i0),walkIn=open&&tall
     const light=paints[rng()<.5?seed%3:Math.floor(rng()*paints.length)]
     const red=shutters[Math.floor(rng()*shutters.length)]
-    const colour=rng()<.112?washes[Math.floor(rng()*washes.length)]:tone
+    const patched=rng()<.112?washes[Math.floor(rng()*washes.length)]:tone
+    const colour=!back&&((seed*19+Math.floor(i/2)*67)%13<3)?washes[(seed+i*3)%washes.length]:patched
     const sill=tall?.836:.861
     const hole:Hole={x,y:-.04,w:2*opening,h:walkIn?head+.04:2.037}
     const holes:Hole[]=[hole]
@@ -218,12 +220,7 @@ function facade(w:YardWork,r:Row,numbers:Batch,back:boolean){
     }
   }
   course(w.body.stone,cream,f,-.061,width+.061,eaves,[[-.179,-.084],[-.127,.106],[-.034,.201],[.038,.246],[.073,-.03]])
-  if(!back){
-    const n=1.233
-    wall(w.trim.stone,0x665a4c,f,0,width,-.015,.056,n)
-    for(const s of sides)w.trim.stone.box(0x857663,f,width/2,.016,n+s*.155,width,.071,.104)
-    w.trim.get('water').quad(0xffffff,f.pos(0,.01,n-.12),f.pos(0,.01,n+.12),f.pos(width,.01,n+.12),f.pos(width,.01,n-.12),width,1)
-  }
+  if(!back)channel(w.trim,r)
 }
 
 function gables(w:YardWork,r:Row){
@@ -319,7 +316,7 @@ export function terrace(w:YardWork,r:Row,numbers:Batch){
   gables(w,r)
   tiles(w,r,washes)
   for(let i=0;i<r.count-1;i+=2){
-    if(isOpen(r,i)||(r.seed*7+i*19)%17<2)ivy(w,r,i)
+    if(isOpen(r,i)||(r.seed*7+i*19)%17<(r.tall?4:5))ivy(w,r,i)
   }
 }
 export function attach(numbers:Batch,trim:Work){

@@ -11,6 +11,7 @@ import {prop} from '../world'
 import {box,watch,watchShed} from './site'
 import {watchBoard} from './terrace'
 import {roofLight} from './tiles'
+import {approach} from '../raeve77/school'
 
 const tile=0xb35733,lime=0xefd9a8,stone=0xb6a089,white=0xf5ebca
 const soot=0x493a2d,pine=0x846349,teal=0x406054,bronze=0x967446
@@ -202,12 +203,12 @@ export function guardhouse(w:YardWork){
   onDuty(f.point(width+5.413,1.61),f.point(width+4.613,.92),7,'greet')
 }
 
-type Use='hospital'|'school'|'store'|'powder'
+type Use='school'|'store'|'powder'
 
 export function wings(w:YardWork,buildings:(typeof watch)[],use:Use){
   const powder=use==='powder',store=use==='store',school=use==='school'
-  const eave=powder?5.367:store?4.418:school?6.336:3.479
-  const paint=powder?0xb18564:store?0xd4b080:school?0xe7d3af:0xe9dbbf
+  const eave=powder?5.367:store?4.418:6.336
+  const paint=powder?0xb18564:store?0xd4b080:0xe7d3af
   for(const [j,{p}] of buildings.entries()){
     for(let i=0;i<4;i++){
       const a=p[i],b=p[(i+1)%4],f=along(a,b)
@@ -223,12 +224,13 @@ export function wings(w:YardWork,buildings:(typeof watch)[],use:Use){
         }else if(store||powder)o.type='cellar'
       }
       elevation(w,f,width,{eave,paint,sash:school?0xeee3c5:teal,drain:school},lights)
-      if(!store&&!powder&&i===0&&!j){
-        legend(w.trim,f,width/2,2.894,.052,3.434,.462,[school?'Søetatens Drengeskole':'Søetatens Hospital'])
+      if(school&&i===0)approach(w,f,width,lights,j)
+      if(school&&i===0&&!j){
+        legend(w.trim,f,width/2,2.894,.052,3.434,.462,['Søetatens Drengeskole'])
       }
     }
     const stack=pitched(w.body,p,eave,powder?4.579:store?2.927:3.526,store?0x93492e:tile)
-    const n=store?0:powder?1:school?2:6
+    const n=store?0:powder?1:2
     for(let i=0;i<n;i++)stack((i+.5)/n,paint,.678)
   }
 }

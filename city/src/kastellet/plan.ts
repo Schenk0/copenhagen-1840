@@ -1,7 +1,8 @@
 import type {District} from '../district'
 import type {Grove} from '../rosenborg/walks'
-import {frame,type Frame,type P,random} from '../geometry'
-import type {Plan} from '../courts'
+import {along,frame,type Frame,type P,random} from '../geometry'
+import {foundations,type Plan,type Wing} from '../courts'
+import {drives} from '../glacis/site'
 import {look} from '../gates/site'
 import {deck} from '../defence/topography'
 import type {Mill} from '../defence/avenue'
@@ -31,6 +32,16 @@ export const ranks=rows.map(([name,x,side,count],i)=>{
   const length=count*8.52
   return {...hall(x,side*(22+length/2),length,8.94,x===0?'west':'east'),name,count,i}
 })
+
+// Keep the old passage through the service yard aligned with the lane.
+export const stores:Wing={p:box(axis,-19.11,-40.64,15.64,6.11),gate:[7.82,7.82,4.87]}
+// The south post watches the bend. The yellow house across the north
+// bridge follows Købke's 1837 view, with a porch facing the sentry.
+function outpost(f:Frame,w:number,d:number){
+  return {f,w,d,p:box(f,0,0,w,d)}
+}
+export const southPost=outpost(along(king.point(-22.47,85.82),king.point(-15.81,78.353)),12.54,6.52)
+export const northPost=outpost(frame(norway.point(-13.341,86.222),-norway.dx,-norway.dz),10.57,6.55)
 
 export const church=hall(-118.4,0,36.8,16.8,'east')
 export const jail=hall(-130.94,0,21.5,8.28,'west')
@@ -81,8 +92,9 @@ const chapelFloor=.118
 export const kastellet:District={
   sites:[
     {name:'Kastellet',x:927,z:-1606,omit:['Kastellet'],footprints:[
-      ...piers,...[...ranks,...powder,...depots,...sheds,...houses].map(b=>b.p)
+      ...piers,northPost.p,...foundations(stores),...[...ranks,...powder,...depots,...sheds,...houses].map(b=>b.p)
     ]},
+    {name:'Sjællands Ravelin',x:southPost.f.x,z:southPost.f.z,omit:[],footprints:[southPost.p]},
     {name:'Kastelskirken',x:church.f.x,z:church.f.z,omit:[],footprints:[...nave,jail.p]},
     {name:'Kommandantgården',x:command.f.x,z:command.f.z,omit:[],footprints:[command.p,...wings.map(b=>b.p)]},
     {name:mill.name,x:base.x,z:base.z,omit:[],footprints:[
@@ -92,7 +104,7 @@ export const kastellet:District={
   ],
   visits:[
     look('Kastellet · Kongeporten',king.point(-1.06,22.7),king.point(0,0),4.97,
-      'Cross the long bridge from the city. Inside the gate, turn left past the guard to reach the barrack rows named for a star, the artillery and an elephant.'),
+      'Two bridges and a turn past a guardhouse separate the citadel from the city. Inside the gate, turn left to reach the barrack rows named for a star, the artillery and an elephant.'),
     look('Kastelskirken',court(-58,-10.36),court(-113,1),6.64,
       'The yellow church faces the residence of the commandant across the parade. The door is open. At the far wall the garrison worships back to back with the prisoners in the adjoining gaol.'),
     look('Kastellet · Elefantstok',court(-10.31,-88.24),court(-28,-53),3.88,
@@ -103,6 +115,7 @@ export const kastellet:District={
       'This quieter entrance looks north across the water. Christen Købke grew up here, the son of the garrison baker. He painted the bridge and the grassy ramparts from several angles.')
   ],
   passages:[
+    drives[5].slice(0,4),
     [king.point(0,6),king.point(0,-43),court(23,-91),court(23,0),court(64,17),
       court(68,78),norway.point(0,-41),norway.point(0,6)],
     [court(89,0),court(-95,0),court(-118.4,0),court(-118.4,12)],

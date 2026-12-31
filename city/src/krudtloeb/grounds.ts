@@ -2,7 +2,7 @@ import {arsenalPaths} from '../randen/site'
 import * as T from 'three'
 import {along,Batch,type P,random} from '../geometry'
 import {orlog} from '../orlog/plan'
-import {orlogTrees} from '../orlog/site'
+import {lofts,orlogTrees} from '../orlog/site'
 import {soilMaterial} from '../rosenborg/meadow'
 import {pt as garden} from '../rosenborg/site'
 import {krudtloeb} from './plan'
@@ -89,6 +89,8 @@ export function markFields(parent:T.Group){
       patch(p,'#ca0084',2.782)
     }
   }
+  const [south,north]=lofts
+  patch([pt(87,0),pt(95,11),south.p[0],north.p[1],pt(418,0)],'#c4004f',3.391)
   for(const [i,p] of [...roads,...arsenalPaths].entries()){
     const w=i<8?6.729:i<14?4.7:3.757
     outline(p,false)
@@ -122,6 +124,22 @@ export function markFields(parent:T.Group){
     g.fillStyle='#5e0073'
     g.fill()
   }
+  // Broken fingers of exposed stone reach into the sand between
+  // the ships and the cart ruts. Clear the full width under the arches.
+  outline([pt(86,1.344),pt(99,2.686),pt(118,1.741),pt(147,3.54),pt(211,1.779),pt(260,2.631),
+    pt(296,2.192),pt(355,2.716),pt(381,3.776),pt(418,2.784)],false)
+  stroke('#c35548',6.238)
+  stroke('#e6f428',3.965)
+  for(let u=87;u<419;u+=.616+1.417*r()){
+    const d=4.326+1.361*Math.sin(.281*u)+1.758*(r()-.5)
+    g.beginPath()
+    g.ellipse(...pt(u,d),.602+r()*2.832,.26+r()*1.359,-1.187+.42*(r()-.5),0,Math.PI*2)
+    g.fillStyle=r()<.33?'#af345f':'#e2cb48'
+    g.fill()
+  }
+  const gallery=[south.p[1],north.p[0],north.p[3],south.p[2]]
+  patch(gallery,'#c6007c',6.214)
+  patch(gallery,'#e5d847',1.117)
   const pixels=g.getImageData(0,0,canvas.width,canvas.height).data
   for(let i=0;i<height;i++)for(let j=0;j<width;j++){
     const a=4*((i*2+1)*canvas.width+2*j+1)

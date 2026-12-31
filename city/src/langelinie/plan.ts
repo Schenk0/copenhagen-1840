@@ -20,8 +20,8 @@ export const langelinie:District={
   visits:[
     look('Esplanaden',[1076.171,-1298.373],[1146.646,-1320.087],3.572,
       'The city promenade follows the open glacis between Toldbodvejen and the citadel. In 1781 Wilhelm von Huth began planting trees on these military grounds.'),
-    look('Kastelsbroen',[979.715,-1268.291],[959.858,-1425.019],4.471,
-      'The approach from the city crossed a series of wet ditches and low outer works. The game combines the crossings into one long bridge to the King’s Gate.',height([979.715,-1268.291])),
+    look('Kastelsbroen',[979.715,-1268.291],[1003.831,-1380.014],4.471,
+      'Sjællands Ravelin splits the approach to the citadel. Cross the first bridge, turn past the guardhouse and follow the second span to the King’s Gate.',height([979.715,-1268.291])),
     look('Ved Kastelsgraven',painter.point(1.289,.659),painter.point(-.47,-1.093),3.746,
       'At eye level, look over the student’s shoulder. The canvas shows Christen Købke’s view from the rampart towards Trekroner, painted around 1831–34. The student copying it here is imagined.',height(painter.point(1.289,.659))),
     look('Langelinies Bom',[1222.512,-1364.22],[1234.979,-1385.623],2.713,
