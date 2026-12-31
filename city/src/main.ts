@@ -106,6 +106,7 @@ import {buildPorte} from './porte/build'
 import {buildOrlog} from './orlog/build'
 import {buildFrederiksstad} from './frederiksstad/build'
 import {buildKastellet} from './kastellet/build'
+import {buildGulePalae} from './gulepalae/build'
 import {buildAmalienborg,updateAmalienborg} from './amalienborg/build'
 import {loadSaly} from './amalienborg/bronze'
 import {buildNyboder} from './nyboder/build'
@@ -296,7 +297,7 @@ async function start(texture:T.Texture) {
   buildNyhavn(areas)
   view.prime(areas,opening,relight.attach)
   await stage('Planting the gardens',54)
-  buildRosenborg(areas)
+  const updateGuard=buildRosenborg(areas)
   const northBank=buildNordervold(areas)
   buildLangelinie(areas)
   buildGarnison(areas)
@@ -334,6 +335,7 @@ async function start(texture:T.Texture) {
   buildNyboder(areas)
   await saly
   buildAmalienborg(areas)
+  buildGulePalae(areas)
   buildQuintus(areas)
   buildKalvebod(areas)
   buildSoelvgade(areas)
@@ -1159,6 +1161,7 @@ async function start(texture:T.Texture) {
     updateBackyards(pos,clock,dt)
     updateBorgergade(pos,clock,dt)
     updateFladen(pos,clock,dt)
+    updateGuard(pos,clock)
     updatePatrouille(pos,clock,dt)
     updateExercits(pos,clock,dt)
     updatePalace(clock,pos)

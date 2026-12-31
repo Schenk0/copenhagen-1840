@@ -7,6 +7,7 @@ import {Batch,random,type P} from '../geometry'
 import {texture} from '../surfaces'
 import {walks,parade,grounds,rotunda,limes,local,estate} from './walks'
 import {pt} from './site'
+import {wear} from './orders'
 import {winding,linden} from './strolls'
 import {inside} from '../geometry'
 import ground from '../../assets/rosenborg/grass_ground.webp'
@@ -62,7 +63,7 @@ export function design():Paths{
   g.beginPath()
   g.arc(...rotunda,17.33,0,2*Math.PI)
   g.stroke()
-  poly('#a50000',parade)
+  wear(g,parade)
   poly('#e40000',[[-74,-61],[-72,-229],[-65.297,-224],[-67,-63]])
   poly('#e30000',[[-88,-66],[-64,-62],[-62,0],[-86,1]])
   poly('#ea0000',[[-82,-43],[-65,-49],[43,-46],[57,-31],[66,-0.1],[42,8],[29,25],[-37,28],[-64,25],[-71,41],[-87,23]])

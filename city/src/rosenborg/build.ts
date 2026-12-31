@@ -1,3 +1,4 @@
+import {exercises} from './guard'
 import {kommandant} from './command'
 import {portbygning} from './westGate'
 import {approach} from './streetGate'
@@ -35,4 +36,5 @@ export function buildRosenborg(parent:Group){
   body.finish(parent,'Rosenborg Slot',centre,961)
   detail.finish(parent,'Rosenborg · stenarbejde',centre,202)
   relief.finish(parent,'Rosenborg · masker',centre,73)
+  return exercises(parent)
 }

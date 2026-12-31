@@ -452,7 +452,6 @@
       .entry span {font-variant-numeric: tabular-nums}
       .plate {
         display: block;
-        background-image: var(--plates);
         background-size: 400% var(--plate-height);
         background-repeat: no-repeat;
       }
@@ -467,7 +466,7 @@
         grid-row: span 2;
         width: 63px;
         height: 54px;
-        background-size: 850% 600%;
+        background-size: 850% var(--plate-height);
       }
       #list .overview small {
         grid-column: 2 / -1;

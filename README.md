@@ -4,7 +4,9 @@ It is Wednesday morning. Walk from the bookshop and butchers’ booths on Ulfeld
 
 **[Download the latest playable build](https://github.com/Schenk0/copenhagen-1840/releases/latest)**. Save `Copenhagen-1840.html` and open it in a browser with WebGL 2 and hardware acceleration. All models, textures, sounds and field notes are included. The file works offline.
 
-Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 104 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+Click the scene or start walking with **WASD** to capture the mouse. Move the mouse to look around and press **Escape** to release it. Press **G** to follow the route. Try **V** at eye level, **F** for sound and **I** for historical views. Open **M** to choose among 112 illustrated walks or search the names and descriptions of nearby places. **6** takes you to the west entrance of Børsen.
+
+In **M → Walks**, follow **The prince and the linen seller** through the [palace in Amaliegade](city/src/gulepalae/REFERENCE.md) and out into the [working yards](city/src/backyards/REFERENCE.md). Try **Footsteps at Rosenborg** for two drill parties on the exercise ground, or **Under the mill** for the shaded cooper’s shop behind Nørrevold.
 
 For a [listening walk](city/assets/sound/README.md), turn on sound and leave Ulfeldts Plads at a run. Step into **Vor Frue · Kirkeskibet** and listen after you stop. At **Amagerport · Ridehest**, press **E** and **G** to hear a horse cross the wooden bridge. Try the same keys at **Frederiksholm · Færgebaad** to take the oars.
 

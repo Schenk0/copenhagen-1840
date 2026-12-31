@@ -244,7 +244,7 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
   }
   const local=marketLife(ctx,dry,hit,near,bearing)
   const baker=bakehouse(hit,loop('embers',.947,.723),near,bearing)
-  const drill=hearDrill(hit,near,bearing)
+  const drill=hearDrill(hit,near,bearing,takes(shoeBank,shoeCuts,3072))
   const sounds=work(hit,rng,near,bearing)
   const acts=theatre(hit,near,bearing)
   const mill=dredging(hit,near,bearing)
@@ -387,6 +387,7 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     iron.wheel(clock,lastPress,p)
     measure(clock,lastPress,p)
     trade(clock,lastPress,p)
+    drill(tick)
     sheets(clock,lastPress,p)
     sales(clock,lastPress,p)
     if(dist(p,bench)<9){
@@ -577,7 +578,6 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
       hit('cloth',volume*.197,bearing(q),1.251,.039,q)
     }
     caught=receiver
-    drill(tick)
     sounds(tick,p,outside,park,street)
     tradeCalls(tick,hit,near,bearing)
     if(tick>pigeon&&!room?.church){

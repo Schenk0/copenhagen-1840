@@ -87,6 +87,7 @@ import {orlog} from './orlog/plan'
 import {frederiksstad} from './frederiksstad/plan'
 import {kastellet} from './kastellet/plan'
 import {nyboder} from './nyboder/plan'
+import {gule} from './gulepalae/plan'
 import {amalienborg} from './amalienborg/plan'
 import {dokken} from './dokken/plan'
 import {asiatic} from './asiatisk/plan'
@@ -113,7 +114,7 @@ import {royalQuarter} from './palace/castlePlan'
 import {churchQuarter} from './palace/plan'
 import type {District} from './district'
 
-export const districts: District[] = [churchQuarter, royalQuarter, horseback, vogngaard, trinity, holmen, latin, nyhavn, rosenborg, nikolaj, spirit, defence, nytorv, frelsers, gate, asiatic, dokken, christian, wilders, rasphus, kongens, southWall, christians, nyboder, amalienborg, kastellet, frederiksstad, orlog, porte, toejhus, toldbod, exercise, gammelholm, vestre, soelvgade, quintus, kalvebodsti, vestersoe, glacis, vestervold, oestervold, kalvebod, broend, nordervold, batteri, brogade, strand70, garden, langelinie, strandgade, garnison, krudtloeb, backyards, kalleboder, borgergade, hospital, hyre, fladen, patrouille, exercits, faelled, stadsgrav, udenfor, enghave, strandvej, lakebank, randen, riding, fladerne, farimags, gadeliv, bakery, tavern, cobbler, soapShop, bookshop, sophiegade, svane, paryk, kobbertryk, parasol, sypose, pistol, hjorter, lier, tutein, sadel, reformert, lys, peblinge, optik, arsenalstrand, frimand, oesterbroegade, overgade, sundsti, parkvej, storkene, kladebo, faber, bredgade, blegedam, hotel, kultorv, teglgaard, holmensgade, amagerbier, ostergade, blegdamme, silkegade, hvidesvane, rodhoppe, notices]
+export const districts: District[] = [churchQuarter, royalQuarter, horseback, vogngaard, trinity, holmen, latin, nyhavn, rosenborg, nikolaj, spirit, defence, nytorv, frelsers, gate, asiatic, dokken, christian, wilders, rasphus, kongens, southWall, christians, nyboder, amalienborg, kastellet, frederiksstad, orlog, porte, toejhus, toldbod, exercise, gammelholm, vestre, soelvgade, quintus, kalvebodsti, vestersoe, glacis, vestervold, oestervold, kalvebod, broend, nordervold, batteri, brogade, strand70, garden, langelinie, strandgade, garnison, krudtloeb, backyards, kalleboder, borgergade, hospital, hyre, fladen, patrouille, exercits, faelled, stadsgrav, udenfor, enghave, strandvej, lakebank, randen, riding, fladerne, farimags, gadeliv, bakery, tavern, cobbler, soapShop, bookshop, sophiegade, svane, paryk, kobbertryk, parasol, sypose, pistol, hjorter, lier, tutein, sadel, reformert, lys, peblinge, optik, arsenalstrand, frimand, oesterbroegade, overgade, sundsti, parkvej, storkene, kladebo, faber, bredgade, blegedam, hotel, kultorv, teglgaard, holmensgade, amagerbier, ostergade, blegdamme, silkegade, hvidesvane, rodhoppe, notices, gule]
 export const sites = districts.flatMap(d => d.sites)
 export const visits = districts.flatMap(d => d.visits)
 export const replaced = new Set(sites.flatMap(s => s.omit))

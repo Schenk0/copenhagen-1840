@@ -6,6 +6,10 @@ import {dist, type P} from './geometry'
 import {footing,viewpoints} from './world'
 import {metres, walks, type Walk} from './walks'
 import plates from '../assets/walks.webp'
+import courts from '../assets/courtyards.webp'
+
+// Keep the first 26 rows of photographs at their original compression.
+const firstSheet=4*26
 
 export type Pin = {name:string; pos:P; pick:()=>void; step?:number; start?:boolean; visited?:boolean}
 export type Go = (place:Omit<Visit,'detail'|'name'> & {name?:string})=>void
@@ -81,9 +85,6 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
   const buttons=new Map<Pin,HTMLButtonElement>()
   const details=new Set<Walk>()
   const possible=(needle:string,title:string)=>title.includes(needle)||title.replaceAll('ae','a').includes(needle.replaceAll('ae','a'))
-  const rows=Math.ceil(walks.length/4)
-  list.style.setProperty('--plate-height',rows*100+'%')
-  list.style.setProperty('--plates','url("'+plates+'")')
   let focused:HTMLButtonElement|undefined
   const range=(p:P)=>dist(player,p)
   const extra=(tag:'span'|'small',text:string)=>{
@@ -120,12 +121,17 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
     const first=w.stops[0],last=w.stops[w.stops.length-1]
     const pin:Pin={name:w.name,pos:first.pos,pick:()=>choose(w),start:true}
     const selected=w===shown && !simplify(query.value)
-    const index=walks.indexOf(w)
+    const number=walks.indexOf(w)
+    const original=number<firstSheet
+    const index=original?number:number-firstSheet
+    const rows=Math.ceil((original?firstSheet:walks.length-firstSheet)/4)
     const btn=button(w.name,pin,selected?'entry selected':'entry overview')
     const view=document.createElement('i')
     view.className='plate'
     const column=index%4
     const offset=selected ? column/3 : (2.125*column+.5625)/7.5
+    view.style.backgroundImage='url("'+(original?plates:courts)+'")'
+    view.style.setProperty('--plate-height',rows*100+'%')
     view.style.backgroundPosition=(offset*100)+'% '+(Math.floor(index/4)*100/Math.max(1,rows-1))+'%'
     btn.prepend(view)
     btn.append(extra('span',metres(w.length)))

@@ -12,6 +12,7 @@ import {garnisonTrees} from './garnison/site'
 import {kalleTrees} from './kalleboder/site'
 import {borgerTrees} from './borgergade/site'
 import {willows} from './udkant78/flats'
+import {limes as guleLimes} from './gulepalae/plan'
 import {fortLimes} from './frederik77/planting'
 import {watchTrees} from './patrouille/site'
 import {hospitalTrees} from './hospital/site'
@@ -173,7 +174,7 @@ export function terrain() {
     barrier([[x-.193,z],[x,z-.193],[x+.193,z],[x,z+.193]])
   }
   const planted=[...limes,...spiritLimes,...rows,...botanicalTrees,...havnGrove.filter(({at})=>(southLevel(at)??0)<3.05),...rasphusTrees,...schoolTrees,...poplars,...companyTrees,...nyboderTrees,...citadelLimes,...fredTrees,...orlogTrees,...portTrees,...royalLimes,...exerciseTrees,...countryTrees,...vestreTrees,...kalvebodTrees,...voldTrees,...quintusTrees,...nordTrees,...batteriTrees,...gardenTrees,...shoreTrees,...strandgadeTrees,...garnisonTrees,...krudtTrees,...kalleTrees,...borgerTrees,...hospitalTrees,...watchTrees,...faelledTrees,...udenforTrees,
-    ...fruitTrees.map(([i,[at,scale]])=>({at,scale,height:scale*(.818+.116*Math.cos(i*19))})),...reformertTrees,...peblingeWillows,...gateCrowns,...fortLimes]
+    ...fruitTrees.map(([i,[at,scale]])=>({at,scale,height:scale*(.818+.116*Math.cos(i*19))})),...reformertTrees,...peblingeWillows,...gateCrowns,...fortLimes,...guleLimes]
   for(const {at:[x,z],scale} of planted){
     const r=scale*.162
     barrier([[x-r,z],[x,z-r],[x+r,z],[x,z+r]])

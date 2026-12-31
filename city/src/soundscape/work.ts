@@ -1,3 +1,4 @@
+import type {Sample} from './recordings'
 import {anvil} from './forge'
 import {randenSounds} from '../randen/signals'
 import {soundsOnWater} from '../krudtloeb/signals'
@@ -14,7 +15,7 @@ import {pump,radius} from '../dokken/pumpPlan'
 import {boatRoutes} from '../nyhavn/crossing'
 
 export type Clip=keyof typeof clips
-export type Hit=(name:Clip,gain:number,pan:number,pitch?:number,delay?:number,point?:P)=>void
+export type Hit=(name:Clip|Sample,gain:number,pan:number,pitch?:number,delay?:number,point?:P)=>void
 const gear=at(...pump)
 
 const workshops:P[]=[

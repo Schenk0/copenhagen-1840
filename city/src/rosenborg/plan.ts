@@ -44,7 +44,9 @@ export const rosenborg:District={
     visit('Kavalergangen',[113,-66],[115,90],3.682,
       'Follow the avenue to the crossing, then turn left along the broad gravel walk for the view down to the lions. These lindens and their neighbours in Damegangen were first planted in 1664. The winding side paths came much later.'),
     visit('Fodgardens Caserne',[-39.5,-141.163],[-76,-146],5.719,
-      'The Foot Guards moved into a former orangery in 1786. The long low wings will gain an extra storey after 1845. Turn your back to the windows to see the ground where the men drill.')
+      'The Foot Guards moved into a former orangery in 1786. The long low wings will gain an extra storey after 1845. Turn your back to the windows to see the ground where the men drill.'),
+    visit('Livgarden til Fods',[-35.829,-155.413],[-24.32,-142.694],1.548,
+      'Watch the instructor turn towards the two ranks. Beyond them a drummer leads the step across the field. Zeuthen painted two small drill parties here in 1843. The exercise itself is imagined.')
   ],
   passages:[toCastle,outline([73,centreLine],[26,centreLine]),outline([-25.12,-15],[-25.483,-1.272],[-25.984,8.704],[-22.942,15],[.3,15],[26,15],[26,-15],[-25.12,-15]),
     outline([112,-140],[114,6.102],[116.74,127]),outline([-41,-185],[-41,-70])]

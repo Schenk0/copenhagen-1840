@@ -53,6 +53,22 @@ export const backyards:District={
     scene('Kurvemageren',[66.923,-497.225],3.0277,
       'Look at the contrast between the upright rods on the workbench and the woven baskets at its side. A visitor waits to speak to the maker.'),
     scene('Lærredshandelen',[-462.996,-433.965],-1.3531,
-      'The colours of folded fabrics are easier to compare out in daylight. Here a length of cloth is measured along a narrow wooden rule.')
+      'The colours of folded fabrics are easier to compare out in daylight. Here a length of cloth is measured along a narrow wooden rule.'),
+    scene('Tønderne under Tag',[-631.963,-305.585],-.61322,
+      'Look for a man bent over a barrel by the rear wall. Look back for a way between the sheds to the road. The workshop is imagined.',.038),
+    scene('Ved Farvekarrene',[261.926,-608.038],1.27729,
+      'Here the street is almost out of earshot. Cloth hangs above the wooden dye vats. Walk back along the length of the plot to hear the traffic again.',.038),
+    scene('Pumpen bag Vimmelskaftet',[-269.836,-152.339],-1.24404,
+      'A neighbour fills a bucket in front of a timber frame house. Cross from the cobbles into the passage and compare its width with the street outside.',.038),
+    scene('Lærred i Amaliegade',[823.525,-510.875],-.80599,
+      'A bolt of cloth lies across the table, with more folded on the shelves. We have imagined a way through the gardens from the prince’s household to this working yard.',.038),
+    scene('Blomsterkonen paa Christianshavn',[638.093,615.459],-.57087,
+      'Cut flowers and pots stand together in the sun, sheltered by the back of a tall house. Walk past the trellis to see the little beds between the sheds.',.038),
+    scene('Under Tørrestangen',[968.318,616.893],1.92164,
+      'Watch the spinner beneath the row of cloth. The treadle drives the wheel while her hands draw out the fibre. This yard is one possible use of the space behind the street.',.038),
+    scene('Ved Vaskebaljen',[603.396,-500.232],-.88252,
+      'A wash hangs out behind the tub. Notice the patches of shade from the neighbouring fruit trees.',.038),
+    scene('Under Hjulmandens Tag',[717.423,806.939],1.03236,
+      'A long timber axle rests on two trestles in the wheelwright’s shed. Look through the opening at the left for a way out to the street.',.038)
   ]
 }

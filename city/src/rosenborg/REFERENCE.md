@@ -18,7 +18,9 @@ The [account in Trap, fifth edition](https://trap5.lex.dk/kapitel/slotte-og-pala
 
 The [1841 quarter map](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70702/da/) supplies a check on the parcel boundaries. Schlegel’s plan guided the positions of the winding paths, parade ground, avenues and service buildings. See also the [account of the garden’s different layouts](https://trap.lex.dk/Kongens_Have_-_Slots-_og_Kulturstyrelsen). The paths are approximate curves. Individual plants, passers-by and their movements are invented.
 
-The house in the centre of the Foot Guards’ barracks and its low wings follow [Zeuthen’s painting of 1843](https://www.ronlev.dk/bibliotek/1226.pdf#page=60). The [extra storey and mansard](https://www.indenforvoldene.dk/oester-voldgade-2a-f) belong to 1845–47. The adjoining portion of Christians Plejehus is less certain. The small drill parties are illustrative, using the game’s infantry costume. Their activity and uniform details cannot be tied to a particular company that morning.
+The house in the centre of the Foot Guards’ barracks and its low wings follow [Zeuthen’s painting of 1843](https://www.ronlev.dk/bibliotek/1226.pdf#page=60). The [extra storey and mansard](https://www.indenforvoldene.dk/oester-voldgade-2a-f) belong to 1845–47. The adjoining portion of Christians Plejehus is less certain. At **Livgarden til Fods** the two groups in the painting suggest the scale and separation of the drill parties. Their numbers, the instructor inspecting the ranks, the drummer, the movements and the worn tracks underfoot are interpretations. The open view towards the castle is intentional.
+
+The red coat, pale trousers, tall dark bearskin, looped cord and front plate on the drilling parties follow [a depiction of a Foot Guard in 1835](https://commons.wikimedia.org/wiki/File:Gardist_ved_Livgarden_til_Fods_1835.jpg). The cap is fitted to the existing marching figure. The braiding, insignia and choice of dress for an ordinary practice are estimates. The separate relief in front of the castle retains the infantry shako.
 
 ## From Øster Voldgade
 

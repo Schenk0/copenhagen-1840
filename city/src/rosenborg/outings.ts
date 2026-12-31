@@ -44,11 +44,15 @@ export function outings(){
     {at:48.6,clothes:[13]}
   ])
 
-  // Two small formations at rest, as in Zeuthen’s view of the parade.
-  for(const [x,n,ranks]of [[-28.68,-153,2],[9.391,-104.272,1]]){
-    const facing=direction(x,n,x-5,n+.17)
-    for(let i=0;i<ranks;i++)for(let k=-2;k<=2;k++)
-      resident(pt(x+i*1.466-.024*k,n+k*1.155+i*.043),facing+.015*k,(k+i)%2?12:13,'sentry')
-    resident(pt(x-3.526,n+1.062),facing+Math.PI-.158,12,'sentry')
-  }
+  // The parties in the field belong to the drill. Keep spectators
+  // outside the rails and the spare men near the watch house.
+  for(const [x,n,suit,action]of [
+    [60.582,-148.723,8,'watch'],[60.661,-147.594,19,'watch'],[61.563,-148.106,5,'talk'],
+    [59.137,-132.157,7,'watch'],[59.184,-131.225,2,'talk'],
+    [-14.814,-211.371,24,'watch'],[-13.917,-211.181,3,'talk'],[-13.121,-210.982,19,'watch'],
+    [18.962,-202.099,8,'watch'],[20.126,-201.824,5,'talk'],
+    [-52.483,-47.843,13,'sentry'],[-51.448,-48.172,12,'talk'],[-50.438,-48.341,13,'watch'],
+    [-68.954,-123.178,12,'sentry'],[-69.184,-122.041,13,'talk'],
+    [-67.672,-169.814,13,'watch'],[-67.761,-168.937,12,'sentry'],
+  ] as const)resident(pt(x,n),direction(x,n,4,-138),suit,action)
 }
