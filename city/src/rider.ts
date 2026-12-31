@@ -12,6 +12,7 @@ import {reaching} from './handwork'
 import {line,under} from './wain'
 import {paint} from './materials'
 import {pt} from './ridebane/site'
+import {schoolCircuit,floor} from './ridebane/roomsPlan'
 import type {Obstacle} from './teams'
 
 const {hypot,sin,cos,atan2,PI}=Math
@@ -125,7 +126,7 @@ export function mount(id:Rider,coat?:number){
 
 // Independent tracks keep the horses clear of one another, even when a
 // walker interrupts a lesson. The inner horse changes rein across the yard.
-function track(id:Rider,route?:P[]){
+function track(id:Rider,route?:P[],{ground=.052,coat,range=192}:{ground?:number;coat?:number;range?:number}={}){
   const course:P[]=id===20?
     [[2,243],[21,242],[32,232],[34,212],[34,181],[31,166],[21,156],[0,155],[-21,156],[-29,168],[-34,187],[-34,216],[-32,231],[-21,242]]:
     id===21?[[0,235],[-13,232],[-23,223],[-26,204],[-24,180],[-15,167],[4,164],[19,172],[26,189],[26,210],[18,229]]:
@@ -139,8 +140,8 @@ function track(id:Rider,route?:P[]){
   const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3()
   const at=(d:number,q:T.Vector3)=>path.getPointAt(((d/length)%1+1)%1,q)
   const pace=id===20?2.871:id===21?1.187:1.291
-  const rider=mount(id)
-  return {rider,pace,speed:pace,metres:0,
+  const rider=mount(id,coat)
+  return {rider,pace,range,ground,speed:pace,metres:0,
     position(d:number){
       at(d-1.24,a)
       at(d,b)
@@ -164,8 +165,8 @@ export function horseBox(x:number,z:number,yaw:number):Obstacle{
   return {x:x+.132*dx,z:z+.132*dz,dx,dz,l:1.379,w:.524}
 }
 
-export function stableHorse(parent:T.Object3D,p:P,y:number,yaw:number,variant:number){
-  const horse=draught(variant,false)
+export function stableHorse(parent:T.Object3D,p:P,y:number,yaw:number,variant:number,saddle=false){
+  const horse=draught(variant,saddle?'saddle':false)
   const {root}=horse
   root.name='Stable horse'
   root.position.set(p[0],y,p[1])
@@ -217,7 +218,8 @@ export function sand(scene:T.Scene,{root,feet}:ReturnType<typeof mount>){
 }
 
 export function riders(scene:T.Scene){
-  const school=[track(20),track(21),track(22),track(21,promenade),track(22,escort),track(20,exerciseCanter),track(22,exerciseWalk),track(20,hussarRide),track(20,guardRide),track(20,fladerneRide)]
+  const school=[track(20),track(21),track(22),track(21,promenade),track(22,escort),track(20,exerciseCanter),track(22,exerciseWalk),track(20,hussarRide),track(20,guardRide),track(20,fladerneRide),
+    track(20,schoolCircuit,{ground:floor,coat:1,range:68})]
   for(const {rider} of school)scene.add(rider.root)
   const kick=sand(scene,school[0].rider)
   return function update(time:number,dt:number,p:P,obstacles:Obstacle[],close:Obstacle[],
@@ -247,11 +249,11 @@ export function riders(scene:T.Scene){
       m.speed+=clamp(speed-m.speed,-dt*2.84,dt*1.12)
       m.metres+=m.speed*dt
       const {root}=rider
-      root.visible=distance<192
+      root.visible=distance<m.range
       if(i===0&&!root.visible)kick(time,0,distance)
       if(!root.visible)continue
       const q=m.position(m.metres)
-      root.position.set(q.x,.052,q.z)
+      root.position.set(q.x,m.ground,q.z)
       root.rotation.y=q.yaw
       const attention=clamp((5.56-distance)*.457,0,1)*clamp((front+2.42)*.47,0,1)
       const step=rider.update(time,m.metres,m.speed,distance,q.steer,clamp(-side*.319,-1,1)*attention)

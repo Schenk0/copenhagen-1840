@@ -1,3 +1,4 @@
+import {aired} from '../slot79/windows'
 import type {Frame} from '../geometry'
 import {sides} from '../mason'
 import {glass,mezzanine,stateRoom} from '../windows'
@@ -20,12 +21,13 @@ function suncloth(work:YardWork,f:Frame,o:Hole,id:number,t:number){
 
 // Deeper architraves, a sheltered dark return and an unpainted stone
 // stool distinguish the palace sashes from the simpler adjoining ranges.
-export function casement(work:YardWork,f:Frame,o:Hole,id:number,finish:Finish,paint=0xefe7d2,shade=false){
+export function casement(work:YardWork,f:Frame,o:Hole,id:number,finish:Finish,paint=0xefe7d2,shade:boolean|'open'=false){
   const {x,y,w,h}=o,{body,trim}=work,{pos}=f
   const l=x-w*.5,r=x+w*.5,top=y+h,low=h<2.1
   const deep=finish==='attic'?.223:.381,t=-deep+.03
   recess(body.stone,f,o,0x998770,deep)
-  if(shade){
+  if(shade==='open')aired(work,f,o,id,paint,t)
+  else if(shade){
     suncloth(work,f,o,id,t)
     body.get('crownGlass').quad(0xcfdad7,pos(l,y,t),pos(l,top,t),pos(r,top,t),pos(r,y,t),4,6)
   }else glass(body.panes,paint,id,pos(l,y,t),pos(l,top,t),pos(r,top,t),pos(r,y,t),low?mezzanine:stateRoom)
@@ -59,6 +61,7 @@ export function casement(work:YardWork,f:Frame,o:Hole,id:number,finish:Finish,pa
       }
     }
   }
+  if(shade==='open')return
   // Three visible faces per bar. The glass closes the back and the
   // ends sit inside the rebates. Keep the main cross at a distance for
   // the clear glazing that shows real folds behind it.

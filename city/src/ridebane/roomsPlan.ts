@@ -13,6 +13,17 @@ export const gateway=1.647
 export const grid=step*5.5
 export const floor=.086
 export const ride={run:30,half:10,panel:1.946,ledge:6.14,high:12.496}
+// A straight run along the walls and two half circles on a loose rein.
+// Keep clear of the pillars and the central lesson.
+export const trot={straight:19.8,radius:6.55}
+export const schoolCircuit=[1,-1].flatMap(side=>{
+  const {straight,radius}=trot
+  const turn=Array.from({length:9},(_,i)=>{
+    const a=i*Math.PI/8
+    return school.point(side*(straight+radius*Math.sin(a)),-side*radius*Math.cos(a))
+  })
+  return [school.point(0,-side*radius),...turn]
+})
 export const boxes={axis:-3.644,line:2.901,width:6.969,high:3.629,rise:1.918,spacing:4.7}
 const {axis,line:edge,width,spacing}=boxes
 export const stallRows=[axis-edge,axis+edge]

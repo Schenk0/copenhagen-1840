@@ -173,7 +173,7 @@ import {buildGallery} from './palace/gallery'
 import {buildRidebane} from './ridebane/build'
 import {buildVogngaard} from './vogngaard/build'
 import {liveHorses} from './ridebane/horses'
-import {buildCastle} from './palace/castle'
+import {buildCastle,palaceVisitors} from './palace/castle'
 import {buildTrinity} from './trinity/build'
 import {buildLatin} from './latin/build'
 import {animateNyhavn,buildNyhavn} from './nyhavn/build'
@@ -287,6 +287,7 @@ async function start(texture:T.Texture) {
   buildStrandgade(areas)
   view.prime(areas,opening,relight.attach)
   await streetModels
+  const updatePalace=palaceVisitors(areas)
   const ships=harbour(scene,audio.strain)
   const roadstead=outerRoadstead(scene)
   const boat=hireBoat(scene)
@@ -1160,6 +1161,7 @@ async function start(texture:T.Texture) {
     updateFladen(pos,clock,dt)
     updatePatrouille(pos,clock,dt)
     updateExercits(pos,clock,dt)
+    updatePalace(clock,pos)
     updateAmalienborg(pos,clock)
     updateCommon(clock,pos,audio.wheel)
     updateAmager(clock,pos)

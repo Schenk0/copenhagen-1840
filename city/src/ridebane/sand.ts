@@ -42,8 +42,24 @@ function going(){
         vec2 drift=vec2(tone.r-.302,beds.r-.161);
         // Keep the footprint close to a metre as the full map streams in.
         float metre=log2(float(textureSize(field,0).x)/96.);
-        float wear=textureLod(field,tracks+.057*drift,metre).r;
-        float depth=smoothstep(.015,.237,old*.628+.734*wear);
+        float wear=textureLod(field,tracks+.044*drift,metre).r;
+        float depth=smoothstep(.012,.205,old*.481+.948*wear);
+        float skirt=textureLod(field,tracks+.102*drift,metre+1.57).r;
+        float lifted=smoothstep(.022,.103,skirt)*(1.-depth);
+        // Two sets of light carriage wheels picking up the outer
+        // exercise circuit from the bridge. The second cuts to the left.
+        float run=254.-p.y;
+        vec2 turn=vec2(.128,-.094)*run+vec2(.0157,-.0187)*run*run;
+        vec2 centre=vec2(.189,-1.207)+turn+vec2(.076,-.073)*sin(run*.626);
+        vec2 ruts=(p.x-centre)*inversesqrt(1.+turn*turn*.0036);
+        vec2 rut=abs(ruts+drift.x*.448)-vec2(.831,.751);
+        vec2 aa=clamp(fwidth(rut),.014,.66);
+        vec2 cut=1.-smoothstep(vec2(.019),.111+aa,abs(rut));
+        vec2 rim=1.-smoothstep(vec2(.007),.084+.63*aa,abs(abs(rut)-.125));
+        float approach=(1.-smoothstep(20.,39.,run))*(1.-smoothstep(-.63,.24,outside));
+        vec2 pressure=vec2(.97,.68)*approach;
+        float roll=dot(.131*rim-.392*cut,pressure);
+        float shove=dot(sign(ruts)*sign(rut)*cut,pressure);
         vec3 mark=hoofRelief(p+.686*drift);
         vec3 scuff=texture2D(harrow,vec2(p.y*.361,p.x*.297)+tone.rg*.16).rgb;
         float broken=smoothstep(.156,.361,scuff.r+grit.r*.372+.88*drift.y);
@@ -59,9 +75,12 @@ function going(){
         float rake=(1.-depth)*sin(angle)*(1.-smoothstep(.52,3.8,fwidth(angle)));
         float scoured=clamp(.06+.212*broken+.391*track+.615*depth,0.,.908);
         vec3 looseSand=mix(dirt,scuff*vec3(1.289,1.25,1.185),.48*scoured);
-        dirt=mix(looseSand,dirt*vec3(.509,.521,.545),.58*scoured);
-        dirt*=clamp(.98+drift.x*1.72+drift.y*1.195,.821,1.227);
-        dirt*=1.-.266*old+1.563*hoof+.069*rake+1.43*mark.z*scoured;
+        dirt=mix(looseSand,dirt*vec3(.417,.452,.498),.614*scoured);
+        dirt*=clamp(.985+drift.x*2.169+drift.y*1.65,.727,1.291);
+        dirt*=mix(vec3(1.151,1.176,1.124),vec3(.889,.823,.765),depth);
+        float print=clamp(.536+2.17*drift.x+drift.y*4.6+.56*broken,.06,1.14);
+        dirt*=1.+.256*lifted+roll*print;
+        dirt*=clamp(1.-.436*old+1.836*hoof+.092*rake+1.979*mark.z*scoured,.21,1.741);
         diffuseColor.rgb*=dirt*vec3(.851,.936,1.143);
       `)
       .replace('#include <normal_fragment_maps>',`
@@ -71,7 +90,7 @@ function going(){
         vec2 s=vec2(1./3072.,0.),t=vec2(0.,1./3840.);
         float slopeU=texture2D(field,tracks-s).g-texture2D(field,tracks+s).g;
         float slopeV=texture2D(field,tracks-t).g-texture2D(field,tracks+t).g;
-        vec2 slope=grain+vec2(.0,.059*rake)+1.556*vec2(slopeU,slopeV)
+        vec2 slope=grain+vec2(-.217*shove,.087*rake)+1.556*vec2(slopeU,slopeV)
              +mark.xy*(scoured*2.15);
         vec2 xz=mat2(line.y,-line.x,line.x,line.y)*slope;
         normal=normalize(mat3(viewMatrix)*vec3(xz.x,1.,xz.y));

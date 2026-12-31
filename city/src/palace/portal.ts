@@ -1,3 +1,4 @@
+import {lantern} from '../svane/lamps'
 import {casement} from './sashes'
 import {shaft,spandrel} from './dressed'
 import {type Frame} from '../geometry'
@@ -85,6 +86,7 @@ function face(work:YardWork){
   arch(body.stone,marble,arc,-.015,.266,-.064,.156,17)
   bead(trim.stone,pale,arc,.218,.088,.081,34)
   for(const s of sides){
+    lantern(work,portal,s*(r+.874),4.371,.971,1.371)
     body.stone.box(0xc7ac90,portal,s*(r+.126),gateSpring/2,.016,.249,gateSpring,.119)
     const first=s<0?0:half+r
     const last=s<0?half-r:width

@@ -1,3 +1,4 @@
+import {lantern} from '../svane/lamps'
 import {finishStone,spandrel} from './dressed'
 import {casement} from './sashes'
 import type {Group} from 'three'
@@ -62,7 +63,7 @@ function face(work:YardWork,f:Frame,x:number,offset:number){
     const high={x:u,w:1.98,y:3.126,h:4.331}
     holes.push(low,high)
     casement(work,f,low,id+1,'attic',0x826d5d)
-    casement(work,f,high,id+2,'plain',0xc8b89d)
+    casement(work,f,high,id+2,'plain',0xc8b89d,i===-2||i===3?'open':i===-4||i===-3)
     for(let j=-2;j<=2;j++)trim.iron.box(0x413b32,f,u+.204*j,1.345,-.062,.028,1.104,.031)
     trim.iron.box(0x39322a,f,u,1.371,-.06,low.w,.039,.037)
     for(const s of sides)trim.stone.box(pink,f,u+1.174*s,10.474,.031,.082,2.426,.114)
@@ -76,6 +77,7 @@ function face(work:YardWork,f:Frame,x:number,offset:number){
   bead(trim.stone,pale,arc,.46,.107,.081,34)
   for(const s of sides){
     const u=x+s*(r+.212)
+    lantern(work,f,u,3.661,.845,1.143)
     for(let j=0;j<10;j++)
       raised(body.stone,sandstone,f,u,j*.448+.219,-.015,.484,.443,.139,.016)
     body.stone.box(ash,f,u,.267,.039,.623,.581,.334)

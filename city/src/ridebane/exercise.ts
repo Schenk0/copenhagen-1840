@@ -23,7 +23,7 @@ function boards({body,trim}:YardWork,f:Frame,l:number,r:number){
   const count=Math.ceil((r-l)/1.383)
   for(let i=0;i<count;i++){
     const u=l+i*(r-l)/count,v=u+(r-l)/count
-    const a=grey+(i%3)*0x020100
+    const a=grey+[0x080807,-0x050505,-0x0b0805,0x030403,-0x010407][i%5]
     g.quad(a,p(u,.041,n),p(u,h,.075),p(v,h,.075),p(v,.041,n))
     rod(trim.wood,0x4a4b41,p(u,.12,n-.007),p(u,h,.071),.012,5)
   }
@@ -106,6 +106,9 @@ function upper(w:YardWork,f:Frame,front:boolean){
   const edge=1.27
   body.stone.box(plaster,f,0,ledge-.114,(edge-offset)/2,run*2,.224,edge+offset)
   course(body.stone,stone,shifted(f,0,edge),-run,run,ledge,[[-.252,-.031],[-.196,.061],[-.052,.085],[.056,.125],[.072,-.2]])
+  // A continuous shadow line and a rubbed oak rail below the balusters
+  // separate the gallery floor from the white piers.
+  body.wood.box(0x87725d,f,0,ledge-.139,edge+.139,run*2,.05,.077)
   rail(w,shifted(f,0,edge),-run+1.307,run-1.307)
   course(body.stone,plaster,inside,-run,run,11.741,[
     [-.271,-.018],[-.241,.085],[-.14,.11],[-.074,.167],[.044,.381],[.091,-.046]

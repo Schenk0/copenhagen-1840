@@ -7,6 +7,8 @@ import {upper,backing,returnWall,backstreet} from './elevation'
 import {vaults} from './vaults'
 import {mansard} from './mansard'
 import {pt} from './site'
+import {post,rack} from '../stald79/kit'
+import {cabriolet} from '../stald79/cabriolet'
 
 export function ranks(parent:Group){
   for(const s of sides){
@@ -33,6 +35,8 @@ export function ranks(parent:Group){
     for(const n of [-.02,-.527,-depth+.383])
       trim.stone.box(0xbcab91,f,length*.5,.049,n-.014,length,.071,.232)
     mansard(w,f,id+401)
+    if(s<0)rack(w.trim,shifted(post,3.319,-.848),0,0x384f6a)
+    else cabriolet(w)
     const centre=pt(s*(inner+5.183),midway)
     body.finish(parent,s<0?'Ridehuset':'Hofteatret',centre,478)
     trim.finish(parent,'Arcades and riding houses',centre,152)

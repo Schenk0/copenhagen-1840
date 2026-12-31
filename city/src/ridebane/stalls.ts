@@ -10,6 +10,7 @@ import {marblePier,pen} from './stanchions'
 import {boxes,clear,floor,gateway,stalls,stallEnd,stallRows} from './roomsPlan'
 import {step} from './rankPlan'
 import {veined} from './floors'
+import {rack} from '../stald79/kit'
 
 const {axis,spacing,line,width,high,rise}=boxes
 const {cos,PI}=Math
@@ -188,6 +189,7 @@ export function marbleStables(parent:Group){
     for(let i=-6;i<=6;i++)if(i)pen(w,marble,i,s)
   }
   stoneFloor(w)
+  rack(w.trim,shifted(stalls,-14.921,axis-1.863),floor,0x963c2b)
   const mesh=marble.mesh(w.body.group,veined)
   if(mesh)mesh.name='Norwegian marble'
   const c=stalls.point(0,0)

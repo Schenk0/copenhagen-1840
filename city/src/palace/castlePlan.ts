@@ -73,7 +73,7 @@ export const royalQuarter:District={
   visits:[
     visit('Christiansborg Slot',[31.45,54.1],[mid,-4],15.426,
       'C. F. Hansen’s palace stood here between the fires of 1794 and 1884. The four allegories above the entrance are marble. The niches beneath them were still waiting for their bronzes in 1840.'),
-    visit('Kongeporten',[mid+5.73,15.137],[mid,2],5.733,
+    visit('Kongeporten',[mid+5.73,15.137],[mid,2],4.558,
       'The king’s gate opens onto the inner court. Above the arch, the marble reliefs by Thorvaldsen stand for strength, health, justice and wisdom.'),
     visit('Vestibulen',[mid-.269,-7.143],[mid+3.296,-16.083],3.696,
       'Ditlev Martens painted the palace vestibule in 1829. The view shows deep coffers in the arches, a tiled floor and the foot of a stair. Their exact positions are reconstructed.'),

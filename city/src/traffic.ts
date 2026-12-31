@@ -1,3 +1,4 @@
+import {palaceTracks} from './slot79/tracks'
 import {path as navyStreet,rows as navyHouses,school as navySchool,hospital as navyHospital} from './nyboder/site'
 import {squareTracks} from './amalienborg/traffic'
 import {carriageways} from './glacis/site'
@@ -54,7 +55,8 @@ const tracks:P[][]=[
   navyStreet([939,234],[936,426],[939,692]),
   navyStreet([1019,301],[1021,458],[1019,596]),
   ...squareTracks,...carriageways,
-  navyStreet([1017,444],[1042,424],[1071,398],[1105,365],[1137,339])
+  navyStreet([1017,444],[1042,424],[1071,398],[1105,365],[1137,339]),
+  ...palaceTracks
 ]
 const groundContacts:{x:number,z:number,angle:number,a:number,b:number,strength:number}[]=[]
 /** Elliptical area blocked from skylight by a crate, cask, or other street furniture. */

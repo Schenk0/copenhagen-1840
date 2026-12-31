@@ -1,0 +1,9 @@
+# A June morning at Christiansborg
+
+The [palace reconstruction notes](../palace/REFERENCE.md) cover the underlying plan, portico and sculpture. The chapel tympanum and palace niches remain empty.
+
+- [H. G. F. Holm’s 1838 view](https://commons.wikimedia.org/wiki/File:H.G.F._Holm_-_Folkeliv_foran_Christiansborg_og_Slotskirken_-_1838.png) and the [canal prospect](https://commons.wikimedia.org/wiki/File:The_second_Christiansborg_Palace.png) guide the contrast between the open square, the tall façades and the smaller groups of riders and pedestrians. The small roof lights also appear in [a later photograph](https://commons.wikimedia.org/wiki/File:Christiansborg_%29C._F._Hansen%3D.jpg). Their joinery, the open windows, linen, lamp brackets and specific positions of the visitors are interpretations.
+- [Constantin Hansen’s street boys, 1834](https://commons.wikimedia.org/wiki/File:Constantin_Hansen_-_Gadedrenge_spiller_med_terninger_ved_Christiansborg_Slot_-_1834_-_RF_1994_6_-_Louvre.jpg) suggested the dice game. The painting places children at Christiansborg. Their game here on the chapel steps is staged.
+- [National Trust Carriage Museum, NT 272886.1](https://www.nationaltrustcollections.org.uk/object/272886.1) describes a travelling barouche made by Turrill and Sons in London between 1830 and 1840. The [Blender model](../../scripts/art/slot79.py) draws on its approximate proportions, folding leather head, opposed seats, blue upholstery, green paint and red lining. The running gear fits the existing Danish coach team. This is a visiting party imagined for the inner courtyard. There is no claim that the British carriage itself visited Copenhagen or that this exchange took place on 10 June.
+
+Rebuild the carriage from the city directory with `blender -b -t 2 -P scripts/art/slot79.py`. The source generates the local geometry directly. No museum images or meshes are bundled.

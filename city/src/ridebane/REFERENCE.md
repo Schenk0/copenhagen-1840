@@ -31,7 +31,13 @@ Walk through the middle gate of each of the tall wings. You can cross the riding
 - [The Royal Mews](https://www.kongehuset.dk/media/wchj3c2y/den_kongelige_stald_etat_.pdf#page=6) records a 20 by 60 metre unobstructed riding floor. The suspended roof leaves room for horses below. The [surviving hall](https://commons.wikimedia.org/wiki/File:ChrBrg-Ridehuset-20090104.jpg) and a [1909 view](https://www.indenforvoldene.dk/christiansborg-ridebane) inform the gallery, exercise posts, wall panels and viewing box. The two posts are training equipment. The floor dressing and painted colours are interpretive.
 - [The Royal Danish Collection](https://denkongeligesamling.dk/christiansborg-slot/sale-rum/de-kongelige-stalde/) describes the marble mangers. [The vaults and aisle](https://commons.wikimedia.org/wiki/File:De_Kongelige_Stalde_p%C3%A5_Christiansborg.jpg) and [the dividers](https://commons.wikimedia.org/wiki/File:Stalls_in_the_royal_stables.jpg) inform the forms of the polished columns, feed racks and small urns. The game places the horses in earlier open stalls. Modern lighting and services are omitted.
 
-The open gates, attendants, horse lesson and visitor access are staging choices for the walk. There is no evidence for these individual encounters on 10 June.
+The open gates, attendants, horse lessons and visitor access are staging choices for the walk. There is no evidence for these individual encounters on 10 June. The outside riders have separate tracks. Inside, a fourth rider passes the gallery on long straights and links them with two half circles while a groom works with a horse between the exercise posts.
+
+### On the way to Hofteatret
+
+Look for the cabriolet with its shafts resting on a trestle. The [Carriage Foundation's example from about 1830](https://www.thecarriagefoundation.org.uk/item/cabriolet) informed the raised leather hood, C springs, body above a single axle and little platform for a servant. [Lex](https://lex.dk/vogn) describes the spread of covered passenger carriages in Denmark. Its presence here, the paint colours and the position of each unlit oil lantern in the arcade are interpretations. Copenhagen's [first gas street lamp](https://www.indenforvoldene.dk/velkommen/tidstavle) came in 1857.
+
+Run `blender -b --factory-startup -t 4 --python-exit-code 1 -P scripts/art/stald79.py` from `city` to recreate the [hood and horse rug](../../scripts/art/stald79.py). Blender settles the leather between the bows and the heavy rug over the saddle stand. The game reads the two cloth shapes in millimetres and adds piping, edge wear and a small movement at the hem.
 
 ## Sand under the horses
 

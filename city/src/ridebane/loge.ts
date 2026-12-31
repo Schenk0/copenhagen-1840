@@ -17,7 +17,7 @@ export function rail({body,trim}:YardWork,f:Frame,left:number,right:number){
   const t=body.wood
   for(const d of [0,.761])t.box(cream,f,centre,y+d,0,span,.106,.133)
   t.box(0xc0ad8e,f,centre,y+.84,0,span,.073,.185)
-  trim.wood.box(0x826749,f,centre,y+.887,0,span,.029,.162)
+  trim.wood.box(0x826749,f,centre,y+.905,0,span,.061,.191)
   const count=Math.ceil(span/.286)
   for(let i=0;i<=count;i++){
     const u=left+span*i/count

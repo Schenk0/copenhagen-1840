@@ -105,11 +105,12 @@ export function casements(work:YardWork,f:Frame,w:number,count:number,style:Wing
     lower.push(basement(work,f,x,id),first,middle)
     upper.push(high,second)
     const sun=style==='palace',screen=inner||style==='side'
-    casement(work,f,first,id+1,'lower',0xe8e0cb,screen&&id%17<2)
+    const open=sun?(seed===33?i===3||i===4:i===1):screen&&(seed+i)%9===3
+    casement(work,f,first,id+1,'lower',0xe8e0cb,open?'open':screen&&id%17<2)
     casement(work,f,middle,id+2,'attic')
-    casement(work,f,high,id+3,'plain',0xf3ebd7,(sun||screen)&&i>0&&i<3&&seed%3===0)
+    casement(work,f,high,id+3,'plain',0xf3ebd7,screen&&id%12===5?'open':(sun||screen)&&i>0&&i<3&&seed%3===0)
     casement(work,f,second,id+4,end?'plain':framed?'pediment':'upper',0xf2e6cf,
-      (sun&&i>=(seed===33?1:3)&&i<=(seed===33?2:5))||(screen&&(i+seed)%11<3))
+      ((sun||inner)&&i===count-1&&seed%3===0)?'open':(sun&&i>=(seed===33?1:3)&&i<=(seed===33?2:5))||(screen&&(i+seed)%11<3))
     if(end)balcony(work,f,second)
     if(!end){
       const o={x,y:26.176,h:.852,w:1.825}

@@ -1,8 +1,12 @@
+import {game} from '../slot79/dice'
+import {square} from '../slot79/square'
+import {garrets} from '../slot79/roof'
+import {arrival} from '../slot79/arrival'
 import {finishStone} from './dressed'
 import {courtiers} from './life'
 import {buildCourt} from './court'
 import type {Group} from 'three'
-import {along, type Frame} from '../geometry'
+import {along, type Frame, type P} from '../geometry'
 import {Work, sides, wall} from '../mason'
 import {rod} from '../moulding'
 import type {YardWork} from '../wing'
@@ -68,7 +72,9 @@ function frontRange(work:YardWork){
     work.body.stone.box(pale,f,.364,eaves-.568,.144,1.726,1.179,.341)
   }
   portico(work)
-  hip(work,axis(0,-.196),width,-entrance-.196,6)
+  const roof=axis(0,-.196)
+  hip(work,roof,width,-entrance-.196,6)
+  garrets(work,roof,width,-entrance-.196,eaves+.071,ridge)
 }
 
 function longWalls(work:YardWork){
@@ -95,4 +101,11 @@ export function buildCastle(parent:Group){
   outside.body.finish(parent,'Second Christiansborg',point(mid,-52),804)
   outside.trim.finish(parent,'Palace stonework',point(mid,-51),165)
   finishStone(outside)
+}
+
+// The coach, riders and children use the shared street models. The
+// buildings above can be assembled while those models are in transit.
+export function palaceVisitors(parent:Group){
+  const team=arrival(parent),boys=game(parent),visitors=square(parent)
+  return (time:number,pos:P)=>{team(time,pos);boys(time,pos);visitors(time,pos)}
 }
