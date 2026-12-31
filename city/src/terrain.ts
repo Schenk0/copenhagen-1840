@@ -17,7 +17,7 @@ import {fortLimes} from './frederik77/planting'
 import {watchTrees} from './patrouille/site'
 import {hospitalTrees} from './hospital/site'
 import {krudtTrees} from './krudtloeb/site'
-import {yardField} from './krudtloeb/grounds'
+import {yardField,yardSurface} from './krudtloeb/grounds'
 import {bankPatches,watchGrass} from './patrouille/hills'
 import {shoreField} from './langelinie/grounds'
 import {nyholmField} from './fladen/ground'
@@ -187,6 +187,8 @@ export function terrain() {
   // Use the same metre grid as the verge, paths and cart ruts. Solid red
   // is outside the country sheet, where the normal paving takes over.
   function surface(p:P):'grass'|'dirt'|undefined{
+    const yard=yardSurface(p)
+    if(yard)return yard
     if(parkPlot(p))return walks.grass(...local(p))?'grass':'dirt'
     const pressure=outside.wearAt(...p)
     if(pressure<255)return pressure<117?'grass':'dirt'

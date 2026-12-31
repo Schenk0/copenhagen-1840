@@ -1,3 +1,5 @@
+import {harbourGround,oldField} from '../opfyldning/timber'
+import {barrowBridge} from '../opfyldning/crossing'
 import type {Group} from 'three'
 import {store} from '../gammelholm/timber'
 import {dist,type P} from '../geometry'
@@ -21,6 +23,10 @@ export function buildKrudtloeb(parent:Group){
     }}
   }
   markFields(parent)
+  const bridge=project('Paa Opfyldningen',pt(-218,346),395)
+  barrowBridge(bridge)
+  harbourGround(bridge)
+  bridge.finish()
   const timber=project('Delehaven',pt(38,225),361)
   landings(timber)
   cargo(timber)
@@ -50,6 +56,7 @@ export function buildKrudtloeb(parent:Group){
 
   const stock=project('Dele og Rundholt',pt(144,170),556)
   for(const p of yardStock)store(stock,p)
+  oldField(stock)
   stock.finish()
 
   const crossing=cargoPunt(parent),launch=dispatch(parent)

@@ -2,14 +2,16 @@ import type {Group} from 'three'
 import {Batch,random,type Frame,type P} from '../geometry'
 import {yardSoil} from '../fladen/soil'
 import {readPathMask} from '../rosenborg/meadow'
-import {north,west} from '../gates/site'
+import {north,position,west} from '../gates/site'
 import {eastGate} from './approaches'
+import {hayWagons} from './plan'
 
 // City-side aprons and the paths outside Vesterport. Stop at the arches,
 // bridge and moat. Where the ground runs into a bank it passes under it.
 function courts(f:Frame):P[][]{
   if(f===west)return [
-    [[-58,-41],[-20,-40],[-4.8,-52.6],[5,-52.6],[30,-73],[35,-106],[-25,-108],[-62,-94]],
+    [[-104,-62],[-70,-40],[-47,-27],[-20,-40],[-4.8,-52.6],[5,-52.6],[30,-73],[35,-106],
+      [-25,-108],[-62,-115],[-93,-122],[-145,-139],[-158,-111],[-132,-92]],
     [[-55,-5],[-5,-16.8],[8.49,-16.8],[4.05,-.51],[-2,4.21],[-50,43.25]]
   ]
   if(f===north)return [[[-37,-31],[-5,-36.423],[5,-36.423],[56,-29],[53,-56],[6,-65],[-39,-61]]]
@@ -107,6 +109,28 @@ export function forecourt(parent:Group,f:Frame){
     road([[.26,-52],[.4,-59],[-.45,-68],[1,-78],[-3,-84],[-13,-86]],6.384,true)
     road([[-37,-92],[-31,-87],[-23,-79],[-22,-73],[-17,-69]],2.412,true)
     road([[-46,-88],[-33,-89],[-19,-90],[-11,-92],[6,-96]],4.844,true)
+    // A broken fringe of grass below the ramp, then a trampled aisle.
+    // The stone carriageway along the house fronts stays exposed.
+    strip([[-32,-40],[-45,-32],[-54,-37],[-68,-43],[-74,-48]],4.1,true)
+    strip([[-78,-51],[-94,-64],[-104,-73],[-121,-90],[-132,-101],[-151,-113]],3.51,true)
+    strip([[-47,-70],[-57,-75],[-71,-79],[-85,-82],[-95,-87],[-112,-106]],6.15)
+    strip([[-48,-86],[-64,-88],[-73,-92],[-82,-92],[-95,-97],[-108,-102]],5.28)
+    strip([[-62,-55],[-76,-72],[-85,-76]],4.31)
+    strip([[-113,-98],[-125,-108],[-137,-114]],3.26)
+    road([[-58,-76],[-68,-81],[-80,-83],[-87,-84],[-98,-90],[-107,-100],[-116,-108]],3.44,true)
+    road([[-54,-59],[-57,-70],[-61,-77],[-65,-81]],2.72)
+    road([[-71,-48],[-72,-53],[-73,-62],[-79,-68],[-87,-77]],2.66)
+    for(const {f:cart} of hayWagons){
+      const at=(u:number,n:number)=>position(f,cart.point(u,n))
+      path([at(-2.41,.63),at(-.59,0),at(1.63,-.31),at(4.41,.09)])
+      stroke('#be326e',4.38)
+      stroke('#c50046',3.08)
+      for(const s of [-1,1]){
+        const v=.769*s
+        path([at(-4.46,v+.38),at(-2.58,v+.053),at(1,v),at(3.21,v-.097)])
+        stroke('#ce0096',.347)
+      }
+    }
   }else{
     strip([[-31,-40],[-16,-40],[-9,-39],[-4,-37]],4.38)
     strip([[4,-36],[13,-36],[22,-35],[39,-34],[52,-33]],3.08,true)

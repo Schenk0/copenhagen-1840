@@ -3,6 +3,7 @@ import {foundations,type Plan,type Wing} from '../courts'
 import {clamp,frame,type Frame,type P} from '../geometry'
 import {deck} from '../defence/topography'
 import {look,position} from '../gates/site'
+import {turn} from '../faelled/site'
 import {back,eastGate,front,gates,walk,westGate,type Gate} from './approaches'
 
 export function plot(f:Frame,x:number,n:number,w:number,d:number):Plan{
@@ -65,6 +66,23 @@ function blocked(p:P,y:number){
 }
 
 const w=westGate.f,e=eastGate.f
+// The long side of the square runs towards Lavendelstræde. Leave
+// the house fronts clear and a broad turn at the foot of the ramp.
+export const hayMarket=turn(w,0,0,Math.PI)
+const load=(x:number,n:number,angle:number,high:number,coat?:number)=>
+  ({f:turn(hayMarket,x,n,angle),high,coat})
+export const hayWagons=[
+  load(77.94,77.42,.28,3.24,1),load(79.34,90.88,1.25,2.38),load(73.34,89.48,1.53,3.07),
+  load(66.87,92.03,1.937,2.77,3),load(66.92,71.35,.67,2.84),load(72.93,68.12,.74,2.51),
+  load(59.19,60.1,1.32,3.16,2),load(64.52,57.53,.81,2.39),load(84.17,65.89,2.44,2.34),
+  load(97.32,82.64,2.94,3.08,0),load(97.89,95.74,1.22,2.58),load(91.48,97.86,1.41,3.19,4),
+  load(81.11,102.13,3.31,0),load(106.82,94.82,.81,1.94),load(116.21,100.51,.91,3.21,1),
+  load(129.71,109.5,3.515,2.76),load(134.82,114.64,.72,0)
+]
+// From the wagon bed to the horse in farm.ts, then to the nostrils
+// in the draught rig. Sound sources follow the staged teams.
+export const hayMuzzles:P[]=hayWagons.flatMap(({f,coat})=>coat===undefined?[]:[f.point(3.123+1.328,0)])
+export const hayAisle:P=[-686,121]
 export const porte:District={
   sites:[
     {name:'Vesterport',x:w.x,z:w.z,omit:[],footprints:[...walls(westGate),westGuard.p,westOut.p]},
@@ -75,7 +93,9 @@ export const porte:District={
     look('Vesterport',w.point(-3.48,6.81),front(westGate).point(0,0),4.23,
       'The pillars on either side of the arch are carved like cannon barrels. The royal arms face the country. Walk through to the hay market and turn round to see the plain city face.'),
     look('Halmtorvet',w.point(-19.41,-92.44),back(westGate).point(-2,0),3.62,
-      'Bales, carts and horses gather just inside the city. The low house to the right of the gate is for the watch. Follow the bank on the other side towards the weigh house.'),
+      'Horses and carts piled high with straw gather just inside the city. The low house to the right of the gate is for the watch. Follow the bank on the other side towards the weigh house.'),
+    look('Halmtorvet · Halmlæssene',hayAisle,weigh.at,2.53,
+      'Follow the loads towards the little yellow weigh house. In June 1824 a reader complained to Politivennen about the dirty straw left along the rampart. See if you can find the sweeper.'),
     look('Vesterport · Kirsebærgangen',w.point(-32.8,9.97),w.point(-4.11,-15.27),4.71,
       'Look past the gate to the windmill on Schacks Bastion. Elias Meyer drew this quieter walk beside the ditch, with children below the steep grass and onlookers high above the road.'),
     look('Østerport',e.point(-6.54,-75.87),back(eastGate).point(-.51,0),3.45,
@@ -88,6 +108,7 @@ export const porte:District={
   passages:[
     ...gates.map(passage),walk(weigh.f,[0,8],[0,-8]),
     walk(w,[-66,-76],[-51,-67],[-23,-62],[1,-63],[2,-74],[2,-94],[43,-97]),
+    [hayMarket.point(50.5,79.48),hayAisle,...walk(hayMarket,[97,89],[106.48,100.96],[110,109.64],[114.4,127.6],[111.4,141])],
     walk(e,[-62,-67],[-33,-69],[-9,-70],[22,-59],[39,-70]),
     walk(w,[-2,-7.77],[-8,-7.77],[-21,1],[-36,11],[-49,21]),
     walk(w,[0,97],[2,118],[1,147],[7,175]),

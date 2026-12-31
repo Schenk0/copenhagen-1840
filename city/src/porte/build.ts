@@ -7,6 +7,7 @@ import {Work} from '../mason'
 import {gates,westGate} from './approaches'
 import {facades} from './facades'
 import {houses} from './houses'
+import {halmtorv} from './halmtorv'
 import {through} from './masonry'
 
 export function buildPorte(areas:Group){
@@ -24,4 +25,5 @@ export function buildPorte(areas:Group){
     w.body.finish(areas,g.name,at,540)
     w.trim.finish(areas,g.name+' · beslag og træværk',at,194)
   }
+  halmtorv(areas)
 }

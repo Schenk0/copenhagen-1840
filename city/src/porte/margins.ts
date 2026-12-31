@@ -60,6 +60,9 @@ export function margins({trim}:YardWork,gate:Frame){
   if(gate===west){
     foot(p(-5.07,-51.97),p(-22.84,-44.211),3)
     foot(p(12.81,-73.035),p(5.244,-53.011),2)
+    tussocks(p(-46,-30.31),p(-67.9,-42.98),1.31)
+    tussocks(p(-78,-51.03),p(-100.5,-69.06),1.038)
+    tussocks(p(-100.5,-69.06),p(-131.7,-100.8),1.113)
     for(const n of [-5.188,-4.491]){
       tussocks(p(n,-14.78),p(n,-10.071))
       tussocks(p(n,-5.942),p(n,-.935))

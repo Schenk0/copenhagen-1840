@@ -30,7 +30,7 @@ import {demonstrate} from './kongens/study/demonstrator'
 import {pavingStones} from './kongens/rammer'
 import {draughtsman} from './nyhavn/academy/pencil'
 import {dressed} from './costume'
-import {fitClothes} from './wardrobe'
+import {fitClothes,streetDye} from './wardrobe'
 
 const {sin,cos,hypot,atan2,acos,PI}=Math
 const tau=2*PI
@@ -81,10 +81,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const serves=activity==='portion'
   const matched=serves||picture||upstairs||playingBall||activity==='weigh'||activity==='sweep'||activity==='splice'||activity==='keys'||activity==='grind'||activity==='coif'||activity==='knead'||activity==='forge'||activity==='ram'||activity==='demonstrate'||easel||boy||trade||player||sitting||watch||activity==='brew'||seated||writing||activity==='pump'
   const scale=playingBall?stature[participant]:boy?(atCart?.756:.697+.112*rand()):matched?1:(.937+(rand()-.5)*.116+(dress?-.018:.026))
-  // Neighbours often have consecutive numbers. Mix high and low bits so
-  // every third shopper on the same street doesn't repeat a costume.
-  const lot=Math.imul(seed+95,0x9e3779b1)
-  const style=player||atCart||watch?0:((lot^(lot>>>20))>>>0)%6
+  const style=player||atCart||watch?0:streetDye(seed)
   const {actor,pose,detail,face}=dressed(id,style,activity==='bookkeeper'||activity==='sip'||activity==='shade'||cobbler,carter)
   if(player||dress||!matched)fitClothes(pose,id,style)
   root.add(actor)

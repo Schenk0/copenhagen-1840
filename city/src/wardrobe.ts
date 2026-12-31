@@ -3,6 +3,13 @@ import type {armature} from './costume'
 
 type Rig=ReturnType<typeof armature>
 
+// Neighbours often have consecutive numbers. Mix high and low bits so
+// every third shopper on the same street doesn't repeat a costume.
+export function streetDye(seed:number){
+  const lot=Math.imul(seed+95,0x9e3779b1)
+  return ((lot^(lot>>>20))>>>0)%6
+}
+
 // Coat or bodice, waistcoat or apron, trousers or skirt, wrap, headgear.
 // Keep light cloth against dark in the folds of a crossed kerchief.
 const coats=[

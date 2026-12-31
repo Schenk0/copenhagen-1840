@@ -1,3 +1,5 @@
+import {grade as ground,bankLevel,plankLevel} from '../opfyldning/land'
+import {shoals,spoils} from '../opfyldning/shores'
 import {arsenalPaths} from '../randen/site'
 import * as T from 'three'
 import {along,Batch,type P,random} from '../geometry'
@@ -10,7 +12,6 @@ import {heat,kiln,krudtTrees,line,pt,roads} from './site'
 
 const origin=1270,top=-781,width=576,height=1024
 const mask=new Uint8Array(width*height)
-const ground=.037
 const holm=line([1371.25,-296.14],[1567.74,-770.98],[1646.58,-750.14],[1624.83,-698.18],
   [1671.65,-678.25],[1696.42,-736.55],[1803.35,-694.26],[1811.82,-633.84],[1824.79,-541.41],
   [1789.76,-306.17],[1789.45,-298.86],[1715.45,-159.91],[1675.73,-174.71])
@@ -18,10 +19,16 @@ const arsenal=line([1365.61,-271.31],[1439.18,-243.15],[1467.83,-234.14],[1786.3
   [1738.51,24.59],[1589.58,219.17],[1480.87,222.43],[1421.62,-6.94],[1413.47,-38.47],[1363.81,-68.18],
   [1294.7,-104.51],[1328.18,-183.24],[1328.51,-185.45],[1324.87,-190.68],[1331.4,-191.57])
 
+export function yardSurface(p:P){
+  const i=Math.floor(p[0]-origin),j=Math.floor(p[1]-top)
+  if(i<0||i>=width||j<0||j>=height)return
+  const area=mask[j*width+i]
+  if(area)return area===1?'grass':'dirt'
+}
+
 export function yardField(u:number,n:number){
-  const [x,z]=garden(u,n)
-  const i=Math.floor(x-origin),j=Math.floor(z-top)
-  if(i>=0&&i<width&&j>=0&&j<height&&mask[j*width+i])return ground
+  const p=garden(u,n)
+  if(yardSurface(p)==='grass'&&plankLevel(p)===undefined)return bankLevel(p)??ground
 }
 
 // Keep the large fields on the 1841 plate open. Tracks, old wheel ruts
@@ -76,6 +83,7 @@ export function markFields(parent:T.Group){
     g.fillStyle='#770076'
     g.fill()
   }
+  spoils(g)
   for(const p of [holm,arsenal]){
     outline(p)
     stroke('#74005d',17.189)
@@ -143,12 +151,14 @@ export function markFields(parent:T.Group){
   const pixels=g.getImageData(0,0,canvas.width,canvas.height).data
   for(let i=0;i<height;i++)for(let j=0;j<width;j++){
     const a=4*((i*2+1)*canvas.width+2*j+1)
-    if(pixels[a]<74&&pixels[a+1]<9)mask[i*width+j]=1
+    if(pixels[a+1]<9)mask[i*width+j]=pixels[a]<74?1:2
   }
   const map=new T.CanvasTexture(canvas)
   map.flipY=false
   map.anisotropy=4
-  const mesh=b.mesh(parent,soilMaterial(map,-origin,-top,width,height),false)!
+  const material=soilMaterial(map,-origin,-top,width,height)
+  const mesh=b.mesh(parent,material,false)!
+  shoals(parent,material)
   mesh.name='Frederiksholm og Arsenaløen · markveje'
   mesh.userData.fixedWorld=true
 }

@@ -36,6 +36,8 @@ In [**To Slangerup**](src/kladebo/REFERENCE.md), walk through the inn gate on Ro
 
 Try **M → Places → Kikkerten i Silkegade**. Press **E** to look through [the brass telescope](src/optik/REFERENCE.md). St. Nicolai’s clock is 154 metres away across the roofs and courtyards. Move the mouse to aim, scroll to zoom, then press **E** again to step back. To see the clock from both ends of the sightline, start **The glass and the clock** at the top of the fire watch.
 
+Choose [**Halmtorvet · Halmlæssene**](src/porte/REFERENCE.md) to walk between the straw carts outside the weigh house. At [**Paa Opfyldningen**](src/opfyldning/REFERENCE.md), climb the timber crossing over one of the settling pools and look down at the hoist. Listen for wood giving way to soil, and then to grass.
+
 On [**A ship in the yard**](src/nyboder/REFERENCE.md), follow the thread from a hemp spinner’s hands to her wheel and step through the shared kitchen into the garden. [**The horse mill**](src/arsenalstrand/REFERENCE.md) takes you to the ships at Arsenaløen. Follow the sound of hooves to a dredger and watch the lighterman rake the fresh mud out of the way.
 
 [**Keeper of the keys**](src/peblinge/REFERENCE.md) crosses Peblingebroen to the rescue shed. Follow the path to **Laagen ved Peblinge Sø** for a view back towards the city. For a shorter voyage, try [**A theatre in a box**](src/frimand/REFERENCE.md) from the market to the toy theatre at No. 68.

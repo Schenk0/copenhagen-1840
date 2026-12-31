@@ -2,10 +2,11 @@ import {keeper,floor as cellarFloor,pt as cellarPoint} from './saebe/plan'
 import {upstairsWindows} from './upstairs'
 import {skomager} from './shopfront'
 import {worker} from './skomager/plan'
-import {doorstep,brushAngle,sweptArea} from './doorstep'
+import {doorstep,brushAngle,brushAt} from './doorstep'
 import {streetRounds} from './rounds'
 import type {Meeting} from './posture'
 import {company} from './company'
+import {distantPeople} from './distantPeople'
 import {flowerBuyer} from './posy'
 import {harbourTraffic,passersBy,circuits} from './errands'
 import * as T from 'three'
@@ -115,6 +116,10 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
   resident(doorstep,brushAngle,8,'sweep')
   const speakers=conversations()
   const people=new Map<number,Neighbour>()
+  const distant=distantPeople()
+  // Extend past the width of Kongens Nytorv, including the street on
+  // the far side. Only the original inner circle uses full animation.
+  const reach=212
   const moving=64
   const firstGroup=cast.length+moving+circuits.reduce((n,c)=>n+c.walkers.length,0)
   const nearby:P[]=[]
@@ -187,6 +192,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
     hear:(p:P,ground:number,action:Activity,localTime:number,speaker?:number)=>void,
     greet:(p:P)=>void,mount?:P[],focus=eye){
     frame++
+    distant.begin()
     nearby.length=standing.length=meeting.length=0
     if(hound&&dist(hound,eye)<4.2)meeting.push({p:hound,id:-1,eye:.754,ground:footing(hound)})
     nearby.push(eye)
@@ -196,11 +202,16 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       // A plate taken across the canal sees people on the opposite quay.
       // Anchor their visibility there but keep attention and audio at the player.
       const dx=p[0]-focus[0],dz=p[1]-focus[1]
-      if(dx*dx+dz*dz>64*64)return
-      const distance=dist(p,eye)
+      const radial=dx*dx+dz*dz
+      if(radial>reach*reach)return
       // Separate seed ranges keep the square's clothes and gestures
       // stable when a distant room gains a resident.
       const seed=fixedSeeds[action]??(i>=firstGroup?727+i-firstGroup:i>=firstLocal?4775+i-firstLocal:i+132)
+      if(radial>64*64){
+        distant.show(seed,costume,p,a,speed,clock,elevation)
+        return
+      }
+      const distance=dist(p,eye)
       let actor=people.get(i)
       if(!actor){
         const person=createPerson(seed,costume,action,speakers.get(i))
@@ -282,6 +293,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       }
       // A walker on the street cannot meet someone on a higher turn of the ramp.
       if(action==='sweep'){
+        const sweptArea=brushAt(p,.314,.801)
         nearby.push(sweptArea)
         if(distance<3.6)standing.push({p:sweptArea,ground})
       }
@@ -322,13 +334,13 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       }
     }
     for(const [i,{p,a,costume,action,elevation}] of cast.entries())show(i,p,a,costume,action,0,0,false,elevation)
-    company(clock,focus,firstGroup,show)
+    company(clock,focus,firstGroup,show,reach)
     for(let i=0;i<moving;i++){
       const speed=1.006+(i%7)*.069
       const t=((i*length)/moving+(i%2?length:0)+clock*speed+15.94)%(2*length)
       const direction=t<length?1:-1
       const d=t<length?t:length*2-t
-      if(dist(focus,onWalk(d))>68)continue
+      if(dist(focus,onWalk(d))>reach+4)continue
       const normal=direction*(1.07+(i%4)*.26)
       // The booths project into the return lane around the plinth.
       const offset=direction<0?T.MathUtils.lerp(normal,-.673,
@@ -338,7 +350,8 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       const heading=Math.atan2(ahead[0]-p[0],ahead[1]-p[1])
       show(cast.length+i,p,heading,i===0?5:walkers[i%walkers.length],'walk',speed)
     }
-    passersBy(clock,focus,cast.length+moving,show)
+    passersBy(clock,focus,cast.length+moving,show,reach)
+    distant.finish()
     // Retain a short overlap at the visibility boundary. Each person owns
     // one bone texture shared by their body, face and shadow. Clothes and
     // portraits are reused by the entire city and stay resident.
@@ -351,5 +364,5 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
       people.delete(id)
     }
   }
-  return {update,people,cast,circuits,pass,greetHound,meeting,inCrowd}
+  return {update,people,cast,circuits,pass,greetHound,meeting,inCrowd,distant:distant.group}
 }

@@ -434,6 +434,7 @@ async function start(texture:T.Texture) {
   const horses=teams(scene)
   const stable=ridingSchool(scene,areas,horses)
   const crowd = neighbours(addPerson,horses,camera)
+  scene.add(crowd.distant)
   const dog=marketHound(scene,crowd,horses,camera)
   const animateBreeze=breeze(scene,relight.uniforms,crowd.people,horses.obstacles,audio.flush)
   releasePages()

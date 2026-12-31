@@ -279,6 +279,17 @@ function garment(id:number,detail:string,variant:number,cut:'street'|'uncovered'
   return dyed.get(key)!
 }
 
+// One unrigged pattern per distant silhouette. Pick a dye at each
+// instance, sharing the colour buffers with the animated street rig.
+export function distantSuit(id:number){
+  const pattern=garment(id,'_far',0,'street')
+  const suit=new T.BufferGeometry()
+  suit.setIndex(pattern.index)
+  for(const name of ['position','normal','color','uv1'])suit.setAttribute(name,pattern.getAttribute(name))
+  for(let i=1;i<=5;i++)suit.setAttribute('dye'+i,garment(id,'_far',i,'street').getAttribute('color'))
+  return suit
+}
+
 export function dressed(id:number,variant=0,uncovered=false,carter=false){
   const pose=armature(id===19)
   const bare=uncovered&&(id===2||id===4||id===5)

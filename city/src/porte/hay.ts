@@ -8,7 +8,7 @@ import type {YardWork} from '../wing'
 import reed from '../../assets/defence/thatch.webp'
 import reedNormal from '../../assets/defence/thatch-n.webp'
 
-const material=new MeshStandardMaterial({
+export const reedMaterial=new MeshStandardMaterial({
   map:texture(reed,true),normalMap:texture(reedNormal),normalScale:new Vector2(.79,.79),
   side:DoubleSide,roughness:.964,vertexColors:true
 })
@@ -50,5 +50,5 @@ export function hay({body,trim}:YardWork,f:Frame,seed:number){
       straw(threads,f,x,s*1.163,1.2,r)
     }
   }
-  stubble.mesh(body.group,material)
+  stubble.mesh(body.group,reedMaterial)
 }

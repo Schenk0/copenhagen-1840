@@ -1,5 +1,5 @@
 import type {Group} from 'three'
-import {Batch,frame,random,type P,type V} from './geometry'
+import {Batch,random,type P,type V} from './geometry'
 import {solid} from './materials'
 import type {sweepMotion} from './sweepMotion'
 
@@ -7,9 +7,10 @@ import type {sweepMotion} from './sweepMotion'
 // enough space for the pull of the broom as well as the woman's feet.
 export const doorstep:P=[-147.761,-279.988]
 export const brushAngle=-.671
-const step=frame(doorstep,Math.cos(brushAngle),-Math.sin(brushAngle))
-export const brushAt=(x:number,z:number)=>step.point(x,-z)
-export const sweptArea=brushAt(.314,.801)
+const c=Math.cos(brushAngle),s=Math.sin(brushAngle)
+export function brushAt(p:P,x:number,z:number):P{
+  return [p[0]+x*c+z*s,p[1]-x*s+z*c]
+}
 
 export function sweepings(parent:Group){
   const seed=random(2784)

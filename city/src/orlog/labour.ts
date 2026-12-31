@@ -144,14 +144,6 @@ function parkland(w:YardWork){
   marketCart(parade(-17.693,52.988),heading(park),2,'bundles')
   cover(w,at(park,24.162,-112.568),0xd6c6a9)
   cover(w,at(park,-53.81,-180.685),0xcaba94)
-  for(const x of [-168.645,-149.351,-124.817,-102.819,-72.811,-51.842]){
-    const f=at(park,x,-319.64,Math.PI*.5)
-    for(let j=-1;j<2;j++){
-      w.body.wood.box(oak,f,j*16,.213,0,.67,.412,7.16)
-    }
-    for(let i=0;i<9;i++)tree(w.body.wood,oak,f,-19-rng()*3,19+rng()*3,i*.77-3.08,.738,.386)
-    footprint(f,42.01,6.927)
-  }
   for(const [x,y,k] of [[42,368,3],[-106,205,1],[-219,295,2],[-38,242,5],[-138,369,8]]){
     scene(at(park,x,-y),k)
   }

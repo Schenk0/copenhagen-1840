@@ -15,7 +15,7 @@ import {type Gate,walk,westGate} from './approaches'
 import {hay} from './hay'
 
 const turn=([x,z]:P,[u,v]:P)=>Math.atan2(u-x,v-z)
-function stage({body}:YardWork,f:Frame){
+export function stage({body}:YardWork,f:Frame){
   const at=f.point
   function person(x:number,n:number,u:number,v:number,coat:number,action:Activity='watch',height?:number){
     resident(at(x,n),turn(at(x,n),at(u,v)),coat,action,height)

@@ -22,11 +22,11 @@ export function walkingLine(points:P[]){
 function outing(points:P[],seconds:number,parties:Party[]){
   const path=walkingLine(points)
   const length=path.getLength()
-  const area=new T.Box3().setFromPoints(path.points).expandByScalar(66)
+  const area=new T.Box3().setFromPoints(path.points).expandByScalar(2)
   const here=new T.Vector3(),ahead=new T.Vector3()
   const count=parties.reduce((n,party)=>n+party.clothes.length,0)
-  return function pass(clock:number,[x,z]:P,id:number,visit:Visit){
-    if(!area.containsPoint(here.set(x,0,z)))return id+count
+  return function pass(clock:number,[x,z]:P,id:number,visit:Visit,reach:number){
+    if(area.distanceToPoint(here.set(x,0,z))>reach)return id+count
     for(const {at,clothes,pause,greets} of parties){
       const ramp=.93
       const pace=length/(seconds-(pause?pause[1]+ramp:0))
@@ -46,7 +46,7 @@ function outing(points:P[],seconds:number,parties:Party[]){
       }
       const u=distance/length%1
       path.getPointAt(u,here)
-      if((x-here.x)**2+(z-here.z)**2>65*65){
+      if((x-here.x)**2+(z-here.z)**2>(reach+1)**2){
         id+=clothes.length
         continue
       }
@@ -129,6 +129,6 @@ export function promenade(points:P[],seconds:number,parties:Party[]){
   outings.push(outing(points,seconds,parties))
 }
 
-export function company(clock:number,eye:P,id:number,visit:Visit){
-  for(const pass of outings)id=pass(clock,eye,id,visit)
+export function company(clock:number,eye:P,id:number,visit:Visit,reach:number){
+  for(const pass of outings)id=pass(clock,eye,id,visit,reach)
 }

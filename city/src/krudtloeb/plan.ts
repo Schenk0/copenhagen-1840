@@ -1,3 +1,4 @@
+import {bankLevel,rails,walk,end} from '../opfyldning/land'
 import type {District} from '../district'
 import {look} from '../gates/site'
 import {punt,rope,span} from './passage'
@@ -5,8 +6,9 @@ import {ascent,boards,bore,bridle,causeway,farLanding,firePlots,heat,kiln,loft,o
   seaward,shear,shedWay,timberBounds,workSites,yards} from './site'
 
 export const krudtloeb:District={
-  level:punt.level,limit:punt.limit,
+  level:p=>punt.level(p)??bankLevel(p),limit:punt.limit,
   sites:[
+    {name:'Paa Opfyldningen',x:walk.x,z:walk.z,omit:[],footprints:rails},
     {name:'Delehaven',x:1685,z:-219,omit:[],footprints:yards},
     {name:'Brandstederne',x:1695,z:-387,omit:[],footprints:firePlots},
     {name:'Artesisk Brønd',x:1678.88,z:-621.86,omit:[],footprints:workSites},
@@ -34,7 +36,9 @@ export const krudtloeb:District={
     look('Snedkerne',loft.point(-9.718,7.621),loft.point(3.348,.11),1.861,
       'The 1841 plate marks a joinery workshop beside the canal. The men and their work on these timbers illustrate one stage of fitting out a ship.'),
     look('Tømmeret',roll.point(13.126,-7.413),roll.point(-1.443,-.761),2.623,
-      'The Arsenal occupies only one edge of this island. Wood, naval stores and working space lay behind it. The temporary shelters are estimates.')
+      'The Arsenal occupies only one edge of this island. Wood, naval stores and working space lay behind it. The temporary shelters are estimates.'),
+    look('Paa Opfyldningen',walk.point(-end-5.127,-.19),walk.point(0,2.097),3.051,
+      'Follow the barrow planks over the dark water. The navy drove timber piling and spread mud dredged from the harbour behind it. The eastern edge of Arsenaløen took until 1845 to finish. The pool, crossing and tackle here are imagined.')
   ],
-  passages:[seaward,shedWay,ascent,bridle,oaks,ropeRoad,farLanding,rows]
+  passages:[[walk.point(-end-2,0),walk.point(end+2,0)],seaward,shedWay,ascent,bridle,oaks,ropeRoad,farLanding,rows]
 }

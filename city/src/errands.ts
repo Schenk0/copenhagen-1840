@@ -17,7 +17,7 @@ export function errands(points:P[],actors:number[],pace=1.11,porters:number[]=[]
   const path=new T.CatmullRomCurve3(vertices,true)
   path.arcLengthDivisions=points.length*32
   const span=path.getLength()
-  const area=new T.Box3().setFromPoints(vertices).expandByScalar(73)
+  const area=new T.Box3().setFromPoints(vertices).expandByScalar(9)
   const walkers=actors.map((outfit,i):Walker=>({
     outfit,pace:pace*(.902+.23*(i*2.319%1)),activity:porters.includes(i)?'haul':'walk',
     offset:(i+.23+.31*Math.sin(i*1.713))*span/actors.length
@@ -87,16 +87,16 @@ export function harbourTraffic(){
 
 type Visit=(i:number,p:P,heading:number,costume:number,action:Activity,speed:number)=>void
 const here=new T.Vector3(),ahead=new T.Vector3()
-export function passersBy(time:number,[x,z]:P,id:number,visit:Visit){
+export function passersBy(time:number,[x,z]:P,id:number,visit:Visit,reach:number){
   for(const {path,span,area,walkers} of circuits){
-    if(!area.containsPoint(here.set(x,0,z))){
+    if(area.distanceToPoint(here.set(x,0,z))>reach){
       id+=walkers.length
       continue
     }
     for(const {outfit,pace,activity,offset} of walkers){
       const t=((offset+time*pace)%span)/span
       path.getPointAt(t,here)
-      if((x-here.x)**2+(z-here.z)**2<65*65){
+      if((x-here.x)**2+(z-here.z)**2<reach*reach){
         path.getPointAt((t+.337/span)%1,ahead)
         const yaw=Math.atan2(ahead.x-here.x,ahead.z-here.z)
         visit(id,[here.x,here.z],yaw,outfit,activity,pace)

@@ -34,6 +34,8 @@ import {fishTrade} from './soundscape/quay'
 import {shoemaker} from './soundscape/shoemaker'
 import {centre as press} from './wahl/press'
 import {brushAt} from './doorstep'
+import {hayAisle} from './porte/plan'
+import {plankLevel} from './opfyldning/land'
 import {pictureTap} from './picturePose'
 import {picture} from './ulfeldt'
 import {tavernTap} from './tavernGuests'
@@ -84,7 +86,7 @@ const pictureRail=picture.point(0,0)
 const chatter:Clip[]=['talk0','talk1','talk2','talk3']
 const paving=[.899,2.052,3.205]
 const pumps:Clip[]=['pump0','pump1','pump2']
-const markets:P[]=[[-317,-526],[-199,-236],[-204,-224],[-182,-248],[21,-147],[69,-113],[68,-85],
+const markets:P[]=[hayAisle,[-317,-526],[-199,-236],[-204,-224],[-182,-248],[21,-147],[69,-113],[68,-85],
   [81,-49],[93,-38],[60,-51],[37,-22],[5,-6],[-24,6],[-71,26],
   [268,177],[317,177],[348,186],[393,206],[465,231],[611,-364],[659,-345],[407,-441],[-397,-48],[-485,-53],[220,-102],[811,540],[736,291],[835,-311],[935,-221]]
 const byre=court(16.37,48.139)
@@ -300,7 +302,7 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
       if(stroke===undefined||stroke===lastSweep||progress<.056||progress>.33)return
       lastSweep=stroke
       swish=(swish+1+Math.floor(rng()*(brushing.length-1)))%brushing.length
-      const brush=brushAt(x,z)
+      const brush=brushAt(q,x,z)
       hit(brushing[swish],near(brush,10)*(.12+.063*rng()),bearing(brush),.776+.198*rng(),0,brush)
       return
     }
@@ -680,7 +682,7 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     const strength=player?.379+.087*run:.201*(1-d/6.2)**1.56
     const gain=strength*(.894+shoeRandom()*.19)
     const upper=hallLevel(q)!==undefined&&roomCoords(q)[0]<stair.start
-    const timber=room?.wood||upper||punt.level(q)!==undefined||dokken.level?.(q)!==undefined||
+    const timber=room?.wood||upper||plankLevel(q)!==undefined||punt.level(q)!==undefined||dokken.level?.(q)!==undefined||
       jettyHeight(q)!==undefined||pierHeight(q)!==undefined||landing(q)||bridge(q)&&stoneLevel(q)===undefined||
       height>.24&&(gammelholm.level?.(q,height)!==undefined||orlog.level?.(q,height)!==undefined)
     const earth=!room&&footing(q)
