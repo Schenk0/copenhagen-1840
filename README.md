@@ -12,6 +12,8 @@ For a [listening walk](city/assets/sound/README.md), turn on sound and leave Ulf
 
 Choose a place, start a walk or jump to one of its stops on the map. Bookmark the address to return to that view. A shared walk opens at rest. Press **G** to set out.
 
+Try [**Ved Hôtel d’Angleterre**](city/src/kongens/REFERENCE.md#hôtel-dangleterre-and-the-two-ranks) for the line of hire cabs. Cross the square to the freight wagons at Nyhavn. At [**Ved Børsrampen**](city/src/slot79/REFERENCE.md#from-børsrampen-to-holmens-bro), a passenger turns to greet a man by the carriage step. Follow the walkers over the bridge to Holmens Kirke.
+
 For three views across the water, open **M** and search **Places**. At [**Udsigten fra Gammelholm**](city/src/gammelholm/REFERENCE.md#the-view-across-to-christianshavn), find the spiral of Vor Frelsers Kirke beyond the brig. Choose **Vor Frelsers Kirkes Spir** to look back over the canal. At [**Over Flaadens Leie**](city/src/orlog/REFERENCE.md), follow the rigging down to the ships and their reflections. Press **V** for eye level, **H** to hide the controls and turn the mouse wheel to zoom.
 
 Visit [**The morning edition**](city/src/ostergade/REFERENCE.md) at Østergade No. 63. Press **E** by the counter to read [all six pages of Wednesday’s paper](city/assets/papers/README.md). For a view across the lake, take [**The bleaching grounds**](city/src/blegdamme/REFERENCE.md) and watch the workers snap a long sheet out over the grass.

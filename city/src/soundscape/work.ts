@@ -13,7 +13,6 @@ import {pt} from '../rosenborg/site'
 import {at} from '../dokken/site'
 import {pump,radius} from '../dokken/pumpPlan'
 import {boatRoutes} from '../nyhavn/crossing'
-import {hayMuzzles} from '../porte/plan'
 
 export type Clip=keyof typeof clips
 export type Hit=(name:Clip|Sample,gain:number,pan:number,pitch?:number,delay?:number,point?:P)=>void
@@ -27,7 +26,7 @@ const workshops:P[]=[
   [1271,28],[1406,-165],[1447,-484],[1667,-1034],[1690,-1135],[156,279],
 ]
 const bellTowers:P[]=[tower,[-405,-147],[-205,-416],[989,481],[546,548],[-525,-221],[261,101],[832,-1602]]
-const stables:P[]=[[0,318],[-83,198],[-487,-51],[-559,-51],[604,492],[960,528],[429,-266],[867,-674],[1229,354],[-754,60],[28,343],[972,-783],gear,...hayMuzzles]
+const stables:P[]=[[0,318],[-83,198],[-487,-51],[-559,-51],[604,492],[960,528],[429,-266],[867,-674],[1229,354],[-754,60],[28,343],[972,-783],gear]
 const mallet=new Set(workshops.slice(5))
 
 function nearest(p:P,sites:P[]){

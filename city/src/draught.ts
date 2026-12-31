@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {under} from './contact'
 import {additionalModels,loadModel} from './models'
-import {clamp} from './geometry'
+import {clamp,type Frame,type P} from './geometry'
 import {horsecoat} from './horsecoat'
 import {ease,strideLength,legPose,limbs,type Gait} from './hoof'
 import animals from '../assets/cast/horses.glb'
@@ -12,6 +12,15 @@ const {sin,cos,PI}=Math
 const tau=PI*2
 const pieces=new Map<string,T.BufferGeometry>()
 const coats=new Map<number,T.Material>()
+
+// The same placement and clock drive the rig and its recorded breath.
+const nose=1.328
+export const waitingTeams:{muzzle:P;offset:number}[]=[]
+export function harnessed(coat:number,f:Frame,lead:number,n=0,offset=0,gait:Gait='road'){
+  const seed=waitingTeams.length
+  waitingTeams.push({muzzle:f.point(lead+nose,n),offset})
+  return draught(coat,true,gait,seed)
+}
 
 // Shared by the nostril flare, the dip of the poll and the cart's audio.
 export function snuffleAge(time:number,seed:number){
@@ -40,7 +49,7 @@ function rig(gait:Gait='road'){
   const sides=[-1,1].map(s=>{
     const ear=joint(head,1.011,1.762,s*.066)
     const lid=joint(head,1.161,1.592,s*.127)
-    const nostril=joint(head,1.328,1.278,s*.082)
+    const nostril=joint(head,nose,1.278,s*.082)
     const train=(front:boolean)=>{
       const list=(front?limbs.fore:limbs.hind)
       const joints=list.map(([x,y])=>joint(null,x,y,(front?.169:.172)*s))

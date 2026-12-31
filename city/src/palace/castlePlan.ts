@@ -71,6 +71,8 @@ export const royalQuarter:District={
     {name:'Kolonnaden',x:rear[0],z:rear[1],omit:[],footprints:[]}
   ],
   visits:[
+    {name:'Ved Børsrampen',pos:[234,145],angle:1.42,pitch:.052,
+      detail:'Look between Holmens Kirke and the ramp to Børsen. H. G. F. Holm drew a carriage and a pair of horses here, with masts rising behind the passengers. The people and the reason for their stop are imagined.'},
     visit('Christiansborg Slot',[31.45,54.1],[mid,-4],15.426,
       'C. F. Hansen’s palace stood here between the fires of 1794 and 1884. The four allegories above the entrance are marble. The niches beneath them were still waiting for their bronzes in 1840.'),
     visit('Kongeporten',[mid+5.73,15.137],[mid,2],4.558,

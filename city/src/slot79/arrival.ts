@@ -2,25 +2,20 @@ import type {Group} from 'three'
 import bodywork from '../../assets/slot79/kalesche.bin'
 import {pair,wheel} from '../exercits/coach'
 import {box,performer,piece,smooth,staging} from '../gadeliv/stage'
-import type {P} from '../geometry'
+import type {Frame,P} from '../geometry'
 import {onDuty} from '../holmen/yard/exterior'
 import {sides,type Work} from '../mason'
 import {rod} from '../moulding'
-import {barouche as f} from './tracks'
+import {barouche} from './tracks'
 import {shapeFingers} from '../posture'
 import {beam} from '../timbers'
 import {turnings} from '../trinity/carving'
 
-// Stand across the sunlit part of the courtyard, leaving the axis of the
-// vestibule and the circuit used by servants and travellers unobstructed.
-const p=f.point(0,0)
-const yaw=-Math.atan2(f.dz,f.dx)
-const at=(x:number,z:number)=>f.point(x,-z)
 const leather=0x392824,red=0x8e3724,brass=0xb38245,iron=0x362b24,green=0x264434
 
 // Blender bakes the swept side panels, upholstery, carry case and folding
 // leather head. The pole and wheel sizes are set by the horses' harness.
-function coachwork(w:Work){
+function coachwork(w:Work,f:Frame,paint:number){
   if(typeof bodywork==='string')throw new Error('Missing barouche')
   const cut=new Int16Array(bodywork.buffer,bodywork.byteOffset,bodywork.byteLength/2)
   const v=Array.from({length:cut[0]},(_,i)=>{
@@ -31,12 +26,13 @@ function coachwork(w:Work){
   while(j<cut.length){
     const c=(cut[j++]&65535)|(cut[j++]<<16),count=cut[j++]
     const b=c>0xffffff?w.iron:w.wood
-    for(let i=0;i<count;i++)b.tri(c&0xffffff,v[cut[j++]],v[cut[j++]],v[cut[j++]])
+    const colour=c===0x244439?paint:c&0xffffff
+    for(let i=0;i<count;i++)b.tri(colour,v[cut[j++]],v[cut[j++]],v[cut[j++]])
   }
 }
 
-function carriage(w:Work){
-  coachwork(w)
+function carriage(w:Work,f:Frame,paint:number){
+  coachwork(w,f,paint)
   const p=f.pos
   for(const [x,r] of [[-1.119,.714],[1.274,.521]]){
     const y=r+.008
@@ -77,17 +73,14 @@ function carriage(w:Work){
   rod(w.wood,iron,p(2.583,.724,-.912),p(2.583,.724,.912),.052)
 }
 
-// The guest raises a folded letter towards the man at the step. The
-// coachman looks back to see if he has been given the word to move off.
-export function arrival(parent:Group){
+export function baroucheTeam(parent:Group,f:Frame,name:string,paint=0x244439){
+  const p=f.point(0,0),yaw=-Math.atan2(f.dz,f.dx)
+  const at=(x:number,z:number)=>f.point(x,-z)
   const team=pair(parent,f)
-  const {root,work,cue,occupy,finish}=staging(parent,{p,yaw,f,at},'Kaleschen i Slotsgaarden')
-  carriage(work)
+  const {root,work,cue,occupy,finish:close}=staging(parent,{p,yaw,f,at},name)
+  carriage(work,f,paint)
   occupy(.19,0,4.013,1.79)
   occupy(4.56,0,2.973,1.939)
-  onDuty(at(.132,1.346),at(-.589,.173),2,'talk')
-  onDuty(at(-.517,1.892),at(.126,1.373),6,'watch')
-  onDuty(at(5.662,-1.421),at(5.612,-.557),3,'tend')
   const seat=(x:number,z:number,h:number,id:number,dye:number)=>{
     const a=performer(root,id,dye)
     a.actor.position.set(x,h,z)
@@ -95,14 +88,38 @@ export function arrival(parent:Group){
     a.pose.pelvis.bone.position.set(0,.562,0)
     for(const [i,{s,hem,train}] of a.pose.sides.entries()){
       a.plant(i,.168*s,.107,.547,-.072,.174*s,1)
-      hem.bone.rotation.x=-1.227
-      train.bone.rotation.x=.242
+      hem.bone.rotation.x=id>=14&&id<=16?-.68:-1.227
+      train.bone.rotation.x=id>=14&&id<=16?.023:.242
     }
     return a
   }
   const coachman=seat(1.364,0,.985,5,0)
+  const reins=shapeFingers(coachman.pose,false,true)
+  const drive=(t:number,d:number,listen:number)=>{
+    coachman.pose.head.bone.rotation.set(.094+.123*listen,-.967*listen+.092*Math.cos(t),-.061*listen)
+    coachman.pose.spine.bone.rotation.set(.174+.036*Math.cos(1.157*t),-.281*listen,.034*listen)
+    for(const [i,{s}] of coachman.pose.sides.entries())coachman.grasp(i,s*.186,.805,.484,-1.412,-.08*s,.234*s)
+    coachman.expression(t,d,.164,listen)
+    if(d<9)reins(t,0,0)
+  }
+  return {at,root,cue,seat,drive,finish(){
+    const visitors=close()
+    return (time:number,pos:P)=>{
+      team(pos,time)
+      visitors(time,pos)
+    }
+  }}
+}
+
+// The guest raises a folded letter towards the man at the step. The
+// coachman looks back to see if he has been given the word to move off.
+export function arrival(parent:Group){
+  const {at,root,cue,seat,drive,finish}=baroucheTeam(parent,barouche,'Kaleschen i Slotsgaarden')
+  onDuty(at(.132,1.346),at(-.589,.173),2,'talk')
+  onDuty(at(-.517,1.892),at(.126,1.373),6,'watch')
+  onDuty(at(5.662,-1.421),at(5.612,-.557),3,'tend')
   const guest=seat(-.797,.223,.732,2,2)
-  const reins=shapeFingers(coachman.pose,false,true),letter=shapeFingers(guest.pose,false,false)
+  const letter=shapeFingers(guest.pose,false,false)
   const paper=piece(root,b=>{
     box(b,0xeee2c9,0,0,0,.147,.097,.012)
     box(b,0x922d1b,0,0,.008,.021,.022,.006)
@@ -112,10 +129,7 @@ export function arrival(parent:Group){
     const reply=smooth(s,1.23,2.552)-smooth(s,5.183,6.42)
     const listen=smooth(s,5.57,6.73)-smooth(s,9.97,11.86)
     const nod=Math.sin(6.6*s)*reply
-    coachman.pose.head.bone.rotation.set(.094+.123*listen,-.967*listen+.092*Math.cos(t),-.061*listen)
-    coachman.pose.spine.bone.rotation.set(.174+.036*Math.cos(1.157*t),-.281*listen,.034*listen)
-    for(const [i,{s}] of coachman.pose.sides.entries())coachman.grasp(i,s*.186,.805,.484,-1.412,-.08*s,.234*s)
-    coachman.expression(t,d,.164,listen)
+    drive(t,d,listen)
     guest.pose.spine.bone.rotation.set(.148+.171*reply,-.368-.207*reply,.122*reply)
     guest.pose.head.bone.rotation.set(.163+.103*nod,-.633+.174*reply,.057*Math.sin(t))
     guest.grasp(1,.119,.712,.349,-1.253,.213,.275)
@@ -123,12 +137,8 @@ export function arrival(parent:Group){
     guest.grasp(0,-u,v,x,-1.47,-.224,-.397)
     paper.position.set(-.797+x,v+.759,.223+u+.032)
     paper.rotation.set(.466-.731*reply,-.678,.114*nod)
-    if(d<9){reins(t,0,0);letter(t,.14,-reply)}
+    if(d<9)letter(t,.14,-reply)
     guest.expression(t+.633,d,.297+.369*reply,reply)
   })
-  const visitors=finish()
-  return (time:number,pos:P)=>{
-    team(pos,time)
-    visitors(time,pos)
-  }
+  return finish()
 }

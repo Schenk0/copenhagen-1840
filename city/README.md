@@ -123,6 +123,10 @@ On a touchscreen, use the lower left stick and drag the scene with another finge
 
 ## Reading the reconstruction
 
+Choose **Ved Hôtel d’Angleterre** on the map to find [the two ranks](src/kongens/REFERENCE.md#hôtel-dangleterre-and-the-two-ranks). The passenger carriages stand outside the hotel. The freight wagons wait across the square by the canal. Watch the paving crew at Schæfferhøj or listen as the horses toss their heads.
+
+At **Ved Børsrampen**, look between Holmens Kirke and the stock exchange, along [the sight line drawn by Holm](src/slot79/REFERENCE.md#from-børsrampen-to-holmens-bro). Turn right for vegetables at the foot of the ramp or left for the timber porters on the quay.
+
 The original walk is a proposed route, including a 16 m approach to the first viewing point. The newspaper advertised the sale for this morning. It does not establish that the sale took place. The hour, weather, crowd, clothing, goods, shop signs and mooring positions are staged. The lighting stays fixed.
 
 The plan covers the town within the ramparts, Christianshavn and the harbour islands. The ordinary street generator draws 3,245 building masses. It leaves out houses and public rows replaced by detailed models. A property can include several wings. Bespoke sites, including the postal yard, replace parts of the generated plan. The map includes 31 bridge crossings. The 736 district views include multiple viewpoints at some sites, such as the foot and top of a tower.

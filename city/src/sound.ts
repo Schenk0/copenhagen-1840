@@ -61,6 +61,7 @@ import {decode,takes,type Sample} from './soundscape/recordings'
 import {shoes,shoeCuts} from './soundscape/shoes'
 import {air,airCuts} from './soundscape/air'
 import {horseSounds} from './soundscape/hooves'
+import {snuffleAge,waitingTeams} from './draught'
 import {oars,oarCuts} from './soundscape/oars'
 import type {OarSound} from './hyre/signals'
 import {type P, along, dist, clamp, random} from './geometry'
@@ -236,7 +237,8 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
   let tick=0,due=-1,heel=0,lastPress=-1
   let tweet=0,cry=0,dog=0,rig=0,horse=0,swirl=-1
   let caught=-1
-  let lastDraw=-1,pigeon=0,reply=0,shift=0,lastRam=-1,lastMortar=-1
+  let lastDraw=-1,pigeon=0,reply=0,shift=0,lastMortar=-1
+  const rammers=new Map<P,number>()
   let weight=0,leftRight=0,room:ReturnType<typeof chamber>
   let lastEar:P|undefined,roofCall=false
   let gathered=false
@@ -344,10 +346,11 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     if(action==='forge')return iron.smith(q,localTime,pos)
     if(action==='ram'){
       const phase=localTime%5.172
-      if(lastRam>=0&&phase-lastRam<.27&&paving.some(at=>lastRam<at&&phase>=at)){
+      const last=rammers.get(q)
+      if(last!==undefined&&phase-last<.27&&paving.some(at=>last<at&&phase>=at)){
         hit('ram',near(q,37)*.846,bearing(q),.923+rng()*.147,dist(q,pos)/343,q)
       }
-      lastRam=phase
+      rammers.set(q,phase)
       return
     }
     if(!gathered)return
@@ -397,6 +400,10 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
       scrape(near(bench,9)*.488*cut,bearing(bench),.584+.625*cut)
     }else scrape(0)
     if(lastPress>=0&&clock-lastPress<.19){
+      for(const [seed,{muzzle,offset}] of waitingTeams.entries()){
+        if(Math.abs(muzzle[0]-p[0])>13||dist(muzzle,p)>=13)continue
+        if(snuffleAge(clock+offset,seed)<snuffleAge(lastPress+offset,seed))exhale(muzzle)
+      }
       if(Math.abs(y-hotelFloor)<.19&&dist(p,letter)<8){
         const lift=(t:number)=>Math.floor((clock-t)/13.517)!==Math.floor((lastPress-t)/13.517)
         if(lift(4.12)||lift(7.08))hit('cloth',.148*(1-dist(letter,p)/8),bearing(letter),1.332,0,letter)
@@ -633,6 +640,10 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
   }
 
   let snuffle=false
+  function exhale(q:P){
+    snuffle=!snuffle
+    hit(mounts.passing('snort')??(snuffle?'snuffle':'blow'),.313*near(q,13),bearing(q),.966+rng()*.078,0,q)
+  }
   function wheel(q:P,d:number,pace:number,step:boolean,i:number,breath?:P){
     let c=carts.get(i)
     if(!c){
@@ -641,10 +652,7 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     }
     // A passing horse breathes between footfalls. Use the muzzle for
     // direction, before the slower wagon and harness update.
-    if(breath&&dist(breath,pos)<13){
-      snuffle=!snuffle
-      hit(mounts.passing('snort')??(snuffle?'snuffle':'blow'),.313*near(breath,13),bearing(breath),.966+rng()*.078,0,breath)
-    }
+    if(breath&&dist(breath,pos)<13)exhale(breath)
     if(tick-c.last<.084&&tick>=c.last&&!step)return
     const gain=near(q,34)/(1+.147*d)
     if(tick-c.last>.084||tick<c.last){

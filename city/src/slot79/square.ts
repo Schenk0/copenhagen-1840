@@ -2,7 +2,7 @@ import type {Group} from 'three'
 import {promenade} from '../company'
 import {under} from '../contact'
 import {Activity} from '../exercits/activity'
-import {oval,performer,piece,staging} from '../gadeliv/stage'
+import {oval,performer,piece,smooth,staging} from '../gadeliv/stage'
 import {along,dist,type P,type V} from '../geometry'
 import {onDuty} from '../holmen/yard/exterior'
 import {rod} from '../moulding'
@@ -11,6 +11,9 @@ import {rectangle} from '../placement'
 import {shapeFingers} from '../posture'
 import {mount} from '../rider'
 import {prop} from '../world'
+import {baroucheTeam} from './arrival'
+import {exchangeQuay} from './quay'
+import {exchangeStop} from './tracks'
 
 const {sin,cos,PI}=Math
 
@@ -103,6 +106,33 @@ function callers(parent:Group){
   }
 }
 
+// The coach stops clear of the main cart lane. The passenger turns to
+// acknowledge the man by the step while the groom steadies the leader.
+function exchangeCoach(parent:Group){
+  const {root,at,cue,seat,drive,finish}=baroucheTeam(parent,exchangeStop,'Ved Børsrampen',0x783326)
+  const {pose,expression,grasp}=seat(-.763,.137,.732,15,2)
+  const fingers=shapeFingers(pose,true,false)
+  const shade=silk(root)
+  onDuty(at(.167,1.492),at(-.63,.32),2,'talk')
+  onDuty(at(5.613,1.395),at(5.449,.514),4,'tend')
+  onDuty(at(6.339,2.547),at(5.613,1.395),9,'talk')
+  cue((t,d)=>{
+    const s=t%15.6
+    const turn=smooth(s,.77,2.11)-smooth(s,7.13,8.48)
+    drive(t,d,smooth(s,4.2,5.9)-smooth(s,8.3,9.3))
+    pose.spine.bone.rotation.set(.103+.089*turn,-.194-.419*turn,.063*turn)
+    pose.head.bone.rotation.set(.126+turn*(.189+.062*sin(t*4.86)),-.188-.592*turn,.061*cos(t))
+    grasp(1,.119,.736,.371,-1.23,.316,.291)
+    const h=.911+.083*turn+.021*sin(t*1.3),u=.292+.057*turn
+    grasp(0,-u,h,.421,-1.63,-.169,-.388)
+    shade.position.set(-.342,.732+h,.137+u)
+    shade.rotation.set(.164+.119*turn,.192*sin(t*.61),-.374+.033*cos(t))
+    if(d<9)fingers(t,.082,.55*turn,true)
+    expression(t,d,.203+.489*turn,.74*turn)
+  })
+  return finish()
+}
+
 export function square(parent:Group){
   const shade=parasol(parent),riders=callers(parent)
   // Two-way foot traffic from the gallery arch to the king's gate.
@@ -116,5 +146,7 @@ export function square(parent:Group){
     {at:60.78,clothes:[11,5]},{at:103.1,clothes:[2]},{at:124.32,clothes:[4]},
     {at:151.464,clothes:[5,9]},{at:166.436,clothes:[3]}
   ])
-  return (time:number,pos:P)=>{shade(time,pos);riders(time,pos)}
+  const coach=exchangeCoach(parent)
+  exchangeQuay()
+  return (time:number,pos:P)=>{shade(time,pos);riders(time,pos);coach(time,pos)}
 }

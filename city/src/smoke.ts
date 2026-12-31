@@ -305,6 +305,9 @@ export function fires(scene:T.Scene, light:Light, clock:{value:number}){
   })
   const {hearths,kitchens}=flues()
   const smoke=new T.InstancedMesh(funnel(),material,hearths.length)
+  // Over the moat the first frame can have no nearby hearths. Reserve
+  // the colour attribute before Three compiles the size and wind inputs.
+  smoke.setColorAt(0,new T.Color())
   smoke.name='Hearth smoke'
   smoke.renderOrder=23
   smoke.userData.moving=true
@@ -350,6 +353,6 @@ export function fires(scene:T.Scene, light:Light, clock:{value:number}){
     for(let i=0;i<near.length;i++)place(smoke,i,near[i])
     near.length=0
     smoke.instanceMatrix.needsUpdate=true
-    if(smoke.instanceColor)smoke.instanceColor.needsUpdate=true
+    smoke.instanceColor!.needsUpdate=true
   }
 }

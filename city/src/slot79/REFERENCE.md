@@ -7,3 +7,9 @@ The [palace reconstruction notes](../palace/REFERENCE.md) cover the underlying p
 - [National Trust Carriage Museum, NT 272886.1](https://www.nationaltrustcollections.org.uk/object/272886.1) describes a travelling barouche made by Turrill and Sons in London between 1830 and 1840. The [Blender model](../../scripts/art/slot79.py) draws on its approximate proportions, folding leather head, opposed seats, blue upholstery, green paint and red lining. The running gear fits the existing Danish coach team. This is a visiting party imagined for the inner courtyard. There is no claim that the British carriage itself visited Copenhagen or that this exchange took place on 10 June.
 
 Rebuild the carriage from the city directory with `blender -b -t 2 -P scripts/art/slot79.py`. The source generates the local geometry directly. No museum images or meshes are bundled.
+
+## From Børsrampen to Holmens Bro
+
+[Sterm’s 1841 plan of Strand Kvarter](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object70523/da/) leaves the ground between the palace, the foot of the ramp and the bridge open. [Holm’s prospect towards Knippelsbro](https://commons.wikimedia.org/wiki/File:H.G.F._Holm_-_B%C3%B8rsen_og_B%C3%B8rsgade_set_fra_Slotspladsen_mod_Knippelsbro.png) shows an open carriage with paired horses, adults and children crossing the square, and a view through to the masts beyond.
+
+[Holm’s view of the old bank around 1850](https://commons.wikimedia.org/wiki/File:B%C3%B8rsen_og_Nationalbanken_set_fra_Slotpladsen,_F.G._Holm_ca._1850.jpg) suggests the small groups with baskets and a cart by the ramp. [His 1852 view from Holmens Bro](https://commons.wikimedia.org/wiki/File:H.G.F._Holm_-_B%C3%B8rsen_set_fra_Holmens_bro_-_1852.png) informs the timber piled along the quay. These later scenes guide the use of the space. The loads, conversations, deliveries, clothes and paths over the bridge to the [church gates](../holmen/REFERENCE.md) are imagined for this morning.

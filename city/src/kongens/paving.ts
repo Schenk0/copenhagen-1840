@@ -1,6 +1,7 @@
 import * as T from 'three'
 import sand from '../../assets/details/gravelly_sand.webp'
 import bed from '../../assets/details/gravelly_sand-n.webp'
+import {turn} from '../faelled/site'
 import {barrow} from '../carts'
 import {along,Batch,type Frame,type P,random,type V} from '../geometry'
 import {onDuty} from '../holmen/yard/exterior'
@@ -47,7 +48,7 @@ function heap(stones:Fieldstone,b:Batch,rng:Source,f:Frame,x:number,y:number,n:n
 }
 
 // The sand thins into the joints of the existing roadway.
-function bedding(parent:T.Group){
+function bedding(parent:T.Group,site:Frame){
   const grains=new Batch(),rng=random(3341)
   const rings=8,count=47
   let previous:V[]=[]
@@ -92,7 +93,7 @@ function bedding(parent:T.Group){
 
 function pavers({body,trim}:YardWork,rng:Source,stones:Fieldstone){
   const p=site.point,q=site.pos
-  bedding(body.group)
+  bedding(body.group,site)
   heap(stones,body.stone,rng,site,-1.912,0,1.016,2.52,1.429,1.469)
   const cart=along(p(-2.187,-1.481),p(1.37,-1.837))
   barrow(cart.point(0,0),Math.atan2(cart.dz,cart.dx),'empty')
@@ -121,6 +122,44 @@ function pavers({body,trim}:YardWork,rng:Source,stones:Fieldstone){
   onDuty(p(5.63,.244),p(4.42,.372),3,'talk')
 }
 
+function repairs({body,trim}:YardWork,stones:Fieldstone,rng:Source,south:Frame,west:Frame){
+  // The heaps hide an unfinished strip from one side. From the theatre
+  // approach the string line, partially laid bed and tools come into view.
+  const bed=turn(south,.87,-4.159,-.089),p=bed.point
+  bedding(body.group,bed)
+  for(const s of [-1,1]){
+    const n=s*1.391
+    for(const x of [-4.713,.947,5.368]){
+      body.wood.box(0x916548,bed,x,.428,n,.101,.928,.117)
+      trim.wood.box(0xb59967,bed,x,.731,n,.121,.046,.128)
+    }
+    for(const [x,r] of [[-4.713,.947],[.947,5.368]]){
+      const mid=(x+r)/2
+      rod(trim.wood,0xb69464,bed.pos(x,.719,n),bed.pos(mid,.589,n),.017)
+      rod(trim.wood,0xb69464,bed.pos(mid,.589,n),bed.pos(r,.719,n),.017)
+      barrier([p(x,n),p(r,n)],'rail')
+    }
+  }
+  for(let i=0;i<36;i++)for(let row=0;row<10;row++){
+    if(i>12+row*2+rng()*4)continue
+    stones.add(bed,-4.574+i*.208,-.008,-1.16+row*.209+(rng()-.5)*.064,.113,false)
+  }
+  for(let i=0;i<53;i++)stones.add(bed,2.911+rng()*1.315,.026,.87-rng()*1.814,.071+.067*rng())
+  stand(bed)('waterPail',2.289,.646,.137)
+  dress(bed)('sack',2.711,.023,.752,.671)
+  onDuty(p(-1.325,-.239),p(-1.91,-.445),3,'ram')
+  onDuty(p(.434,.332),p(-.157,.517),1,'stoop')
+  onDuty(p(4.79,-.172),p(4.117,.428),5,'watch')
+  // Load a two-wheeled barrow under the western bank and leave a path
+  // round its handles to the outer mounted circuit.
+  const cart=turn(west,.311,4.264,.115)
+  barrow(cart.point(0,0),Math.atan2(cart.dz,cart.dx),'empty')
+  heap(stones,body.stone,rng,cart,0,.751,0,.812,.518,.471,true)
+  onDuty(cart.point(.377,-1.356),cart.point(.032,-.054),3,'tend')
+  onDuty(cart.point(3.695,.091),cart.point(.185,0),1,'watch')
+  onDuty(cart.point(4.256,1.119),cart.point(3.695,.091),4,'talk')
+}
+
 // Villads Christensen records the heaped cobbles and the popular dig at
 // the mayor, “Schæfferhøj”. The crew and exact positions are imagined.
 export function resurfacing(work:YardWork){
@@ -134,5 +173,6 @@ export function resurfacing(work:YardWork){
   const west=along(at(-35.773,11.478),at(-32.108,22.341))
   heap(stones,work.body.stone,rng,west,.18,0,-.31,2.712,1.963,1.623)
   heap(stones,work.body.stone,rng,west,5.791,0,.336,2.265,1.891,1.214)
+  repairs(work,stones,rng,south,west)
   stones.finish(work.trim.group)
 }

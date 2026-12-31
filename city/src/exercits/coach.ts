@@ -1,7 +1,7 @@
 import {Activity} from './activity'
 import * as T from 'three'
 import {dist,type Frame,type P,type V} from '../geometry'
-import {draught} from '../draught'
+import {harnessed} from '../draught'
 import {sides} from '../mason'
 import {dress} from '../models'
 import {rod} from '../moulding'
@@ -169,8 +169,9 @@ export function pair(parent:T.Group,f:Frame){
   const centre=f.point(3,0)
   under(team,.079,0,5.673,2.549)
   const horses=sides.map(s=>{
-    const horse=draught(s>0?2:10,true,'walk')
-    horse.root.position.set(4.592,0,s*.533)
+    const lead=4.592,n=s*.533
+    const horse=harnessed(s>0?2:10,f,lead,n,0,'walk')
+    horse.root.position.set(lead,0,n)
     team.add(horse.root)
     under(horse.root,0,0,2.75,1.086)
     return {horse,s,rein:line(team,5,.011,true)}

@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {draught} from '../../draught'
+import {harnessed} from '../../draught'
 import {along,Batch,dist,type Frame,type P,type V} from '../../geometry'
 import {sides} from '../../mason'
 import {dress} from '../../models'
@@ -15,7 +15,7 @@ import {theatre} from './plan'
 
 const {sin,cos,PI}=Math
 const pitch=0x2d3030,steel=0x473b32,vermilion=0x773627,leaf=0xd7a557
-const coach=along(theatre.point(-3.326,13.137),theatre.point(6.221,7.943))
+const theatreCoach=along(theatre.point(-3.326,13.137),theatre.point(6.221,7.943))
 const lead=3.123
 
 function curve(batch:Batch,f:Frame,points:P[],n:number,c:number,r:number){
@@ -27,7 +27,7 @@ function curve(batch:Batch,f:Frame,points:P[],n:number,c:number,r:number){
 
 // High rear wheels and C-springs, after the Danish carriage-makers’
 // drawing of 1843. The light door and the footboard sit between the hubs.
-function runningGear(b:Batch){
+function runningGear(b:Batch,coach:Frame){
   const put=dress(coach),p=coach.pos
   const heading=Math.atan2(coach.dz,coach.dx)
   put('shafts',.976,0,0,0,1,0,0,0xe68c62)
@@ -125,7 +125,7 @@ function hood(b:Batch,f:Frame){
   for(let j=0;j<32;j++)rod(b,pitch,sample(3,1,j/16-1,0),sample(3,1,(j+1)/16-1,0),.032)
 }
 
-function tub(b:Batch,f:Frame){
+function tub(b:Batch,f:Frame,paint:number,folded:boolean){
   const p=f.pos
   // Curving floor and the rolled upper rail, viewed in elevation.
   const stations=[
@@ -138,7 +138,7 @@ function tub(b:Batch,f:Frame){
     b.quad(0x3e3029,p(x,y,-.572),p(x,y,.572),p(u,v,.572),p(u,v,-.572))
     for(const s of sides){
       const n=.586*s
-      b.quad(0x364243,p(x,y,n),p(x,h,n),p(u,t,n),p(u,v,n))
+      b.quad(paint,p(x,y,n),p(x,h,n),p(u,t,n),p(u,v,n))
       b.quad(0x673e2f,p(x,y,n*.945),p(x,h,n*.945),p(u,t,n*.945),p(u,v,n*.945))
       rod(b,pitch,p(x,y,n),p(u,v,n),.038,6)
       rod(b,pitch,p(x,h,n),p(u,t,n),.038,6)
@@ -161,13 +161,25 @@ function tub(b:Batch,f:Frame){
   b.box(0x7f4532,f,-.859,1.017,0,.636,.223,1.131)
   cushions(b,f,-.872,1.19,0,.749,.193,1.142,0x884237)
   cushions(b,f,.966,1.601,0,.644,.178,1.153,0x613a2d)
-  hood(b,f)
+  if(!folded)hood(b,f)
+  else{
+    // Bows laid back together over the boot, strapped in pairs.
+    for(let i=0;i<4;i++){
+      const rear=-1.477+i*.045,y=1.542+i*.067
+      rod(b,i%2?0x503c30:0x40342c,p(rear,y,-.568),p(rear,y,.568),.097,9)
+      for(const s of sides)rod(b,pitch,p(-.652,1.472,.602*s),p(rear,y,.573*s),.029,7)
+    }
+    for(const s of sides){
+      rod(b,leaf,p(-.652,1.478,.607*s),p(-.652,1.478,.668*s),.049,12)
+      curve(b,f,[[-1.571,1.482],[-1.602,1.597],[-1.423,1.839],[-1.245,1.837],[-1.19,1.506]],s*.347,pitch,.034)
+    }
+  }
 }
 
-function equipage(parent:T.Group){
+function equipage(parent:T.Group,coach:Frame,paint:number,folded:boolean){
   const b=new Batch()
-  runningGear(b)
-  tub(b,coach)
+  runningGear(b,coach)
+  tub(b,coach,paint,folded)
   const lacquer=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,
     roughness:.403,metalness:.142,map:timber.map})
   lacquer.onBeforeCompile=shader=>{
@@ -185,13 +197,17 @@ function equipage(parent:T.Group){
   mesh.name='Kalechevogn'
 }
 
-export function waiting(parent:T.Group){
+export function waiting(parent:T.Group,{coach,paint,folded,coat,driver:costume}={
+  coach:theatreCoach,paint:0x364243,folded:false,coat:2,driver:4
+}){
+  const shift=coach===theatreCoach?0:coat*5.79+3.9
   const root=new T.Group()
-  root.name='Ved teatret'
+  root.name=shift?'Ved Hôtel d’Angleterre':'Ved teatret'
   root.userData.moving=true
   parent.add(root)
-  equipage(root)
-  const animal=draught(2),driver=createPerson(214,4,'drive')
+  equipage(root,coach,paint,folded)
+  const delay=shift+21
+  const animal=harnessed(coat,coach,lead,0,delay),driver=createPerson(214+Math.round(shift),costume,'drive')
   const heading=Math.atan2(coach.dz,coach.dx)
   const team=new T.Group()
   team.position.set(coach.x,0,coach.z)
@@ -210,7 +226,8 @@ export function waiting(parent:T.Group){
     root.visible=d<126
     if(!root.visible)return
     const look=d>3.74?0:(eye[0]-p[0])*sin(heading)-(eye[1]-p[1])*cos(heading)
-    animal.update(time+21,0,0,d,0,look)
+    animal.update(time+delay,0,0,d,0,look)
+    time+=shift
     driver.update(time,0,.016,d)
     joint.sit(time,0,0)
     if(d>45)return

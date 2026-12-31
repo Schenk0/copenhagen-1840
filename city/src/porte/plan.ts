@@ -79,9 +79,6 @@ export const hayWagons=[
   load(81.11,102.13,3.31,0),load(106.82,94.82,.81,1.94),load(116.21,100.51,.91,3.21,1),
   load(129.71,109.5,3.515,2.76),load(134.82,114.64,.72,0)
 ]
-// From the wagon bed to the horse in farm.ts, then to the nostrils
-// in the draught rig. Sound sources follow the staged teams.
-export const hayMuzzles:P[]=hayWagons.flatMap(({f,coat})=>coat===undefined?[]:[f.point(3.123+1.328,0)])
 export const hayAisle:P=[-686,121]
 export const porte:District={
   sites:[

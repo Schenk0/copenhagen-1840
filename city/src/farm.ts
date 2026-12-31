@@ -1,15 +1,15 @@
 import * as T from 'three'
-import {dist,frame, type P} from './geometry'
+import {dist,frame,type Frame,type P} from './geometry'
 import {dress} from './models'
 import {prop} from './world'
 import {rectangle} from './placement'
 import {groundContact} from './traffic'
-import {draught} from './draught'
+import {harnessed} from './draught'
 import {line,under} from './wain'
 
 // Locations are approximate. A cart has the same axles and shafts on
 // the market as on the road but its load can join the static batches.
-const hitches:{p:P;angle:number;coat:number}[]=[]
+const hitches:{f:Frame;angle:number;coat:number}[]=[]
 export function marketCart(p:P,angle:number,coat:number,cargo:'greens'|'bundles'|'tubs'|'wicker'){
   const f=frame(p,Math.cos(angle),Math.sin(angle))
   const place=dress(f)
@@ -26,7 +26,7 @@ export function marketCart(p:P,angle:number,coat:number,cargo:'greens'|'bundles'
   }
   prop(rectangle(f,0,0,2.892,1.786))
   prop(rectangle(f,2.951,0,2.997,.989))
-  hitches.push({p:f.point(3.123,0),angle,coat})
+  hitches.push({f,angle,coat})
   if(cargo==='greens'){
     place('case',-.849,.889,.239)
     place('case',-.852,.889,-.237)
@@ -65,8 +65,9 @@ export function marketCart(p:P,angle:number,coat:number,cargo:'greens'|'bundles'
 }
 
 export function hitched(scene:T.Scene){
-  const keep=hitches.map(({p,angle,coat},i)=>{
-    const horse=draught(coat)
+  const keep=hitches.map(({f,angle,coat},i)=>{
+    const lead=3.123,delay=i*39.62,p=f.point(lead,0)
+    const horse=harnessed(coat,f,lead,0,delay)
     const {root}=horse
     root.position.set(p[0],0,p[1])
     root.rotation.y=-angle
@@ -82,7 +83,7 @@ export function hitched(scene:T.Scene){
       rein.points[1].set(-1.483,1.227,.467*s)
       return {s,trace,rein}
     })
-    return {p,angle,horse,harness,leather,delay:i*39.62}
+    return {p,angle,horse,harness,leather,delay}
   })
   return (time:number,eye:P)=>{
     for(const {p,angle,horse,harness,leather,delay} of keep){
