@@ -151,7 +151,9 @@ In 1840 the island had a bridge to the Arsenal. The bridge to the Greenland ware
 
 Across the harbour, find [**Travaille-Challoupen**](src/dokplads/REFERENCE.md) on Gammelholm. Watch the shipwright drive caulking into the seams and listen with **F**. Follow the tar store wall to **Kalkgaarden**.
 
-[What did people report that Wednesday?](MORNING-PAPER.md) Start at **Fiskekvaserne**, **Hesten** or **Hauser Plads**. Press **I → Read the newspaper clippings**. Turn with **←** and **→**, click or tap to enlarge, and choose a related walk. The field notes show fourteen clippings including the next morning’s record of Wednesday’s deliveries. At **Søartilleriet** the notes link to two naval memoirs.
+[What did people report that Wednesday?](MORNING-PAPER.md) Start at **Ferskvandsvognen**, **Hesten** or **Hauser Plads**. Press **I → Read the newspaper clippings**. Turn with **←** and **→**, click or tap to enlarge, and choose a related walk. The field notes include the following morning’s record of Wednesday’s deliveries and a reader’s account of the crowd at Børsen. At **Søartilleriet** the notes link to two naval memoirs.
+
+Try **M → Walks → The fish wagons** for the carts and shops advertised on 10 June. **Back from the wells** begins at the first fishing boat on the right at Knippelsbro, follows the pavement in front of Børsen, passes the berth for Faaborg and ends by a green tub at Gammel Strand.
 
 Try **The live catch** to meet sellers beside Knippelsbro, **A pair of spectacles** for the lost-property notice at Vandkunsten 180, **Stones for Hauser Plads** for the split cab stand and the wagons waiting beside Kultorvet, or **A cutter for the Crown Prince** to see a hull on the ways at Nyholm. The full issue at **Onsdagens Avis** opens **The live catch** from page 3. Back on land, walk through the Arsenal portal to see the [shot beds of Kuglegaarden](src/kuglegaard/REFERENCE.md).
 

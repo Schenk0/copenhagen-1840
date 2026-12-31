@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {Batch, type P} from './geometry'
+import {Batch, type Frame, type P} from './geometry'
 import {fishWalk,strand} from './landing'
 import {dress} from './models'
 import {prop} from './world'
@@ -14,25 +14,33 @@ import {fishBoard,landingBoards} from './fishBoards'
 import {catchAt,eelSellers,seine,netTub,weighStation} from './strandGear'
 
 type Market=ReturnType<typeof stand>
-type Catch='cod'|'eel'
+type Catch='cod'|'eel'|'bream'|'perch'|'plaice'
 
 // A pair of fish follows the circumference inside each stave tub.
 // Keep all the water surfaces on one mesh for each stretch of quay.
-function tubs(liquid:Batch,{f,at,obstacle}:Market){
+export function catchTub(liquid:Batch,f:Frame,kind:Catch,x:number,y:number,n:number,k=1,angle=0,tint=0xffffff){
+  const at=dress(f),p=f.point(x,n),r=.344*k,h=y+.347*k
+  at('washTub',x,y-.003,n,angle,k,0,0,tint)
+  const ring=(i:number):P=>[Math.sin(i*Math.PI/21),Math.cos(i*Math.PI/21)]
+  for(let i=0;i<42;i++){
+    const a=ring(i),b=ring(i+1)
+    liquid.tri(0xffffff,[p[0],h,p[1]],[p[0]+a[0]*r,h,p[1]+a[1]*r],[p[0]+b[0]*r,h,p[1]+b[1]*r],[0,0],a,b)
+  }
+  const start=angle+p[1]*3.11
+  if(kind==='plaice'){
+    at(kind,x-.053*k,y+.062*k,n+.056*k,start,.991*k)
+    at(kind,x+.037*k,y+.118*k,n-.034*k,start+Math.PI*.71,1.173*k)
+    return
+  }
+  at(kind,x,y+.239*k,n,start,k)
+  at(kind,x,y+.166*k,n,start+Math.PI,k)
+  if(kind==='eel')at(kind,x,y+.118*k,n,start+.346,k*.645)
+}
+
+function tubs(liquid:Batch,{f,obstacle}:Market){
   return (x:number,z:number,kind:Catch,k=1,angle=0)=>{
-    at('washTub',x,-.003,-z,angle,k)
+    catchTub(liquid,f,kind,x,0,-z,k,angle)
     obstacle(x,z,.366*k)
-    const p=f.point(x,-z),r=.344*k
-    const h=.347*k
-    const ring=(i:number):P=>[Math.sin(i*Math.PI/21),Math.cos(i*Math.PI/21)]
-    for(let i=0;i<42;i++){
-      const a=ring(i),b=ring(i+1)
-      liquid.tri(0xffffff,[p[0],h,p[1]],[p[0]+a[0]*r,h,p[1]+a[1]*r],[p[0]+b[0]*r,h,p[1]+b[1]*r],[0,0],a,b)
-    }
-    const start=angle+p[1]*3.11
-    at(kind,x,.239*k,-z,start,k)
-    at(kind,x,.166*k,-z,start+Math.PI,k)
-    if(kind==='eel')at(kind,x,.118*k,-z,start+.346,k*.645)
   }
 }
 
@@ -184,6 +192,9 @@ function gammelStrand(liquid:Batch,cloth:Batch,gear:Work){
   fishwife(liquid,at(39.178,1.758),road+.207,15,boards)
   soldByWeight(liquid,at(43.554,1.715),road-.073,18)
   saltFish(at(51.333,1.257),road+.107,4,7)
+  // Mortensen described this landmark to customers in January.
+  catchTub(liquid,strand,'cod',49.556,0,2.411,1.297,.114,0x4ab584)
+  prop(rectangle(strand,49.556,2.411,.931,.931))
   const stall=stand(at(55.697,1.518),road-.36)
   const fill=tubs(liquid,stall)
   stall.sit(14)

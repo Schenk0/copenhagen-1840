@@ -8,8 +8,8 @@ const pictures=Object.entries({
   koebke:['Udsigt mod Kjøbenhavn'],
   holm:['Vimmelskaftet','Tuteins Gaard'],
   henriques:['Højbro Plads'],
-  petersen:['Gammel Strand','Fiskegangen'],
-  neubourg:['Højbro','Udsigten fra Hotel Royal','Galeaserne ved Højbro'],
+  petersen:['Gammel Strand','Fiskegangen','Ferskvandsvognen','Makrel fra Fyen','Det grønne Kar'],
+  neubourg:['Højbro','Udsigten fra Hotel Royal','Galeaserne ved Højbro','Helleflynder ved Nr. 4','Fiskerhuset Nr. 3'],
 }).map(([id,names])=>({figure:document.getElementById(id)!,names}))
 
 export function showPictures(title:string){

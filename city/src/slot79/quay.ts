@@ -55,6 +55,18 @@ function atTheBoats(){
   load('lumber',14.39,2.814,.042)
   put('hawser',13.647,.951,2.847,-.233)
   load('roundwood',34.641,1.258,.027)
+  // Hansen advertised for freight and passengers here on 10 June.
+  // No berth number is given. The waiting family is an interpretation.
+  load('chest',31.218,1.698,-1.45,.923)
+  put('bundle',31.394,.427,1.686,.026,.851)
+  load('wicker',32.012,1.487,.753,1.082)
+  load('case',29.712,1.221,.132)
+  load('case',29.759,1.668,-.071)
+  put('case',29.681,.353,1.461,-.034)
+  onDuty(p(28.906,1.903),p(29.672,1.479),4,'stoop')
+  onDuty(p(30.716,2.489),p(31.846,2.455),2,'talk')
+  onDuty(p(31.959,2.608),p(30.622,2.374),6,'talk')
+  onDuty(p(32.757,1.715),p(34.637,-2.845),19,'watch')
   load('deals',34.337,2.852,-.083,1.021)
   load('lumber',50.12,1.388,.016,.927)
   load('cask',51.671,2.685,.881)

@@ -1,7 +1,7 @@
 import type {Front} from '../designs'
 import {lights,windowWidth} from '../facade'
 import type {MarketCloth} from '../marketCloth'
-import type {Work} from '../mason'
+import {legend,type Work} from '../mason'
 import {dress} from '../models'
 import {course,raised,rod} from '../moulding'
 import {openPair} from '../pladsFront'
@@ -80,11 +80,13 @@ export function street(work:Work,cloth:MarketCloth,front:Front){
     }
     case 'Strand:3':
       footing(work.stone,front)
+      legend(work,f,1.97,4.421,.163,3.634,.448,['FISKERHUSET  ·  № 3'])
       shutter(work,front,1,-1,.283,0x714832)
       lower(1,1,.47)
       open(0,1)
       break
     case 'Strand:4': {
+      legend(work,f,3*bw,4.421,.163,4.35,.446,['FISKERHUSET  ·  № 4'],true)
       for(const i of [1,2,3])cellar(work,front,i,green)
       shutter(work,front,1,-1,1.38,green)
       shutter(work,front,2,1,.985,green)

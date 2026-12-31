@@ -23,6 +23,7 @@ import {brewWork,driveTeam,carryTimber,sentryPose} from './handwork'
 import {flight} from './steps'
 import {accounts} from './ledger'
 import {fishScale} from './fishScale'
+import {fishBaskets} from './fisk/carry'
 import {sweeping} from './sweeping'
 import {tavernGuests} from './tavernGuests'
 import {painting} from './nyhavn/academy/painter'
@@ -37,7 +38,7 @@ const tau=2*PI
 const thigh=hypot(.429,.035),shin=hypot(.415,.036)
 const upperRest=atan2(-.035,.429),lowerRest=atan2(.036,.415)
 
-export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'carter'|'haul'|'sentry'|'write'|'bookkeeper'|'paint'|'draw'|'forge'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'offer'|'choose'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'splice'|'keys'|'grind'|'coif'|'knead'|'sweep'|'sip'|'listen'|'weigh'|'wave'|'shade'|'cobble'|'portion'|'showPicture'|'seePicture'
+export type Activity='walk'|'talk'|'tend'|'wait'|'watch'|'brew'|'drive'|'carter'|'haul'|'sentry'|'write'|'bookkeeper'|'paint'|'draw'|'forge'|'ram'|'demonstrate'|'pump'|'sell'|'flowers'|'offer'|'choose'|'net'|'browse'|'stoop'|'greet'|'catch'|'throw'|'splice'|'keys'|'grind'|'coif'|'knead'|'sweep'|'sip'|'listen'|'weigh'|'wave'|'shade'|'cobble'|'portion'|'showPicture'|'seePicture'|'fishwife'
 
 export type Partner={start:number;rate:number;turn:number;side:1|-1}
 
@@ -53,6 +54,8 @@ function shoulderRoom(x:number,z:number,yaw:number,other:P){
 }
 
 export function createPerson(seed:number,id:number,activity:Activity='walk',partner?:Partner) {
+  const laden=activity==='fishwife'
+  if(laden)activity='walk'
   const player=id===0
   const boy=id===19
   const playingBall=activity==='catch'||activity==='throw'
@@ -117,7 +120,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const walker=activity==='walk'?walkStyle(seed,id,root.scale.z/scale):undefined
   if(!matched)pose.head.bone.scale.set(1-.136*build,1+.045*build,1-.181*build)
   const driver=seated?driveTeam(pose):null
-  const free=!partner&&(activity==='walk'||activity==='wait'||activity==='watch')
+  const free=!partner&&!laden&&(activity==='walk'||activity==='wait'||activity==='watch')
   const hold=!trade&&(id===10||free&&id===6&&style%2===0)?foldedHands(pose):null
   const stroll=free&&((id===2||id===5)&&style%2===0||(id===8||id===9)&&style%2===1)?
     atEase(pose,dress):null
@@ -140,6 +143,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const age=id===2||id===9||id===14||id===18||id===23
   const brush=dress&&!serves&&!sitting&&!trade&&!hold?skirtEdge(pose):null
   const basket=carry?marketBasket(pose,id===11,free&&style%2===0):null
+  const load=laden?fishBaskets(root,pose):null
   const offset=rand()*11,period=2.78+rand()*2.9
   const gesture=rand(),attention=.047+rand()*.365
   let phase=rand(),pace=0
@@ -392,7 +396,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
       knuckle.bone.rotation.z=-s*(.388+.126*comfortable+.203*run)
       tips.bone.rotation.z=-s*(.394+.151*sin(t*1.62+s)+.291*run)
       if(flat)sweep(i,sample,run,expression,flat)
-      if(carry&&s===1)continue
+      if(laden||carry&&s===1)continue
       if(exchange*s>0){
         const beat=replying*(.792+.172*sin(t*5.87)+.119*sin(t*3.411))
         shoulder.bone.rotation.x-=.235*beat
@@ -416,6 +420,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
     const bouquet=posy?.(time)
     if(bouquet)talk=bouquet.voice
     const both=basket?.(t,a,walk,bank,dt,exchange)
+    load?.(t,a,walk,bank)
     welcome?.(t,dt,hound)
     if(rest>0){
       for(const [i,limb] of limbs.entries()){

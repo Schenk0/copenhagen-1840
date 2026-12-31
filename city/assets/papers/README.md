@@ -8,7 +8,7 @@ At [the newspaper office](../../src/ostergade/REFERENCE.md) the two readers hold
 
 Run `bash scripts/art/issue.sh /path/to/pages` with the six presentation scans, in order 0355B, 0356A, 0356B, 0357A, 0357B and 0358A, named as below. [The crop settings](../../scripts/art/issue.sh) remove blank margins. The desk uses a 1,024 pixel wide front page. The reader uses 2,250 pixel wide copies. The web edition fetches each of those on first reading. The single HTML file carries all six.
 
-The reader opens **The live catch** on page 3. The [field notes](../../MORNING-PAPER.md) show a separate collection of [source clippings](../../sources/README.md) from several dates. That collection includes the following day’s customs report.
+The reader opens **The live catch** on page 3 and **The fish wagons** on page 5. Find *Røgede Makrel* in the right column of [the supplement](page5.webp). The [field notes](../../MORNING-PAPER.md) show a separate collection of [source clippings](../../sources/README.md) from several dates. That collection includes the following day’s customs report.
 
 ## Clippings
 

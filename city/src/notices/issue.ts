@@ -4,21 +4,20 @@ import third from '../../assets/papers/page3.webp'
 import fourth from '../../assets/papers/page4.webp'
 import fifth from '../../assets/papers/page5.webp'
 import sixth from '../../assets/papers/page6.webp'
-import {reports} from './press'
+import {catchWalk,reports,wagonWalk} from './press'
 
 // The coordinates put one of the printed columns in the centre of the desk.
-const catchWalk='The live catch'
 const pages=[
   {src:first,title:'News from the ice',x:.176,y:.231,
     text:'The first column carries word from Frederikshavn. A brig coming home from Greenland reportedly struck ice. Its captain abandoned the seal hunt to save the crew and ship.'},
   {src:second,title:'A reward at No. 101',x:.499,y:.701,
     text:'Look under Efterlysning in the middle column. Someone left a green silk parasol with a white border at Charlottenlund. The finder is asked to go upstairs at Ulfeldts Plads.'},
-  {src:third,title:catchWalk,x:.847,y:.456,
+  {src:third,title:catchWalk,walk:catchWalk,x:.847,y:.456,
     text:'Find Indklarering on the right. Yesterday’s list gives the cargo and berth of each arrival. Six entries bring live plaice to Knippelsbro. Dito repeats the place on the line above.'},
   {src:fourth,title:'Arrivals by post',x:.175,y:.083,
     text:'Even the passengers make the news. Skipper Holm from Holbæk and Inspector Kornerup from Roskilde are listed among the arrivals on yesterday’s post route.'},
-  {src:fifth,title:'Land outside Nørreport',x:.172,y:.24,
-    text:'The supplement opens with auction notices. On Monday afternoon two parcels of the Blaagaard fields come up for sale together or separately.'},
+  {src:fifth,title:'Two wagons this Wednesday',walk:wagonWalk,x:.819,y:.484,
+    text:'Look for Røgede Makrel in the right column. A wagon is due at the fish market today with smoked mackerel from Funen. Just above, a second wagon promises perch, pike and bream.'},
   {src:sixth,title:'A wagon and two horses',x:.177,y:.371,
     text:'Three notices run together in the first column. A board wagon on Silkegade, a red mare on Vesterbro and a horse trained to saddle and harness at the White Swan.'}
 ]
@@ -64,16 +63,16 @@ export function bindIssue(dialog:HTMLDialogElement,follow:(section:'lost'|'sales
     drag=undefined
     scale=1
     text('page-head',page.title)
-    button('all-sales').hidden=archive||index<4
+    button('all-sales').hidden=archive||index!==5
     button('read-line').hidden=archive
     const paper=report?.paper??'Adresseavisen'
     text('paper-title',paper)
     text('source-line',report?paper+', '+report.date+', p. '+report.page:'')
     edition.querySelector<HTMLElement>('.dateline')!.hidden=archive
     const link=button('news-walks')
-    if(report||index===2){
-      const walk=report?.walk??catchWalk
-      text('news-count',report?'Related walk':'Walk from page 3')
+    const walk=page.walk
+    if(walk){
+      text('news-count',report?'Related walk':'Walk from page '+(index+1))
       text('news-section',walk)
       link.onclick=()=>route(walk)
     }else{

@@ -1,4 +1,6 @@
 import {buildHauser} from './hauser/build'
+import {buildFishWagons} from './fisk/wagons'
+import {fishStops} from './fisk/site'
 import {slotsTraffic} from './slotstrafik/build'
 import {soapCellar} from './saebe/build'
 import {towardsCellar} from './saebe/site'
@@ -461,6 +463,7 @@ async function start(texture:T.Texture) {
   const updateGronland=gronlandRoad(areas)
   buildNorrevej(areas)
   const waitingCarts=buildHauser(areas)
+  const todaysFish=buildFishWagons(areas)
   buildHoejbrotorv(areas)
   await stage('Setting out the market',91)
   const updateStock = arrangeStock(scene)
@@ -537,7 +540,8 @@ async function start(texture:T.Texture) {
     }else if(title==='Bryggergaarden'){
       text='Frimands 123 was a brewery. The February census lists 22 people in three households here. The June newspapers on the wall are genuine. The yard and brewing work are imagined from the trades on this plot.'
     }
-    if (pos[0] < 50 && pos[0] > -53 && Math.abs(pos[1] + pos[0] * 0.43 + 6) < 18) {
+    if (pos[0] < 50 && pos[0] > -53 && Math.abs(pos[1] + pos[0] * 0.43 + 6) < 18
+        && !(distance<5 && fishStops.some(s=>s.name===title))) {
       title = 'Gammel Strand'
       text =
         'An advertisement on 21 May offered live eels and cod here every morning from seven. Look for the wooden tubs near the steps. Petersen painted the sellers facing customers along this bank in 1839.'
@@ -1203,6 +1207,7 @@ async function start(texture:T.Texture) {
     dancers(clock,pos)
     fuelMarket(clock,pos)
     waitingCarts(clock,pos)
+    todaysFish(clock,pos)
     whiteSwan(clock,pos)
     redMare(clock,pos)
     boardWagon(clock,pos)

@@ -7,6 +7,7 @@ import {axis as corner,key as house} from '../sypose/plan'
 import {brew} from '../courts'
 import type {District,Visit} from '../district'
 import {look} from '../gates/site'
+import {fishStops} from '../fisk/site'
 import {along,dist,type Frame,type P} from '../geometry'
 import {numberedHouses} from '../properties'
 import {picture} from '../ulfeldt'
@@ -74,6 +75,6 @@ export const notices:District={
       'Yesterday’s customs list puts six loads of live plaice at Knippelsbro. Four more appear in the returns for today, one with oysters. Buyers counted the vessels from the city end. The number here at this hour is an estimate.'),
     look('Lille Torvegade',[755,479],[797,520],4.7,
       'The canal splits Torvegade in two. Cross the little bridge ahead and turn right into Sophiegaden. Look for number 337 and take the stairs to the second floor.'),
-    pictureStop
+    pictureStop,...fishStops
   ]
 }

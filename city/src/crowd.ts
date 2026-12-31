@@ -220,7 +220,7 @@ export function neighbours(add:(root:T.Group)=>void,horses:ReturnType<typeof tea
         people.set(i,actor)
       }
       const {person}=actor
-      const traveller=action==='walk'||action==='haul'
+      const traveller=action==='walk'||action==='haul'||action==='fishwife'
       if(traveller&&actor.stamp===frame-1){
         const old=actor.p
         // Treat two shoulders abreast as one obstruction. Keep passing on

@@ -1,9 +1,15 @@
 # Copenhagen newspaper clippings
 
-These are excerpts of the printed pages, preserved at the pixel dimensions of the Royal Danish Library’s presentation scans. Each clip opens separately. In the walk, open **I → Read the newspaper clippings** at **Fiskekvaserne**, **Hesten** or **Hauser Plads** to inspect them. On the web they load as you read.
+These excerpts preserve the pixel dimensions of the Royal Danish Library and Copenhagen Libraries scans. Each clip opens separately. In the walk, open **I → Read the newspaper clippings** at **Ferskvandsvognen**, **Hesten** or **Hauser Plads** to inspect them. On the web they load as you read.
 
 | Original scan | Date and issue page | Segment | Frame | Width × height + x + y |
 | --- | --- | --- | --- | --- |
+| [The sellers’ green tub](tubs.webp) | [Adresseavisen 1840-01-20, p. 4](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A23ce8911-f3ed-469e-b944-79b9d25402b9) | scan | 0035A | `960x281+338+755` |
+| [Lund opens for business](lund.webp) | [Adresseavisen 1840-04-28, p. 3](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Ab4294112-1b64-4ce8-b889-54b4da341dc0) | scan | 0256B | `963x266+2164+2619` |
+| [Freight and passengers for Faaborg](faaborg.webp) | [Adresseavisen 1840-06-10, p. 3](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A729eada6-921e-43b7-ae2c-66e1bd3ef07f) | 12 | 0356B | `959x109+2096+1591` |
+| [No. 75, No. 3 and the first vessel](saltwater.webp) | [Adresseavisen 1840-06-10, p. 5](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Ab6fb0be8-5479-48e6-b05a-2a36369cc58f) | scan | 0357B | `960x451+2097+1434` |
+| [Both wagons and two offers at No. 4](wagons.webp) | [Adresseavisen 1840-06-10, p. 5](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Ab6fb0be8-5479-48e6-b05a-2a36369cc58f) | scan | 0357B | `960x383+2097+2046` |
+| [H. Duus signs his notice](duus.webp) | [Adresseavisen 1841-06-24, p. 6](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Ac2cf4f87-9d48-4f78-aa1e-5fcd16a6f6c5) | 1 | 0596A | `970x202+220+500` |
 | [Holst divides the cab rank](cabs.webp) | [Adresseavisen 1839-01-14, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Aa2eeafdf-686f-494f-b271-fc0b8a31824f) | 4 | 0027A | `967x513+2238+3947` |
 | [Cod from the sixth vessel on the right](sixth.webp) | [Adresseavisen 1840-04-25, p. 4](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A02e09810-7daf-4d4b-a428-9dd1f2ff1496) | 10 | 0251A | `948x185+2274+681` |
 | [Cod from the first vessel on the left](first.webp) | [Adresseavisen 1840-04-27, p. 7](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Aff72da06-39a5-4de9-9256-38595fe9957f) | 28 | 0254B | `944x115+2109+2428` |
@@ -18,13 +24,24 @@ These are excerpts of the printed pages, preserved at the pixel dimensions of th
 | [Plaice from the third and fourth vessels](plaice.webp) | [Adresseavisen 1840-06-26, p. 4](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A567fe4c3-2c17-4c24-91f2-712db2c45fc6) | 35 | 0413A | `950x120+2294+3254` |
 | [Work underway on Kongens Nytorv](progress.webp) | [Dannevirke 1840-06-27, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Acd4d045a-26ae-4ea3-8ece-5db0477eeb2e) | 4 | 0327A | `944x383+1694+2295` |
 
-The fourteenth clipping is [the lost spectacles](../assets/papers/briller.webp), [10 June, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A7380b556-b08e-48e7-b2dd-99ef8cabe977), segment 24. It uses the [same crop as the street notice](../scripts/art/notices.sh).
+[The lost spectacles](../assets/papers/briller.webp), [10 June, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A7380b556-b08e-48e7-b2dd-99ef8cabe977), segment 24, uses the [same crop as the street notice](../scripts/art/notices.sh).
+
+**Scan** marks a manual reading without a segment reference. The fish notices on 10 June appear in the right column of the [full supplement](../assets/papers/page5.webp). They are absent from the article extract. On 24 June 1841 the scan gives No. 4 where the OCR reads 1.
+
+## Letters to Politivennen
+
+The [Copenhagen Libraries collection](https://bibliotek.kk.dk/din/bag-om-kobenhavn/politivennen/1830-1839) uses a separate page counter. The printed numbers are given first. These excerpts are from the digitised originals, cropped from the level 3 JPEG pages.
+
+| Original scan | Issue | Printed page | Viewer page | Width × height + x + y |
+| --- | --- | --- | --- | --- |
+| [Traffic after a bridge lift](exchange.webp) | 27 December 1834, 991 | 895 | [431](https://user-9y8ca5x.cld.bz/Politivennen-1834-haefte-75-76/431/) | `635x267+103+830` |
+| [The women with baskets and the goods at Børsen](baskets.webp) | 27 December 1834, 991 | 896 | [432](https://user-9y8ca5x.cld.bz/Politivennen-1834-haefte-75-76/432/) | `641x818+122+134` |
 
 ## Check an excerpt
 
 The issue pages above refer to scan order. The second page of *Dannevirke* carries the printed number 306. The Mediestream links identify individual pages. If the reader needs a login, open the images in the first column or use the library’s public batches below.
 
-* [Adresseavisen in 1839](https://loar.kb.dk/handle/1902/7935) and [1840](https://loar.kb.dk/handle/1902/7835)
+* [Adresseavisen in 1839](https://loar.kb.dk/handle/1902/7935) and [1840–46](https://loar.kb.dk/handle/1902/7835)
 * [Berlingske Tidende](https://loar.kb.dk/handle/1902/8006)
 * [Dannevirke](https://loar.kb.dk/handle/1902/7887)
 

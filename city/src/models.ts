@@ -184,7 +184,7 @@ export async function finishStock(wagons:ReturnType<typeof loadWagons>){
     if(/^(hoej|brogade|amalie|kastel)/.test(o.name))o.material=stonework
     else if(o.name.startsWith('ledger'))o.material=book
     else if(/^(sheet|towel)/.test(o.name))o.material=cloth
-    else if(o.name.startsWith('cod'))o.material=cod
+    else if(/^(cod|perch|bream)/.test(o.name))o.material=cod
     else if(o.name.startsWith('eel'))o.material=eel
     else o.material=goods
   })

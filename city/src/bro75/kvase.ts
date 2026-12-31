@@ -4,9 +4,9 @@ import {along,frame,type Frame} from '../geometry'
 import {propModel} from '../models'
 import {bridges} from '../world'
 
-// 9 June entries in Adresseavisen. Sales notices count the vessels on
-// each side from the city. Leave the two moving leaves and their cribs
-// clear. Side, order, rigs and the overnight stay are reconstructions.
+// The 10 June sale is from the first vessel on the right from the city.
+// Leave the two moving leaves and cribs clear. Other berths, rigs and
+// overnight stays are inferred from the 9 and 10 June returns.
 type FishingBoat={motion:Matrix4,scale:Vector3,fromEye:number,phase:number}
 type Tie=(f:Frame,u:number,rig:'laid'|'ketch'|'coaster'|'box'|'open',length:number,
   ink:number,settings:{reverse?:boolean,angle?:number,outfit?:'kvase'|'basket'|'dip'|'rope'})=>FishingBoat
@@ -28,7 +28,7 @@ export function fishingBoats(scene:Scene,tie:Tie){
       tie(edge,-23.72,'open',1.937,2,{outfit:'dip'})
       tie(edge,-81.15,'box',1.88,1,{outfit:'rope'})
     }else{
-      berth(12.38,11.47,'ketch',1,true)
+      berth(12.38,11.47,'ketch',1,true,4)
       berth(28.84,10.62,'laid',4,false,1)
       berth(70.62,11.14,'coaster',7,true,3)
       tie(edge,19.92,'box',1.846,4,{outfit:'basket'})

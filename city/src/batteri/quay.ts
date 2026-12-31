@@ -133,6 +133,7 @@ export function sugarhouse(w:YardWork){
   town(w,salt,homes,11.341,0x8c4a39,1576)
   town(w,pans,{...homes,door:[2],colour:0xd6c4a8,wood:0x945043,rows:homes.rows.slice(0,2)},8.337,0x954a36,1488)
   town(w,white,{...homes,bays:9,colour:0xbd8e66,door:[7],wood:0x40473e},11.178,0x554843,1761)
+  legend(w.body,facade(white),17.468,4.306,.137,4.893,.559,['FISKEUDSALGET  ·  № 75'])
   town(w,counting,{...homes,bays:7,colour:0xe0cfa6,shutter:[1,5],surrounds:true},11.952,0x763e2e,1632)
   const store:Exterior={family:'red',colour:brick,wood:0x566258,bays:5,rows:[[1.271,3.27],[5.373,7.438],[8.933,10.75]],
     shutter:[1,4],sash:0xaba383}

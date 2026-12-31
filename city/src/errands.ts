@@ -12,14 +12,15 @@ export const circuits:Circuit[]=[]
 
 /** Offset individual pedestrians around a closed path, in metres. Only
  * the portion by the player needs an animated rig. */
-export function errands(points:P[],actors:number[],pace=1.11,porters:number[]=[]){
+export function errands(points:P[],actors:(number|'fishwife')[],pace=1.11,porters:number[]=[]){
   const vertices=points.map(([x,z])=>new T.Vector3(x,0,z))
   const path=new T.CatmullRomCurve3(vertices,true)
   path.arcLengthDivisions=points.length*32
   const span=path.getLength()
   const area=new T.Box3().setFromPoints(vertices).expandByScalar(9)
   const walkers=actors.map((outfit,i):Walker=>({
-    outfit,pace:pace*(.902+.23*(i*2.319%1)),activity:porters.includes(i)?'haul':'walk',
+    outfit:outfit==='fishwife'?(i%2?8:9):outfit,pace:pace*(.902+.23*(i*2.319%1)),
+    activity:outfit==='fishwife'?'fishwife':porters.includes(i)?'haul':'walk',
     offset:(i+.23+.31*Math.sin(i*1.713))*span/actors.length
   }))
   circuits.push({path,span,area,walkers})
@@ -64,7 +65,10 @@ export function harbourTraffic(){
     [36.653,5.287],[50.12,4.961],[61.831,5.216],[72.286,5.192],[78.361,5.346],
     [86.32,5.432],[99.243,5.26],[107.834,5.818],[113.366,5.915],[117.238,7.163]
   ].map(([x,n])=>woodQuay.point(x,n))
-  errands(wharf,[3,2,11,5,4,8,2,3,7,9,5,4,3,10,2,4,7,2,3,4,8,1,7,4,5,3,2,11,4,7,3,5],1.149,[7,18,28])
+  // A reader in Politivennen (27 December 1834) encountered women with
+  // two or three baskets on the one pavement outside the exchange.
+  errands(wharf,[3,2,11,5,4,'fishwife',2,3,7,9,5,4,3,10,2,4,'fishwife',2,3,4,8,1,'fishwife',
+    4,5,3,2,11,4,'fishwife',3,5],1.149,[7,18,28])
   // Crossing Børsen was a shortcut between the square and Christianshavn.
   // The return follows the public lane beneath the old bank gallery.
   const {point}=exchangeAxis

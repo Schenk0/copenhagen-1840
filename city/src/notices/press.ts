@@ -12,9 +12,19 @@ import first from '../../sources/first.webp'
 import plaice from '../../sources/plaice.webp'
 import oak from '../../sources/oak.webp'
 import glasses from '../../assets/papers/briller.webp'
+import wagons from '../../sources/wagons.webp'
+import saltwater from '../../sources/saltwater.webp'
+import tubs from '../../sources/tubs.webp'
+import duus from '../../sources/duus.webp'
+import lund from '../../sources/lund.webp'
+import faaborg from '../../sources/faaborg.webp'
+import baskets from '../../sources/baskets.webp'
+import exchange from '../../sources/exchange.webp'
 
 const stones='Stones for Hauser Plads'
-const catchWalk='The live catch'
+export const catchWalk='The live catch'
+export const wagonWalk='The fish wagons'
+const wells='Back from the wells'
 
 // These are the player's research notes. Keep later reports separate from
 // the six pages someone could have read in Østergade that morning.
@@ -71,5 +81,36 @@ export const reports=[
   {src:oak,date:'10 June 1840',page:3,walk:'A cutter for the Crown Prince',
     places:['Egetræ fra Libau','Kutteren Neptun','Nyholm','Værftspladsen','Beddingerne','Store Mastekran'],
     title:'Oak from Libau',
-    text:'The foreign arrivals for 9 June name the Copenhagen galliot Sehestedt with a cargo of oak for Nyholm. We show it on the timber quay. No entry tells us which ship would use it.'}
+    text:'The foreign arrivals for 9 June name the Copenhagen galliot Sehestedt with a cargo of oak for Nyholm. We show it on the timber quay. No entry tells us which ship would use it.'},
+  {src:wagons,date:'10 June 1840',page:5,walk:wagonWalk,
+    places:['Ferskvandsvognen','Makrel fra Fyen','Helleflynder ved Nr. 4'],
+    title:'Two wagons this Wednesday',
+    text:'One wagon brings perch, pike and bream. Another brings freshly smoked mackerel from Funen. Below them, fresh halibut are on sale outside No. 4. The fish house at No. 4 has its own notice. Both wagons are due today. Neither notice gives an hour.'},
+  {src:saltwater,date:'10 June 1840',page:5,walk:wells,
+    places:['Fiskerhuset Nr. 3','Første fartøj til højre'],
+    title:'The first vessel on your right',
+    text:'Read down the column from the new shop behind Børsen to the fish house at Gammel Strand 3. Then come directions to live plaice and cod at Knippelsbro. Start from the city end. The first vessel on the right is selling both.'},
+  {src:lund,date:'28 April 1840',page:3,walk:wagonWalk,
+    places:['Lunds Fiskeudsalg'],
+    title:'Lund opens for business',
+    text:'On Tuesday 28 April, Lund opens a shop for saltwater fish at No. 75 by the Salt Company behind the exchange. Six weeks later, the same address offers large live plaice from Frederikshavn and turbot.'},
+  {src:tubs,date:'20 January 1840',page:4,walk:wagonWalk,
+    places:['Det grønne Kar'],
+    title:'Look for the green tub',
+    text:'Two sellers advertise cod from Snekkersten. H. Clausen stays outside No. 4 until seven in the evening. Find M. Mortensen opposite No. 5 by the green tub. The colour comes from January, the placement in June is our guess.'},
+  {src:duus,date:'24 June 1841',page:6,walk:wagonWalk,places:[],
+    title:'A signature a year later',
+    text:'The census puts Henrich Duus at Gammel Strand 4 in February 1840. Here H. Duus signs a notice for that fish house. We still have no name for the seller offering halibut outside on 10 June 1840.'},
+  {src:faaborg,date:'10 June 1840',page:3,walk:wells,
+    places:['Med Skipper Hansen'],
+    title:'Passage to Faaborg',
+    text:'P. Hansen will take freight and passengers from Slotspladsen to Faaborg. The skipper gives the beginning of the week for departure. His notice leaves us to imagine the vessel, the berth and who might be waiting.'},
+  {src:exchange,paper:'Politivennen',date:'27 December 1834',page:895,walk:wells,
+    places:['Forbi Børsboderne'],
+    title:'After the bridge goes up',
+    text:'Residents of Christianshavn have a complaint. Summer and winter, traffic past Børsen is heavy. People pile up when the bridge is open. Turn the page for a description of a morning on the pavement.'},
+  {src:baskets,paper:'Politivennen',date:'27 December 1834',page:896,walk:wells,
+    places:['Fiskerkonerne ved Børsen'],
+    title:'Two or three baskets apiece',
+    text:'On their way back from the fish wells in the morning, women carrying several baskets have trouble getting through. There is only one pavement. The writer proposes sending bulky goods such as sugar and coffee casks to the back of the exchange.'}
 ]

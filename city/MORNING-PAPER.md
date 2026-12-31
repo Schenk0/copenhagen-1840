@@ -4,6 +4,25 @@ Copenhagen had big clear spaces. A person crossing one could meet a paving gang,
 
 Use **M → Places** to choose a stop, then **I → Read the newspaper clippings**. Start at **Fiskekvaserne**. Turn the pages with **←** and **→**, click to enlarge and drag to read. The related walk opens on the map. At **Søartilleriet** the field notes link to two naval memoirs instead. The bookshop and newspaper office still show the actual [10 June issue](assets/papers/README.md). Only the research notes look ahead to later editions.
 
+## The fish wagons
+
+Begin at **Ferskvandsvognen**. On the [fifth page](assets/papers/page5.webp) of *Adresseavisen*, the right column opens a window on a working morning. Searchable article text misses these notices entirely. Look for the two little printed fish.
+
+* [Two wagons](sources/wagons.webp) are due at the fish market **today**. One brings perch, pike and bream. The second brings freshly smoked mackerel from Funen. Its notice spells out Wednesday 10 June 1840. We put them together between the low timber walkway and the road, facing opposite ways. Neither notice gives an arrival time or confirms delivery.
+* Cross to **Gammel Strand 4**. Fresh halibut are on sale **outside**. A separate advertisement at No. 4 lists live pike, bream from Furesø and freshwater crayfish from Sorø. [The February census](https://api.rigsarkivet.dk/ao/v1/images/150597) names Henrich Duus on the ground floor. [H. Duus signed a notice](sources/duus.webp) for the fish house in 1841. That signature cannot identify the seller outside.
+* At **No. 3**, [a different notice](sources/saltwater.webp) expects live Furesø pike at 12 skilling a pound and bream at 8. [The census](https://api.rigsarkivet.dk/ao/v1/images/150596) records fishmonger Ludvig Johan Duus living upstairs and a watchmaker on the ground floor. A residence does not locate a sales counter. [Dahl’s property register, PDF p. 11](https://slaegtsbibliotek.dk/2023/904161.pdf#page=11) helps match the two old plot numbers to the fronts in the reconstruction.
+* Follow the quay across Højbro and turn behind the exchange. [Lund’s signed advertisement](sources/lund.webp) announced a saltwater fish shop by the Salt Company on 28 April. [The same address on 10 June](sources/saltwater.webp) offers large live plaice from Frederikshavn and turbot. **Bag Børsen 75** was still a single property [before the 1848 division](https://slaegtsbibliotek.dk/2023/904161.pdf#page=30). We chose a position by the arch. The signs, tubs and particular customers are reconstructions.
+
+The [January notice](sources/tubs.webp) is a small lesson in finding a seller without a street sign. Look opposite No. 5 for *det grønne Kar*, the green tub. M. Mortensen was selling Snekkersten cod there that winter. Keeping the tub until June is conjecture.
+
+## Back from the wells
+
+Start on **Knippelsbro**, walking away from the city. That morning’s paper directs buyers to the [first vessel on the right](sources/saltwater.webp). Live Frederikshavn plaice cost 7 to 8 skilling per pound and live cod 5 to 6. These are advertised prices, separate from the June customs lists.
+
+Turn back along the quay at Børsen. In *Politivennen* on 27 December 1834, a reader described [summer and winter traffic and crowds after a bridge lift](sources/exchange.webp). On the [next page](sources/baskets.webp) the author described fishwives returning from the live wells in the morning, with two or three baskets on their arms, trying to get along the only pavement. Deliveries of coffee and sugar casks, iron, tar, hemp and salt took up space. The writer wanted the largest goods taken round the back. [The complete letter begins on printed p. 895](https://user-9y8ca5x.cld.bz/Politivennen-1834-haefte-75-76/431/). We gave walkers two baskets and imagined a route back towards the market. The letter gives no destination or exact frequency.
+
+At **Slotspladsen** [Skipper P. Hansen](sources/faaborg.webp) is advertising for passengers and freight to Faaborg in the 10 June issue. The notice gives only the beginning of the week for departure. We show a waiting family by a moored vessel. Their presence, the particular rig and the berth along this bank are staging choices.
+
 ## The live catch
 
 The strongest evidence comes from reading **two days together**.
@@ -12,7 +31,7 @@ The strongest evidence comes from reading **two days together**.
 * [Thursday’s paper, page 3](sources/wednesday.webp) reports **Wednesday 10 June**. Look for Christensen, Jensen, Elling and Bidstrup. All four entries include live plaice for Knippelsbro. Elling’s also lists barley and oysters. In the searchable article text, the column breaks off before these names. The image of the page settles it.
 * Sellers actually told buyers to count boats from the city side. In April, one advertised from the [sixth on the right](sources/sixth.webp) and another from the [first on the left](sources/first.webp). On 26 June the [third and fourth on the right](sources/plaice.webp) offered live plaice priced by size.
 
-Ten entries across two days give us a busy stretch of water. Ships can leave, arrivals can come after breakfast and the adverts describe other dates. We stage **six** fishing vessels, three each side, leaving the lift clear. The rigs, crews, positions and number of boats present together are estimates.
+Ten entries across two days give us a busy stretch of water. Ships can leave and arrivals can come after breakfast. We stage **six** fishing vessels, three each side, leaving the lift clear. The advert on page 5 fixes the first berth on the right. The other positions, rigs, crews and number of boats present together are estimates.
 
 **Gammel Strand** has a better clock. [Two fishermen advertised on 21 May](sources/dawn.webp) that they sold live saltwater eels and cod every day from seven, after fishing at night. A [reader of *Politivennen*, 8 October 1831, pp. 701–02](https://nypolitivennen.blogspot.com/2016/08/om-fiskemglernes-uvsen-paa-fisketorvet.html) had complained about middlemen crowding the fish carts in the morning. The advertisement gives a selling hour. The hostile letter helps us picture the jostling, with no reliable headcount.
 

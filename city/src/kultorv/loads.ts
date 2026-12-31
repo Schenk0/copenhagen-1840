@@ -125,9 +125,8 @@ function peat({body,peat}:Market,f:Frame,r:Roll,high:number){
   }
 }
 
-export function laden(yard:Market,f:Frame,coal:boolean,near:boolean,seed:number,empty=false){
+export function wagonBody(f:Frame,tone:number){
   const put=dress(f)
-  const tone=coal?0xc2aa92:0xc2bdb2
   put('wain',0,0,0,0,1,0,0,tone)
   put('shafts',.976,0,0,0,1,0,0,tone)
   const angle=Math.atan2(f.dz,f.dx)
@@ -140,6 +139,10 @@ export function laden(yard:Market,f:Frame,coal:boolean,near:boolean,seed:number,
   }
   prop(box(f,-.016,0,3.151,1.844))
   prop(box(f,3.056,0,3.003,1.178))
+}
+
+export function laden(yard:Market,f:Frame,coal:boolean,near:boolean,seed:number,empty=false){
+  wagonBody(f,coal?0xc2aa92:0xc2bdb2)
   const r=random(seed)
   const high=coal?near?2.071:1.931:1.98
   stakes(yard,f,r,high,coal)
