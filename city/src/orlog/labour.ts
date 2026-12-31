@@ -2,6 +2,8 @@ import {barrow} from '../carts'
 import {errands} from '../errands'
 import {marketCart} from '../farm'
 import {Batch,along,type Frame,type P,random} from '../geometry'
+import {point} from '../holmplads/site'
+import {artilleryYard} from '../holmplads/yard'
 import {grasses} from '../holmen/garden'
 import {onDuty} from '../holmen/yard/exterior'
 import {anchor} from '../holmen/yard/forge'
@@ -20,7 +22,7 @@ import {tree} from '../wilders/timber'
 import type {YardWork} from '../wing'
 import {prop} from '../world'
 import {carriage} from './christian'
-import {at,bank,brad,island,lofts,parade,park,platform,pump,quay,s,school} from './site'
+import {at,bank,behindBrow,brad,bridgeMouth,lofts,parade,park,platform,pump,quay,s,school} from './site'
 
 type District=(name:string,point:P,near:number,build:(w:YardWork)=>void,far?:number)=>void
 const heading=(f:Frame)=>Math.atan2(f.dz,f.dx)
@@ -159,20 +161,14 @@ function parkland(w:YardWork){
 }
 
 function training(w:YardWork){
-  spread(w.body.group,'Christiansholm',island,11,-93,54,43,[[69,-52,39,26],[88,-72,17,14]])
-  const q=(x:number,v:number)=>at(island,x,-v)
-  cover(w,q(43,27),0xb39c77)
-  for(const x of [36,44,52,60]){
-    powder(w,at(island,x,-49,-Math.PI/2))
-  }
-  for(const [x,v,k] of [[69,27,0],[90,25,1],[96,110,2],[102,152,8],[66,67,4],[119,53,6]])scene(q(x,v),k)
-  barrow(quay(101,35),heading(island),'cloth')
-  marketCart(quay(111.182,98.717),heading(island)-1.671,3,'bundles')
-  scene(q(87,86.67),1)
-  onDuty(quay(117,64),quay(109,76),12,'sentry')
-  errands([quay(107,158),quay(105,107),quay(102,74),quay(116,65),quay(121,49),
-    quay(110,22),quay(89,20),quay(60,25),quay(24,18),quay(14,28),quay(18,55),quay(59,63),
-    quay(86,87),quay(91,119),quay(99,159)],[3,4,8,3,7,5,13,3,11,3,4,5],1.137,[0,3,7])
+  artilleryYard(w)
+  const shelter=point(89.393,38.684,.351)
+  cover(w,shelter,0xd3be93)
+  for(const x of [-3.721,3.721])for(const n of [-2.114,0,2.114])footprint(at(shelter,x,n),.161,.164)
+  for(const [x,v,k] of [[57,52,0],[119,53,6],[103,145,4],[45,42,2],[49,78,2],[119,118,0],
+    [80,102,2],[14,26,0],[30,46,2],[73,62,4],[115,68,4]])scene(point(x,v),k)
+  onDuty(quay(27.159,21.963),quay(28.021,26.111),12,'sentry')
+  onDuty(quay(32.063,21.991),quay(30.398,25.391),13,'sentry')
 }
 
 function lower(w:YardWork){
@@ -204,9 +200,10 @@ function lower(w:YardWork){
   const set=stand(spring)
   set('waterPail',1.593,.364)
   onDuty(spring.point(1.569,-.432),pump,3,'stoop')
-  errands([s(733,591),s(807,591),s(1012,582),s(1264,580),s(1548,581),s(1772,589),
-    s(1793,596),s(1794,677),s(1636,680),s(1385,688),s(1029,688),s(730,705),
-    s(650,678),s(656,596)],[3,5,4,2,8,3,7,5,19,4,3,4,3,7,2,5,3,4,3,7,3],1.172,[0,5,10,16])
+  errands([s(733,591),s(807,591),s(1012,582),s(1264,580),s(1452,585),bridgeMouth,s(1548,585),
+    s(1772,587),s(1813,589),s(1820,608),s(1819,641),s(1801,672),s(1721,687),s(1636,687),
+    s(1385,688),s(1029,688),s(730,705),s(668,688),s(658,672),s(658,618),s(665,591)],
+    [3,5,4,2,8,3,7,5,19,4,3,4,3,7,2,5,3,4,3,7,3],1.172,[0,5,10,16])
   errands([s(815,737),s(758,975),s(975,1225),s(1251,1255),s(1488,1155),s(1632,1036),s(1503,915),
     s(1167,847),s(975,827)],[3,3,4,3,8,5,2,7,5,3,3,5,4,8,3],1.213,[1,5,10])
   spread(w.body.group,'Smedie',bank,164,-126,41,49,[[205,-77,28,25],[217,-52,19,18]])
@@ -241,7 +238,7 @@ function northern(w:YardWork){
     for(const j of sides)anchor(w,f,j*2.396,0)
     footprint(f,7.494,2.157)
   }
-  errands([b(16,-11),b(18,-4),b(46,-2),b(66,-2),b(109,-3),b(133,-15),b(131,-63),b(120,-42),
+  errands([b(16,-11),b(18,-4),b(46,-2),b(63,-2.712),...behindBrow,b(88,-3.289),b(109,-3),b(133,-15),b(131,-63),b(120,-42),
     b(92,-36),b(60,-37),b(14,-38),b(-1,-33),b(-1,-14)],[3,3,5,8,4,3,13,5,12,3,4,5],1.173,[1,5,9])
   errands([[1668,-961],[1675,-997],[1688,-1048],[1708,-1063],[1719,-1088],[1723,-1134],[1716,-1175],
     [1702,-1183],[1672,-1181],[1662,-1193],[1714,-1195],[1747,-1182],[1738,-1161],[1724,-1124],[1712,-1073],

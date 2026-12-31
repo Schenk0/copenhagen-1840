@@ -3,6 +3,7 @@ import {volumes} from '../lightSurvey'
 import {banks} from '../coast'
 import type {terrain} from '../terrain'
 import {green,nearest} from '../world'
+import {wildersBank} from '../wilders/site'
 import {centre,deck,radius} from '../trinity/site'
 import {lakes} from '../stadsgrav/site'
 import {pond} from '../garden/site'
@@ -83,6 +84,7 @@ export function waterside(surface:Surface){
         bin(i,j).edges.push(e)
   }
   for(const poly of green){
+    if(wildersBank(poly))continue
     const x=poly.map(p=>p[0]),z=poly.map(p=>p[1])
     for(let i=cell(Math.min(...x));i<=cell(Math.max(...x));i++)
       for(let j=cell(Math.min(...z));j<=cell(Math.max(...z));j++)bin(i,j).plots.push(poly)

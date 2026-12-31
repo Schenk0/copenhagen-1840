@@ -516,14 +516,19 @@ bridges = [
     (1597, -749, 1618, -814, 6),  # Nyholm
     (602, -181, 574, -165, 5),  # yard
     (692.44, 53.42, 704.14, 47.41, 3.8),  # South footbridge across Banegraven
-    (1238, -89, 1255, -140, 6),  # Christiansholm
-    (968, -1498, 994, -1375, 7),  # Kastellet south gate
-    (1001, -1683, 1003.25, -1857, 5),  # Kastellet north gate
-    (-781, 75, -889, 138, 11),  # Vesterport
-    (-483, -641, -570, -718, 10),  # Nørreport
-    (487, -1550, 445, -1693, 10),  # Østerport
-    (1009, 697, 1068.5, 746, 9),  # Amagerport to the Bomhus
 ]
+# Christiansholm still had only the Arsenal bridge in 1840. Keep the
+# other bridge heads named so changes along the harbour cannot move
+# the gates, drawbridges or the mounted route.
+gates = dict(
+    kings=(968, -1498, 994, -1375, 7),
+    norway=(1001, -1683, 1003.25, -1857, 5),
+    west=(-781, 75, -889, 138, 11),
+    north=(-483, -641, -570, -718, 10),
+    east=(487, -1550, 445, -1693, 10),
+    amager=(1009, 697, 1068.5, 746, 9),
+)
+
 
 # Holmen. Frederiksholm and Ankerøen are taken from the early layer,
 # Arsenaløen from the later one. Their sizes on the Ny-Holm sheet explain
@@ -862,7 +867,7 @@ walks = union_all(
 garden = union_all(parks).buffer(-4).difference(walks)
 # Keep the general landscape mesh independent of the detailed portals at
 # Kastellet. Its replacement earthwork uses the surveyed axes above.
-cuts = [(924, -1433, 947, -1287, 7), (970, -1761, 932, -1867, 5), *bridges[-4:]]
+cuts = [(924, -1433, 947, -1287, 7), (970, -1761, 932, -1867, 5), gates['west'], gates['north'], gates['east'], gates['amager']]
 gate_paths = union_all(
     [strip([(x, z), (u, v)], w + 5) for x, z, u, v, w in cuts]
 )
@@ -927,11 +932,11 @@ amager_ravelin = [
 ]
 channel = water.difference(Polygon(ravelin)).union(Polygon(norges))
 channel = channel.difference(Polygon(amager_ravelin))
-bridges.append((1014.46, -1365.25, 1015.32, -1252.7, 7))
-bridges.append((1025, -1871, 973, -1936, 6.32))
+gates['kingsOuter'] = (1014.46, -1365.25, 1015.32, -1252.7, 7)
+gates['norwayOuter'] = (1025, -1871, 973, -1936, 6.32)
 # Only the inner span cuts the gate. The angled outer crossing lands
 # on the unbroken earth of the Amager bank, well away from that axis.
-bridges.append((1078.39, 758.03, 1091.55, 820.69, 9))  # Ravelin to Amager
+gates['amagerOuter'] = (1078.39, 758.03, 1091.55, 820.69, 9)
 
 
 # Short projecting ends keep the handrails from blocking the streets.
@@ -949,7 +954,10 @@ def deck(axis, apron=3.5):
 
 # The angled Amager landing needs the extra length for both outer corners
 # to reach dry ground. Leave the other bridge heads in place.
-bridges = [deck(axis, 4.9 if i == 26 else 3.5) for i, axis in enumerate(bridges)]
+bridge_heads = {name: i for i, name in enumerate(gates, start=len(bridges))}
+bridges = [deck(axis) for axis in bridges] + [
+    deck(axis, 4.9 if name == 'amagerOuter' else 3.5) for name, axis in gates.items()
+]
 
 fields = FRAME.difference(
     union_all([western_bank, bank_east, holmen, kastel, gate_paths])
@@ -1074,6 +1082,7 @@ if __name__ == "__main__":
         water=water_rings(),
         green=surfaces(green),
         bridges=bridges,
+        bridgeHeads=bridge_heads,
         ravelin=ravelin,
         amagerRavelin=amager_ravelin,
         easternRavelin=outworks[1],

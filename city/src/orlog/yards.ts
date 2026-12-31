@@ -1,7 +1,8 @@
 import {riggingStore,schoolhouse} from '../anker77/loft'
 import {type Frame,random} from '../geometry'
 import {elevation,rows,tar,teal} from '../holmen/yard/exterior'
-import {office,timberHall,warehouse} from '../holmen/yard/houses'
+import {launchHouse} from '../holmplads/shed'
+import {office,warehouse} from '../holmen/yard/houses'
 import {face,type House} from '../holmen/yard/plan'
 import {MarketCloth} from '../marketCloth'
 import {arch,archFace,sides,wall} from '../mason'
@@ -65,7 +66,7 @@ export function ordnance(w:YardWork){
 
 export function artillery(w:YardWork){
   office(w,barracks,{bays:11,eave:6.848,rise:3.453,paint:0xddc695,door:5,chimney:[.5]})
-  timberHall(w,boats,11,4.369,3.491,0x684635)
+  launchHouse(w,boats)
   warehouse(w,mat,{bays:5,eave:3.947,rise:3.367,paint:0xb48960,hatches:[1,3],ends:true})
 }
 export function magazine(w:YardWork,i:number){

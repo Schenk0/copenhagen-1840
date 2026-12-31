@@ -4,14 +4,14 @@ import {local} from '../rosenborg/walks'
 
 // x increases along the crest, n out on to the drawbridge. Use the
 // surveyed head of each bridge as the seat of its outer masonry.
-export function bridgeHead(index:number){
-  const [x,z,u,v,width]=land.bridges[index]
+export function bridgeHead(name:keyof typeof land.bridgeHeads){
+  const [x,z,u,v,width]=land.bridges[land.bridgeHeads[name]]
   const length=Math.hypot(u-x,v-z)
   const base=frame([x,z],(z-v)/length,(u-x)/length)
   return {...base,length,width}
 }
-export const north=bridgeHead(21)
-export const west=bridgeHead(20)
+export const north=bridgeHead('north')
+export const west=bridgeHead('west')
 export function position(f:Frame,[x,z]:P):P{
   return [(x-f.x)*f.dx+(z-f.z)*f.dz,(x-f.x)*f.dz-(z-f.z)*f.dx]
 }

@@ -1,5 +1,6 @@
 import {island} from '../holmen/yard/basin'
 import {rope,span} from '../krudtloeb/passage'
+import {channel,width} from '../trangraven/canal'
 import {bankDistance} from '../coast'
 import {bridges} from '../world'
 import {clamp,type P} from '../geometry'
@@ -26,6 +27,8 @@ export function sailingChart(){
   // The Gammelholm swimming school is enclosed by floating booms.
   add(island.point(62.23,-16.08),-Math.atan2(island.dz,island.dx),118.76,16.28)
   add(rope.point(span*.5,0),-Math.atan2(rope.dz,rope.dx),span,1.37)
+  // Keep the hire boats out of the landing lane while the sweeps are out.
+  add(channel.point(width*.5,0),-Math.atan2(channel.dz,channel.dx),width,6.7)
 
   function clear(x:number,z:number){
     if(x<205||x>1888||z< -1540||z>392||bankDistance(x,z)<3.62)return false

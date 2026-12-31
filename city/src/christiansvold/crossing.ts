@@ -1,7 +1,7 @@
 import {bridgeHead,position} from '../gates/site'
 import {amager} from './site'
 
-export const outer=bridgeHead(26)
+export const outer=bridgeHead('amagerOuter')
 
 // A circular turn through the Bomhus yard, tangent to both timber decks.
 // Keep the two straight frames tied to the same survey used for collision.

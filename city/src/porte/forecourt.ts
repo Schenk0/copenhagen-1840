@@ -1,7 +1,6 @@
 import type {Group} from 'three'
-import {Batch,random,type Frame,type P} from '../geometry'
-import {yardSoil} from '../fladen/soil'
-import {readPathMask} from '../rosenborg/meadow'
+import {random,type Frame,type P} from '../geometry'
+import {roadbed} from '../roadbed'
 import {north,position,west} from '../gates/site'
 import {eastGate} from './approaches'
 import {hayWagons} from './plan'
@@ -26,18 +25,7 @@ export function forecourt(parent:Group,f:Frame){
   const r=random(east?1842:f===west?1807:1831)
   const plots=courts(f)
   const polygons=plots.map(p=>p.map(a=>f.point(...a)))
-  const points=polygons.flat()
-  const X=points.map(p=>p[0]),Z=points.map(p=>p[1])
-  const x=Math.floor(Math.min(...X))-1,z=Math.floor(Math.min(...Z))-1
-  const w=Math.ceil(Math.max(...X))-x+1,h=Math.ceil(Math.max(...Z))-z+1
-  const canvas=document.createElement('canvas'),res=4
-  canvas.width=w*res
-  canvas.height=h*res
-  const g=canvas.getContext('2d',{willReadFrequently:true})!
-  g.fillStyle='#00ff00'
-  g.fillRect(0,0,canvas.width,canvas.height)
-  g.setTransform(res*f.dx,res*f.dz,res*f.dz,-res*f.dx,res*(f.x-x),res*(f.z-z))
-  g.lineCap=g.lineJoin='round'
+  const {g,lay}=roadbed(f,polygons,'#00ff00')
   const path=(p:P[])=>{
     g.beginPath()
     for(const a of p)g.lineTo(...a)
@@ -140,16 +128,11 @@ export function forecourt(parent:Group,f:Frame){
     road([[-.2,-36],[.16,-41],[-.98,-48],[-3,-56]],5.384,true)
     road([[20,-45],[12,-43],[5,-45],[-2,-49],[-9,-48],[-18,-47]],3.29,true)
   }
-  const b=new Batch()
-  for(const [i,p] of plots.entries()){
+  for(const p of plots){
     path(p)
     g.closePath()
     stroke('#c1716b',3.3)
     stroke('#d8ff3b',1.64)
-    b.surface(0xffffff,polygons[i],()=>.017,a=>a)
   }
-  const {texture}=readPathMask(g)
-  const mesh=b.mesh(parent,yardSoil(texture,-x,-z,w,h),false)!
-  mesh.name='Portplads'
-  mesh.userData.fixedWorld=mesh.userData.groundDetail=true
+  return lay(parent,'Portplads',.017)
 }

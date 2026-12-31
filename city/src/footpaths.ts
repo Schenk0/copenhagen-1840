@@ -4,6 +4,7 @@ import type {Visit} from './district'
 import {approaches} from './approaches'
 import {clamp,dist,type P} from './geometry'
 import {landing} from './landing'
+import {disembark,ferryLeg,north,south} from './trangraven/canal'
 import {blockEdges,blockSize,bounds,bridge,footing,measure,move,nearest} from './world'
 import type {Walk} from './walks'
 
@@ -20,7 +21,7 @@ export function standingHorse(location:()=>Obstacle){
 const {floor,ceil,min,max,abs}=Math
 type Space={
   x:number; z:number; w:number; h:number; p:P
-  cost:number; closed?:boolean; previous?:Space; via?:P
+  cost:number; closed?:boolean; previous?:Space; via?:P; board?:P
 }
 type Block=(Space|undefined)[]
 type Choice={space:Space; rank:number}
@@ -167,6 +168,9 @@ function* search(from:P,to:P,avoid:P[],radius:number,scale:number,budget=Infinit
   const start=closest(from),goal=closest(to)
   if(!start||!goal)return
   const {offer,take}=queue()
+  const piers=[south,north].map((p,i)=>({
+    p,to:i?south:north,x:floor(p[0]*scale),z:floor(p[1]*scale)
+  }))
   start.space.cost=0
   offer({space:start.space,rank:0})
   let count=0
@@ -175,13 +179,24 @@ function* search(from:P,to:P,avoid:P[],radius:number,scale:number,budget=Infinit
     node.closed=true
     if(node===goal.space){
       const line=[to,goal.point]
-      for(let n:Space|undefined=node;n?.via;n=n.previous)line.push(n.via)
+      for(let n:Space|undefined=node;n?.via;n=n.previous){
+        line.push(n.via)
+        if(n.board)line.push(n.board)
+      }
       line.push(start.point,from)
       return line.reverse().filter((p,i,v)=>!i||dist(p,v[i-1])>.001)
     }
     if(++count%256===0)yield
     if(count===1024&&budget===Infinity&&(yield* enclosed(goal.space)))return
     const here=node
+    function offerStep(next:Space,via:P,cost:number,board?:P){
+      if(next.closed||cost>=next.cost)return
+      next.cost=cost
+      next.previous=here
+      next.via=via
+      next.board=board
+      offer({space:next,rank:cost+1.23*dist(next.p,to)})
+    }
     function edge(horizontal:boolean,fixed:number,begin:number,end:number,delta:number){
       let i=begin
       while(i<end){
@@ -194,14 +209,17 @@ function* search(from:P,to:P,avoid:P[],radius:number,scale:number,budget=Infinit
         if(next.closed)continue
         const via:P=horizontal?[midpoint,fixed/scale]:[fixed/scale,midpoint]
         const cost=here.cost+dist(here.p,via)+dist(next.p,via)+.086/max(.5,gap)
-        if(cost>=next.cost)continue
-        next.cost=cost
-        next.previous=here
-        next.via=via
-        offer({space:next,rank:cost+1.23*dist(next.p,to)})
+        offerStep(next,via,cost)
       }
     }
     const {x,z,w,h}=here
+    // Only the two waiting places connect across open water. The far
+    // quay must be reachable even while the boat is on this bank.
+    for(const pier of piers){
+      if(pier.x<x||pier.x>=x+w||pier.z<z||pier.z>=z+h)continue
+      const next=lookup(floor(pier.to[0]*scale),floor(pier.to[1]*scale))
+      if(next)offerStep(next,pier.to,here.cost+dist(here.p,pier.p)+dist(pier.p,pier.to)+dist(pier.to,next.p),pier.p)
+    }
     edge(false,x,z,z+h,-1)
     edge(false,x+w,z,z+h,0)
     edge(true,z,x,x+w,-1)
@@ -243,6 +261,7 @@ function straighten(line:P[],avoid:P[],margin?:number){
 // The plan alone cannot see drops, closed stairs or different levels
 // above the same paving. Check each segment with the player's feet.
 function traverse(a:P,b:P,height:number,profile=false){
+  if(ferryLeg(a,b))return {height:footing(b)}
   const count=ceil(dist(a,b)/.27)
   let p=a
   for(let j=1;j<=count;j++){
@@ -299,6 +318,14 @@ export async function footpath(start:P,height:number,place:Visit,cancelled:()=>b
   function walk(path:P[],heights:number[]):Walk{
     const line=measure(path)
     return {...line,heights,direct:true,name:place.name,stops:[{...place,at:line.length}]}
+  }
+  const quay=disembark(start)
+  if(quay){
+    const bank=footing(quay)
+    if(dist(quay,goal)<.01)return walk([start,quay],[height,bank])
+    const rest=await footpath(quay,bank,place,cancelled)
+    if(rest?.heights)return walk([start,...rest.path],[height,...rest.heights])
+    return
   }
   let until=performance.now()+12
   async function pause(){

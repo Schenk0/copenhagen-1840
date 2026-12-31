@@ -19,7 +19,7 @@ import {lane} from './redoubt'
 
 const brick=0x99432f,slate=0x41392d,lead=0x615951,clay=0xac583a
 const oak=0x694730,moss=0x475343,cream=0xe7dcbf,gold=0xd4a35a
-const outer=bridgeHead(24),northSpan=bridgeHead(25)
+const outer=bridgeHead('kingsOuter'),northSpan=bridgeHead('norwayOuter')
 
 function patrol(){
   // Follow the bend as two narrow files. At either end a sentry takes

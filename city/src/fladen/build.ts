@@ -1,4 +1,5 @@
 import {nyholmGround} from './ground'
+import {derrick,shears} from '../holmplads/shears'
 import type {Group} from 'three'
 import type {Frame,P} from '../geometry'
 import {Work} from '../mason'
@@ -33,6 +34,7 @@ export function buildFladen(areas:Group){
   works('Kabeltromlen',cable,harbourEnd)
   works('Banegraven',canal,banegrav)
   works('Kanonbukken',arsenal,guns)
+  works('Lossebukken',derrick,shears)
   works('Sejlene',channel,sails)
   works('Savladet',bench,plankYard)
   works('Materialhuset',basin,material)

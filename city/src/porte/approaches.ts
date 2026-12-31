@@ -4,7 +4,7 @@ import {bridgeHead,position,west} from '../gates/site'
 import {frame,type Frame,type P} from '../geometry'
 import {local,type Grove} from '../rosenborg/walks'
 
-const east=bridgeHead(22)
+const east=bridgeHead('east')
 export const westGate={
   name:'Vesterport',f:west,front:-16.8,back:-52.6,cross:-34.3,half:4.916,
   opening:1.875,spring:2.774,rise:1.864

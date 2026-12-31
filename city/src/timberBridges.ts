@@ -1,3 +1,4 @@
+import {bridgeHeads} from '../data/waters.json'
 import {liftingTackle,stoneCrib} from './bro75/build'
 import {stockade,tollBar} from './bro75/langebro'
 import {centre,knipDeck,leafHalf} from './bro75/site'
@@ -10,9 +11,9 @@ const sides=[-1,1]
 
 export function timberBridge(d:Docks,f:Frame,l:number,w:number,i:number){
   const place=dress(f),rand=random(591+i)
-  const knip=i===6,gate=i===21||i===23,amager=i===26
+  const knip=i===6,gate=i===bridgeHeads.north||i===bridgeHeads.amager,amager=i===bridgeHeads.amagerOuter
   const city=i===1||i===2||i===4
-  const railing=i===1||i===2||i===19||i===25||knip?'brojern':gate||amager?'brostakit':'brovaern'
+  const railing=i===1||i===2||i===bridgeHeads.norway||i===bridgeHeads.norwayOuter||knip?'brojern':gate||amager?'brostakit':'brovaern'
   const edge=w*.5-.16
   const mid=knip?centre(l):l*.5
   const half=leafHalf,leaf=2.12,lead=3.21

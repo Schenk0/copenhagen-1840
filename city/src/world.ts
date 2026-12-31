@@ -35,17 +35,9 @@ export const civic = sites as Site[]
 export const landmarks=[...civic.filter(s=>!replaced.has(s.omit[0])),...precincts,...districtSites]
 // A new district may still share parts of the old footprint. Prefer the updated label.
 export const namedSites=[...new Map(landmarks.map(site=>[site.name,site])).values()]
-const {water:canals,bridges:crossings,green,ridges}=land as {
-  water: P[][]
-  bridges: [number, number, number, number, number][]
-  green: P[][]
-  ridges: P[][]
-  ravelin: P[]
-  amagerRavelin: P[]
-  easternRavelin: P[]
-}
-
-export {green,ridges}
+const canals=land.water as P[][]
+const crossings=land.bridges as [number,number,number,number,number][]
+export const green=land.green as P[][],ridges=land.ridges as P[][]
 export const water=[...canals,moat,pond]
 export const bridges=[...crossings,greenSpan,...plankSpans,...outerSpans,fladerneJetty]
 const decks=bridges.map(([x,z,u,v,width],index)=>({

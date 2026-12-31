@@ -41,6 +41,7 @@ import {nyboderTrees} from './nyboder/site'
 import {royalLimes} from './amalienborg/site'
 import {companyTrees} from './asiatisk/site'
 import {wildersBank} from './wilders/site'
+import {onBallast} from './wilders/earth'
 import {christiansTrees} from './christians/plan'
 import {schoolTrees} from './rasphus/school/site'
 import {banks,poplars} from './christiansvold/grounds'
@@ -51,6 +52,11 @@ import {havnGrove} from './christianshavn/arbours'
 import {frelsersTrees} from './frelsers/plan'
 import {botanicalPlot,botanicalTrees} from './nyhavn/garden/plan'
 import {embankment,bankGrass} from './defence/grass'
+import {ground as holmGround} from './holmplads/ground'
+import {apron} from './kongens/apron'
+import {forecourt} from './porte/forecourt'
+import {gates} from './porte/approaches'
+import {north} from './gates/site'
 import {approachRoads} from './groennelade/road'
 import {bankLevel} from './defence/bank'
 import {rows} from './defence/avenue'
@@ -85,7 +91,7 @@ export function terrain() {
   copses(walks)
   lawn(g,walks)
   const {grass:onBank,surface:bankCover}=embankment(g)
-  const onDirt=approachRoads(g)
+  const roads=[approachRoads(g),holmGround(g),apron(g),forecourt(g,north),...gates.map(({f})=>forecourt(g,f))]
   const kitchen=beds(g)
   const south=banks(g)
   const updateBanks=bankGrass(g,watchGrass,west.grass,onBank,south.grass)
@@ -189,10 +195,11 @@ export function terrain() {
   // Use the same metre grid as the verge, paths and cart ruts. Solid red
   // is outside the country sheet, where the normal paving takes over.
   function surface(p:P):'grass'|'dirt'|undefined{
+    if(onBallast(p))return 'dirt'
     const yard=yardSurface(p)
     if(yard)return yard
     if(parkPlot(p))return walks.grass(...local(p))?'grass':'dirt'
-    if(onDirt(p))return 'dirt'
+    for(const road of roads)if(road(p))return 'dirt'
     if(bankLevel(p)!==undefined)return bankCover(...local(p))
     const pressure=outside.wearAt(...p)
     if(pressure<255)return pressure<117?'grass':'dirt'

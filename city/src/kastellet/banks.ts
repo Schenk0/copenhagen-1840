@@ -13,7 +13,7 @@ export const shoreline:P[]=[
   [847,-1342],[804,-1452],[824,-1478],[801,-1519],[764,-1521]
 ]
 
-export const king=bridgeHead(18),norway=bridgeHead(19),gates=[king,norway]
+export const king=bridgeHead('kings'),norway=bridgeHead('norway'),gates=[king,norway]
 export const depth=30,half=3.55,opening=1.75,spring=2.95,rise=1.75
 export const crossing=-14.55
 const foot=.029

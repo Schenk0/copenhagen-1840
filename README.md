@@ -62,6 +62,8 @@ To explore on horseback, search **Places** for **ridehest** or select a horsesho
 
 Try a rowing boat at **Gammelholm · Færgebaad**. On the map, tap an anchor or search **Places** for **faergebaad**. Press **E** to board, **G** for the next crossing or **W S** to row and **A D** to steer. Switch to **V** to look over the bow. At a striped pennant press **E** to step ashore. **X** returns you to the landing where you boarded.
 
+Choose **Between the shipyards** or start at **Ved Trangraven**. Walk to the centre of the boat, wait for the crew to row you over and step off at [Christiansholm](city/src/holmplads/REFERENCE.md). Press **M** and find **I Barkasseskuret** to look out between the launches. You can plan a walk across from either shore. The crossing is imagined. The bridge to the Greenland warehouse came in 1866.
+
 Search for **Trækprammen** to cross a shipyard canal. Walk onto the middle of the deck, release the movement keys and let the ferryman pull the boat across. At the far quay, walk off the end. You can also call it from **Fra Arsenaløen** by approaching the rope.
 
 Look for the carriage passages in ordinary houses. Behind the street fronts you can find an instrument maker, a family at the wash tub or hens in a kitchen garden. Search **Places** for **Fuglehandleren**, **Uhrmageren** or **Rosenlysthuset** to start exploring the yards.

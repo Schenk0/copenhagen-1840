@@ -47,6 +47,7 @@ import {acoustics} from './soundscape/acoustics'
 import {theatre} from './soundscape/theatre'
 import {hearDrill} from './soundscape/parade'
 import {punt} from './krudtloeb/passage'
+import {onLanding,tender} from './trangraven/canal'
 import {tradeCalls} from './backyards/tradesCalls'
 import {players,catchAt} from './garden/play'
 import {svane,rim} from './garden/site'
@@ -592,8 +593,9 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     weight=leftRight=0
     const haven=p[0]>505&&p[1]>-1300&&p[1]<550||p[0]>104&&p[0]<330&&p[1]>219&&p[1]<470
     const shorePan=bearing(edge)
-    // At saddle height the near wash below the planks is less prominent.
-    const water=speed!==undefined&&bridge(p)?sea*.64:sea
+    // At saddle height the wash sits below the planks. Aboard the
+    // tender the recorded sweeps take over from the close quay wash.
+    const water=sea*(tender.level(p)!==undefined?.52:speed!==undefined&&bridge(p)?.64:1)
     beds?.harbour(sheltered?0:.302*water**1.31,shorePan*.207)
     lap((sheltered?.113:beds?.057:.217)*water**1.88,shorePan*.692,.93+.043*Math.cos(t*.37))
     wash(beds||sheltered?0:.203*water**1.59,shorePan*.376,.777+.049*Math.sin(t*.197))
@@ -715,8 +717,8 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     const strength=player?.379+.087*run:.201*(1-d/6.2)**1.56
     const gain=strength*(.894+shoeRandom()*.19)
     const upper=hallLevel(q)!==undefined&&roomCoords(q)[0]<stair.start
-    const timber=room?.wood||upper||plankLevel(q)!==undefined||punt.level(q)!==undefined||dokken.level?.(q)!==undefined||
-      jettyHeight(q)!==undefined||pierHeight(q)!==undefined||landing(q)||bridge(q)&&stoneLevel(q)===undefined||
+    const timber=room?.wood||upper||plankLevel(q)!==undefined||punt.level(q)!==undefined||tender.level(q)!==undefined||dokken.level?.(q)!==undefined||
+      jettyHeight(q)!==undefined||pierHeight(q)!==undefined||landing(q)||onLanding(q)||bridge(q)&&stoneLevel(q)===undefined||
       height>.24&&(gammelholm.level?.(q,height)!==undefined||orlog.level?.(q,height)!==undefined)
     const earth=!room&&footing(q)
     const ground=timber?'wood':ridingSurface(q)!==undefined||sandUnderfoot(q)?'dirt':

@@ -1,7 +1,7 @@
 import {along,random,type P} from '../geometry'
 import {pile,box} from '../gammelholm/layout'
 import {rectangle} from '../holmen/yard/plan'
-import {at,bank,orlogTracks,pump,split} from '../orlog/site'
+import {arsenalTracks,at,bank,pump,split} from '../orlog/site'
 import type {Grove} from '../rosenborg/walks'
 import {rope,span} from './passage'
 
@@ -96,7 +96,7 @@ export const roads=[
   line([1451,68],[1490,60],[1535,46],[1551,-38],[1578,-95]),
   line([1535,46],[1538,98],[1532,132],[1557,184],[1580,199]),
   line([1464,72],[1503,119],[1532,132],[1593,130],[1641,110]),
-  ...orlogTracks.slice(2,10),seaward,shedWay,ascent,bridle,oaks,ropeRoad,farLanding,rows,
+  ...arsenalTracks,seaward,shedWay,ascent,bridle,oaks,ropeRoad,farLanding,rows,
   track([9,316],[42,318],[78,323],[96,305],[90,286],[66,260],[59,229],[48,160],[31,151]),
   track([94,299],[172,299],[245,306],[289,296],[353,275],[420,232],[439,149],[455,113],[490,72]),
   track([21,283],[36,266],[49,229],[74,87],[94,48]),

@@ -1,25 +1,14 @@
 import {CatmullRomCurve3,type Group,Vector3} from 'three'
-import {yardSoil} from '../fladen/soil'
-import {Batch,inside,random,type Frame,type P} from '../geometry'
-import {readPathMask} from '../rosenborg/meadow'
+import {roadbed} from '../roadbed'
+import {random,type Frame,type P} from '../geometry'
 import {corner,stores} from './site'
 
 // Leave the sett paving exposed in islands. The green channel of the
 // existing yard shader cuts through to it, blue carries the worn wheel marks.
 function street(parent:Group,f:Frame,edge:P[],seed:number){
   const outside=edge.map(p=>f.point(...p))
-  const xs=outside.map(p=>p[0]),zs=outside.map(p=>p[1])
-  const x=Math.floor(Math.min(...xs))-1,z=Math.floor(Math.min(...zs))-1
-  const w=Math.ceil(Math.max(...xs))-x+1,h=Math.ceil(Math.max(...zs))-z+1
-  const sheet=document.createElement('canvas'),res=5,r=random(seed)
-  sheet.width=res*w
-  sheet.height=res*h
-  const g=sheet.getContext('2d',{willReadFrequently:true})!
-  const cobbles='#c6ff32'
-  g.fillStyle=cobbles
-  g.fillRect(0,0,sheet.width,sheet.height)
-  g.setTransform(res*f.dx,res*f.dz,res*f.dz,-res*f.dx,res*(f.x-x),res*(f.z-z))
-  g.lineJoin=g.lineCap='round'
+  const cobbles='#c6ff32',r=random(seed)
+  const {g,lay}=roadbed(f,[outside],cobbles,5)
   function stroke(colour:string,d:number){
     g.strokeStyle=colour
     g.lineWidth=d
@@ -65,20 +54,7 @@ function street(parent:Group,f:Frame,edge:P[],seed:number){
     g.closePath()
     stroke('#c79157',4.831)
     stroke(cobbles,3.126)
-    const b=new Batch()
-    b.surface(0xffffff,outside,()=>.014,p=>p)
-    const {texture,pixels}=readPathMask(g)
-    const mesh=b.mesh(parent,yardSoil(texture,-x,-z,w,h),false)!
-    mesh.name=name
-    mesh.userData.fixedWorld=mesh.userData.groundDetail=true
-    // Sample the painted road under each foot. Keep the exposed setts
-    // between the ruts and past the ends of the street sounding hard.
-    return (p:P)=>{
-      const u=p[0]-x,v=p[1]-z
-      if(u<0||u>=w||v<0||v>=h)return false
-      const at=Math.floor(u*res)+Math.floor(v*res)*res*w
-      return pixels[4*at+1]<84&&inside(p,outside)
-    }
+    return lay(parent,name)
   }
   return {patch,road,finish}
 }

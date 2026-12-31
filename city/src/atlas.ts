@@ -1,4 +1,5 @@
 import {footpath} from './footpaths'
+import {disembark,ferryLeg} from './trangraven/canal'
 import {seen} from './journal'
 import type {Visit} from './district'
 import {exchangeAxis, stage} from './boursePlan'
@@ -236,7 +237,9 @@ export function indexOfCity(chart:Chart,go:Go,select:SelectWalk) {
       status.textContent='No continuous footpath from here. Try a nearby street or jump directly to this view.'
       return
     }
-    status.textContent=metres(line.length)+' on foot from here'
+    const crossing=disembark(player)||line.path.some((q,i)=>i>0&&ferryLeg(line.path[i-1],q))
+    status.textContent=metres(line.length)+(crossing?' including a boat crossing':' on foot from here')
+    if(crossing)hint.textContent='The guide waits for the boat and walks you off at the far quay.'
     const begin=document.createElement('button')
     begin.className='begin'
     begin.textContent='Start walk'

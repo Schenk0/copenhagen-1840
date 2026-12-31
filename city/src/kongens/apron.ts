@@ -1,8 +1,7 @@
 import {CatmullRomCurve3,type Group,Vector3} from 'three'
-import {yardSoil} from '../fladen/soil'
+import {roadbed} from '../roadbed'
 import {position} from '../gates/site'
-import {Batch,random,type P} from '../geometry'
-import {readPathMask} from '../rosenborg/meadow'
+import {random,type P} from '../geometry'
 import {cabs,carters} from './rank'
 import {at,offset,posts,reach,square as f,walk} from './site'
 import {carriageway} from './traffic'
@@ -15,18 +14,8 @@ export function apron(parent:Group){
   const edge:P[]=[[-86,77],[-38,84],[66,83],[93,69],[91,31],[72,27],[71,-62],
     [53,-96],[22,-105],[-26,-98],[-52,-66],[-64,-45],[-85,-19],[-86,4]]
   const plot=edge.map(a=>at(...a))
-  const xs=plot.map(p=>p[0]),zs=plot.map(p=>p[1])
-  const x=Math.floor(Math.min(...xs))-1,z=Math.floor(Math.min(...zs))-1
-  const w=Math.ceil(Math.max(...xs))-x+1,h=Math.ceil(Math.max(...zs))-z+1
-  const canvas=document.createElement('canvas'),res=4
-  canvas.width=w*res
-  canvas.height=h*res
-  const g=canvas.getContext('2d',{willReadFrequently:true})!
   const cobbles='#c9ff43'
-  g.fillStyle=cobbles
-  g.fillRect(0,0,canvas.width,canvas.height)
-  g.setTransform(res*f.dx,res*f.dz,res*f.dz,-res*f.dx,res*(f.x-x),res*(f.z-z))
-  g.lineCap=g.lineJoin='round'
+  const {g,lay}=roadbed(f,[plot],cobbles)
   const uv=(q:P)=>position(f,q)
   function stroke(colour:string,d:number){
     g.strokeStyle=colour
@@ -123,9 +112,5 @@ export function apron(parent:Group){
   g.closePath()
   stroke('#c58e57',5.31)
   stroke(cobbles,3.53)
-  const b=new Batch()
-  b.surface(0xffffff,plot,()=>.014,a=>a)
-  const mesh=b.mesh(parent,yardSoil(readPathMask(g).texture,-x,-z,w,h),false)!
-  mesh.name='Kongens Nytorv · hjulspor'
-  mesh.userData.fixedWorld=mesh.userData.groundDetail=true
+  return lay(parent,'Kongens Nytorv · hjulspor')
 }

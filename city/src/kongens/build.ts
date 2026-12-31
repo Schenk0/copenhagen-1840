@@ -1,4 +1,3 @@
-import {apron} from './apron'
 import {callers} from './callers'
 import {buildAngleterre} from './angleterre'
 import {cabs} from './rank'
@@ -27,7 +26,6 @@ export function buildKongens(parent:T.Group){
   buildHarsdorff(parent)
   buildAngleterre(parent)
   arrivals=[waiting(parent),...cabs.map(c=>waiting(parent,c))]
-  apron(parent)
   const plaza={body:new Work(),trim:new Work()}
   monument(plaza)
   parade(plaza)

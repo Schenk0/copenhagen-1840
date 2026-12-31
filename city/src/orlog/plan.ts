@@ -1,10 +1,12 @@
+import {north,tender,wharves} from '../trangraven/canal'
 import type {District,Site} from '../district'
 import type {P} from '../geometry'
+import {aisleWalk,bridgeRoad,holmViews,limits,yardWalk} from '../holmplads/site'
 import {look} from '../gates/site'
 import {rectangle,type House} from '../holmen/yard/plan'
 import {brow,height,ship,shipCamera,shipLevel,shipLimit} from './gangway'
 import {blocked,deck,flight,footprint,level,limit} from './ascent'
-import {arch,arsenal,barracks,boats,brad,cradles,crane,frigate,high,keel,launches,
+import {arch,arsenal,barracks,behindBrow,brad,bridgeMouth,cradles,crane,frigate,high,keel,launches,
   masts,mastSlots,mat,nyholm,parade,passages,quay,ribs,s,school,small,stacks,stocks,wings} from './site'
 
 function yard(name:string,[x,z]:P,houses:House[],extra:P[][]=[],omit:string[]=[]):Site{
@@ -21,15 +23,15 @@ const last:P=[1600.16,-758.79]
 const way:P[]=[last,[1614.02,-801.67],[1612,-818],[1608,-832],[1615,-856],[1630,-890],[1644,-920],[1658,-938],
   [1671,-991],[1680,-1054],[1719,-1062],[1725,-1102],[1725,-1164],[1691,-1183],[1650,-1185],brad.point(11,-9)]
 const tower=[brad.point(11,-9),crane.point(-10,-1),crane.point(-4,-1),crane.point(9,-1),brad.point(60,-4),
-  brad.point(101,-4),brad.point(121,-4),brad.point(142,-29)]
+  ...behindBrow,brad.point(101,-4),brad.point(121,-4),brad.point(142,-29)]
 
 export const orlog:District={
   flight,
-  level:(p,y)=>level(p,y)??shipLevel(p,y),
-  limit:(p,y,d)=>limit(p,y,d)??shipLimit(p,y,d),
+  level:(p,y)=>level(p,y)??shipLevel(p,y)??tender.level(p),
+  limit:(p,y,d)=>limit(p,y,d)??shipLimit(p,y,d)??tender.limit(p,y,d),
   blocked:(p,y)=>blocked(p,y)??shipCamera(p,y),
   sites:[
-    yard('Christiansholm',quay(93,84),[barracks,boats,mat],[rectangle(small,-5.969,5.969,-5.969,5.969)],['Holmen']),
+    yard('Christiansholm',quay(93,84),[barracks,mat],[rectangle(small,-5.969,5.969,-5.969,5.969),...limits],['Holmen']),
     yard('Arsenalet',arch,[...arsenal,...wings]),
     yard('Frederiksholm',s(1193,760),stacks.filter(h=>h!==school),mastSlots),
     yard('Kanonchalupskurene',s(1450,1253),[],cradles),
@@ -39,8 +41,8 @@ export const orlog:District={
     yard('Store Mastekran',[crane.x,crane.z],[],footprint)
   ],
   visits:[
-    look('Christiansholm',quay(101,123),small.point(0,0),11.19,
-      'The bridge brings you into the naval yard. On the other side of the island ferries cross to Gammelholm. The small masting crane here has a larger sister on Nyholm.'),
+    ...wharves,
+    ...holmViews,
     look('Arsenalet',parade(9,65),arch,5.27,
       'The long wing opposite the bridge holds naval ordnance. From the open court head through the central gateway and turn right to cross the canal to Frederiksholm.'),
     look('Søndre Takkelagehuus',s(824,585),s(957,604),5.752,
@@ -69,11 +71,13 @@ export const orlog:District={
       'The large crown over the guardhouse tells an arriving ship whose harbour this is. Continue past the sentry to look back from the northern tip of the yard.')
   ],
   passages:[
-    [[1238.88,-91.65],[1251.7,-130.09],quay(101,123),quay(109,76),[1295.14,-205.56],[1332.2,-189.88],arch,parade(0,31),parade(9,65)],
+    [north,...yardWalk],aisleWalk,
+    [...bridgeRoad,arch,parade(0,31),parade(9,65)],
     [[1332.2,-189.88],parade(0,-8),parade(80,-7),parade(81,8),bridge,end],
     quayRoad,
     [s(817,585),mastRoom.point(masts[0].w*3.5/8,5),mastRoom.point(masts[0].w*3.5/8,-34),s(945,710),s(1244,699),s(1631,684),s(1804,695),last],
-    [s(1530,585),[1519.8,-645.92],[1487.03,-659.69],[1460,-655]],
+    // Turn onto the bridge axis before the first post of the railing.
+    [s(1530,585),bridgeMouth,[1519.8,-645.92],[1487.03,-659.69],[1460,-655]],
     [s(1192,585),s(1205,771),s(1214,1117),boat.point(u,16),boat.point(u,-launch.depth-1.42)],
     way,tower
   ]

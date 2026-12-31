@@ -85,6 +85,8 @@ import {buildLangelinie} from './langelinie/build'
 import {buildStrandgade,updateStrandgade} from './strandgade/build'
 import {buildGarnison} from './garnison/build'
 import {buildKrudtloeb} from './krudtloeb/build'
+import {harbourFerry} from './trangraven/build'
+import {ferryHeading,tender} from './trangraven/canal'
 import {buildBatteri,updateBatteri} from './batteri/build'
 import {brogadeQuay} from './brogade/build'
 import {buildStrand70} from './strand70/build'
@@ -104,6 +106,8 @@ import {grazing,loadGrazers} from './grazing/build'
 import {buildToldbod} from './toldbod/build'
 import {buildExercise} from './exercise/build'
 import {buildGammelholm,updateGammelholm} from './gammelholm/build'
+import {buildDokplads} from './dokplads/build'
+import {buildShipwrights} from './wildersvaerft/build'
 import {buildToejhus} from './toejhus/build'
 import {neighboursAtWork} from './thresholds'
 import {buildPorte} from './porte/build'
@@ -338,6 +342,7 @@ async function start(texture:T.Texture) {
   const updateFladerne=buildFladerne(areas)
   const updateDitch=buildStadsgrav(areas)
   const crossCanal=buildKrudtloeb(areas)
+  const rowAcross=harbourFerry(areas,audio.oar)
   view.prime(areas,opening,relight.attach)
   await stage('Building the ramparts',71)
   buildBatteri(areas)
@@ -367,6 +372,7 @@ async function start(texture:T.Texture) {
   buildToldbod(areas)
   buildExercise(areas)
   buildGammelholm(areas)
+  const caulkLaunch=buildDokplads(areas)
   buildPorte(areas)
   buildFrederiksstad(areas)
   buildOrlog(areas)
@@ -376,6 +382,7 @@ async function start(texture:T.Texture) {
   buildAsiatic(areas)
   buildRasphus(areas)
   buildWilders(areas)
+  const updateShipwrights=buildShipwrights(areas)
   buildChristians(areas)
   await stage('Finishing the streets',86)
   await laterModels
@@ -973,7 +980,7 @@ async function start(texture:T.Texture) {
     else yaw += roll * dt * 1.86
     if (roll) pan = 2
     pan -= dt
-    const crossing=crossCanal(clock,dt,pos)
+    const crossing=rowAcross(clock,dt,crossCanal(clock,dt,pos))
     if(!boat.aboard&&!stable.horse)pos=crossing
     const before = pos
     const previousHeight = player.root.position.y
@@ -983,6 +990,7 @@ async function start(texture:T.Texture) {
     if (guide && (x || z)) guiding(false)
     const sprint = key('ShiftLeft') || key('ShiftRight')
     const ride=boat.update(clock,dt,pos,clamp(z,-1,1),clamp(x,-1,1),!!sprint,firstPerson&&!overhead)
+    const sailing=guide&&tender.way!==0&&tender.level(pos)!==undefined
     const saddle=stable.update(clock,dt,pos,clamp(z,-1,1),clamp(x,-1,1),!!sprint,firstPerson&&!overhead,audio.hoof)
     if(saddle){
       pos=saddle.pos
@@ -990,6 +998,11 @@ async function start(texture:T.Texture) {
     }else if(ride){
       pos=ride.pos
       if(pan<=0&&(x||z||boat.guide.to))yaw+=turn(yaw,ride.heading)*(1-Math.exp(-dt*5.2))
+    }else if(sailing){
+      // Stay planted on deck while the moving boat advances the guide.
+      progress=join(trail,pos,progress,previousHeight)??progress
+      if(pan<0&&!firstPerson)yaw+=turn(yaw,ferryHeading())*(1-Math.exp(-dt*2.35))
+      snag=0
     }else if (guide) {
       const mark=trail.stops[nextMark]
       const end=trail.stops[trail.stops.length-1]
@@ -1046,7 +1059,7 @@ async function start(texture:T.Texture) {
       pos=crowd.pass(pos,before,previousHeight)
       if(Math.abs(footing(pos)-previousHeight)<1) pos=horses.separate(pos)
     }
-    if(guide&&looking<=0){
+    if(guide&&looking<=0&&!sailing){
       snag=dist(before,pos)<.146*dt?snag+dt:0
       if(snag>1.17){
         const limit=trail.stops[nextMark]?.at??trail.length
@@ -1191,11 +1204,13 @@ async function start(texture:T.Texture) {
     turnMills(clock)
     turnCitadel(clock)
     updateGammelholm(clock)
+    caulkLaunch(clock,pos)
     updateBatteri(clock)
     updateStrandgade(clock)
     updateBackyards(pos,clock,dt)
     updateBorgergade(pos,clock,dt)
     updateFladen(pos,clock,dt)
+    updateShipwrights(pos,clock,dt)
     updateGuard(pos,clock)
     updatePatrouille(pos,clock,dt)
     updateExercits(pos,clock,dt)

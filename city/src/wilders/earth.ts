@@ -1,4 +1,4 @@
-import type {Frame} from '../geometry'
+import type {Frame,P} from '../geometry'
 import * as T from 'three'
 import {bankShader,tides} from '../coast'
 import {traffic} from '../paving'
@@ -96,6 +96,24 @@ export function spoil(parent:T.Group){
   spread(parent,'Wilders Plads · oplaget',axis,139,139,223,118,patches)
 }
 
+// Read the same deposit as the ground shader. The transition is noisy
+// at boot scale, so take the interpolated depth before the grain is added.
+const beds:{frame:Frame,left:number,base:number,columns:number,rows:number,depth:Float32Array}[]=[]
+export function onBallast([x,z]:P){
+  for(const {frame:f,left,base,columns,rows,depth:d} of beds){
+    const u=((x-f.x)*f.dx+(z-f.z)*f.dz-left)/2
+    if(u<0||u>=columns-1)continue
+    const v=((x-f.x)*f.dz-(z-f.z)*f.dx-base)/2
+    if(v<0||v>=rows-1)continue
+    const i=Math.floor(u),j=Math.floor(v),k=i+j*columns
+    const a=u-i,b=v-j,across=d[k+columns+1]
+    const cover=a>b ? d[k]*(1-a)+d[k+1]*(a-b)+across*b
+      : d[k]*(1-b)+d[k+columns]*(b-a)+across*a
+    if(cover>.24)return true
+  }
+  return false
+}
+
 export function spread(parent:T.Group,name:string,frame:Frame,left:number,base:number,columns:number,rows:number,
     patches:number[][]){
   const pos=[],uv=[],faces=[],weight=[]
@@ -121,7 +139,9 @@ export function spread(parent:T.Group,name:string,frame:Frame,left:number,base:n
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
-  geo.setAttribute('deposit',new T.Float32BufferAttribute(weight,1))
+  const depth=new Float32Array(weight)
+  geo.setAttribute('deposit',new T.BufferAttribute(depth,1))
+  beds.push({frame,left,base,columns,rows,depth})
   geo.setIndex(faces)
   geo.computeVertexNormals()
   const mesh=new T.Mesh(geo,ballast())

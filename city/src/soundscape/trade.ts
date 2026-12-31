@@ -1,5 +1,6 @@
 import {cycle,jolts,rattleAt,stirred,swarmAt,taps} from '../amagerbier/rhythm'
 import {dist,type P} from '../geometry'
+import {caulkingHits,caulkingCycle,caulkingAt} from '../dokplads/signals'
 import {courses,courseTime,period as knitting} from '../holmensgade/motion'
 import {worker as knitter} from '../holmensgade/plan'
 import {period as weighing,settle} from '../teglgaard/balance'
@@ -46,6 +47,15 @@ export function hearTrade(hit:Hit,buzz:Buzz,near:(p:P,r:number)=>number,bearing:
         if(cue(knitting,start+2.036))hit('tap',level*.137,pan,1.299,0,knitter)
         if(cue(knitting,start+2.089))hit('board',level*.329,pan,1.098,0,knitter)
         if(cue(knitting,start+2.505))hit('board',level*.134,pan,1.501,0,knitter)
+      }
+    }
+    if(dist(p,caulkingAt)<27){
+      for(const [i,t] of caulkingHits.entries())if(cue(caulkingCycle,t)){
+        const gain=near(caulkingAt,27),pan=bearing(caulkingAt)
+        const delay=dist(p,caulkingAt)/343
+        const force=.86+.14*Math.cos(i*2.33)
+        hit('maul',gain*.323*force,pan,.902+.122*force,delay,caulkingAt)
+        hit('board',gain*.158*force,pan,.719+.05*Math.sin(i*1.72),delay+.009,caulkingAt)
       }
     }
     if(dist(p,scaleAt)<10){

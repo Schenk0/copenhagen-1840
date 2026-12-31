@@ -145,6 +145,12 @@ The most detailed streets connect Ulfeldts Plads, Højbro Plads, Gammel Strand a
 
 From **Højbro Plads · Flower sellers**, face [the painted houses](src/hoejbrofront/REFERENCE.md) on the east side of the square. Follow the waterfront past Hotel Royal to the spire of [Børsen](assets/bors66/REFERENCE.md). Choose **Christiansborg Ridebane** to look across the [riding ground](src/ridebane/REFERENCE.md#sand-under-the-horses) towards the colonnade.
 
+Take **Between the shipyards** to see a curved oak timber lifted at [**Wilders Plads**](src/wildersvaerft/REFERENCE.md) and walk between the ribs of a hull and the quay at **Krøyers Plads**. At **Ved Trangraven**, walk onto the middle of the boat and let go of the keys. Step ashore on [**Christiansholm**](src/holmplads/REFERENCE.md) and find **I Barkasseskuret** for a view back through the open doors. Approach either landing to call the crew, or use **M → Places** to plan a walk across. **G** follows the guided walk and turns to look across the harbour. **V** stays at eye level.
+
+In 1840 the island had a bridge to the Arsenal. The bridge to the Greenland warehouse came in 1866. The civilian passage by boat is an invention for this walk.
+
+Across the harbour, find [**Travaille-Challoupen**](src/dokplads/REFERENCE.md) on Gammelholm. Watch the shipwright drive caulking into the seams and listen with **F**. Follow the tar store wall to **Kalkgaarden**.
+
 For the harbour skyline, choose [**Udsigten fra Gammelholm**](src/gammelholm/REFERENCE.md#the-view-across-to-christianshavn) and press **V**. Look from the spire of Vor Frelsers past the [brig](assets/BRIG.md) to the twin gables of [Brogade 1](src/brogade/REFERENCE.md). Across the bridge, the [red corner house on Nybørs](src/strand70/REFERENCE.md) has a grocer's shop and a trading office.
 
 For a view over the city choose **Taarnvagten**. Look down the slopes of the [clay roofs](assets/fronts/README.md#vingetegl) for [curved dormers, skylights and raised party walls](src/tage/REFERENCE.md). Back on the ground, follow [the different treatments of corners and upper storeys](src/streetOrders.md) along Nørregade and the narrow streets around Sankt Petri. In **Frugthaven**, look through the [clover and tall summer grass](assets/rosenborg/sward.md) below the orchard trees.

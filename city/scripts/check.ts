@@ -39,6 +39,7 @@ import {entry,ridingHorse} from '../src/mounted/bridle'
 import {boatMotion,traffic} from '../src/hyre/channel'
 import {comeAlongside,pierAt,stages} from '../src/hyre/stages'
 import {firstCourse,pilot,voyages} from '../src/hyre/voyage'
+import {wharves,ferryLeg,tender} from '../src/trangraven/canal'
 import {punt,rope,span,deck as puntDeck} from '../src/krudtloeb/passage'
 import {gateways,yardPassage} from '../src/backyards/layout'
 import {join,walks, morning} from '../src/walks'
@@ -66,6 +67,7 @@ if (JSON.stringify(landmarkPlans()) !== JSON.stringify(civic)) {
 }
 
 function traverse(from: P, to: P, height?:number) {
+  if(ferryLeg(from,to))return crossWater(tender,from,to)
   const end = move(from, to[0] - from[0], to[1] - from[1],height)
   if (dist(to, end) > 0.001) throw new Error('Blocked at ' + to.join(', '))
 }
@@ -299,28 +301,38 @@ function watchtower(){
 }
 watchtower()
 
-// Take the ferry from shore to shore. Check that the actual moving
-// limits admit boarding, carry idle passengers and release them again.
-function crossWater(start:number,direction:number){
-  let p=rope.point(start,.067)
-  let h=footing(p)
-  const step=(walk:boolean)=>{
-    p=punt.advance(.04,p)
-    const stride=walk?.07*direction:0
-    p=move(p,rope.dx*stride,rope.dz*stride,h)
+// Call a missing boat, board, stay aboard while the crew rows, and walk
+// off. Sweeping the straight line in one move would just hit the quay.
+function crossWater(boat:typeof punt,from:P,to:P){
+  let p=from,h=footing(p),carried=false
+  for(let i=0;i<1200;i++){
+    p=boat.advance(.04,p)
+    if(boat.way){
+      if(boat.level(p)!==undefined){
+        if(h!==puntDeck)throw new Error('Passenger left deck during crossing')
+        carried=true
+      }
+      continue
+    }
+    const ratio=Math.min(1,.07/dist(p,to))
+    p=move(p,(to[0]-p[0])*ratio,(to[1]-p[1])*ratio,h)
     h=footing(p,h)
+    if(dist(p,to)<.001&&carried&&h<.025)return
   }
-  for(let i=0;i<200&&!punt.way;i++)step(true)
-  if(punt.way!==direction)throw new Error('Cannot board the ferry')
-  for(let i=0;i<400&&punt.way;i++){
-    step(false)
-    if(h!==puntDeck)throw new Error('Passenger left deck during crossing')
-  }
-  for(let i=0;i<168;i++)step(true)
-  if(h>.025||punt.way||dist(p,rope.point(span-start,.067))>1.3)throw new Error('Cannot leave ferry')
+  throw new Error('Cannot reach quay at '+to.join(', '))
 }
-crossWater(-6,1)
-crossWater(span+6,-1)
+const slips=[rope.point(-6,.067),rope.point(span+6,.067)]
+crossWater(punt,slips[0],slips[1])
+crossWater(punt,slips[1],slips[0])
+
+// Ask for walking directions on both banks. Calling the boat from its
+// opposite berth must work just as it does on the authored walk.
+for(const [a,b] of [wharves,[...wharves].reverse()]){
+  const route=await footpath(a.pos,0,b,()=>false)
+  if(!route||!route.path.some((q,i)=>i>0&&ferryLeg(route.path[i-1],q)))
+    throw new Error('Directions miss the ferry at '+a.name)
+  for(let i=1;i<route.path.length;i++)traverse(route.path[i-1],route.path[i],route.heights?.[i-1])
+}
 
 // Run the pilot through every approach using the actual rowing controls.
 // Berths for moored ships are registered at scene construction time and

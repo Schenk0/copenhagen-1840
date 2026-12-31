@@ -8,6 +8,7 @@ import {walks as meadowPaths} from './enghave/site'
 import {faelledTracks} from './faelled/site'
 import {paths,drives} from './glacis/site'
 import {fishOutline} from './landing'
+import {channel,width as canalWidth} from './trangraven/canal'
 import {streetSolids, bridges, green, landmarks, water} from './world'
 import type {P} from './geometry'
 
@@ -99,6 +100,15 @@ function ink(g:Ink,[x,z]:P,w:number,h:number,detail:boolean) {
     g.lineTo(u,v)
     g.lineWidth=width
     g.strokeStyle=paper
+    g.stroke()
+  }
+  if(detail){
+    g.setLineDash([2.6,2.1])
+    g.beginPath()
+    g.moveTo(channel.x,channel.z)
+    g.lineTo(...channel.point(canalWidth,0))
+    g.lineWidth=1.1
+    g.strokeStyle='#405763'
     g.stroke()
   }
   g.restore()

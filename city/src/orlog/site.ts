@@ -20,13 +20,16 @@ export function local(f:Frame,[x,z]:P):P{
   return [(x-f.x)*f.dx+(z-f.z)*f.dz,(x-f.x)*f.dz-(z-f.z)*f.dx]
 }
 
-// Christiansholm, the guard, artillery school and smaller masting crane.
+// Christiansholm. The top of Sterm's sheet is the western harbour face,
+// opposite Gammelholm. The Vagt faces into the yard from the north.
+// The 18 launch bays follow the sloping bank of Trangraven. Stop short
+// of the simulated crossing at the SE corner so the walk can continue.
 export const island=along([1200.01,-334.07],[1329.82,-284.68])
 export const quay=(x:number,v:number)=>island.point(x,-v)
-export const small=at(island,82,-10.471)
-export const barracks=house(quay(124,48),quay(124,12),11.437)
-export const boats=house(quay(78,74),quay(78,131),11.489)
-export const mat=house(quay(44,76),quay(63.82,76),8.967)
+export const small=at(island,1.617,-64.485,-Math.PI/2)
+export const barracks=house(quay(47.59,19.351),quay(11.461,19.351),12.27)
+export const boats=house(quay(114.115,174.697),quay(57.181,168.115),12.4)
+export const mat=house(quay(64.42,103.12),quay(84.59,103.12),9.33)
 
 // A central passage in the long wing links the bridge with the court.
 export const arch=s(345,604)
@@ -141,9 +144,14 @@ export const orlogFires=[smithy,hammer,workshop,watch,barracks].map((h,i)=>({
   size:i<2?.287:.176,power:i<2?1.116:.612,phase:i*.16,length:14.11,height:5.27,heading:-.36+i*.035
 }))
 
-export const orlogTracks:P[][]=[
-  [quay(113,169),quay(101,123),quay(109,76),quay(119,54)],
-  [quay(101,123),quay(100,74),quay(92,45),quay(71,33),quay(30,26)],
+export const holmTracks:P[][]=[
+  [quay(119.4,169),quay(120.7,155),quay(114.5,139),quay(113.8,113),quay(116,86),quay(131,86)],
+  [quay(6,23),quay(9,41),quay(12,65),quay(26,79),quay(45,82),quay(74,86),quay(118,86),quay(130,86)],
+  [quay(87,149),quay(92,126),quay(93,92),quay(96,66),quay(60,37),quay(40,28),quay(14,32)],
+]
+// Shared by the crossing and the walking crew along the mast stores.
+export const bridgeMouth=s(1508,588)
+export const arsenalTracks:P[][]=[
   [parade(-72,-7),parade(-19,-8),parade(33,-8),parade(79,-6),parade(81,8),[1392,-258]],
   [parade(0,-14),arch,parade(0,43),parade(1,151),parade(-2,238),parade(-18,313)],
   [parade(0,110),parade(61,131),parade(88,174),parade(91,288),parade(1,231)],
@@ -152,10 +160,19 @@ export const orlogTracks:P[][]=[
   [s(778,684),s(1018,1016),s(1208,1274),s(1449,1221),s(1619,1129),s(1649,886)],
   [s(658,714),s(704,943),s(787,1162),s(846,1272),s(1208,1274)],
   [s(1195,586),s(1211,867),s(1214,1117),s(1208,1274)],
+]
+// Pass along the landside of Christian VIII’s sloping boarding ramp.
+// The narrow part runs between its lower rail and the quay building.
+export const behindBrow=[
+  brad.point(72.4,-5.75),brad.point(75.85,-7.35),brad.point(76.75,-7.35),brad.point(78.25,-6.95)
+]
+export const nyholmRoads:P[][]=[
   [[1614,-802],[1608,-832],[1630,-890],[1658,-938],[1671,-991],[1680,-1054],
     [1719,-1062],[1725,-1102],[1725,-1164],[1691,-1183],[1650,-1185],brad.point(11,-9)],
-  [[1658,-938],[1732,-961],[1789,-968]],
   [[1719,-1062],[1734,-1096],[1767,-1112]],
-  [[1725,-1164],[1679,-1186],[1675,-1291],brad.point(121,-17)],
-  [brad.point(62,-5),brad.point(101,-4),brad.point(127,-9),brad.point(143,-51)]
+  [[1725,-1164],[1686,-1186],[1675,-1291],brad.point(119,-26),brad.point(124,-17)],
+]
+export const bradTrack=[brad.point(62,-5),...behindBrow,brad.point(101,-4),brad.point(127,-9),brad.point(143,-51)]
+export const orlogTracks:P[][]=[
+  ...holmTracks,...arsenalTracks,...nyholmRoads,[[1658,-938],[1732,-961],[1789,-968]],bradTrack
 ]

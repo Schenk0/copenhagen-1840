@@ -1,5 +1,5 @@
 import {along,dist,random,type Frame,type P} from '../geometry'
-import {brad,crane,orlogTracks,orlogTrees,platform,roofs,watch} from '../orlog/site'
+import {brad,bradTrack,crane,nyholmRoads,orlogTrees,platform,roofs,watch} from '../orlog/site'
 import {orlog} from '../orlog/plan'
 import {quintusTrees,road,rounds} from '../quintus/site'
 import {banks,memorial} from './bank'
@@ -115,7 +115,8 @@ export function drawYard(g:CanvasRenderingContext2D,yard:P[]){
   }
   const q=brad.point
   // Use the same main haulage routes as the wheel texture of the city.
-  for(const i of [10,12,13,14])track(orlogTracks[i],i===14?2.89:5.486)
+  for(const road of nyholmRoads)track(road,5.486)
+  track(bradTrack,2.89)
   track(road.slice(0,5),4.371)
   track(rounds,4.542)
   track([[1666,-1042],[1681,-1054],[1702,-1066],[1708,-1109],[1716,-1175],[1684,-1188]],3.783,true)

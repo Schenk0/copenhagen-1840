@@ -15,7 +15,7 @@ const profile=[[0,.029],[.77,.118],[3.34,1.841],[3.72,1.962],[4.553,1.943],[4.84
 // shoulder on the city side of the occupied island. The country mesh carries the
 // yard, grass and road between the parapets.
 export function redans(gate:Frame,add:Add){
-  const outer=bridgeHead(26)
+  const outer=bridgeHead('amagerOuter')
   for(const ring of [western,eastern]){
     const empty=ring===eastern,scale=empty?2.36:1
     const rim=ring.map((p,i)=>{

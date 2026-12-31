@@ -1,4 +1,4 @@
-import {along,clamp,dist,type P} from '../geometry'
+import {along,clamp,dist,type Frame,type P} from '../geometry'
 import {bank,local} from '../orlog/site'
 
 // Put the two landings on the surveyed quay edges. The canal narrows
@@ -12,14 +12,16 @@ const east=seat([1517.84,-237.68],[1675.73,-174.71])
 const west=seat([1467.83,-234.14],[1786.34,-104.78])
 export const rope=along(east,west),span=dist(east,west)
 export const deck=.133,half=4.326
-const start=half+.194,finish=span-start
+export const moored=half+.194
 const left=-1.118,right=.89
-const close=(p:P)=>Math.abs(p[0]-east[0])<32&&Math.abs(p[1]-east[1])<32
 
 // The deck and its collision limits move together. At rest open only
 // the shoreward end. Walk to the centre to signal a crossing. Stepping
 // back ashore arms the return, so a stationary passenger can look around.
-export function workboat(){
+export function workboat(rope:Frame,span:number,seconds:number){
+  const start=moored,finish=span-start
+  const [cx,cz]=rope.point(span/2,0),range=span/2+6
+  const close=(p:P)=>Math.abs(p[0]-cx)<range&&Math.abs(p[1]-cz)<range
   let at=start,direction=0,elapsed=0,ready=true
   const outbound=()=>at===start?1:-1
   const onDeck=(x:number,n:number)=>Math.abs(x-at)<=half+.346&&n>=left-.01&&n<=right+.01
@@ -60,7 +62,7 @@ export function workboat(){
     }
     const before=at
     elapsed+=dt
-    const t=clamp((elapsed-.374)/13.6,0,1)
+    const t=clamp((elapsed-.374)/seconds,0,1)
     const fraction=t*t*(3-2*t)
     at=direction===1?start+(finish-start)*fraction:finish-(finish-start)*fraction
     if(t===1){at=direction===1?finish:start;direction=0}
@@ -69,4 +71,4 @@ export function workboat(){
   return {advance,level,limit,get distance(){return at},get way(){return direction}}
 }
 
-export const punt=workboat()
+export const punt=workboat(rope,span,13.6)

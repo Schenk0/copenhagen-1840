@@ -5,7 +5,7 @@ import {local} from '../frelsers/site'
 import {bridgeHead} from '../gates/site'
 import {profiles,promenade,mix,type Profile,deck,topography} from '../defence/topography'
 
-export const amager=bridgeHead(23)
+export const amager=bridgeHead('amager')
 export const road=(x:number,n:number)=>local(amager.point(x,n))
 export const depth=34.42,half=5.316,cross=-21.093,crown=6.136
 export const rise=land.ridges[5] as P[]
