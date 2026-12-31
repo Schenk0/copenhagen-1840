@@ -6,6 +6,7 @@ import {type P,clamp,dist} from './geometry'
 import {court,mailAngle} from './courts'
 import {footing,move} from './world'
 import {circuit,lanes} from './lanes'
+import {brewers} from './amalienborg/traffic'
 import {draught,snuffleAge} from './draught'
 import {line,under,wagon,type Load} from './wain'
 
@@ -52,7 +53,10 @@ const journeys:[lane:number,at:number,pace:number,coat:number,goods:Load][]=[
   [16,54,1.344,4,'casks'],
   [16,211,1.293,0,'grain'],
   [16,383,1.369,2,'greens'],
-  [17,1.45,1.236,3,'timber']
+  [17,1.45,1.236,3,'timber'],
+  [lanes.indexOf(brewers),2.3,1.237,4,'casks'],
+  [lanes.indexOf(brewers),189,1.342,2,'timber'],
+  [lanes.indexOf(brewers),327,1.268,1,'casks']
 ]
 
 // Both animals face the hitching rail along the stable wall.

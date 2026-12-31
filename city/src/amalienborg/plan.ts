@@ -24,7 +24,13 @@ export const amalienborg:District={
     look('Bag Moltkes Palæ',moltke.at(78.391,78.071),moltke.at(54.59,61.27),6.63,
       'Look back at the garden front. Two separate carriage gates lead through little service courts to the square. The garden walks, planting and access are conjectural.'),
     look('Staldgaarden',pt(-84.698,-29.137),pt(-75.521,-18.484),2.919,
-      'The stables on Amaliegade turned the corner into a coach house. Builders altered this wing of Schack’s house again in 1840. We do not know the state of work in June.')
+      'On 11 June a young man from Jutland advertises his skill with horses. To reach him, ask for Mads Christensen, outrider at the queen dowager’s stables. We let you into the yard. Public access is uncertain.'),
+    look('Bryggervognene',pt(-66.36,-5.71),pt(-55.3,-4.785),3.49,
+      'Listen for the wheels. A letter in March 1841 complains of brewers’ wagons crossing the royal square. Their noise was enough to make one reader ask for straw beneath the casks. We chose the loads and intervals.'),
+    look('Soldater ved Kolonnaden',pt(-52.74,-3.93),pt(-59.72,-8.026),1.918,
+      'Some soldiers stand guard. Others stop to talk. The same reader wanted working carts sent round the side streets to make room for people walking here. The proposal tells us the carts still came through.'),
+    look('Ved Enkedronningens Palæ',pt(-49.71,-20.06),pt(-58.21,-15.86),2.02,
+      'The coach at the door belongs to a scene described in 1841. When one waited here it squeezed the narrow passage even more. We chose the colour, the pair of bays and the moment they arrived.')
   ],
   passages:[
     route([-110,0],[-lines[2],0],[-55,0],[-28,-11.5],[-10,-14],[17,-14],[37,-8],[59,0],[114,0]),

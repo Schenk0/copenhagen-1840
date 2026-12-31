@@ -1,6 +1,19 @@
 import {along,dist,type P,random} from '../geometry'
 import {berlin,gate,palaces,route} from './site'
 
+// The heavy carts in Politivennen (27 March 1841) go through the
+// colonnade. Use separate openings for the two directions and keep the
+// narrow walks beside the palaces clear. Turnarounds are reconstructed.
+export const brewers=route(
+  [-72.8,0],[-66,0],[-60.5,0],[-54.9,-1.02],[-46,-3.51],[-31,-8.92],[-15,-13.737],
+  [1,-14.549],[14,-13.322],[34,-8.02],[54,-3.281],[69,-1.435],
+  [92,-1.731],[112,-2.631],[127,-2.72],[132.23,-1.311],[133.961,1.71],
+  [132.575,5.487],[127.073,6.802],[114,5.84],[97,4.762],[74,3.985],
+  [59,4.239],[35,8.314],[13,13.398],[1,14.479],[-14,13.462],[-33,8.365],
+  [-48,5.748],[-58,5.261],[-67,5.241],[-76,5.452],[-85,5.381],[-99,5.222],
+  [-106,5.227],[-110.221,3.419],[-111.176,-.203],[-109.463,-3.773],
+  [-104.717,-5.057],[-97,-4.473],[-85,-1.618],[-79,-.281])
+
 // Three passages through the colonnade fan out on the square.
 // The wider turns run around the chains and into the carriage gates.
 export const squareTracks=[

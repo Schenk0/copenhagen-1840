@@ -21,7 +21,7 @@ Start on **Knippelsbro**, walking away from the city. That morning’s paper dir
 
 Turn back along the quay at Børsen. In *Politivennen* on 27 December 1834, a reader described [summer and winter traffic and crowds after a bridge lift](sources/exchange.webp). On the [next page](sources/baskets.webp) the author described fishwives returning from the live wells in the morning, with two or three baskets on their arms, trying to get along the only pavement. Deliveries of coffee and sugar casks, iron, tar, hemp and salt took up space. The writer wanted the largest goods taken round the back. [The complete letter begins on printed p. 895](https://user-9y8ca5x.cld.bz/Politivennen-1834-haefte-75-76/431/). We gave walkers two baskets and imagined a route back towards the market. The letter gives no destination or exact frequency.
 
-At **Slotspladsen** [Skipper P. Hansen](sources/faaborg.webp) is advertising for passengers and freight to Faaborg in the 10 June issue. The notice gives only the beginning of the week for departure. We show a waiting family by a moored vessel. Their presence, the particular rig and the berth along this bank are staging choices.
+At **Slotspladsen** [Skipper P. Hansen](sources/faaborg.webp) is advertising for passengers and freight to Faaborg in the 10 June issue. His boat leaves *sidst i Ugen*, towards the end of the week. We show a waiting family by a moored vessel. Their presence, the particular rig and the berth along this bank are staging choices.
 
 ## The live catch
 
@@ -50,6 +50,22 @@ At **Kultorvet**, [one correspondent in 1832](https://nypolitivennen.blogspot.co
 [An appeal on page 2](assets/papers/briller.webp) traces a walk from Garnisonspladsen via Strandstræde to Kongens Nytorv. The owner offers a reward upstairs at Vandkunsten 180. The paper never says when the spectacles went missing, which Strandstræde the owner took or how the finder should cross town. We use Store Strandstræde and walk on to the address.
 
 A [summer walker in 1831](https://nypolitivennen.blogspot.com/2016/08/bn-til-brolgningsvsenet.html) noticed the heaps of paving stone at **Sankt Annæ Plads**. [Another letter in the same issue](https://nypolitivennen.blogspot.com/2021/08/uordener.html) identifies **Vandkunsten** as a vegetable market. A much later [history of 1840–57, pp. 238–40](https://www.kb.dk/e-mat/dod/130018785952-bw.pdf#page=250) distinguishes small produce sales in these places from the main markets. The [two modest groups of sellers](src/smaahandel/REFERENCE.md) reflect that difference. A proposal for a major market is weak evidence that it actually happened.
+
+## A squeeze at the colonnade
+
+Start at **Amaliegade 123**. The square looks wide from above. At its entrance, a pedestrian might have to pass soldiers on sentry duty, other soldiers talking, and a coach waiting outside the queen dowager’s palace. Now add a brewer’s wagon. A reader of *Politivennen* described the difficulty a walker faced here. The letter appeared **27 March 1841**, nine months after our walk.
+
+1. [Page 201](sources/brewers.webp) identifies the brewers and confirms such traffic was still permitted.
+2. [Page 202](sources/sentries.webp) locates the bottleneck by the colonnade. The author wants work wagons diverted into the side streets.
+3. [Page 203](sources/casks.webp) describes the racket and asks whether brewers could put straw beneath the casks. We have no evidence they agreed.
+
+An [earlier witness](sources/lamps.webp) counted eight dim lights on the two sides in October 1837. At **Staldgaarden**, [a job seeker from Jutland](sources/outrider.webp) offered his services with horses in the paper on **11 June 1840**. His contact was Mads Christensen, outrider at the queen dowager’s stables. The employment notice gives a real name at a real workplace. It never tells us who was on duty the previous morning.
+
+## A watch on a gold chain
+
+An [advertisement of 24 November 1840](sources/watch.webp) describes the route along which a little enamel watch with a gold chain and key went missing. Start near Norgesgade, also called Bredgade. Pass Garnisonsplads, Larsens Plads, Amalienborg and Amaliegade, and finish on the [promenade at the foot of the citadel](https://www.hovedstadshistorie.dk/oestervold-2/esplanaden/). The last landmark in the advert is the roundel in Grønningen. Our walk ends on that stretch of greenery. We have yet to pin down the exact roundel. We follow those streets in June. The stops at the hospital and library are our own.
+
+The [court announcement of 7 May](sources/lyngby.webp) puts the king and queen at their summer residence in Lyngby from the afternoon of 6 May. Another [military order](sources/parole.webp) keeps the issuing of the watchword at Amalienborg at nine on the last Monday of each month. Neither establishes where the king was at 08.45 on Wednesday 10 June or gives reason to stage a guard ceremony then.
 
 ## Christiansholm and the shipyards
 

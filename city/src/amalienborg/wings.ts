@@ -8,7 +8,8 @@ import {beds,lunette,type Hole} from '../palace/masonry'
 import {buildWing,type Exterior,type YardWork} from '../wing'
 import {overheadGate} from '../world'
 import {groundContact} from '../traffic'
-import {rectangle,colonnade,axis,edge,lines,pillars,pavilion,road,span,type Palace} from './site'
+import {lantern} from '../svane/lamps'
+import {rectangle,colonnade,axis,edge,lines,pillars,pavilion,road,span,pt,type Palace} from './site'
 import {buff,cream,tile,paint} from './facade'
 
 // Harsdorff's timber shafts were painted to resemble stone. Cut the
@@ -48,6 +49,12 @@ export function bridge(work:YardWork){
     }
     groundContact(f.point(u,m),Math.atan2(f.dz,f.dx),1.822,9.757,.879)
     for(const x of lines)column(work,u,x-edge)
+    // A witness counted eight lights in October 1837. The brackets
+    // and position on the two outer rows are reconstructed.
+    for(const s of sides){
+      const x=-65.891+s*4.454
+      lantern(work,along(pt(x,a),pt(x,a-s)),0,3.357,.809,.821)
+    }
     body.wood.box(buff,f,u,10.031,m,1.442,.367,d)
     for(const s of sides){
       for(const x of [1,3,5,7,9])trim.stone.box(0x756c61,f,u+s*.798,.469,x,.014,.512,.023)

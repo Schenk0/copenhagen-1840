@@ -155,6 +155,8 @@ Across the harbour, find [**Travaille-Challoupen**](src/dokplads/REFERENCE.md) o
 
 Try **M → Walks → The fish wagons** for the carts and shops advertised on 10 June. **Back from the wells** begins at the first fishing boat on the right at Knippelsbro, follows the pavement in front of Børsen, passes the berth for Faaborg and ends by a green tub at Gammel Strand.
 
+At Amalienborg, **A squeeze at the colonnade** follows a [reader’s complaint](MORNING-PAPER.md#a-squeeze-at-the-colonnade) to the palace stables. **A watch on a gold chain** takes a [longer walk](MORNING-PAPER.md#a-watch-on-a-gold-chain) through the same square by way of Larsens Plads. Open **I** at **Bryggervognene** or **Larsens Plads** to see the original print.
+
 Try **The live catch** to meet sellers beside Knippelsbro, **A pair of spectacles** for the lost-property notice at Vandkunsten 180, **Stones for Hauser Plads** for the split cab stand and the wagons waiting beside Kultorvet, or **A cutter for the Crown Prince** to see a hull on the ways at Nyholm. The full issue at **Onsdagens Avis** opens **The live catch** from page 3. Back on land, walk through the Arsenal portal to see the [shot beds of Kuglegaarden](src/kuglegaard/REFERENCE.md).
 
 [How open were the squares?](OPEN-GROUND.md) Compare the measured plans with the view from **B**. Look across the paving works on **Kongens Nytorv** from **Hesten**. At **Amagerkonerne ved Lygterne**, take the narrow lane through [the morning market](src/hoejbrotorv/REFERENCE.md). Cross **Arsenalbroen** to walk along the gun beds and down the aisles of [the 74 m launch shed](src/orlog/CHRISTIANSHOLM.md).

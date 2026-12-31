@@ -6,9 +6,13 @@ These excerpts preserve the pixel dimensions of the Royal Danish Library and Cop
 | --- | --- | --- | --- | --- |
 | [The sellers’ green tub](tubs.webp) | [Adresseavisen 1840-01-20, p. 4](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A23ce8911-f3ed-469e-b944-79b9d25402b9) | scan | 0035A | `960x281+338+755` |
 | [Lund opens for business](lund.webp) | [Adresseavisen 1840-04-28, p. 3](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Ab4294112-1b64-4ce8-b889-54b4da341dc0) | scan | 0256B | `963x266+2164+2619` |
+| [The watchword in the summer](parole.webp) | [Berlingske Tidende 1840-05-04, p. 1](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A7f6244fc-e2dc-485e-87df-5efefdb8c2e5) | scan | 0261B | `1120x295+99+1920` |
+| [The court’s arrival in Lyngby](lyngby.webp) | [Berlingske Tidende 1840-05-07, p. 1](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A19d80bce-5d30-420b-b7ab-da65350f6e77) | scan | 0267B | `1122x475+162+1277` |
 | [Freight and passengers for Faaborg](faaborg.webp) | [Adresseavisen 1840-06-10, p. 3](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A729eada6-921e-43b7-ae2c-66e1bd3ef07f) | 12 | 0356B | `959x109+2096+1591` |
 | [No. 75, No. 3 and the first vessel](saltwater.webp) | [Adresseavisen 1840-06-10, p. 5](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Ab6fb0be8-5479-48e6-b05a-2a36369cc58f) | scan | 0357B | `960x451+2097+1434` |
 | [Both wagons and two offers at No. 4](wagons.webp) | [Adresseavisen 1840-06-10, p. 5](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Ab6fb0be8-5479-48e6-b05a-2a36369cc58f) | scan | 0357B | `960x383+2097+2046` |
+| [An outrider in the queen dowager’s stables](outrider.webp) | [Adresseavisen 1840-06-11, p. 8](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Afe2cd0c4-cc8b-43c1-b760-2dedbf319ce0) | 1 | 0362A | `954x143+300+403` |
+| [The lost enamel watch](watch.webp) | [Adresseavisen 1840-11-24, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A940e87eb-1c01-419f-b71d-51847fa7c47a) | 8 | 0436A | `954x177+1180+436` |
 | [H. Duus signs his notice](duus.webp) | [Adresseavisen 1841-06-24, p. 6](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Ac2cf4f87-9d48-4f78-aa1e-5fcd16a6f6c5) | 1 | 0596A | `970x202+220+500` |
 | [Holst divides the cab rank](cabs.webp) | [Adresseavisen 1839-01-14, p. 2](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3Aa2eeafdf-686f-494f-b271-fc0b8a31824f) | 4 | 0027A | `967x513+2238+3947` |
 | [Cod from the sixth vessel on the right](sixth.webp) | [Adresseavisen 1840-04-25, p. 4](https://www2.statsbiblioteket.dk/mediestream/avis/record/doms_aviser_page%3Auuid%3A02e09810-7daf-4d4b-a428-9dd1f2ff1496) | 10 | 0251A | `948x185+2274+681` |
@@ -36,6 +40,10 @@ The [Copenhagen Libraries collection](https://bibliotek.kk.dk/din/bag-om-kobenha
 | --- | --- | --- | --- | --- |
 | [Traffic after a bridge lift](exchange.webp) | 27 December 1834, 991 | 895 | [431](https://user-9y8ca5x.cld.bz/Politivennen-1834-haefte-75-76/431/) | `635x267+103+830` |
 | [The women with baskets and the goods at Børsen](baskets.webp) | 27 December 1834, 991 | 896 | [432](https://user-9y8ca5x.cld.bz/Politivennen-1834-haefte-75-76/432/) | `641x818+122+134` |
+| [Weak light from eight lamps](lamps.webp) | 4 November 1837, 1140 | 693 | [311](https://user-9y8ca5x.cld.bz/Politivennen-1837-haefte-87-88/311/) | `344x205+330+780` |
+| [Brewers crossing the square](brewers.webp) | 27 March 1841, 1317 | 201 | [204](https://user-9y8ca5x.cld.bz/Politivennen-1841-haefte-101-102/204/) | `623x410+46+846` |
+| [Trouble walking through the colonnade](sentries.webp) | 27 March 1841, 1317 | 202 | [205](https://user-9y8ca5x.cld.bz/Politivennen-1841-haefte-101-102/205/) | `613x1088+2+150` |
+| [Straw under the casks](casks.webp) | 27 March 1841, 1317 | 203 | [206](https://user-9y8ca5x.cld.bz/Politivennen-1841-haefte-101-102/206/) | `626x466+43+132` |
 
 ## Check an excerpt
 

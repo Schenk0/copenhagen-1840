@@ -20,11 +20,21 @@ import lund from '../../sources/lund.webp'
 import faaborg from '../../sources/faaborg.webp'
 import baskets from '../../sources/baskets.webp'
 import exchange from '../../sources/exchange.webp'
+import brewers from '../../sources/brewers.webp'
+import sentries from '../../sources/sentries.webp'
+import casks from '../../sources/casks.webp'
+import lamps from '../../sources/lamps.webp'
+import outrider from '../../sources/outrider.webp'
+import watch from '../../sources/watch.webp'
+import parole from '../../sources/parole.webp'
+import lyngby from '../../sources/lyngby.webp'
 
 const stones='Stones for Hauser Plads'
 export const catchWalk='The live catch'
 export const wagonWalk='The fish wagons'
 const wells='Back from the wells'
+const passage='A squeeze at the colonnade'
+const chain='A watch on a gold chain'
 
 // These are the player's research notes. Keep later reports separate from
 // the six pages someone could have read in Østergade that morning.
@@ -104,7 +114,7 @@ export const reports=[
   {src:faaborg,date:'10 June 1840',page:3,walk:wells,
     places:['Med Skipper Hansen'],
     title:'Passage to Faaborg',
-    text:'P. Hansen will take freight and passengers from Slotspladsen to Faaborg. The skipper gives the beginning of the week for departure. His notice leaves us to imagine the vessel, the berth and who might be waiting.'},
+    text:'P. Hansen will take freight and passengers from Slotspladsen to Faaborg. The skipper gives the end of the week for departure. His notice leaves us to imagine the vessel, the berth and who might be waiting.'},
   {src:exchange,paper:'Politivennen',date:'27 December 1834',page:895,walk:wells,
     places:['Forbi Børsboderne'],
     title:'After the bridge goes up',
@@ -112,5 +122,37 @@ export const reports=[
   {src:baskets,paper:'Politivennen',date:'27 December 1834',page:896,walk:wells,
     places:['Fiskerkonerne ved Børsen'],
     title:'Two or three baskets apiece',
-    text:'On their way back from the fish wells in the morning, women carrying several baskets have trouble getting through. There is only one pavement. The writer proposes sending bulky goods such as sugar and coffee casks to the back of the exchange.'}
+    text:'On their way back from the fish wells in the morning, women carrying several baskets have trouble getting through. There is only one pavement. The writer proposes sending bulky goods such as sugar and coffee casks to the back of the exchange.'},
+  {src:brewers,paper:'Politivennen',date:'27 March 1841',page:201,walk:passage,
+    places:['Amalienborg','Bryggervognene','Amaliegade 123'],
+    title:'Brewers on the royal square',
+    text:'A reader objects to brewers’ wagons and other unsightly carts crossing Amalienborg. The writer concedes that such traffic is still allowed. This is testimony from the following spring. We have estimated how often a cart comes by.'},
+  {src:sentries,paper:'Politivennen',date:'27 March 1841',page:202,walk:passage,
+    places:['Soldater ved Kolonnaden','Ved Enkedronningens Palæ'],
+    title:'A squeeze at the colonnade',
+    text:'The writer has to get past sentries, other soldiers standing about talking, sometimes a coach waiting outside the queen dowager’s palace, and then the carts. The letter asks that working traffic go round by the side streets.'},
+  {src:casks,paper:'Politivennen',date:'27 March 1841',page:203,walk:passage,
+    places:[],
+    title:'Straw beneath the casks?',
+    text:'Why do freight carts and brewers’ wagons make such a noise? The reader suggests lighter carts and straw underneath the casks. Whether the brewers took the advice is unknown.'},
+  {src:lamps,paper:'Politivennen',date:'4 November 1837',page:693,walk:passage,
+    places:['Harsdorffs Kolonnade'],
+    title:'Eight dim lights',
+    text:'On the night of the court ball, 30 October, and the next evening, the eight lights on both sides of the colonnade burned poorly. A shortage of train oil? The writer wonders. We placed four lamps on each face and designed the brackets.'},
+  {src:outrider,date:'11 June 1840',page:8,walk:passage,
+    places:['Staldgaarden'],
+    title:'Ask for the outrider',
+    text:'Can reckon, write and look after horses. A young man from Jutland is looking for a position from 1 July. His contact is Mads Christensen, outrider at the queen dowager’s stables. The notice appeared the day after our walk.'},
+  {src:watch,date:'24 November 1840',page:2,walk:chain,
+    places:['Garnisons Kirke','Larsens Plads','Frederik den Femte','Esplanaden'],
+    title:'A watch on a gold chain',
+    text:'An enamel watch, chain and key went missing on a walk from Norgesgade via Garnisonsplads, Larsens Plads, Amalienborg and Amaliegade to the roundel in Grønningen. Try the same streets in June. Our starting point and the exact turns on the promenade are estimates.'},
+  {src:parole,paper:'Berlingske Tidende',date:'4 May 1840',page:1,walk:chain,
+    places:['Bag Moltkes Palæ'],
+    title:'The last Monday of the month',
+    text:'Even after the king moves to Sorgenfri, the military watchword will be issued here at nine on the last Monday of each month. Our visit falls on a Wednesday. The order tells us nothing about a guard parade this morning.'},
+  {src:lyngby,paper:'Berlingske Tidende',date:'7 May 1840',page:1,walk:chain,
+    places:['Kongens Palæ'],
+    title:'Summer at Sorgenfri',
+    text:'The king and queen reached their summer residence in Lyngby at half past six the previous afternoon. This dates their move. It cannot tell us where they were at a quarter to nine on 10 June.'}
 ]

@@ -33,7 +33,7 @@ export function buildAmalienborg(parent:Group){
   const coach={body:new Work(),trim:new Work()}
   carriage(coach,berlin,0x293449)
   const centre=berlin.point(2.1,0)
-  coach.body.finish(parent,'Vognen ved Moltkes Palæ',centre,95)
+  coach.body.finish(parent,'Vognen ved Schacks Palæ',centre,95)
   coach.trim.finish(parent,'Vognens beslag',centre,45)
   prop(rectangle(berlin,.303,0,4.217,1.942))
   prop(rectangle(berlin,4.592,0,2.966,2.014))

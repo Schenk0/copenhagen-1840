@@ -35,7 +35,7 @@ export const fishStops=[
   look('Fiskerkonerne ved Børsen',woodQuay.point(36.4,11.016),woodQuay.point(20.653,12.363),1.739,
     'In 1834 a reader complained of the squeeze on the single pavement. In the morning the fishwives came back from the live wells with two or three baskets on their arms. The route and number of walkers here are imagined.'),
   look('Med Skipper Hansen',approachBank.point(27.213,6.736),approachBank.point(33.44,1.178),1.545,
-    'Skipper P. Hansen is taking passengers and freight for Faaborg. His notice gives Slotspladsen as the berth and the beginning of the week for departure. Look for a family by the water. We chose the boat and imagined the passengers.'),
+    'Skipper P. Hansen is taking passengers and freight for Faaborg. His notice gives Slotspladsen as the berth and the end of the week for departure. Look for a family by the water. We chose the boat and imagined the passengers.'),
   look('Forbi Børsboderne',woodQuay.point(85.483,10.614),woodQuay.point(115.431,12.865),1.889,
     'A complaint from December 1834 lists coffee and sugar casks, iron, tar, hemp and salt taking up space at Børsen. The writer suggests moving large deliveries round the back. A raised bridge could send a crowd this way all at once.')
 ]

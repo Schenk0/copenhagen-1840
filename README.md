@@ -92,6 +92,8 @@ For a quieter walk choose **Dosseringen**. Step out on the timber landing, turn 
 
 At **Tømmerbroen**, climb the timber staging over the working yard. Back at street level, look for the coopers, the rope makers and the theatre scenery. For two very different waterfronts, compare **Larsens Plads** and **Toldboden**.
 
+At **Amalienborg**, choose **A squeeze at the colonnade**. Walk between the drays, soldiers and a waiting carriage to the queen dowager’s stables. A [reader’s complaint](city/sources/sentries.webp) explains why all that traffic met here. For a longer walk, **A watch on a gold chain** retraces a [lost property notice](city/sources/watch.webp) from the garrison church to the trees below the citadel.
+
 ## Build locally
 
 With Node.js 24 and pnpm installed, run the following from the repository root.
