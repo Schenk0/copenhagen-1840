@@ -72,7 +72,8 @@ export function fitClothes({hat,brim,hair,sides}:Rig,id:number,style:number){
 
   const skirt=id>=6&&id<=11||id===17||id===18
   if(!skirt&&id!==0&&id!==2&&id!==5)return
-  const spread=id===0?1.054:[1,.891,1.107,.953,1.047,1.161][style]
+  // The short walking coat still needs room across the hips at mid-stride.
+  const spread=id===0?1.054:[1,skirt?.891:.96,1.107,.953,1.047,1.161][style]
   const length=skirt?[1,.954,.99,.936,.961,.99][style]:[1,.89,1.086,.928,1.051,1][style]
   for(const {hem,train} of sides){
     for(const panel of [hem,train]){
@@ -109,7 +110,7 @@ export function separateLayers(g:T.BufferGeometry,id:number){
 const peaks=new WeakMap<T.BufferGeometry,Float32Array>()
 export function tint(source:T.BufferGeometry,id:number,style:number,carter=false){
   const dress=id>=6&&id<=11||id>=14&&id<=18
-  const palette=carter?carters[style]:id===0?[0x344c6d,0,0xaa967b]:id===25?[0x2d475b,0,0x4a606b]:
+  const palette=carter?carters[style]:id===0?[0x374e68,0,0xb19d83]:id===25?[0x2d475b,0,0x4a606b]:
     dress?dresses[(id-6+style-1)%6]:coats[(id+style-1)%6]
   const {array:col,count,itemSize}=source.getAttribute('color')
   const ids=source.getAttribute('uv1')
@@ -152,6 +153,11 @@ export function tint(source:T.BufferGeometry,id:number,style:number,carter=false
         dye=slots[1]
         t*=1.034
       }
+    }else if(id===0||id===2||id===5){
+      // Narrow summer trousers. The cut carries the checked pattern
+      // around the leg, leaving the pearl buttons and shoes plain.
+      if(part===5&&code===3&&(id===0||style===2||style===4))weave=15
+      if(id===0&&part===1&&code===120)dye=0x5d4035
     }else if(id===1||id===3){
       if(part===0&&code===2){
         if(style===1||style===5)weave=10

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {under} from './contact'
 import {additionalModels,loadModel} from './models'
 import {clamp} from './geometry'
 import {horsecoat} from './horsecoat'
@@ -172,6 +173,8 @@ export function draught(variant:number,tack:boolean|'saddle'|'sidesaddle'=true,g
   const skin=add('roan')
   const harness=tack?add(type):null
   const silhouette=add('roan',true)
+  const feet=sides.flatMap(({front,back})=>[front.joints[4].bone,back.joints[4].bone])
+  const hoofShade=feet.map(foot=>({foot,spot:under(root,0,0,.389,.286)}))
   const phaseOffset=variant*.3817
   let phase=0
   let glance=0,last=0
@@ -260,9 +263,17 @@ export function draught(variant:number,tack:boolean|'saddle'|'sidesaddle'=true,g
         }
       }
     }
+    // The ankle rolls forward as the shoe leaves the road. Fade the
+    // contact out over the lift, on both ridden horses and cart teams.
+    for(const {foot,spot} of hoofShade){
+      const size=(1-ease(foot.position.y,.077,.169))*(1-ease(distance,18,24))
+      spot.visible=size>.03
+      if(!spot.visible)continue
+      spot.position.set(foot.position.x-.082*foot.rotation.z,.013,foot.position.z)
+      spot.scale.set(.389*size,.286*size,1)
+    }
     if(harness)harness.visible=mounted||distance<46
     return footfall
   }
-  const feet=sides.flatMap(({front,back})=>[front.joints[4].bone,back.joints[4].bone])
   return {root,feet,head:head.bone,neck:neck.bone,body:body.bone,update,get phase(){return phase}}
 }

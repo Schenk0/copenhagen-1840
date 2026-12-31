@@ -1,6 +1,7 @@
 import * as T from 'three'
 import type {Batch,Frame} from './geometry'
 import {rod} from './moulding'
+import {beam} from './timbers'
 import {rectangle} from './placement'
 import {prop} from './world'
 import {texture} from './surfaces'
@@ -20,6 +21,43 @@ const washes=[
 ]
 export function boardsAt(i:number){
   return washes[i%washes.length]
+}
+
+// Each end-grain check in the scan starts a separate board. Set the pieces
+// at slightly different depths and land the counter knees on the stiles.
+export function counterFront(boards:Batch,trim:Batch,iron:Batch,f:Frame,id:number,end:number,front:number){
+  const {pos}=f
+  const wash=boardsAt(id),count=Math.round(2*end/.216),step=2*end/count
+  const timber=id===25?0x753628:id===26?0x486051:id===23?0x44503d:0x694730
+  const rubbed=id===25?0xb07647:id===26?0xbca072:0x916844
+  const patch=id%3===0?(id*11+3)%count:-1
+  let prev=front
+  for(let i=0;i<count;i++){
+    const x=i*step-end
+    const n=front+(i===patch?.024:.009+.006*Math.sin(6.48*id+i*4.12))
+    const c=i===patch?0x987247:wash
+    const u=(i+id%9+.538)/9,v=u+1/9
+    const y=.18+.081*(id%7)
+    const a=pos(x,.169,n),b=pos(x,.853,n),p=pos(x+step,.853,n),q=pos(x+step,.169,n)
+    boards.tri(c,a,b,p,[u,y],[u,y+.342],[v,y+.342])
+    boards.tri(c,a,p,q,[u,y],[v,y+.342],[v,y])
+    if(i)trim.quad(0x392b21,a,b,pos(x,.853,prev),pos(x,.169,prev))
+    prev=n
+  }
+  trim.box(timber,f,0,.785,front+.035,2*end,.103,.08)
+  beam(trim,rubbed,pos(-end,.215,front+.044),pos(end,.215,front+.044),.067,.053,.008)
+  for(const s of [-1,1]){
+    for(const l of [.242,.83]){
+      const u=s*end*l
+      trim.box(timber,f,u,.489,front+.034,.092,.539,.07)
+      beam(trim,0x684b37,pos(u,.534,front+.062),pos(u,.81,front+.253),.069,.093,.008)
+      iron.box(0x473b30,f,u,.532,front+.088,.026,.026,.045)
+    }
+  }
+  // The eased lip, fitted beneath the boards with a darker ledge below,
+  // projects only as far as the original trestle.
+  beam(trim,rubbed,pos(-end-.032,.87,front+.298),pos(end+.032,.87,front+.298),.055,.071,.011)
+  trim.box(0x543924,f,0,.821,front+.255,2*end+.061,.041,.087)
 }
 
 export function plankMaterial(){

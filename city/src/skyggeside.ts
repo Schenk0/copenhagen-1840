@@ -6,6 +6,7 @@ import type {Batch,Frame,P} from './geometry'
 import {course,raised,rod} from './moulding'
 import {openPair,shade} from './pladsFront'
 import {squareOpening} from './upperBays'
+import {grocerWindows} from './urtehandel'
 import {windowRecess} from './windowRecess'
 
 const iron=0x443832,gilt=0xd4a155,ash=0x487064,chestnut=0x684032
@@ -200,6 +201,7 @@ export function skyggeside(stone:Batch,wood:Batch,linen:Batch,panes:Batch,front:
       break
     case 105:
       anchors(stone,wood,front)
+      grocerWindows(wood,front)
       openPair(wood,panes,front,2,1,1.163,2.104)
       openPair(wood,panes,front,0,3,1.685,1.043)
       shade(linen,wood,front,3,2,.822)

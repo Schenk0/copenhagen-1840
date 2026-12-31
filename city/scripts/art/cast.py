@@ -23,6 +23,7 @@ men=[
     ('short','313f4a','887c5e','c9b894',.13,'tar',True),
     ('tails','302f29','b5a488','e6ddc9',0,'beaver',False),
 ]
+walking_suits={i for i,(cut,*_) in enumerate(men) if cut in ('frock','tails')}
 
 
 def errand_boy(p):
@@ -72,13 +73,14 @@ def fit(cache,which,coarse=False):
         uniform(p)
     elif which<6:
         cut,coat,legs,neck,bulk,hat,high=men[which]
-        boots(p,high=high)
-        trousers(p,legs,high,cut in ['short','vest'])
-        jacket(p,coat,cut,bulk)
+        walking=which in walking_suits
+        boots(p,high=high,walking=walking)
+        trousers(p,legs,high,cut in ['short','vest'],walking)
+        jacket(p,coat,cut,bulk,walking)
         if cut=='vest':
             sleeves(p,'d4c7a6',COTTON,'rolled' if high else 'shirt')
         else:
-            sleeves(p,coat,WOOL+COAT)
+            sleeves(p,coat,WOOL+COAT,'walking' if walking else 'coat')
         collar(p,coat,neck,cut!='vest')
         put_on(p,hat)
         if which==0:satchel(p)
@@ -114,6 +116,14 @@ def main():
         if lod:
             reduce(full,20400,full.name+'_close',locks)
             combine(reduce(face,5700,face.name+'_close',lashes))
+            if i in walking_suits:
+                # Preserve the hair, finger joints and trim at full detail.
+                # Collapse the fine sampling grid used for the crease bake.
+                name,pattern_mesh=full.name,full.data
+                suit=reduce(full,96000,name+'_fit')
+                bpy.data.objects.remove(full,do_unlink=True)
+                bpy.data.meshes.remove(pattern_mesh)
+                suit.name=suit.data.name=name
         combine(face)
         print('Finished',i,len(pattern.pos),round(time.time()-start,2),'seconds',flush=True)
     export(dest)

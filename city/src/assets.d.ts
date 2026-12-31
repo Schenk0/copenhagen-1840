@@ -30,6 +30,10 @@ declare module '*reliefs.bin' {
   const data: Uint8Array<ArrayBuffer>
   export default data
 }
+declare module '*awnings.bin' {
+  const data: Uint8Array<ArrayBuffer>
+  export default data
+}
 declare module '*.bin' {
   const data: string | Uint8Array<ArrayBuffer>
   export default data

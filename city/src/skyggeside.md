@@ -5,6 +5,7 @@
 - Plot 102 belonged to the [combined corner property](https://www.indenforvoldene.dk/graabroedre-torv-19-21-graabroedrestraede-23-m-fl) by 1840. The game keeps the older frontage divisions. The tailor and cloth samples are staged.
 - The [1840 directory, printed p. 300](https://user-9y8ca5x.cld.bz/Kraks-Vejviser-1840/304/) lists A. C. Klenz, a master baker’s widow, at Ulfeldts Plads 103. The timber cases, trays of bread and position of the shop on the square are interpretations.
 - [No. 15, plot 104](https://www.indenforvoldene.dk/graabroedre-torv-15), still had two storeys over a cellar. Its extra floors date to 1851–52. [No. 13, plot 105](https://www.indenforvoldene.dk/graabroedre-torv-13), had gained its fourth storey and broad triangular gable in 1784. The three iron anchors between storeys follow the surviving façade. Their exact appearance in 1840 is uncertain.
+- The [1840 directory, printed p. 34](https://user-9y8ca5x.cld.bz/Kraks-Vejviser-1840/38/) lists the grocer Bech at Ulfeldts Plads 105. The projecting trade sign, dark green shelves, brass scales, canisters and bottles are an interpretation. A [second grocer at 119](gesims.md) sold candles on the square.
 
 The colours, mouldings, shutters, open windows and signs of domestic life are imagined. [Martinus Rørbye’s window garden](https://open.smk.dk/artwork/image/KMS7452) suggested the potted plants against the dark rooms.
 

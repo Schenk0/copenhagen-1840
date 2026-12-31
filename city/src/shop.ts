@@ -124,12 +124,17 @@ export function paintFront(front:Front,letters:Batch,wood:Batch){
   }
   const old=key.split(':')[1]?.toLowerCase()
   if(!old||!/^\d{1,3}[a-d]?$/.test(old))return
-  const label='Nº'+old
-  const h0=entry.top+.028,n=trimmed?.226:.194
+  // Plot 114 was divided in 1817. Fit the number of the corner house
+  // within the projecting keystone on the square.
+  const arch=key==='Frimands:114'
+  const label='Nº'+old+(arch?'a':'')
+  const h0=entry.top+(arch?.142:.028),n=arch?.27:trimmed?.226:.194
+  const scale=arch?.632:1
   for(let i=0;i<label.length;i++){
     const glyph='Nº0123456789abcd'.indexOf(label[i])
-    const x=door-(i-(label.length-1)*.5)*.084
-    strip(letters,0x423626,[pos(x+.064,h0-.059,n),pos(x+.064,h0+.059,n),pos(x-.064,h0+.059,n),pos(x-.064,h0-.059,n)],
+    const x=door-(i-(label.length-1)*.5)*.084*scale
+    const dx=.064*scale,dy=.059*scale
+    strip(letters,0x423626,[pos(x+dx,h0-dy,n),pos(x+dx,h0+dy,n),pos(x-dx,h0+dy,n),pos(x-dx,h0-dy,n)],
       glyph%8*64,Math.floor(glyph/8)*64,64,64)
   }
 }

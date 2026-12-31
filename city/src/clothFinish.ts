@@ -22,7 +22,23 @@ export function residentCloth(){
           if(part==1.){
             thread*=.48;
             dye*=vec3(.89,.926,.986);
+          }else if(part==0.||part==3.||part==8.){
+            // Side light catches brushed broadcloth on a larger scale
+            // than the underlying weave. Lift the nap on the worn folds.
+            vec3 brush=texture2D(normalMap,st*.87).rgb;
+            float raised=clamp(3.21*(brush.b-.462),-.23,.23);
+            dye*=1.+raised+.073*fleck;
+            thread+=(brush.rg-.5)*1.14;
+            roughnessValue=clamp(roughnessValue+.051*fleck-.16*raised,.76,.98);
           }
+        }else if(role==15.){
+          // Eleven checks around the 418 mm wide trouser pattern.
+          // Both thread widths average out cleanly in the distance.
+          vec2 repeat=st/.038;
+          float warp=lineAt(repeat.x,.119);
+          float weft=lineAt(repeat.y,.123);
+          float light=lineAt(repeat.x+.205,.04)+lineAt(repeat.y+.205,.034);
+          dye*=1.104-vec3(.314,.258,.224)*(warp+weft-.53*warp*weft)+.153*light;
         }else if(role==2.&&part==10.){
           // Saddle soap burnishes the exposed edges of the flap and
           // strap. The existing hide scan carries the scuffs.

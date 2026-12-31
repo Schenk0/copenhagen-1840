@@ -45,7 +45,6 @@ export function feeding(root:Group){
   root.add(horse.root)
   under(root,0,0,2.77,1.076)
   horse.update(0,0,0,60)
-  for(const foot of horse.feet)under(root,foot.position.x,foot.position.z,.391,.283)
 
   const {actor,grasp,plant,pose,expression}=performer(root,1,1)
   const x=1.242,z=.571

@@ -3,34 +3,15 @@ import { type Model,propModel } from './models'
 import { createPerson } from './people'
 import { draught } from './draught'
 import { carried } from './ware'
-import { paint } from './materials'
+import {under} from './contact'
 import { line } from './cord'
 
-export { line }
+export {line,under}
 
 // The cart builder uses metric local coordinates, +X towards the horse
 // and +Z towards the right-hand wheel. The front axle carries the shafts.
 const axle=.976
 const lead=2.147
-const shade=new T.MeshBasicMaterial({transparent:true,opacity:.85,depthWrite:false,
-  map:paint(128,128,c=>{
-    const tint=c.createRadialGradient(64,64,0,64,64,64)
-    tint.addColorStop(0,'#1b140bff')
-    tint.addColorStop(.37,'#180f07a1')
-    tint.addColorStop(.614,'#160f0741')
-    tint.addColorStop(1,'#23140200')
-    c.fillStyle=tint
-    c.fillRect(0,0,128,128)
-  })})
-const plane=new T.PlaneGeometry(1,1)
-export function under(object:T.Object3D,x:number,z:number,w:number,d:number){
-  const m=new T.Mesh(plane,shade)
-  m.position.set(x,.016,z)
-  m.rotation.x=-Math.PI*.5
-  m.scale.set(w,d,1)
-  object.add(m)
-}
-
 export type Load='casks'|'grain'|'greens'|'timber'
 const dark=new T.MeshLambertMaterial({color:0x503320})
 function box(parent:T.Group){

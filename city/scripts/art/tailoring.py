@@ -10,7 +10,8 @@ def button(p,x,y,z,c,r=.009,part=TORSO,sign=1,kind=METAL):
 
 def sleeves(p,colour,kind,style='coat'):
     linen='ede3c9'
-    coat=style=='coat'
+    walking=style=='walking'
+    coat=walking or style=='coat'
     rolled=style=='rolled'
     for s in sides:
         # Set the sleeve cap below the slope of the shoulder. The upper arm
@@ -36,8 +37,8 @@ def sleeves(p,colour,kind,style='coat'):
             (-.032,1.293,.066,1.256,.008,.019,.008),
             (.022,1.309,.065,1.415,.007,.021,.005)])
         rows=[]
-        n=32 if p.coarse else 52
-        for y,cx,z,a,b in curve(layers,3 if p.coarse else 9):
+        n,count=(32,3) if p.coarse else (44,8) if walking else (52,9)
+        for y,cx,z,a,b in curve(layers,count):
             if rolled and y<.995:continue
             row=[]
             for i in range(n):
@@ -81,6 +82,16 @@ def sleeves(p,colour,kind,style='coat'):
                     pleat+=.0031*exp(-((k-.55)/.2)**2)*step(1.106,1.249,y)*step(1.439,1.391,y)
                     gather=step(1.329,1.396,y)*step(1.451,1.406,y)
                     pleat+=gather*(.0013*cos(18*theta+52*y)+.0023*sin(10*theta-21*y))
+                    if walking:
+                        # The back seam is eased into the elbow. Break
+                        # the running folds at the elbow and sleeve cap.
+                        crease=step(1.239,1.136,y)*step(.925,1.111,y)
+                        bias=y-.039*k+.018*s-.012*cos(2*theta)
+                        pleat+=.0023*crease*sin(97*bias+.746*sin(5*theta+34*y))
+                        pleat+=back*(.0042*exp(-((bias-1.071)/.027)**2)
+                                    -.0026*exp(-((bias-1.047)/.017)**2))
+                        pleat+=gather*(.0028+.0023*cos(9*theta-13*y)+.0014*sin(15*theta+27*y))
+                        pleat+=.0028*step(.914,.961,y)*step(1.117,1.028,y)*sin(3*theta+13*y)
                 if not coat:
                     large=exp(-((y-1.304)/.12)**2)
                     pleat*=1.24
@@ -90,7 +101,7 @@ def sleeves(p,colour,kind,style='coat'):
             rows.append(row)
         p.seam(rows,colour,SLEEVE,kind,cap=True,reverse=s<0)
         piping=tint(rgb(colour),.81)
-        p.tube([row[round(n*.396)] for row in rows],.00119,piping,SLEEVE,kind,5)
+        p.tube([row[round(n*.396)] for row in rows],.0019 if walking else .00119,piping,SLEEVE,kind,5)
         if rolled:
             p.ellipse([(s*.254,.855,.052,.025,.026),(s*.253,.894,.039,.03,.032),
                        (s*.25,.946,.023,.04,.039),(s*.25,1.024,-.004,.048,.045)],'c68f6e',SLEEVE,FLESH,18)
@@ -108,6 +119,10 @@ def sleeves(p,colour,kind,style='coat'):
                            (s*.253,.923,.029,.048,.052)],colour,SLEEVE,kind,32)
                 p.tube([(s*.29,.861,.023),(s*.293,.879,.018),(s*.295,.921,.002)],
                        .0014,piping,SLEEVE,kind,6)
+                if walking:
+                    # Dark braid where the turned cuff meets the sleeve.
+                    p.ellipse([(s*.253,.914,.032,.049,.054),(s*.253,.917,.031,.051,.056),
+                               (s*.253,.923,.029,.049,.054)],'211f23',SLEEVE,WOOL,24,cap=False)
                 for j in range(3):
                     p.bead((s*(.29+.0016*j),.871+.017*j,.018-.007*j),(.0043,.0068,.0063),
                            '836443',SLEEVE,METAL,11,5)
@@ -133,7 +148,7 @@ def chest_shape(y,stout):
     return a+.022*q,b+.027*q,z+.012*q
 
 
-def jacket(p,colour,style,stout=0):
+def jacket(p,colour,style,stout=0,walking=False):
     long=style in ['frock','tails']
     open_back=style=='tails'
     vest=style=='vest'
@@ -180,12 +195,21 @@ def jacket(p,colour,style,stout=0):
            -.0044*exp(-(side/.033)**2)-.0037*exp(-(k/.024)**2))
         depth+=back*(.0028*sin(12*k+3*y)+.0018*sin(21*k-6*y))*step(1.08,1.26,y)
         w=w*.748+depth+stress(k*a,y)*back
+        if walking:
+            # Cloth drawn across the shoulder blades crumples into the
+            # centre back and bundles against the higher waist seam.
+            cross=y+.067*k+.023*sin(3.2*k-.71)
+            buckle=y-.049*abs(k)+.016*sin(7*k+.6)
+            w+=back*(.007*exp(-((buckle-1.12)/.019)**2)
+                    -.005*exp(-((buckle-1.096)/.012)**2)
+                    +.005*exp(-((cross-1.298)/.027)**2)
+                    -.003*exp(-((cross-1.262)/.016)**2))
+            w+=back*pull*(.004*sin(19*k+7*y)+.003*cos(31*k-14*y))*step(.16,.71,abs(k))
         return ((a+w)*k,y,z+(b+w)*l)
     def panel(y):
         return .365+.344*step(1.053,1.432,y)-.121*step(1.369,1.423,y)-.294*step(1.401,1.49,y)
-    n=48 if p.coarse else 132
+    n,count=(48,38) if p.coarse else (104,63) if walking else (132,79)
     rows=[]
-    count=38 if p.coarse else 79
     for j in range(count+1):
         y=lerp(bottom,1.504,j/count)
         row=[]
@@ -202,8 +226,8 @@ def jacket(p,colour,style,stout=0):
             t=pi-math.asin(k)
             x,_,z=surface(y,s*t)
             line.append((x,y,z-.0022))
-        p.tube(line,.00143,tint(dark,.83),TORSO,kind,5)
-    p.tube([surface(r[0][1],pi) for r in rows],.00157,tint(dark,.82),TORSO,kind,5)
+        p.tube(line,.0023 if walking else .00143,tint(dark,.83),TORSO,kind,5)
+    p.tube([surface(r[0][1],pi) for r in rows],.0021 if walking else .00157,tint(dark,.82),TORSO,kind,5)
     p.tube(rows[0]+rows[0][:1],.0027,dark,TORSO,kind,6,cap=False)
     def front(x,y,extra):
         a,b,z=chest_shape(y,stout)
@@ -266,10 +290,10 @@ def jacket(p,colour,style,stout=0):
             x,y,z=surface(1.059,pi-s*.373)
             button(p,x,y,z-.009,'8c6e46',.0158,sign=-1)
             p.bead((x,y,z-.014),(.0119,.0119,.0047),tint(dark,.981),TORSO,kind,13,6)
-        tails(p,colour,dark,open_back,stout)
+        tails(p,colour,dark,open_back,stout,walking)
 
 
-def tails(p,c,dark,cutaway,stout):
+def tails(p,c,dark,cutaway,stout,walking):
     # The box pleats open either side of the vent. The narrow centre panel
     # stays still while the outer panels gather into long, asymmetric flutes.
     base=.551 if cutaway else .554
@@ -278,8 +302,7 @@ def tails(p,c,dark,cutaway,stout):
                (1.,.181,.14,-.005),(1.063,.16,.12,-.007)],4)
     for s in sides:
         rows=[]
-        n=32 if p.coarse else 94
-        count=24 if p.coarse else 41
+        n,count=(32,24) if p.coarse else (86,39) if walking else (94,41)
         shades=[]
         for j in range(count+1):
             f=j/count
@@ -291,6 +314,9 @@ def tails(p,c,dark,cutaway,stout):
             opening=1.31*step(1.062,1.001,y) if cutaway else .278*step(.978,.566,y)
             ring=[]
             pleat=.373+.033*(1-f)+.017*s*sin(f*3.1)
+            if walking:
+                # The two folds spread as the wool falls over the hips.
+                pleat+=.123*(1-f)+.055*s*sin(f*4.7)
             for i in range(n+1):
                 t=lerp(opening-.036,pi+.035-.081*(1-f)**2,i/n)
                 arc=pi-t
@@ -306,13 +332,39 @@ def tails(p,c,dark,cutaway,stout):
                 w+=.0058*sin(arc*27.4+1.66*f+s)*step(.614,.91,f)*step(.004,.4,arc)
                 w*=step(1.,.83,f)*(.71+.31*(1-f))
                 dy=(.0051*sin(6.6*t+s)+.009*cos(t)+.0032*cos(12*t))*(1-f)**1.62
+                if walking:
+                    fan=step(.024,.68,arc)*step(2.24,1.39,arc)*step(1.,.783,f)
+                    # Let one blade of the vent turn over. Flutes lead
+                    # down from the pleats and fan out around the turn.
+                    fall=arc-pleat+.139*s*f+.043*sin(8*f+3*t+s)
+                    w+=fan*(.0096*sin(11*fall)+.0067*cos(19*fall-2.7*f)
+                           -.006*exp(-((fall-.42)/.07)**2))
+                    # Leave room for a raised thigh and the outward
+                    # shift of the hips as the wearer comes to a stop.
+                    w+=.015*step(2.31,1.12,t)*exp(-((y-.823)/.119)**2)
+                    w+=step(.35,0,arc)*s*(.007-.013*f)
+                    w+=.006*step(.098,0,f)*cos(10*t+2*s)
+                    dy+=step(.67,0,f)*(.013*sin(4*t+2*s)+.007*cos(12*t+s)+.009*s)
                 ring.append(((a+w)*s*sin(t),y+dy,z+(b+w)*cos(t)))
-                shades.append(1.-.142*exp(-((arc-pleat)/.093)**2))
+                shade=1.-.142*exp(-((arc-pleat)/.093)**2)
+                if walking:
+                    shade+=.069*fan*sin(11*fall)+.068*step(.13,.01,f)
+                    shade-=.169*exp(-((f-.024)/.017)**2)+.184*exp(-((arc-pleat)/.063)**2)
+                shades.append(shade)
             rows.append(ring)
         p.seam(rows,c,TAIL,WOOL+COAT,closed=False,reverse=s<0,shades=shades)
         for i in [0,n]:
             p.tube([row[i] for row in rows],.0021,dark,TAIL,WOOL+COAT,6)
         p.tube(rows[0],.0024,dark,TAIL,WOOL+COAT,5)
+        if walking:
+            # A second pair of covered buttons secure the pleats below
+            # the waist. The turned-in hem catches light from the street.
+            x,y,z=rows[round(count*.21)][round(n*(.713 if cutaway else .811))]
+            button(p,x,y,z-.006,'806544',.013,TAIL,-1)
+            p.bead((x,y,z-.01),(.011,.011,.0037),dark,TAIL,WOOL+COAT,10,5)
+            edge=[[(x*(1-r),y+h,z*(1-r)) for x,y,z in rows[0]]
+                  for r,h in [(0,0),(.011,-.001),(.024,.002),(.029,.012)]]
+            p.seam(edge,dark,TAIL,WOOL+COAT,closed=False,reverse=s>0)
 
 
 def collar(p,colour,cravat,formal=True):

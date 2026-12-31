@@ -160,8 +160,8 @@ export const sampleSkylight=`
     vec3 at=p+n*.43;
     vec2 delta=(at.xz-skyOrigin)*vec2(1.,-1.)/${span}.;
     float coverage=(1.-smoothstep(.325,.467,max(abs(delta.x),abs(delta.y))))*(1.-smoothstep(15.,23.,at.y));
-    vec3 zenith=vec3(1.021,1.396,1.947);
-    vec3 farLight=mix(vec3(.62,.463,.342),zenith,.5+.5*n.y);
+    vec3 zenith=vec3(1.13,1.534,2.14);
+    vec3 farLight=mix(vec3(.69,.519,.378),zenith,.5+.5*n.y);
     if(coverage<=0.)return farLight;
     vec2 q=delta+.5;
     float f=clamp(log2(.909+max(.0,at.y))*1.6,.0,6.999);
@@ -170,10 +170,13 @@ export const sampleSkylight=`
     energy=energy*energy/.79;
     vec3 dir=(interpolateLight(q,f,2.).rgb-.5)/.839;
     float horizontal=.5*field.r+dot(field.ba-.5,n.xz)*.878;
-    float sky=max(.0,mix(horizontal,field.g*max(.0,n.y),abs(n.y)));
+    // Both moments are already cosine-weighted in the gather. In an
+    // open square a tilted surface sees (1 + n.y) / 2 of the sky.
+    float sky=max(0.,horizontal*(1.-abs(n.y))+field.g*max(0.,n.y));
     float power=dot(energy,vec3(.222,.707,.071));
     vec3 reflection=energy*clamp(1.+1.78*dot(n,dir)/max(.029,power),.093,2.52);
-    vec3 ambient=vec3(.073,.092,.12)+zenith*sky+reflection;
+    // Warm second bounce from plaster and paving under cool skylight.
+    vec3 ambient=vec3(.092,.106,.127)+zenith*sky+vec3(1.28,1.25,1.23)*reflection;
     return mix(farLight,ambient,coverage);
   }
 `

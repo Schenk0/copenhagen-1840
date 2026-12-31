@@ -1,3 +1,4 @@
+import {shoes} from './contact'
 import {trader} from './saebe/trader'
 import {apron} from './skomager/apron'
 import {windowGuest} from './windowGuest'
@@ -138,6 +139,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
   const {pelvis,spine,chest,head}=pose
   if(player)head.bone.rotation.order='YXZ'
   const limbs=pose.sides.map(side=>({...side,lift:.093,forward:0,pitch:0,target:{x:0,z:0,lift:.093,pitch:0}}))
+  const soleShade=seated||sitting?undefined:shoes(root,limbs.map(({shoe})=>shoe.bone))
   const age=id===2||id===9||id===14||id===18||id===23
   const brush=dress&&!serves&&!sitting&&!trade&&!hold?skirtEdge(pose):null
   const basket=carry?marketBasket(pose,id===11,free&&style%2===0):null
@@ -470,6 +472,7 @@ export function createPerson(seed:number,id:number,activity:Activity='walk',part
       weights[2]=clamp(Math.max(address,talk*syllable*1.36+greet*.193),0,1)
       weights[3]=Math.min(1,.12+.53*talk+.74*greet+.39*Math.max(0,sin(t*1.38+glance))**6)
     }
+    soleShade?.(stairs?Infinity:distance)
     const speaker=speech&&!casting?talk:undefined
     return {stairs,splash,localTime:picture||serves?time:t,speaker,step:pace>.3&&(prev<.5)!==(phase<.5),bob:-.011*walk*cycle}
   }

@@ -1,6 +1,6 @@
 import {isUpstairs} from './upperBays'
 import {hasEntry, joinery} from './entrances'
-import { hasGesims,roofline } from './attics'
+import { hasGesims,streetEaves } from './attics'
 import { lights, windowWidth } from './facade'
 import * as T from 'three'
 import { along, Batch, type Frame } from './geometry'
@@ -16,10 +16,10 @@ export const casement=new T.MeshStandardMaterial({
 const zinc=0x5d5a50
 const boot=0x373a35
 
-function spout(iron:Batch,front:Front,leftEave:number){
-  const {face,h,w,seed,address}=front
+function spout(iron:Batch,front:Front,leftEave:number,h:number){
+  const {face,w,seed,address}=front
   const lot=address?.lot
-  const interrupted=lot===104||lot!==undefined&&lot>=106&&lot<=111||hasGesims(front)
+  const interrupted=hasGesims(front)
   if(interrupted&&leftEave<.1)return
   const u=lot===111&&leftEave<w?w-.076:lot===108||lot===109?.076:.125
   const p=face.point(u,.182)
@@ -59,15 +59,14 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
   const {pos}=face
   const storey=(h-base)/floors
   const half=windowWidth(bw)
-  const wall=front.gable?roofline(front).windows[0]:undefined
-  spout(iron,front,wall?wall.x-wall.half:w)
+  const {spans,height:eave}=streetEaves(front)
+  spout(iron,front,spans[0][1],eave)
   joinery(wood,ashlar,iron,front)
-  const spans=wall?[[0,wall.x-wall.half],[wall.x+wall.half,w]]:[[0,w]]
-  for(const [left,right] of spans)if(right-left>.06)course(ashlar,edge,face,left-.022,right+.022,h,[
+  for(const [left,right] of spans)if(right-left>.06)course(ashlar,edge,face,left-.022,right+.022,eave,[
     [-.379,.021],[-.351,.093],[-.331,.088],[-.3,.131],[-.258,.135],[-.181,.195],
     [-.116,.229],[-.101,.275],[-.067,.272],[-.048,.314],[-.01,.31]
   ])
-  if(!wall&&(kind===3||seed%4===0)){
+  if(!front.gable&&(kind===3||seed%4===0)){
     for(let t=.159;t<w-.09;t+=.252)ashlar.box(edge,face,t,h-.181,.164,.137,.102,.136)
   }
   if(front.lane&&front.entry)laneJoinery(wood,iron,front)
@@ -105,7 +104,7 @@ export function finishFront(wood:Batch,ashlar:Batch,iron:Batch,glazed:Batch,fron
       const height=top-y
       const feature=j===0&&projecting(front,i)
       if(feature || (j===0 && front.entry?.workLight?.bay===i))continue
-      if(j<2&&!(front.entry&&isUpstairs(seed,i,j))){
+      if(j<2&&!isUpstairs(seed,i,j)){
         for(const s of [-1,1]){
           wood.box(sash,face,u+s*(half-.035),y+height*.5,plane,.046,height,.068)
           wood.box(sash,face,u,y+height*(s<0?.02:.984),plane,2*half,.045,.054)

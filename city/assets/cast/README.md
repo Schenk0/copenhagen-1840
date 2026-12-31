@@ -23,6 +23,8 @@ The hatless church visitors in [barber.py](../../scripts/art/barber.py) wear sty
 
 The young walker’s stance and short wrapped neckcloth also draw on the Købke portrait and Constantin Hansen’s [Et selskab af danske kunstnere i Rom (1837)](https://open.smk.dk/artwork/image/KMS3236). The Met’s [fur and silk hat from about 1835](https://www.metmuseum.org/art/collection/search/168293) informed the crown and bound brim. The satchel and its handling, including how he catches the shoulder strap, are interpretations.
 
+His gathered sleeves, dark cuff braid and two pairs of covered buttons on the back pleats draw on [a British frock coat from about 1840 at National Museums Scotland](https://www.nms.ac.uk/collections/search/object?entry=31732). The National Museum of Denmark describes [dark coats, patterned trousers and lighter summer fabrics](https://natmus.dk/historisk-viden/temaer/modens-historie/1840-1890/bukser-og-frakke/). Its surviving checked trousers with four buttons at each ankle date to the 1850s. The linen check and the use of those fastenings in June 1840 are interpretations.
+
 ## Riding ground
 
 The lesson is an imagined scene. Wilhelm Marstrand’s [Ryttere (1831)](https://open.smk.dk/artwork/image/KKSgb5870) informed the coats, hats and riding posture. The long green habit spilling down one side of the horse and the pale mane draw on Johan Thomas Lundbye’s [Erindring fra Ridehuset (22 March 1844)](https://open.smk.dk/artwork/image/KKS1986-7%20verso). Christian David Gebauer’s [Hesten Springer (1822)](https://open.smk.dk/artwork/image/KKSgb12672) guided the grey coat. The horses, clothes and saddles are original models. No rider represents a named person.

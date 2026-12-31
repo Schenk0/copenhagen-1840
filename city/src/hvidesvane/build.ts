@@ -55,12 +55,6 @@ function tether(parent:T.Group,trim:Work){
   under(root,0,0,2.77,1.076)
   const tack=new T.Group()
   root.add(tack)
-  const feet=horse.feet.map(foot=>{
-    const spot=new T.Group()
-    tack.add(spot)
-    under(spot,0,0,.389,.286)
-    return {spot,foot}
-  })
   const reins=sides.map(s=>({s,rein:line(tack,5,.013,true)}))
   return (time:number,pos:P)=>{
     const d=Math.hypot(pos[0]-f.x,pos[1]-f.z)
@@ -70,7 +64,6 @@ function tether(parent:T.Group,trim:Work){
     horse.update(time,0,0,d,0,glance)
     tack.visible=d<24
     if(!tack.visible)return
-    for(const {foot,spot} of feet)spot.position.set(foot.position.x-.082*foot.rotation.z,-.003,foot.position.z)
     head.updateMatrix()
     neck.updateMatrix()
     body.updateMatrix()

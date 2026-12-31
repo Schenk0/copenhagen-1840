@@ -75,7 +75,7 @@ export function elevation(
   floors: number,
   seed: number,
   inset: number,
-  door?: number,
+  opening?: 'front' | 'side',
   room = -1,
   kind=2,
   entry?:Entry,
@@ -85,7 +85,7 @@ export function elevation(
   const bay = width / count,
     storey = (height - base) / floors
   const half = windowWidth(bay)
-  const deep = door !== undefined
+  const deep = opening !== undefined
   const glassAt = inset + (deep ? -0.143 : 0.018)
   // Pack the extent into the same UV as the bay and floor. This lets
   // rain gather where the roof or a party wall actually meets the face.
@@ -158,9 +158,9 @@ export function elevation(
         stucco.quad(0x978c77, da, ll, lr, dd)
         left = b
       }
-      const primary=door!==undefined&&door>=0
-      if((j!==0||!entry?.walkIn)&&!(primary&&isUpstairs(seed,i,j))){
-        glass(panes,paint,seed*43+i*7+j,ll,ul,ur,lr,j===0?room:-1,seed%5===3,primary?opened(seed,i,j):0)
+      // The white house on the square has its door around the corner.
+      if((j!==0||!entry?.walkIn)&&!(opening==='front'&&isUpstairs(seed,i,j))){
+        glass(panes,paint,seed*43+i*7+j,ll,ul,ur,lr,j===0?room:-1,seed%5===3,entry?opened(seed,i,j):0)
       }
     }
     if (deep) panel(left, regular, width, h)

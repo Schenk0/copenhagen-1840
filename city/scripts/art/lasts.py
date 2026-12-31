@@ -2,7 +2,7 @@
 from sewing import *
 
 
-def boots(p,woman=False,high=False,stockings=False):
+def boots(p,woman=False,high=False,stockings=False,walking=False):
     for s in sides:
         x=s*.1
         size=.91 if woman else .969 if stockings else 1.
@@ -30,10 +30,14 @@ def boots(p,woman=False,high=False,stockings=False):
         platform=cut([(.009,.058,.056,.127),(.012,.058,.058,.129),(.022,.058,.059,.129),(.027,.058,.056,.126)],sole,HIDE)
         welt=platform[-2]
         p.tube(welt+[welt[0]],.0019,edge,SHOE,HIDE,5,cap=False)
+        # Taper the shoe top inside the fitted cuff. Leave room for
+        # the heel to roll up as the shin passes the planted foot.
+        upper=[(.107,-.01,.047,.058),(.112,-.013,.044,.054),(.132,-.01,.046,.054),(.163,-.009,.044,.052)]
+        if walking:
+            upper=[(.107,-.01,.045,.054),(.112,-.011,.043,.052),(.124,-.01,.038,.045),(.136,-.009,.033,.039)]
         rows=cut([(.025,.056,.055,.126),(.032,.056,.056,.125),(.048,.053,.056,.119),
                   (.056,.047,.055,.114),(.061,.031,.053,.096),(.071,.011,.05,.077),
-                  (.085,-.004,.047,.065),(.094,-.01,.047,.061),(.107,-.01,.047,.058),
-                  (.112,-.013,.044,.054),(.132,-.01,.046,.054),(.163,-.009,.044,.052)],leather,HIDE)
+                  (.085,-.004,.047,.065),(.094,-.01,.047,.061),*upper],leather,HIDE)
         for t in (3,7):
             p.tube([rows[k][t] for k in range(3,10)],.00125,edge,SHOE,HIDE,4,cap=False)
         if high:
@@ -65,7 +69,7 @@ def boots(p,woman=False,high=False,stockings=False):
                        (x,.37,.017,.068,.071),(x,.479,.03,.067,.067),(x,.86,-.01,.089,.092)],'c8b99a',LEG,COTTON,18)
 
 
-def trousers(p,colour,high=False,loose=False):
+def trousers(p,colour,high=False,loose=False,walking=False):
     for s in sides:
         # Front-hanging break, crease behind the knee, and smaller puckers
         # on either side of the inseam at the thigh.
@@ -75,6 +79,12 @@ def trousers(p,colour,high=False,loose=False):
             (.573,.099,.022,.079,.087),(.668,.097,.012,.084,.093),
             (.802,.095,.004,.087,.103),(.872,.089,-.002,.088,.106),
             (.939,.074,-.005,.081,.099),(1.016,.06,-.006,.068,.084)]
+        if walking:
+            # Narrow leg with room over the shoe. A longer outside seam
+            # catches on the instep and breaks the cloth at the back ankle.
+            profile[:6]=[(.079,.101,-.008,.059,.067),(.098,.101,-.008,.059,.068),
+                (.17,.101,-.005,.058,.068),(.289,.103,-.002,.063,.071),
+                (.391,.106,.011,.071,.085),(.495,.103,.031,.067,.077)]
         n=32 if p.coarse else 48
         brush=wrinkles([
             (-.064,.181,.043,.125,.006,.02,-.007),
@@ -105,7 +115,8 @@ def trousers(p,colour,high=False,loose=False):
             (.779,.009,32,-1,.046,-.016),(.791,.006,19,1,-.05,-.072),
         ]
         rows=[]
-        for j,(y,cx,z,a,b) in enumerate(curve(profile,4 if p.coarse else 10)):
+        sections=curve(profile,4 if p.coarse else 8 if walking else 10)
+        for y,cx,z,a,b in sections:
             ring=[]
             if high and y<.357:continue
             for i in range(n):
@@ -133,6 +144,15 @@ def trousers(p,colour,high=False,loose=False):
                     pleat+=arc*(.0038*exp(-(fold/.35)**2)-.0047*exp(-((fold-.25)/.17)**2))
                 ease=(1+.13*step(.81,.324,y)) if loose else 1.
                 dy=step(.169,.092,y)*(.044*max(l,0)**3-.009+.005*k*s-.0032*sin(3*theta+1.6*s))
+                if walking and y<.59:
+                    pleat*=step(.082,.181,y)*.66+.48
+                    # Deep folds on the inside of a bent knee run down
+                    # towards the opposite side of the calf on each leg.
+                    back=step(.31,-.86,l)
+                    pinch=y-.431+.064*k+.022*s+.01*sin(theta*2)
+                    pleat+=back*(.009*exp(-(pinch/.026)**2)-.006*exp(-((pinch+.027)/.019)**2))
+                    pleat+=step(.086,.162,y)*step(.506,.352,y)*(.004*sin(3*theta+9*y+s)+.0023*cos(6*theta-13*y))
+                    dy+=step(.189,.078,y)*(.024*k*k-.004*s*l+.007*sin(theta*2+s))
                 X=cx+(a*ease+pleat)*k
                 Z=z+(b*ease+pleat)*l
                 # Above the fork the two legs become one. The inside seams
@@ -149,9 +169,24 @@ def trousers(p,colour,high=False,loose=False):
                     if not outside:dy-=.026*step(.72,.846,y)*sin(h+pi)
                 ring.append((X*s,y+dy,Z))
             rows.append(ring)
-        p.seam(rows,colour,LEG,WOOL+TROUSER,cap=True,reverse=s<0)
+        # Warp and weft stay straight in the flat pattern, even where
+        # compression makes the measured circumference change on the leg.
+        uv=None
+        if walking:
+            uv=[(.418*i/n,y-.081) for y,*_ in sections for i in range(n)]
+        p.seam(rows,colour,LEG,WOOL+TROUSER,cap=True,reverse=s<0,uv=uv)
         piping=tint(rgb(colour),.81)
         p.tube([ring[n//4] for ring in rows],.00176,piping,LEG,WOOL+TROUSER,5)
         p.tube(rows[0]+[rows[0][0]],.00128,piping,LEG,WOOL+TROUSER,4,cap=False)
+        if walking and not p.coarse:
+            # Four little buttons down the outside split at the ankle.
+            placket=[]
+            for ring in rows:
+                if ring[n//4][1]>.285:break
+                placket.append([(x+.002*s,y,z) for x,y,z in ring[n//4:n//4+3]])
+            p.seam(placket,piping,LEG,WOOL+TROUSER,closed=False,reverse=s<0)
+            for h in [.13,.168,.207,.244]:
+                x,y,z=min((r[1] for r in placket),key=lambda q:abs(q[1]-h))
+                p.bead((x+s*.002,y,z),(.0027,.0053,.0053),'ad9677',LEG,COTTON,8,4)
     # Fly and an unbroken fall over the waist seam between both legs.
     p.tube([(0,.848,.128),(.009,.889,.128),(.011,.943,.119),(.012,.987,.104)],.00212,tint(rgb(colour),.8),TORSO,WOOL+TROUSER,5)

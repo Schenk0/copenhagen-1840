@@ -5,7 +5,7 @@ import {yardPassage} from './backyards/layout'
 import {hasEntry, surround} from './entrances'
 import { roofForm } from './roofs'
 import { empireBrick, frontProfiles, groundWash } from './frontProfiles'
-import {roofFurniture,roofline} from './attics'
+import {roofFurniture,streetEaves} from './attics'
 import {mountGesims} from './gesims'
 import * as T from 'three'
 import { Batch, type Frame, type P, along, dist } from './geometry'
@@ -115,16 +115,15 @@ function build(block: Block, details: boolean) {
     const { pos } = face
     const box = (c: number, u: number, v: number, n: number, x: number, y: number, d: number) =>
       joinery.box(c, face, u, v, n, x, y, d)
-    const cap=front.gable?roofline(front).windows[0]:undefined
-    const eaves=cap?[[0,cap.x-cap.half],[cap.x+cap.half,w]]:[[0,w]]
-    for(const [l,r] of eaves){
+    const {spans,height}=streetEaves(front)
+    for(const [l,r] of spans){
       if(r-l<.071)continue
       const centre=(l+r)/2, width=r-l
-      box(0x6a5441,centre,h+.04,.08,width+.183,.15,.46)
-      box(edge,centre,h-.13,.06,width+.06,.19,.317)
-      box(0x634f3f,centre,h-.279,.038,width,.053,.141)
-      box(edge,centre,h-.23,.052,width,.078,.191)
-      box(edge,centre,h-.033,.189,width+.16,.073,.272)
+      box(0x6a5441,centre,height+.04,.08,width+.183,.15,.46)
+      box(edge,centre,height-.13,.06,width+.06,.19,.317)
+      box(0x634f3f,centre,height-.279,.038,width,.053,.141)
+      box(edge,centre,height-.23,.052,width,.078,.191)
+      box(edge,centre,height-.033,.189,width+.16,.073,.272)
     }
     const plinth=entry?[[0,door-entry.width],[door+entry.width,w]]:[[0,w]]
     for(const [a,b] of plinth)if(b-a>.001)box(0x95816e, (a+b)/2, base, .01, b-a, .12, .13)
@@ -282,7 +281,7 @@ function build(block: Block, details: boolean) {
       if (details) {
         const deepSide = exposed || key === 'Strand:16' || (key.startsWith('Frimands:') && dist(a, [-198, -238]) < 54)
         const yard=i===2&&front.entry?.passage?passage(joinery,trim,front,p,side):undefined
-        const opening = i === 0 ? door : yard?.x??(deepSide ? -1 : undefined)
+        const opening = i===0 ? 'front' : yard || deepSide ? 'side' : undefined
         const cladding = row ? (facing===undefined?kind:5) : (kind===4||seed%9<3?4:2)
         elevation(walls,panes,side,length,finish,sash,base,h,n,floors,id,offset,opening,
           i===0?room:-1,cladding,yard??row?.entry,ground)

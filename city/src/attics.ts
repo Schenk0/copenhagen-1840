@@ -4,6 +4,7 @@ import { along, inside, type Batch, type V, type P, random } from './geometry'
 import { fanlight,glass } from './windows'
 import { bonnet,casing,garrets,loadingHatch,roofLights,type Opening } from './tage/dormers'
 import { chimney,fireWalls,seat } from './tage/masonry'
+import { bookshopRoof, wingLights } from './wahl/roof'
 
 function ordinary({key,address,lane,survey,madeByHand}:Front){
   return !address&&!lane&&!survey&&!madeByHand&&key.includes(':')
@@ -11,7 +12,7 @@ function ordinary({key,address,lane,survey,madeByHand}:Front){
 
 export function hasGesims({address,lane,bays}:Front){
   const lot=address?.lot
-  return !!lane||lot===112&&bays===7||lot===113||lot===114||lot===118||lot===119
+  return !!lane||lot!==undefined&&lot>=102&&lot<=111||lot===112&&bays===7||lot===113||lot===114||lot===118||lot===119
 }
 
 export function hasPots(front:Front,i:number){
@@ -68,10 +69,10 @@ export function roofline(front: Front,form?:RoofForm) {
       peak:h+rise-.133,wall:true,count:4})
     dormers([w*.15,w*.85],.683,1.444)
   }else if(no===118){
-    // Centre the bookseller's through-gable on the middle four bays.
-    windows.push({x:w*.5,half:2*bw,n:.092,base:h-.175,eave:h+.51,
+    // At Wahl's the outer pairs of third-storey windows themselves
+    // form the dormers. Only the four-bay gable rises past them.
+    windows.push({x:w*.5,half:2*bw,n:.092,base:h-.175,eave:h+.129,
       peak:h+rise-.121,wall:true,count:2})
-    dormers([w*.128,w*.872],.552,1.213)
   }else if(no===107||no===110||no===111){
     // A two-bay loft, a full-width fourth tier and the narrow gable
     // above the corner. Keep the existing ridges and wall heights.
@@ -116,6 +117,15 @@ export function roofline(front: Front,form?:RoofForm) {
     stacks.splice(0,stacks.length,{x:w*.185,height:1.15,size:1.522},{x:w*.477,height:1.425,size:1.09},{x:w*.877,height:.913,size:1.242})
   }
   return {stacks:street&&form?seat(stacks,front,form):stacks,windows}
+}
+
+// The rainwater pipes, projecting courses and gutters end at the same
+// level, including where the eaves drop below the uppermost storey.
+export function streetEaves(front:Front){
+  const {w,h,gable}=front
+  const wall=gable?roofline(front).windows[0]:undefined
+  const spans=wall?[[0,wall.x-wall.half],[wall.x+wall.half,w]]:[[0,w]]
+  return {spans,height:wingLights(front)?.eave??h}
 }
 
 type Materials = {wood:Batch;stone:Batch;panes:Batch;roof:Batch;walls:Batch}
@@ -342,6 +352,7 @@ export function roofFurniture(simple:Batch, front:Front, form:RoofForm, finish?:
     }
   }
   for(const site of windows)opening(front,site,simple,form,finish)
+  if(finish&&front.address?.lot===118)bookshopRoof(front,finish)
 }
 
 function flashing(wood:Batch,{face,high}:Front,form:RoofForm,u:number,size:number){

@@ -3,6 +3,7 @@ import type {Front} from './designs'
 import {along,dist,type P} from './geometry'
 import {dress} from './models'
 import {roofForm} from './roofs'
+import {wingLights} from './wahl/roof'
 
 // Models are registered once. The walls, glass and roof pitches in
 // attics.ts can then come and go as a street block enters view.
@@ -12,6 +13,10 @@ export function mountGesims(front:Front,plan:P[]){
   const form=roofForm(front,plan)
   const {stacks,windows}=roofline(front,form)
   const put=dress(face),lot=address?.lot
+  const wings=wingLights(front)
+  if(wings)for(const x of wings.centres){
+    put('kvistArch',x,wings.spring,wings.outset,0,[wings.radius/.87,1,.91],0,0,0xe8edfa)
+  }
   const wash=lot===113||lot===120||lot===124?0xf9eedf:0xffffff
   const clay=tile<0x500000?0xb3cede:tile<0x700000?0xd4e1f3:0xfff6f1
   const crest=(a:P,b:P,y:number,r:number)=>{
@@ -34,7 +39,7 @@ export function mountGesims(front:Front,plan:P[]){
     const lift=peak-eave+.012
     const reach=lot===112?1.27:lot===113||lot===7?1.16:lot===121?.93:1
     if(wall){
-      const shoulders=lot===112||lot===118||lot===121||lot===124
+      const shoulders=lot===107||lot===108||lot===110||lot===111||lot===112||lot===118||lot===121||lot===124
       put(shoulders?'pladsRake':'gableTie',x,eave+.046,n,0,[half/3.2,lift/2.95,reach],0,0,wash)
       if(lot===112)put('loftWinch',x,peak-1.438,n)
     }else{

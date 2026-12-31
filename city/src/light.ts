@@ -197,11 +197,11 @@ const resolve = `
     vec3 oldPos=projected.xyz/projected.w*.5+.5;
     vec4 old=sampleHistory(oldPos.xy);
     // The alpha tag survives reprojection. Accumulate fine cloth and hair
-    // while standing still, but reject history on either side of a moving
-    // silhouette. A person crossing a bright window must not carry it along.
+    // while standing still. At a silhouette only the limited coverage
+    // below may survive a change from cloth to background or back.
     bool wasMoving=old.a<.009;
-    float history=moving==wasMoving?feedback:0.;
-    if(any(greaterThan(abs(oldPos.xy-.5),vec2(.4999)))||projected.w<=0.) history=0.;
+    bool inFrame=all(lessThan(abs(oldPos.xy-.5),vec2(.4999)))&&projected.w>0.;
+    float history=inFrame&&moving==wasMoving?feedback:0.;
     float D=abs(old.a-log2(metres(clamp(oldPos.z,0.,1.))+1.)/10.);
     float movement=length((coord-oldPos.xy)/pixel);
     float viewDepth=log2(1.-p.z)/10.;
@@ -218,9 +218,12 @@ const resolve = `
     // Limit history to the colours present around this pixel. Add some
     // latitude for high-frequency contact shade, which changes every frame.
     vec3 lo=opponent(colour),hi=lo;
+    float adjacent=0.;
     for(int i=0;i<4;i++){
       vec2 dir=i==0?vec2(1.,0.):i==1?vec2(-1.,0.):i==2?vec2(0.,1.):vec2(0.,-1.);
-      vec3 q=opponent(texture2D(frame,coord+dir*pixel).rgb);
+      vec4 neighbour=texture2D(frame,coord+dir*pixel);
+      adjacent+=float(neighbour.a<.42);
+      vec3 q=opponent(neighbour.rgb);
       lo=min(lo,q);
       hi=max(hi,q);
     }
@@ -238,6 +241,14 @@ const resolve = `
       filtered=mix(filtered,old.rgb,.9*edge*still);
       float change=abs(opponent(filtered-current).x)/(.1+opponent(current).x);
       history*=1.-.52*smoothstep(.05,.46,change)*smoothstep(1.,7.,movement);
+    }
+    // At a hat brim or a strand of hair, jitter alternates between
+    // cloth and background. Keep a little clipped coverage while the
+    // outline still touches this pixel. Drop it as the camera turns.
+    if(inFrame&&(moving||wasMoving)&&adjacent>0.){
+      float contrast=(hi.x-lo.x)/(.005+hi.x);
+      float coverage=mix(.17,.648,smoothstep(.045,.5,contrast));
+      history=max(history,feedback*coverage*(1.-smoothstep(.15,2.36,movement)));
     }
     gl_FragColor=vec4(mix(current,max(filtered,0.),history),moving?0.:viewDepth);
   }`

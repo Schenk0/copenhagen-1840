@@ -6,7 +6,7 @@ import {course,raised,rod} from './moulding'
 // the same dimensions, including the narrow fire houses around the square.
 export function entrance(bay:number,bays:number,door:number,seed:number,head:number,plinth:number,lot?:number,arch?:'central'|'wide'){
   if(door<0 || bay<1.17 || bay*bays<1.8)return
-  const gate=!!arch||lot===97||lot===98||lot===99||(!lot&&bays>=5&&head>3.64&&seed%9===1)
+  const gate=!!arch||lot===97||lot===98||lot===99||lot===114||(!lot&&bays>=5&&head>3.64&&seed%9===1)
   const pair=gate&&arch!=='central'&&bays>2&&bay<2.78
   const x=pair ? door+(door<bay*bays/2?.5:-.5)*bay : door
   const single=!gate&&(bay<1.8 || seed%5===1)
@@ -62,8 +62,12 @@ export function surround(wood:Batch,stone:Batch,{face,entry,join,edge,seed}:Open
       stone.quad(colour,arch(a,0,.097),arch(a,jamb,.097),arch(b,jamb,.097),arch(b,0,.097))
       stone.quad(colour,arch(a,0,-depth),arch(a,0,.097),arch(b,0,.097),arch(b,0,-depth))
       stone.quad(colour,arch(a,jamb,-.02),arch(a,jamb,.097),arch(b,jamb,.097),arch(b,jamb,-.02))
-      stone.quad(colour,arch(a,0,-.013),pos(x+half*Math.cos(a),top,-.013),
-        pos(x+half*Math.cos(b),top,-.013),arch(b,0,-.013))
+      // The spandrel tapers to a single point at the crown.
+      const l=arch(a,0,-.013),r=arch(b,0,-.013)
+      const u=pos(x+half*Math.cos(a),top,-.013),v=pos(x+half*Math.cos(b),top,-.013)
+      if(a===Math.PI/2)stone.tri(colour,l,v,r)
+      else if(b===Math.PI/2)stone.tri(colour,l,u,v)
+      else stone.quad(colour,l,u,v,r)
       wood.tri(0x243035,pos(x,spring,-depth),arch(a,0,-depth),arch(b,0,-depth))
     }
   }else{

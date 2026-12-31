@@ -140,7 +140,7 @@ import {weighYard} from './customs'
 import * as T from 'three'
 import { type P, clamp, dist, releasePages } from './geometry'
 import {paceLimit} from './steps'
-import {paint} from './materials'
+import {under} from './contact'
 import {landing,waterline} from './landing'
 import {canals} from './sea'
 import { fishmarket } from './fishmarket'
@@ -422,25 +422,9 @@ async function start(texture:T.Texture) {
   await stage('Setting out the market',91)
   const updateStock = arrangeStock(scene)
   const player = createPerson(10, 0)
-  const shadowMat = new T.MeshBasicMaterial({
-    transparent: true,
-    opacity: 0.66,
-    depthWrite: false,
-    map: paint(64, 64, (c) => {
-      const radial = c.createRadialGradient(32, 32, 1, 32, 32, 31)
-      radial.addColorStop(0, '#020100ff')
-      radial.addColorStop(1, '#02010000')
-      c.fillStyle = radial
-      c.fillRect(0, 0, 64, 64)
-    }),
-  })
-  const shadowGeo = new T.PlaneGeometry(1.36, 0.97)
-  function addPerson(root: T.Group) {
-    const shade = new T.Mesh(shadowGeo, shadowMat)
-    shade.rotation.x = -Math.PI * 0.5
-    shade.position.y = 0.018
+  function addPerson(root:T.Group) {
+    under(root,0,0,1.36,.97)
     root.userData.moving=true
-    root.add(shade)
     scene.add(root)
   }
   addPerson(player.root)

@@ -1,11 +1,12 @@
 import type {Batch,Frame,P} from './geometry'
+import {beam} from './timbers'
 
 // Tarred boards, old iron oxide and unpainted repairs. The short faces of
 // the two stalls at the entrance catch the light against the shaded counters.
 const covers:Partial<Record<number,number>>={
   0:0x5d493b,1:0x594a41,4:0x786146,8:0x584f45,10:0x88735d,14:0x706354,
   18:0x6a5246,19:0x635c50,21:0x83533a,22:0x594739,23:0x99553c,
-  24:0x594837,25:0x695346,26:0x987052,
+  24:0x594837,25:0x67483a,26:0x956446,
 }
 
 
@@ -15,10 +16,10 @@ export function roof(f:Frame,wood:Batch,trim:Batch,id:number,end:number,front:nu
   eaves:number,rise:number,bowed:boolean,roofPaint:number,wallPaint:number){
   const half=front+.136,edge=end+.117
   const steps=bowed?14:2
-  const pitch=bowed?.656+.093*Math.cos(id):.331+.058*Math.sin(id*3.4)
+  const pitch=bowed?.896+.093*Math.cos(id):.331+.058*Math.sin(id*3.4)
   const stripCount=Math.round(2*edge/pitch)
   const cover=covers[id]??roofPaint
-  const rake=id===25?0xac734b:id===26?0xceb68b:id===23?0x91663c:0x634632
+  const rake=id===25?0xb07c4b:id===26?0xceb68b:id===23?0xa47648:0x634632
   const offset=id===0?0:Math.sin(id*5.7)*.133
   const crown=bowed?.72+.22*Math.sin(id*1.6):1
   const span=edge*2/stripCount
@@ -43,37 +44,49 @@ export function roof(f:Frame,wood:Batch,trim:Batch,id:number,end:number,front:nu
     return f.pos(x,y+h-warp,n)
   }
   const gableUV=(i:number):P=>[(section[i].n+front)/2,(section[i].y-.055)/2]
+  const rim=bowed?.028:.01
   for(let i=0;i<steps;i++){
     const j=i+1
     for(const s of [-1,1]){
       const x=s*edge
       wood.tri(wallPaint,f.pos(s*end,eaves,0),at(i,s*end),at(j,s*end),
         [front/2,(eaves-.055)/2],gableUV(i),gableUV(j))
-      trim.quad(rake,at(i,x,.01),at(i,x,-.093),at(j,x,-.093),at(j,x,.01))
+      trim.quad(rake,at(i,x,rim),at(i,x,-.093),at(j,x,-.093),at(j,x,rim))
       if(s>0&&(id===25||id===26||id===23||id===0)){
         const lip=x+.014
         trim.quad(0x463222,at(i,lip,-.067),at(i,lip,-.096),at(j,lip,-.096),at(j,lip,-.067))
         trim.quad(rake,at(i,x,-.067),at(i,lip,-.067),at(j,lip,-.067),at(j,x,-.067))
       }
-      trim.quad(0x422f23,at(i,x,-.093),at(i,x-s*.07,-.091),at(j,x-s*.07,-.091),at(j,x,-.093))
+      trim.quad(0x422f23,at(i,x,-.093),at(i,s*end,-.091),at(j,s*end,-.091),at(j,x,-.093))
     }
+    // On the barrels the grain follows the ridge. Each plank overlaps its
+    // downhill neighbour, held by narrow straps across the curve.
+    const lip=bowed?.022:0
+    const low=i<steps/2?lip:0,high=i<steps/2?0:lip
     const a=section[i].arc*.439,b=section[j].arc*.439
     for(let k=0;k<stripCount;k++){
       const left=-edge+k*span,right=left+span
-      const u=(bowed?3:1)/9
-      const x=.056+u*k+(id%9)/9,z=x+u
-      const tint=cover+Math.round(Math.sin(id+3.47*k)*9)*0x010101
-      const l=at(i,left),r=at(i,right),p=at(j,left),q=at(j,right)
-      wood.tri(tint,l,p,q,[x,a],[x,b],[z,b])
-      wood.tri(tint,l,q,r,[x,a],[z,b],[z,a])
+      const tint=cover+Math.round(Math.sin(id+3.47*(bowed?i:k))*9)*0x010101
+      const l=at(i,left,low),r=at(i,right,low),p=at(j,left,high),q=at(j,right,high)
+      if(bowed){
+        const u=(i+id%9+.538)/9,v=u+1/9,x=left*.442,z=right*.442
+        wood.tri(tint,l,p,q,[u,x],[v,x],[v,z])
+        wood.tri(tint,l,q,r,[u,x],[v,z],[u,z])
+        const e=low?i:j
+        trim.quad(0x392b24,at(e,left,lip),at(e,left),at(e,right),at(e,right,lip))
+      }else{
+        const x=(k+id%9+.538)/9,z=x+1/9
+        wood.tri(tint,l,p,q,[x,a],[x,b],[z,b])
+        wood.tri(tint,l,q,r,[x,a],[z,b],[z,a])
+      }
       if(i===0||j===steps){
         const e=i===0?i:j
         trim.quad(0x5f4631,at(e,left),at(e,left,-.038),at(e,right,-.038),at(e,right))
       }
       // A raised strip over the joint, with a dark return on each edge.
       if(!k)continue
-      const d=bowed?.022:.018
-      const h=bowed?.021:.023
+      const d=bowed?.029:.018
+      const h=bowed?.037:.023
       const c=bowed?0x443c32:0x69513c
       trim.quad(c,at(i,left-d,h),at(j,left-d,h),at(j,left+d,h),at(i,left+d,h))
       if(i===0||j===steps){
@@ -99,6 +112,12 @@ export function roof(f:Frame,wood:Batch,trim:Batch,id:number,end:number,front:nu
   // The gable ties carry either a ventilator or the butcher's painted ox.
   if(id===25||id===26||id===23||id===9||id===21||id===8){
     trim.box(rake,f,end+.058,eaves+.047,0,.099,.098,2*front+.09)
+    if(id===25||id===26||id===23){
+      for(const s of [-1,1]){
+        beam(trim,0x71492e,f.pos(end-.066,eaves-.448,s*(front-.031)),
+          f.pos(end-.066,eaves-.106,s*(front-.442)),.088,.096)
+      }
+    }
     if(id===25)return
     const width=rise*.686,base=eaves+.159
     const rows=rise>.7?4:2

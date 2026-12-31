@@ -57,7 +57,7 @@ export function backHouse({body,trim,near}:Yard,p:Plan,kind:number,seed:number){
       body.wood.box(beam,face,width*.5,.135,.043,width,.312,.107)
     }else{
       elevation(walls,body.panes,face,width,colour,sash,base,top,bays,floors,seed+7*i,0,
-        i?undefined:x,-1,2,i?undefined:entry)
+        i?undefined:'front',-1,2,i?undefined:entry)
     }
     const half=windowWidth(width/bays)
     if(framed){

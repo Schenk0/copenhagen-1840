@@ -1,10 +1,11 @@
-import {roofline} from './attics'
+import {streetEaves} from './attics'
 import type {Front} from './designs'
 import {lights,windowWidth} from './facade'
 import {along,dist,type Batch,type Frame} from './geometry'
 import {course,rod} from './moulding'
 import {numberedHouses} from './properties'
 import {squareOpening} from './upperBays'
+import {grocerWindows} from './urtehandel'
 import {windowRecess} from './windowRecess'
 import {fanlight,glass,opened} from './windows'
 
@@ -16,7 +17,7 @@ export function openPair(wood:Batch,panes:Batch,front:Front,bay:number,floor:num
   const {y,head}=lights(base,(h-base)/floors,floor,floors)
   const x=(bay+.5)*bw,half=windowWidth(bw)
   const low=y+.052,rail=y+.632*(head-y),height=rail-low,p=face.pos
-  const room=front.entry&&squareOpening(seed,bay,floor)
+  const room=squareOpening(seed,bay,floor)
   const small=room&&seed%5===3
   if(room){
     // Glaze just the top lights. The transom and the two stiles carry
@@ -69,10 +70,10 @@ export function shade(linen:Batch,wood:Batch,front:Front,bay:number,floor:number
 // Leave the long shadow below the eaves clear of the loft windows. On
 // the corners, mitre each moulding to the actual bend in the street.
 export function cornice(stone:Batch,wood:Batch,front:Front){
-  const {face,h,edge,w,gable,address,ends,lane}=front
+  const {face,edge,w,gable,address,ends,lane}=front
   const white=address?.lot===119
-  const loft=gable?roofline(front).windows[0]:undefined
-  const reach=white?.659:address?.lot===114?.589:lane?.443:loft?.557:.523
+  const {spans,height:h}=streetEaves(front)
+  const reach=white?.659:address?.lot===114?.589:lane?.443:gable?.557:.523
   function run(f:Frame,a:number,b:number,left=0,right=0){
     if(b-a<.08)return
     const mitre={...f,pos:(x:number,y:number,n:number)=>f.pos(x+n*(x===a?-left:right),y,n)}
@@ -91,9 +92,8 @@ export function cornice(stone:Batch,wood:Batch,front:Front){
       }
     }
   }
-  if(loft){
-    run(face,0,loft.x-loft.half)
-    run(face,loft.x+loft.half,w)
+  if(gable){
+    for(const [l,r] of spans)run(face,l,r)
   }else if(address?.roof==='hip'){
     const p=numberedHouses[front.seed][1]
     const turn=(f:Frame,g:Frame)=>(f.dx*g.dz-f.dz*g.dx)/(1+f.dx*g.dx+f.dz*g.dz)
@@ -175,10 +175,10 @@ export function pladsFront(stone:Batch,wood:Batch,linen:Batch,panes:Batch,front:
       break
     case 119:
       if(address.roof!=='hip')return
+      grocerWindows(wood,front)
       openPair(wood,panes,front,3,2)
       openPair(wood,panes,front,0,1,1.05,1.84)
       shade(linen,wood,front,2,2,.983)
-      shade(linen,wood,front,1,1,.62)
       break
   }
 }

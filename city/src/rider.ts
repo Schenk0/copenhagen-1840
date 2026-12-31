@@ -18,26 +18,6 @@ const {hypot,sin,cos,atan2,PI}=Math
 const tau=2*PI
 type Rider=20|21|22
 
-// A narrow core of shade touches the ground only while the shoe bears weight.
-function contact({root,feet}:ReturnType<typeof draught>){
-  under(root,0,0,2.77,1.076)
-  const spots=feet.map(foot=>{
-    const shadow=new T.Group()
-    under(shadow,0,0,.389,.286)
-    root.add(shadow)
-    return {foot,shadow}
-  })
-  return function plant(distance:number){
-    for(const {foot,shadow} of spots){
-      const size=1-T.MathUtils.smoothstep(foot.position.y,.077,.169)
-      shadow.visible=distance<24&&size>.03
-      if(!shadow.visible)continue
-      shadow.position.set(foot.position.x-.082*foot.rotation.z,-.003,foot.position.z)
-      shadow.scale.set(size,1,size)
-    }
-  }
-}
-
 // Move the pelvis with the seat. The back absorbs the two beats of a
 // sitting trot while the hands follow the nod of the horse's head.
 export function mount(id:Rider,coat?:number){
@@ -57,10 +37,9 @@ export function mount(id:Rider,coat?:number){
   actor.position.set(-.087,.681-1.146,0)
   actor.updateMatrix()
   body.add(actor)
-  const plant=contact(horse)
+  under(root,0,0,2.77,1.076)
   function update(time:number,metres:number,speed:number,distance:number,steer:number,look:number,seated=true,trotting=trot?1:0){
     const step=horse.update(time,metres,speed,distance,steer,look,trotting)
-    plant(distance)
     actor.visible=seated
     if(!seated){leather.visible=false;return step}
     detail(distance)
@@ -177,7 +156,6 @@ type Stall={
   p:P
   horse:ReturnType<typeof draught>
   box:Obstacle
-  plant:ReturnType<typeof contact>
 }
 const stalls:Stall[]=[]
 
@@ -195,7 +173,8 @@ export function stableHorse(parent:T.Object3D,p:P,y:number,yaw:number,variant:nu
   parent.add(root)
   const box=horseBox(p[0],p[1],yaw)
   standingHorse(()=>box)
-  stalls.push({horse,p,box,plant:contact(horse)})
+  under(root,0,0,2.77,1.076)
+  stalls.push({horse,p,box})
 }
 
 // Each shoe throws a little dry sand as its heel comes up at the trot.
@@ -251,7 +230,6 @@ export function riders(scene:T.Scene){
       if(!horse.root.visible)continue
       const look=(box.dz*x-box.dx*z)*clamp(2-distance*.38,0,1)
       horse.update(time+i*3.921,0,0,distance,0,look)
-      stall.plant(distance)
       if(distance<38)obstacles.push(box)
       if(distance<16)close.push(box)
     }

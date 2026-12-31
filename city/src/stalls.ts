@@ -7,7 +7,8 @@ import { shutters, stallEnds } from './marketShutters'
 import { roof } from './marketRoof'
 import { ox, stallSigns } from './marketSigns'
 import { MarketCloth, marketCovers } from './marketCloth'
-import { backDoor, boardsAt, plankMaterial, shutter } from './marketWood'
+import { backDoor, boardsAt, counterFront, plankMaterial, shutter } from './marketWood'
+import { beam } from './timbers'
 import { rod } from './moulding'
 import { dress } from './models'
 import { merchandise,shadeCounters,type Trade } from './display'
@@ -89,7 +90,15 @@ export function ulfeldtsMarket(parent: T.Group) {
       const x = s * end
       box(0x443322, 0, 0.123, s * front, w + 0.09, 0.166, 0.14)
       box(0x543b24, 0, eaves - 0.059, s * front, w + 0.18, 0.135, 0.15)
-      for (const t of [-1, 1]) box(0x513722, x, 0.5 * eaves, t * front, 0.105, eaves, 0.1)
+      for (const t of [-1, 1]) {
+        const n=t*front
+        if(!open || t<0)box(0x513722,x,.5*eaves,n,.105,eaves,.1)
+        else{
+          beam(details,0x694831,pos(x,.036,n),pos(x,eaves,n),.132,.131,.011,f)
+          box(0x432d24,x,.129,n,.152,.252,.148)
+          box(0x865535,x,eaves-.135,n,.154,.084,.162)
+        }
+      }
       if((id===26||id===23||id===25) && s>0)continue
       wood.quad(
         color,
@@ -107,6 +116,7 @@ export function ulfeldtsMarket(parent: T.Group) {
       }
     }
     for (const s of [-1, 1]) {
+      if(s>0&&open)continue
       const h = s === 1 ? 0.85 : eaves
       wood.quad(
         color,
@@ -122,6 +132,7 @@ export function ulfeldtsMarket(parent: T.Group) {
       backDoor(wood,details,fittings,f,id,front,eaves)
     }
     if (open) {
+      counterFront(wood,details,fittings,f,id,end,front)
       if(id===6||id===12||id===22)shutter(wood,details,fittings,f,w,front,eaves,id)
       else cloth.awning(details,fittings,f,front,w,eaves,id)
       if(id===0)cloth.throw(f,.997,.909,front+.056,1.102,.579,1)
@@ -139,18 +150,11 @@ export function ulfeldtsMarket(parent: T.Group) {
         wood.tri(0x996c44,p,a,b,[u,0],[u,x],[v,x])
         wood.tri(0x996c44,p,b,q,[u,0],[v,x],[v,0])
       }
-      box(0x805833,0,.883,front+.302,w+.065,.043,.039)
-      box(0x543924,0,.821,front+.255,w+.061,.041,.087)
       box(0x392b21, 0, 1.01, -front + 0.22, w - 0.15, 0.065, 0.36)
       box(0x37291b, 0, 1.59, -front + 0.17, w - 0.15, 0.054, 0.29)
       for(const s of [-1,1]){
         for(const y of [1.01,1.59]){
           rod(details,0x7d5635,pos(s*(end-.49),y-.25,-front+.017),pos(s*(end-.49),y-.025,-front+.23),.022)
-        }
-        for(const l of [.242,.83]){
-          const u=s*end*l
-          rod(details,0x65462f,pos(u,.511,front),pos(u,.81,front+.21),.029,5)
-          box(iron,u,.886,front+.318,.03,.021,.009)
         }
       }
       merchandise(fittings,counters,f,trade,front,id,end,eaves)
@@ -165,6 +169,9 @@ export function ulfeldtsMarket(parent: T.Group) {
     if(id===0||id===6||id===21||id===26||id===8){
       const s=deg<0?-1:1
       const u=s*(end+.21),z=front-.26
+      // The greengrocer's short end is open. Drop a batten from the tie
+      // beam for the lantern bracket where the wall would otherwise be.
+      if(id===26)box(0x715036,end-.024,eaves-.26,z,.091,.487,.096)
       rod(fittings,iron,pos(s*end,2.035,z),pos(u+s*.041,2.035,z),.014,7)
       rod(fittings,iron,pos(s*end,1.873,z),pos(u,2.035,z),.011)
       box(iron,s*(end+.025),1.966,z,.071,.26,.055)
