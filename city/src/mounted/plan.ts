@@ -41,7 +41,7 @@ function post(place:string,lane:number,start:number,side:-1|1,colour:number,deta
   return {place,origin,f,forward,visit,colour,at,heading,distance,course}
 }
 
-export const amagerPost=post('Amagerport',7,246,1,6,'The street rises to the gate through the Christianshavn earthworks.')
+export const amagerPost=post('Amagerport',7,265,1,6,'Ride across two bridges and through the gate in the Christianshavn earthworks.')
 
 // Side is relative to the direction of travel. The horse starts off
 // the line of traffic, facing the same way as the wagons.

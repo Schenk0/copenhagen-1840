@@ -1,6 +1,6 @@
 # Copenhagen, 10 June 1840
 
-Gallop across the moat towards Amagerport on a Wednesday morning. Let the horse carry you through the arch or take the reins with **WASD**. Press **F** during loading for sound or **Space** during the descent to skip to the saddle.
+Ride over two wooden bridges towards Amagerport on a Wednesday morning. A guard checks a grower’s cart at the [bend on the island](city/src/ravelin/REFERENCE.md). Press **F** while loading to hear the [gallop](city/assets/sound/tack/README.md) change from timber to earth and back. Take the reins with **WASD** or let the horse carry you through the gate. **Space** skips the descent.
 
 Choose **Start on foot** or press **R** to walk from the bookshop and butchers’ booths on Ulfeldts Plads through Løvstræde towards an advertised nine o’clock auction. Take a detour to the fish sellers on Gammel Strand or cross the canal to walk through Børsen.
 

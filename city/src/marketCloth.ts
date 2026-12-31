@@ -265,7 +265,8 @@ export class MarketCloth {
 
 // Keep moving shades out of the solid rooftop light field. A small
 // depth bias keeps the fine weave from casting stripes on itself.
-const clothDepth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide})
+const clothMaterial=linenMaterial()
+const clothDepth=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide,map:clothMaterial.map})
 clothDepth.onBeforeCompile=shader=>{
   flutter(shader)
   shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`
@@ -273,4 +274,3 @@ clothDepth.onBeforeCompile=shader=>{
     gl_Position.z+=.000362*gl_Position.w;
   `)
 }
-const clothMaterial=linenMaterial()

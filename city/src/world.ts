@@ -41,6 +41,8 @@ const {water:canals,bridges:crossings,green,ridges}=land as {
   green: P[][]
   ridges: P[][]
   ravelin: P[]
+  amagerRavelin: P[]
+  easternRavelin: P[]
 }
 
 export {green,ridges}

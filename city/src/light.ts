@@ -432,6 +432,9 @@ export function streetView(
   // visit. Link its programs during construction, but reserve actual texture
   // uploads for the opening district and the shared cast.
   const seen=new WeakMap<T.Material,number>()
+  // A shade can be primed with the first streets, well before the final
+  // pass compiles shadow materials. Keep its depth variant across passes.
+  const customShadows=new T.Group()
   const maps=new Set<T.Texture>(pavingMaps)
   const sphere=new T.Sphere()
   function compile(root:T.Object3D,focus:T.Vector3,attach:(material:T.Material)=>void,wait:boolean){
@@ -461,6 +464,13 @@ export function streetView(
       seen.set(material,prior|variant)
       attach(material)
       nearby.children.push(mesh)
+      if(mesh instanceof T.Mesh&&mesh.customDepthMaterial){
+        if(mesh instanceof T.InstancedMesh){
+          const probe=new T.InstancedMesh(mesh.geometry,mesh.customDepthMaterial,1)
+          if(mesh.instanceColor)probe.setColorAt(0,new T.Color())
+          customShadows.add(probe)
+        }else customShadows.add(new T.Mesh(mesh.geometry,mesh.customDepthMaterial))
+      }
       if(!local)return
       if(material instanceof T.MeshStandardMaterial||material instanceof T.MeshBasicMaterial){
         if(material.map)maps.add(material.map)
@@ -493,20 +503,17 @@ export function streetView(
       const wall=new T.PlaneGeometry()
       wall.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(12),3))
       for(const finish of [contact,casement])prepareMesh(new T.Mesh(wall,finish))
-      for(const mesh of nearby.children){
-        if(!(mesh instanceof T.InstancedMesh&&mesh.customDepthMaterial))continue
-        const probe=new T.InstancedMesh(mesh.geometry,mesh.customDepthMaterial,1)
-        if(mesh.instanceColor)probe.setColorAt(0,new T.Color())
-        shadows.add(probe)
-      }
+      shadows.add(customShadows)
       const depth=new T.MeshDepthMaterial({side:T.DoubleSide})
-      // A pair of skiffs reaches the moving shadow map at Højbro.
-      // Their instanced depth pass still inherits the hull texture.
-      const hull=new T.MeshDepthMaterial({side:T.DoubleSide,map:new T.Texture()})
+      // Tools in the guardhouse and instanced skiffs at Højbro both
+      // bring a texture into the moving shadow map for the first time.
+      const painted=new T.MeshDepthMaterial({side:T.DoubleSide,map:new T.Texture()})
       const back=new T.MeshDepthMaterial({side:T.BackSide})
-      shadows.add(new T.Mesh(plane,depth),new T.Mesh(plane,back),new T.SkinnedMesh(plane,depth),new T.InstancedMesh(plane,hull,1))
+      shadows.add(new T.Mesh(plane,depth),new T.Mesh(plane,back),new T.SkinnedMesh(plane,depth),
+        new T.Mesh(plane,painted),new T.InstancedMesh(plane,painted,1))
       for(const child of scene.children)if(child instanceof T.Light)shadows.children.push(child)
       renderer.compile(shadows,camera)
+      customShadows.clear().removeFromParent()
       nearby.children.push(new T.Mesh(plane,solidDepth),new T.SkinnedMesh(plane,clothDepth))
       // The first district beyond the market casts untinted instances
       // into the sun map. The stalls at the start use per-instance colour.

@@ -4,11 +4,14 @@ import {pt,rect} from '../frelsers/site'
 import {site} from '../christianshavn/site'
 import {look,position} from '../gates/site'
 import {windward} from '../defence/wind'
+import {bomhusSite,bomhusView} from '../ravelin/plan'
+import {portgadeSite,portgadeView} from '../portgade/plan'
+import {roadPoint,outerEnd} from './crossing'
 import {amager as f,bankLevel,cross,crown,depth,east,half,surface,west} from './site'
 import {asylum,bake,caserne,engine,fortNames,guard,oilHouse,magazines,mills,rabe,sacks,stores,supports} from './works'
 
 export const opening=2.081,spring=3.349,archRise=1.899,walkway=3.187
-export const northRoad=[f.point(0,-83),f.point(0,0),f.point(0,70)]
+export const northRoad=[-83,0,66,72,78,84,89,outerEnd+5].map(d=>roadPoint(0,d))
 export const traverse=[pt(...west.stroll(12)),pt(...west.stroll(0)),pt(...east.stroll(0)),pt(...east.stroll(12))]
 const piers=[-1,1].map(s=>rect(f,opening*s,half*s,-depth,.23))
 const near=([x,z]:P)=>Math.abs(x-f.x)<43&&Math.abs(z-f.z)<43
@@ -58,6 +61,7 @@ function onWall(name:string,from:P,to:P,h:number,detail:string){
 
 export const southWall:District={
   sites:[
+    bomhusSite,portgadeSite,
     {name:'Amagerport',x:f.x,z:f.z,omit:[],footprints:[...piers,guard.p]},
     ...millSites,
     site('Dampmøllen',[279],[engine,bake,sacks]),
@@ -72,7 +76,8 @@ export const southWall:District={
     look('Amagerport',f.point(-4.36,-66.32),f.point(-1.15,-35.23),4.471,
       'The yellow house on the left belongs to the gatekeeper. The city collects duty on provisions further out on Amager.'),
     look('Amagerport · Stadsgraven',f.point(-.542,54.754),f.point(2.282,7.23),5.626,
-      'A long timber bridge leads to the stone arch. Behind the tiled roof the spiral of the church rises above the fields of Amager.'),
+      'Two bridges cross the moat. On the island between them the road turns to face the stone arch. Behind the tiled roof the spiral of the church rises above the fields of Amager.'),
+    bomhusView,portgadeView,
     onWall('Lille Mølle',[14.4,-249.543],[-13.913,-209.061],16.383,
       'The white building with the high chimney is a steam mill. Since 1832 it has worked beside the windmill, grinding grain even on a still day.'),
     onWall('Breslaus Mølle',[-244.716,-144.404],[-283.061,-173.633],14.87,

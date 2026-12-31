@@ -7,7 +7,7 @@ const {sin,cos,abs}=Math
 const walk=1.591,trot=4.383,gallop=11.5
 // Metres along the Amager circuit. Leave the starting rail behind,
 // collect the horse at the grille and stop clear of the inner arch.
-export const entry={start:41,chase:108,grille:125,arch:165,end:208}
+export const entry={start:38,chase:105,grille:137,arch:180,end:222}
 const ahead=(p:P,a:number,d:number,side=0):P=>[
   p[0]+sin(a)*d+cos(a)*side,p[1]-cos(a)*d+sin(a)*side
 ]

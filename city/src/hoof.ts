@@ -5,7 +5,8 @@ const tau=2*PI
 export const stride=1.548
 export type Gait='road'|'walk'|'trot'
 export const strideLength={road:stride,walk:1.324,trot:2.156,gallop:4.92}
-export type HoofContact=(left:boolean,front:boolean)=>void
+export type HoofContact=(left:boolean,front:boolean,elapsedFraction:number)=>void
+export type MountedBeat={left:boolean;front:boolean;trot:number;gallop:number;soft:boolean;late:number}
 // The mounted controller scales travelled metres by this same length.
 export function cycleLength(trotting:number,gallop=0){
   const collected=strideLength.walk+(strideLength.trot-strideLength.walk)*trotting
@@ -46,7 +47,7 @@ export function legPose(front:boolean,right:boolean,gait:Gait='road'){
   const pose:JointMove[]=rest.map(([x,y])=>({x,y,tilt:0}))
   const angles=rest.slice(0,4).map(([x,y],i)=>Math.atan2(rest[i+1][1]-y,rest[i+1][0]-x))
   const [top,arm,shin,pastern,foot]=pose
-  const last={phase:0,contact:false,pose}
+  const last={phase:0,contact:false,elapsedFraction:0,pose}
   return function solve(phase:number,walk:number,bob:number,still:number,trotting=trot?1:0,gallop=0){
     const start=phaseOrigin+(front?.223+.277*trotting:0)
     const duty=slow+(fast-slow)*trotting
@@ -121,7 +122,8 @@ export function legPose(front:boolean,right:boolean,gait:Gait='road'){
       seg.tilt=i===0?tilt*.52:tilt
     }
     // A fast stride can pass the whole touchdown window between frames.
-    last.contact=walk>.48&&(gallop>0?last.phase-t>.5:last.phase>.78&&t<.12)
+    last.contact=walk>.48&&last.phase-t>.5
+    last.elapsedFraction=last.contact?t/(1+t-last.phase):0
     last.phase=t
     return last
   }

@@ -119,6 +119,8 @@ import {buildAsiatic} from './asiatisk/build'
 import {buildWilders} from './wilders/build'
 import {buildChristians} from './christians/build'
 import {buildSouthWall} from './christiansvold/build'
+import {buildBomhus} from './ravelin/build'
+import {buildPortgade} from './portgade/build'
 import {loadMonument} from './kongens/monument'
 import {buildKongens,animateKongens} from './kongens/build'
 import {buildRasphus} from './rasphus/build'
@@ -340,6 +342,8 @@ async function start(texture:T.Texture) {
   const turnMills=buildDefence(areas)
   const turnCitadel=buildKastellet(areas)
   const turnSouth=buildSouthWall(areas)
+  buildBomhus(areas)
+  buildPortgade(areas)
   buildNytorv(areas)
   buildFrelsers(areas)
   buildGates(areas)
@@ -967,7 +971,7 @@ async function start(texture:T.Texture) {
     if(!boat.aboard&&!stable.horse)pos=crossing
     const before = pos
     const previousHeight = player.root.position.y
-    audio.update(clock,pos,yaw,overhead,previousHeight,stable.horse?.speed,flight.active?camera.position.y:0)
+    audio.update(clock,pos,yaw,overhead,previousHeight,stable.horse?.speed,flight.active?camera.position:undefined)
     pump(clock,pos)
     horses.update(clock,dt,pos,audio.wheel)
     if (guide && (x || z)) guiding(false)

@@ -103,5 +103,5 @@ export function topography(field:(p:P)=>number,lift:(p:P)=>number){
       if(s>=-.00001&&t+s<=1.00001)return a[1]+(b[1]-a[1])*t+(c[1]-a[1])*s
     }
   }
-  return {faces,trace,surface}
+  return {faces,trace,surface,triangle}
 }

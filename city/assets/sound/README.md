@@ -7,7 +7,7 @@ The recordings come from present-day field recordists and sound designers. Their
 | Source and recording credits | What to listen for |
 | --- | --- |
 | [Boots and clothing](shoes/README.md) | Walking and running on stone, boards, grass and beaten paths. The verge and road use the same local wear map as the ground underfoot. |
-| [Horses and harness](tack/README.md) | Eight impacts per surface. The two diagonal feet meet together at a trot. Leather, loose metal, breathing and a horse settling after a ride each have their own timing. |
+| [Horses and harness](tack/README.md) | Eight single footfalls, twelve diagonal trot pairs and eight gallop strides on each surface. Separate cues for leather, loose metal, breathing and settling. The mounted edits include Work With Sounds under CC BY 4.0. |
 | [Oars and boats](oars/README.md) | Each blade catches, drags and clears the surface separately. The rowlocks, hull and drips respond to the strength of the stroke. |
 | [Outdoor stereo recordings](air/README.md) | Danish voices, trees, wind and water. The quieter lake banks are sheltered from the sound of the harbour. |
 | [Rooms and passages](rooms/README.md) | Measured echoes in comparable real spaces. Reflections also return from the nearest street walls at a delay based on distance. |

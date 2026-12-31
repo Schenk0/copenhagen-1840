@@ -1,11 +1,12 @@
 import * as T from 'three'
 import {Batch} from '../geometry'
+import {western,eastern} from '../christiansvold/redan'
 import {grid,grade} from './site'
 
 export function relief(parent:T.Group,soil:T.Material){
   const {origin:[x0,z0],span,step,cols,rows,width,data,shore}=grid
   const base=new Batch()
-  for(const plan of shore)base.surface(0xffffff,plan,()=>grade,p=>p)
+  for(const plan of [...shore,western,eastern])base.surface(0xffffff,plan,()=>grade,p=>p)
   const edge=base.mesh(parent,soil,false)!
   edge.name='Glaciset · ved vandet'
   edge.renderOrder=5

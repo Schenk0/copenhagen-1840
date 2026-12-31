@@ -1,3 +1,4 @@
+import type {Vector3} from 'three'
 import {portions} from './soundscape/soap'
 import {passingFeet} from './soundscape/footwork'
 import {marketLife} from './soundscape/market'
@@ -61,6 +62,7 @@ import {decode,takes,type Sample} from './soundscape/recordings'
 import {shoes,shoeCuts} from './soundscape/shoes'
 import {air,airCuts} from './soundscape/air'
 import {horseSounds} from './soundscape/hooves'
+import type {MountedBeat} from './hoof'
 import {snuffleAge,waitingTeams} from './draught'
 import {gullsAtGate} from './flight'
 import {oars,oarCuts} from './soundscape/oars'
@@ -381,12 +383,17 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     }
   }
   let suspendedAbove=false
-  function update(clock:number,p:P,yaw:number,overhead:boolean,y=0,speed?:number,altitude=0){
+  function update(clock:number,p:P,yaw:number,overhead:boolean,y=0,speed?:number,eye?:Vector3){
     // Let wind and birds carry above the roofs. Bring the reins and the
     // bridge up under them as the camera comes within earshot of the rider.
-    if(altitude||suspendedAbove){
-      dry.gain.setTargetAtTime(1/Math.hypot(1,Math.max(0,altitude-y-3)/7),ctx.currentTime,.065)
-      suspendedAbove=altitude>0
+    // At the turn the camera is already low but still a bridge away.
+    // The full level belongs at the normal six-metre chase distance.
+    if(eye||suspendedAbove){
+      const d=eye?Math.hypot(eye.x-p[0],eye.y-y-1.6,eye.z-p[1]):0
+      const level=1/Math.hypot(1,Math.max(0,d-6)/17)
+      if(!suspendedAbove)dry.gain.setValueAtTime(level,ctx.currentTime)
+      else dry.gain.setTargetAtTime(level,ctx.currentTime,.065)
+      suspendedAbove=!!eye
     }
     tick=clock
     height=y
@@ -410,9 +417,9 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     if(lastPress>=0&&clock-lastPress<.19){
       // The second gull crosses to the right as the camera overtakes
       // the flock. Cut on the silence before the final two calls.
-      const crossing=gullsAtGate.start+3.208
-      if(bank&&altitude>0&&lastPress<crossing&&clock>=crossing){
-        hit({buffer:bank,cut:[clips.gull[0]+3.304,1.323]},.196,.23,.962)
+      const crossing=gullsAtGate.start+3.405
+      if(bank&&eye&&lastPress<crossing&&clock>=crossing){
+        hit({buffer:bank,cut:[clips.gull[0]+3.304,1.323]},.243,.23,.962)
         cry=clock+14
       }
       for(const [seed,{muzzle,offset}] of waitingTeams.entries()){
@@ -547,7 +554,7 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     room=chamber(p,height+1.43)
     baker.oven(tick,p)
     iron.fire(p)
-    const high=clamp((Math.max(height,altitude)-8)/28,0,1)
+    const high=clamp((Math.max(height,eye?.y??0)-8)/28,0,1)
     const outdoors=room?(room.passage?.487:room.church?.058:.139):1
     const outside=outdoors*(1-high*.83)
     const {edge,distance,park,sheltered}=shore(p)
@@ -584,9 +591,11 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     weight=leftRight=0
     const haven=p[0]>505&&p[1]>-1300&&p[1]<550||p[0]>104&&p[0]<330&&p[1]>219&&p[1]<470
     const shorePan=bearing(edge)
-    beds?.harbour(sheltered?0:.302*sea**1.31,shorePan*.207)
-    lap((sheltered?.113:beds?.057:.217)*sea**1.88,shorePan*.692,.93+.043*Math.cos(t*.37))
-    wash(beds||sheltered?0:.203*sea**1.59,shorePan*.376,.777+.049*Math.sin(t*.197))
+    // At saddle height the near wash below the planks is less prominent.
+    const water=speed!==undefined&&bridge(p)?sea*.64:sea
+    beds?.harbour(sheltered?0:.302*water**1.31,shorePan*.207)
+    lap((sheltered?.113:beds?.057:.217)*water**1.88,shorePan*.692,.93+.043*Math.cos(t*.37))
+    wash(beds||sheltered?0:.203*water**1.59,shorePan*.376,.777+.049*Math.sin(t*.197))
     docks(haven?.111*sea**1.483:0,.571*bearing(edge))
     // The fountain's collision ring surrounds the spouts. Project
     // towards the listener so its own kerb never silences the water.
@@ -685,8 +694,8 @@ function mix(ctx:AudioContext,land:ReturnType<typeof waterside>){
     const gain=near(q,23),pan=bearing(q)
     hit(mounts.passing('bridge')??'hoof2',gain*.219,pan,.884+.113*rng(),0,q)
   }
-  function hoof(left:boolean,trot:number,soft:boolean,gallop:number,front:boolean){
-    mounts.hoof(tick,pos,left,trot,soft,gallop,front)
+  function hoof(beat:MountedBeat){
+    mounts.hoof(tick,pos,beat)
   }
   const mayStep=passingFeet(),shoeRandom=random(7129)
   let lastStep=-1,lastCloth=-1
@@ -793,8 +802,8 @@ export function footsteps(button:HTMLElement,surface:Surface){
     slide(open:boolean){
       if(enabled)sound?.slide(open)
     },
-    update(clock:number,p:P,yaw:number,overhead:boolean,height=0,speed?:number,altitude=0){
-      if(enabled)sound?.update(clock,p,yaw,overhead,height,speed,altitude)
+    update(clock:number,p:P,yaw:number,overhead:boolean,height=0,speed?:number,eye?:Vector3){
+      if(enabled)sound?.update(clock,p,yaw,overhead,height,speed,eye)
     },
     oar(...args:Parameters<OarSound>){
       if(enabled)sound?.oar(...args)
@@ -808,8 +817,8 @@ export function footsteps(button:HTMLElement,surface:Surface){
     millStep(p:P){
       if(enabled)sound?.millStep(p)
     },
-    hoof(left:boolean,trot:number,soft:boolean,gallop:number,front:boolean){
-      if(enabled)sound?.hoof(left,trot,soft,gallop,front)
+    hoof(beat:MountedBeat){
+      if(enabled)sound?.hoof(beat)
     },
     wingBeat(p:P,power:number){
       if(enabled)sound?.wingBeat(p,power)

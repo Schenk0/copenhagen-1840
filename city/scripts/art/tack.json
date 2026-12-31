@@ -89,5 +89,53 @@
     "source": "https://freesound.org/people/bruno.auzet/sounds/538697/",
     "media": "https://cdn.freesound.org/previews/538/538697_11519060-hq.mp3",
     "sha256": "19512ba41f174fdb9d4ac2febf78bbcee9cfbdace99a186a06b39180c3694407"
+  },
+  "479699": {
+    "author": "craigsmith",
+    "title": "R13-27-Horse Gallops and Stops on Stone.wav",
+    "source": "https://freesound.org/people/craigsmith/sounds/479699/",
+    "media": "https://cdn.freesound.org/previews/479/479699_2524442-hq.mp3",
+    "sha256": "92328304c13f85da0a9ee5ae3faf192fc8eb25cb9e76b5e0bc228a624858221e",
+    "license": "CC0-1.0"
+  },
+  "437098": {
+    "author": "craigsmith",
+    "title": "G38-01-Horse Gallops.wav",
+    "source": "https://freesound.org/people/craigsmith/sounds/437098/",
+    "media": "https://cdn.freesound.org/previews/437/437098_2524442-hq.mp3",
+    "sha256": "f7647d9a2d3a22241b65adcd5b2a1e39bddcbeea1ed07989806f5da79ba562a6",
+    "license": "CC0-1.0"
+  },
+  "1850": {
+    "author": "Joseph Sardin",
+    "title": "Horse gallop, tall grass",
+    "source": "https://bigsoundbank.com/horse-gallop-tall-grass-s1850.html",
+    "media": "https://bigsoundbank.com/UPLOAD/ogg/1850.ogg?v=d",
+    "sha256": "0e0d7dbee7d75e514e8fb523a5f5a530cc16e16a6d67c08abe6cc31306605f2c",
+    "license": "CC0-1.0"
+  },
+  "1851": {
+    "author": "Joseph Sardin",
+    "title": "Horse gallop, passage, tall grass",
+    "source": "https://bigsoundbank.com/horse-gallop-passage-tall-grass-s1851.html",
+    "media": "https://bigsoundbank.com/UPLOAD/ogg/1851.ogg?v=d",
+    "sha256": "98f58501355d4710c497b4d962814ae0ab36e2019dae6b582eda664b57a33b82",
+    "license": "CC0-1.0"
+  },
+  "0979": {
+    "author": "Nicole Lacroix",
+    "title": "Footsteps of horses rue Christine",
+    "source": "https://bigsoundbank.com/footsteps-of-horses-rue-christine-s0979.html",
+    "media": "https://bigsoundbank.com/UPLOAD/ogg/0979.ogg?v=d",
+    "sha256": "f7a593b4d24685a2f36cf02e9cec86a5e5217408f6f2b27afde0461ab909e03e",
+    "license": "CC0-1.0"
+  },
+  "wws": {
+    "author": "Work With Sounds / Museum of Municipal Engineering",
+    "title": "Clatter of horseshoes on the pavement",
+    "source": "https://commons.wikimedia.org/wiki/File:WWS_Clatterofhorseshoesonthepavement.ogg",
+    "media": "https://upload.wikimedia.org/wikipedia/commons/6/60/WWS_Clatterofhorseshoesonthepavement.ogg",
+    "sha256": "5c0e7b589f2c3cdcf4613702c628501ddfb4a4a31a8582a79cc7eb92d64eeb85",
+    "license": "CC-BY-4.0"
   }
 }

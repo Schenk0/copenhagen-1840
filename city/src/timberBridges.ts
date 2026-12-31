@@ -10,9 +10,9 @@ const sides=[-1,1]
 
 export function timberBridge(d:Docks,f:Frame,l:number,w:number,i:number){
   const place=dress(f),rand=random(591+i)
-  const knip=i===6,gate=i===21||i===23
+  const knip=i===6,gate=i===21||i===23,amager=i===26
   const city=i===1||i===2||i===4
-  const railing=i===1||i===2||i===19||i===25||knip?'brojern':gate?'brostakit':'brovaern'
+  const railing=i===1||i===2||i===19||i===25||knip?'brojern':gate||amager?'brostakit':'brovaern'
   const edge=w*.5-.16
   const mid=knip?centre(l):l*.5
   const half=leafHalf,leaf=2.12,lead=3.21
@@ -126,7 +126,7 @@ export function timberBridge(d:Docks,f:Frame,l:number,w:number,i:number){
       }
     }
   }
-  if(knip||city||i===7){
+  if(knip||city||i===7||amager){
     const space=knip?half:Math.min(4.14,l*.17)
     piles(3.1,mid-space)
     piles(mid+space,l-3.1)
@@ -143,7 +143,7 @@ export function timberBridge(d:Docks,f:Frame,l:number,w:number,i:number){
           beam(d.pine,0x503b28,f.pos(u,-1.774,z),f.pos(u,-.277,z),.405,.384,.009,f)
         }
       }
-      if(knip||i===7)for(const dir of sides)liftingTackle(d,f,mid,space,knip?leaf:edge,s,dir,top,knip)
+      if(knip||i===7||amager)for(const dir of sides)liftingTackle(d,f,mid,space,knip?leaf:edge,s,dir,top,knip)
       d.iron.box(0x524335,f,u,top(u)-.002,0,.103,.025,w-.082)
     }
   }else piles(3.1,l-3.1)

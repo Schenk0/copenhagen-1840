@@ -11,3 +11,7 @@ The rider changes directly between walking and riding. After leaving a circuit, 
 The opening follows the [southern gate](../christiansvold/REFERENCE.md) on the same road as the mounted circuit. The camera catches a horse already moving at 11.5 m/s, then settles into the regular riding view. A player can steer during the descent. Left alone, the horse slows to a trot, passes under the arch and stops in Christianshavn.
 
 This entrance is staged. It takes liberties with the pace of traffic around a guarded crossing. The hand gallop, who passes at the gate and the flight of the gulls are imagined. The date sets the historical scene. There is no claim to know the weather, traffic or sounds at that hour.
+
+The road now bends at the [inspection house](../ravelin/REFERENCE.md) on the island between the two timber bridges. The rider passes from one deck to a short stretch of beaten earth, climbs the second bridge and slows towards the arch. On the town side the [grocer’s house](../portgade/REFERENCE.md) turns both corners of the first row.
+
+The animation sets the timing of the [recorded horse sounds](../../assets/sound/tack/README.md). Each crossing of the touchdown phase places the contact within the frame. The first hind hoof triggers a whole gallop, the two diagonal pairs alternate at a trot, and single shoes sound at a walk. On changing gait, a shoe already heard in a group is skipped until that group’s final contact has passed.

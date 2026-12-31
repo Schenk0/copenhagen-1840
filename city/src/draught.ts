@@ -282,10 +282,10 @@ export function draught(variant:number,tack:boolean|'saddle'|'sidesaddle'=true,g
       nostril.bone.scale.y=1+.088*flare
       for(const {joints,step,front:fore} of [front,back]){
         const heave=.813*bob+gallop*(.187*bob+joints[0].rest.x*body.bone.rotation.z)
-        const {contact,pose}=step(phase,walk,heave,.68*(1-walk),trotting,gallop)
+        const {contact,pose,elapsedFraction}=step(phase,walk,heave,.68*(1-walk),trotting,gallop)
         if(contact){
           footfall=true
-          onContact?.(s<0,fore)
+          onContact?.(s<0,fore,elapsedFraction)
         }
         for(let i=0;i<joints.length;i++){
           const {bone,rest}=joints[i]

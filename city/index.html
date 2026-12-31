@@ -881,6 +881,12 @@
         object-fit: contain;
         object-position: left;
       }
+      #note details {
+        margin-top: 12px;
+        font: 13px/1.5 system-ui;
+      }
+      #note summary {cursor: pointer}
+      #note summary, #note a {color: var(--gold)}
       figcaption {
         font: 12px/1.45 system-ui;
         color: var(--gold);
@@ -1240,6 +1246,15 @@
           <figcaption>Højbro from Gammel Strand, Vilhelm Petersen, 1839.</figcaption>
         </figure>
         <button id="graphics" type="button" aria-keyshortcuts="Q"></button>
+        <details>
+          <summary>Sound credits</summary>
+          The riding sounds include
+          <a href="https://commons.wikimedia.org/wiki/File:WWS_Clatterofhorseshoesonthepavement.ogg" target="_blank" rel="noopener noreferrer">Clatter of horseshoes on the pavement</a>
+          by Work With Sounds / Museum of Municipal Engineering (25 June 2015),
+          <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.
+          We cut, equalised and mixed the recording with CC0 horse recordings, then re-encoded it.
+          <a href="https://github.com/Schenk0/copenhagen-1840/tree/main/city/assets/sound" target="_blank" rel="noopener noreferrer">Full recording credits</a>
+        </details>
       </div>
       <span id="setting" role="status" hidden></span>
       <button id="dial" title="Open city map (M)" aria-label="Open city map">

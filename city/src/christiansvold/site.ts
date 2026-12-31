@@ -1,3 +1,4 @@
+import {redans} from './redan'
 import land from '../../data/waters.json'
 import {dist,clamp,type P} from '../geometry'
 import {local} from '../frelsers/site'
@@ -72,9 +73,10 @@ function hill(p:P){
   return .164+.183*Math.cos(n*.216+u*.047)*Math.cos(u*.213)+.166*Math.sin(n*.159-u*.128)+
     .103*Math.cos(u*.386)*Math.sin(n*.557)
 }
-const {trace,surface,faces}=topography(hill,p=>(crown-deck)*clamp(1.34-dist(p,above)/24.611,0,1))
+const {trace,surface,faces,triangle}=topography(hill,p=>(crown-deck)*clamp(1.34-dist(p,above)/24.611,0,1))
 trace(towardsTown)
 trace(towardsHolmen)
+redans(amager,triangle)
 export {surface,faces}
 export function bankLevel(p:P){
   if(p[0]<121||p[0]>2093||p[1]<-1280||p[1]>966)return

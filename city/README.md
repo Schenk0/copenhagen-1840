@@ -4,6 +4,8 @@
 
 The first view looks over the moat at Amagerport. Press **F** for sound during loading. The camera comes down behind a galloping horse. **Space** skips the flight. Use **WASD** to take the reins or leave the horse to slow down at the arch and stop inside the gate. Press **E** on clear ground to step down.
 
+The [two bridges](src/christiansvold/REFERENCE.md#amagerport) meet at a bend on the island. Find **Bomhuset på Ravelinen** on the map for the [inspection of a grower’s wagon](src/ravelin/REFERENCE.md). On the town side look for the gilded scales on the corner of [**Schyths Urtehandel**](src/portgade/REFERENCE.md). To hear the trot on cobbles, choose **Børsen · Ridehest**, press **E** and **G**, then hold **Shift**.
+
 Choose **Start on foot** or press **R** to begin at the market. Shared destinations and walks open directly. With reduced motion enabled the game starts on foot. Append `#ride` to the address to replay the entrance.
 
 At Ulfeldts Plads, press **2** to try a narrow street, **V** for eye level, **F** for the sounds of the city, and **H** for an unobstructed view. Press **I** to see Faber’s summer view alongside the square. **G** follows the walk to the advertised nine o’clock textile auction. Move at any time to take over. **B** lifts the camera above the roofs for a close look at the layout. Use **M** and **Whole city** for the complete plan.
@@ -292,7 +294,7 @@ Kraks Vejviser lists [J. D. Faber, baker, at 124](https://user-9y8ca5x.cld.bz/Kr
 
 The eye height of 1.62 m, ordinary walking speed of 1.4 m/s and approximately 66° horizontal field of view on common landscape screens are viewing choices. The fixed morning sun assumes local solar time. The high dynamic range sky is a modern lighting reference. The game uses local surface scans, reflections on the glass, contact shading and directional shadows. The sky, figures, ground and building details remain approximations. The more distant streets have less detail, and most houses use variants of the same façade system.
 
-All assets are bundled in the downloadable HTML. See the CC0 credits for [people and clothes](assets/cast/README.md), [surface scans](assets/details/README.md), [walls, roofs and wood](assets/fronts/README.md), [paving](assets/paving/README.md), [market](assets/market/README.md), [vegetation](assets/trees/README.md), [sky](assets/sky/README.md) and [field recordings, actions and acoustic responses](assets/sound/README.md). The web edition waits for **F** before requesting audio. Footfalls follow the gait cycle and change with the surface. The audio setting starts off each time the file opens.
+All assets are bundled in the downloadable HTML. See the credits for [people and clothes](assets/cast/README.md), [surface scans](assets/details/README.md), [walls, roofs and wood](assets/fronts/README.md), [paving](assets/paving/README.md), [market](assets/market/README.md), [vegetation](assets/trees/README.md), [sky](assets/sky/README.md) and [field recordings, actions and acoustic responses](assets/sound/README.md). [The riding recordings](assets/sound/tack/README.md) include material under CC BY 4.0. Open **I → Sound credits** in the game for attribution. The web edition waits for **F** before requesting audio. Footfalls follow the gait cycle and change with the surface. The audio setting starts off each time the file opens.
 
 ### Sources
 

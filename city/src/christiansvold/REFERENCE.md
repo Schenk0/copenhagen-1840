@@ -10,7 +10,9 @@ The [exterior drawing attributed to L. Both](https://www.hovedstadshistorie.dk/w
 
 [Rawert’s 1837 watercolour](https://www.hovedstadshistorie.dk/wp-content/uploads/2016/12/Lille-og-Breslaus-M%C3%B8lle.-Akvarel-af-Ole-Rawert.-1837-Det-Kgl.-Bibliotek-RED.jpg) shows low clumps on the bank, pale ground at the waterline and reed beds extending into the ditch. The painting looks towards the mills along this stretch of rampart. The planting beside the bridge follows that pattern around the bastions. The sloping margin follows the mapped turns, with more silt in the sheltered corners. The widths of the shallows, patches of bare earth and plant species are interpretations. The walkable edge and the open lines of fire have been retained.
 
-The tunnel length, arch profile and timber structure are reconstructions. The outer works and several stages of the crossing are simplified into a continuous bridge. The cart and pedestrians are imagined traffic. Daylight in the arch is sampled from the model.
+The [1839 plan](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object79102/da/) and [1843 plan](https://digitalesamlinger.kb.dk/maps/kortsa/2012/jul/kortatlas/object79110/da/) both show the road turning on the western of [two detached earthworks](https://www.hovedstadshistorie.dk/christianshavn/christianshavns-vold/). The [Christianshavn archive](https://www.chrarkiv.dk/christianshavns-historie/christianhavn-foer-og-siden/vagthuset-og-amagerport/) describes checks at the Bomhus between the bridges. The gatekeeper’s dwelling stood separately, inside the gate.
+
+The model fits the island to a compressed moat. The 62 m and 47 m decks, including the landings, and the 39° bend are model dimensions. They preserve the gate axis and the existing roads on Amager. The rampart heights, road wear, tunnel profile and lifting tackle are interpretations. The cart and pedestrians are imagined traffic. Daylight in the arch is sampled from the model.
 
 ## Three mills above the street
 

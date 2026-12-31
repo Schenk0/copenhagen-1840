@@ -42,15 +42,15 @@ export function arrival(){
     if(!horse?.arriving||horse.progress>=entry.chase){finish();return}
     const t=(horse.progress-entry.start)/(entry.chase-entry.start)
     const out=1-smoothstep(t,0,1)
-    // Rise above the saddle along a longer, shallower horizontal arc.
-    // The view of the bridge changes from oblique to square on descent.
+    // Clear the last trees by the toll road before dropping behind the
+    // rider. Keep the horse in view through the turn on the island.
     const eye=camera.position
     ride.copy(camera.quaternion)
     const high=eye.y
     eye.lerp(first,out**1.45)
-    eye.y=high+(first.y-high)*out**2.29
+    eye.y=high+(first.y-high)*out**1.87
     const yaw=Math.atan2(amager.x-eye.x,eye.z-amager.z)-.091*smoothstep(out,.55,1)
-    const pitch=.079+.141*out
+    const pitch=.079+.141*out+.241*out*(1-out)
     camera.lookAt(look.set(eye.x+Math.sin(yaw),eye.y-Math.tan(pitch),eye.z-Math.cos(yaw)))
     camera.quaternion.slerp(ride,smoothstep(t,.61,1))
     still.style.opacity=String(1-smoothstep(t,0,.089))

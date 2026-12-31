@@ -1,3 +1,4 @@
+import {amagerRoad,sowing} from '../christiansvold/islands'
 import {yardMask} from '../rodhoppe/site'
 import {blegdammeGround} from '../blegdamme/ground'
 import {amagerbierGround} from '../amagerbier/ground'
@@ -58,6 +59,7 @@ export function country(parent:T.Group){
   // Keep the earlier planting sequence outside Norges Ravelin. Cut
   // the ditch out of the planting mask only after the common is sown.
   ditch(g,'#000000')
+  sowing(g)
   function line(points:P[],width:number,tone:string){
     g.beginPath()
     for(const a of points)g.lineTo(...a)
@@ -204,6 +206,7 @@ export function country(parent:T.Group){
   blegdammeGround(g,countryTrees,plants)
   amagerbierGround(g,countryTrees,plants)
   storkeneGround(g,countryTrees,plants)
+  amagerRoad(g,countryTrees,plants)
   northBank(g,countryTrees,plants)
   read()
   function pasture([x,z]:P){

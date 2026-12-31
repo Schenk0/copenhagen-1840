@@ -5,31 +5,41 @@ import {sandUnderfoot} from '../ridebane/roomsPlan'
 import {ridingSurface} from '../ridebane/arena'
 import {decode,takes,type Sample} from './recordings'
 import {tack,tackCuts} from './tack'
+import {riding as rides,ridingCuts} from './riding'
+import type {MountedBeat} from '../hoof'
 import type {Clip} from './work'
 import type {waterside} from './space'
 
 type Strike=(name:Clip|Sample,gain:number,pan:number,pitch?:number,delay?:number,q?:P)=>void
+const pairs={stone:'trotStone',bridge:'trotBridge',earth:'trotEarth'} as const
+const strides={stone:'runStone',bridge:'runBridge',earth:'runEarth'} as const
 
 export function horseSounds(ctx:AudioContext,hit:Strike,land:ReturnType<typeof waterside>){
   const rand=random(4752)
   const bank=decode(ctx,tack,'high')
   const mounted=takes(bank,tackCuts,512)
   const passing=takes(bank,tackCuts,9717)
+  const grouped=decode(ctx,rides,'high')
+  const beats=takes(grouped,ridingCuts,9271)
+  let ready=false
+  void grouped.then(()=>{ready=true},()=>{})
   const pavement=['hoof0','hoof1','hoof2','hoof3','hoof4','hoof5','hoof6','hoof7'] as const
   let next=0
-  function foot(q:P,choose:typeof mounted,soft=false){
+  function surface(q:P,soft=false){
     // The approaches are earth. The planks crossing the ditch take
     // precedence even where the road continues across the same polygon.
-    const surface=bridge(q)&&stoneLevel(q)===undefined?'bridge':
+    return bridge(q)&&stoneLevel(q)===undefined?'bridge':
       soft||land.footing(q)||sandUnderfoot(q)||ridingSurface(q)!==undefined?'earth':'stone'
-    return choose(surface)??pavement[next=(next+3)%pavement.length]
   }
-  let last=-1,breath=0,call=0,reins=0,seat=0
+  function foot(q:P,choose:typeof mounted,soft=false){
+    return choose(surface(q,soft))??pavement[next=(next+3)%pavement.length]
+  }
+  let coveredUntil=-1,breath=0,call=0,reins=0,seat=0
   let pace:number|undefined
   function riding(t:number,speed?:number){
     if(speed===undefined){pace=undefined;return}
     if(pace===undefined){
-      last=-1
+      coveredUntil=-1
       breath=t+1.6+rand()*1.8
       call=t+28+rand()*34
       reins=1+rand()*2
@@ -49,22 +59,33 @@ export function horseSounds(ctx:AudioContext,hit:Strike,land:ReturnType<typeof w
     }
     pace=speed
   }
-  function hoof(t:number,q:P,left:boolean,trot:number,soft:boolean,gallop:number,front:boolean){
-    // The diagonal pair lands together at a trot. A frame boundary can
-    // split a single contact into two callbacks a few milliseconds apart.
-    if(trot>.8&&gallop<.15&&t-last<.04)return
-    last=t
-    const pan=(left?-1:1)*(.113+.074*rand())
-    // At a gallop the leading forefoot takes more weight. Four recorded
-    // contacts per stride leave room for the quiet interval in flight.
-    const impact=(.377+.082*trot)*(1+gallop*(front?(left?-.13:.049):-.29))
-    hit(foot(q,mounted,soft),impact*(.91+.19*rand()),pan,.946+.106*rand()-.052*gallop)
-    if(--reins<=0){
-      hit(mounted('harness')??'buckle',.035+.013*trot,-pan,.94+rand()*.123,.045+.042*rand())
+  function hoof(t:number,q:P,{left,front,soft,trot,gallop,late}:MountedBeat){
+    // Both diagonal shoes are in one recorded trot pair. The gallop
+    // starts on the left hind and includes all four shoes, then flight.
+    const run=ready&&gallop>.56,pair=trot>.82&&gallop<.18
+    const strike=t-late
+    if(strike<coveredUntil||pair&&front||run&&(front||!left))return
+    const pan=(left?-1:1)*(.081+.049*rand())
+    // Schedule relative to touchdown inside the frame so rendering jitter
+    // doesn't move each entire stride back and forth in the audio.
+    const delay=Math.max(0,.023-late)
+    if(run||pair){
+      const clip=beats((run?strides:pairs)[surface(q,soft)])
+      const pitch=(run?.992:left?.961:.993)+.048*(rand()-.5)
+      const weight=(run?.50:left?.444:.389)*(.94+.12*rand())
+      hit(clip??foot(q,mounted,soft),weight,run?(rand()-.5)*.084:pan,pitch,delay)
+      // Don't replay a shoe already heard when dropping to a slower gait.
+      coveredUntil=strike+(run?.317:.115)/pitch
+    }else{
+      hit(foot(q,mounted,soft),(.377+.082*trot)*(.91+.19*rand()),pan,.946+.106*rand(),delay)
+    }
+    const contacts=run?4:pair?2:1
+    if((reins-=contacts)<=0){
+      hit(mounted('harness')??'buckle',.035+.013*trot,-pan,.94+rand()*.123,delay+.04+(.042+.193*gallop)*rand())
       reins=3+Math.floor(rand()*4+3*gallop)
     }
-    if(--seat<=0){
-      hit(mounted('saddle')??'stitch',.048+.025*trot,pan*.57,.887+rand()*.173,.078)
+    if((seat-=contacts)<=0){
+      hit(mounted('saddle')??'stitch',.048+.025*trot,pan*.57,.887+rand()*.173,delay+.078+.114*gallop)
       seat=2+Math.floor(rand()*3+2*gallop)
     }
   }

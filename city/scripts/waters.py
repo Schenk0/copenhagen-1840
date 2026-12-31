@@ -522,7 +522,7 @@ bridges = [
     (-781, 75, -889, 138, 11),  # Vesterport
     (-483, -641, -570, -718, 10),  # Nørreport
     (487, -1550, 445, -1693, 10),  # Østerport
-    (1009, 697, 1128, 795, 9),  # Amagerport
+    (1009, 697, 1068.5, 746, 9),  # Amagerport to the Bomhus
 ]
 
 # Holmen. Frederiksholm and Ankerøen are taken from the early layer,
@@ -918,13 +918,24 @@ norges = [
     (980, -1879), (998, -1876), (1023.2, -1880.8), (1034, -1869),
     (1045, -1837), (1007.39, -1811.06),
 ]
+# Sterm's 1839 and 1843 plans put two detached works in Stadsgraven.
+# The road bends on the western one. Fit it to the compressed ditch
+# without moving the gate, the mill bastions or the Amager roads.
+amager_ravelin = [
+    (1087.52, 720.21), (1062.69, 741.22), (1047.83, 765.25),
+    (1052.87, 773.29), (1103.91, 764.8), (1105.13, 733.42),
+]
 channel = water.difference(Polygon(ravelin)).union(Polygon(norges))
+channel = channel.difference(Polygon(amager_ravelin))
 bridges.append((1014.46, -1365.25, 1015.32, -1252.7, 7))
 bridges.append((1025, -1871, 973, -1936, 6.32))
+# Only the inner span cuts the gate. The angled outer crossing lands
+# on the unbroken earth of the Amager bank, well away from that axis.
+bridges.append((1078.39, 758.03, 1091.55, 820.69, 9))  # Ravelin to Amager
 
 
 # Short projecting ends keep the handrails from blocking the streets.
-def deck(axis):
+def deck(axis, apron=3.5):
     x, z, u, v, width = axis
     line = LineString([(x, z), (u, v)])
     crossing = line.intersection(channel)
@@ -932,11 +943,13 @@ def deck(axis):
     start, stop = [line.project(Point(q)) for q in crossing.coords]
     assert 0 < start < stop < line.length, axis
     a = line.interpolate(max(0, start - 3.5))
-    b = line.interpolate(min(line.length, stop + 3.5))
+    b = line.interpolate(min(line.length, stop + apron))
     return [round(n, 2) for n in (a.x, a.y, b.x, b.y, width)]
 
 
-bridges = [deck(axis) for axis in bridges]
+# The angled Amager landing needs the extra length for both outer corners
+# to reach dry ground. Leave the other bridge heads in place.
+bridges = [deck(axis, 4.9 if i == 26 else 3.5) for i, axis in enumerate(bridges)]
 
 fields = FRAME.difference(
     union_all([western_bank, bank_east, holmen, kastel, gate_paths])
@@ -1018,16 +1031,19 @@ def surfaces(g):
 
 
 def water_rings():
-    # Carve only this ditch. Re-splitting every water polygon at the
+    # Carve only these ditches. Re-splitting every water polygon at the
     # ravelin latitude would change distant quays and their cut edges.
     rings = surfaces(water)
-    island = Polygon(ravelin)
-    i = next(i for i, ring in enumerate(rings) if Polygon(ring).contains(island))
-    cut = LineString([(1016, -1455), ravelin[-1], ravelin[2], (1026, -1282)])
-    a, b = split(Polygon(rings[i]).difference(island), cut).geoms
-    assert a.is_valid and b.is_valid and not a.interiors and not b.interiors
-    rings[i] = coords(list(a.exterior.coords)[:-1])
-    rings.append(coords(list(b.exterior.coords)[:-1]))
+    for outline, path in [
+        (ravelin, [(1016, -1455), ravelin[-1], ravelin[2], (1026, -1282)]),
+        (amager_ravelin, [(1046, 674), amager_ravelin[0], amager_ravelin[4], (1084, 812)]),
+    ]:
+        island = Polygon(outline)
+        i = next(i for i, ring in enumerate(rings) if Polygon(ring).contains(island))
+        a, b = split(Polygon(rings[i]).difference(island), LineString(path)).geoms
+        assert a.is_valid and b.is_valid and not a.interiors and not b.interiors
+        rings[i] = coords(list(a.exterior.coords)[:-1])
+        rings.append(coords(list(b.exterior.coords)[:-1]))
     # The outer channel joins the northern ditch at a mapped corner.
     start = list(norges[-1])
     shore = next(ring for ring in rings if start in ring)
@@ -1059,6 +1075,8 @@ if __name__ == "__main__":
         green=surfaces(green),
         bridges=bridges,
         ravelin=ravelin,
+        amagerRavelin=amager_ravelin,
+        easternRavelin=outworks[1],
         ridges=[coords(r.coords) for r in ridges],
     )
     check_walk(union_all(list(map(Polygon, data["water"]))))

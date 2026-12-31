@@ -1,5 +1,17 @@
 # Horses and tack
 
+## Riding at speed
+
+The [60 mounted cues](../../../src/soundscape/riding.ts) in `riding.mp3` are released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They include [Clatter of horseshoes on the pavement](https://commons.wikimedia.org/wiki/File:WWS_Clatterofhorseshoesonthepavement.ogg) by Work With Sounds / Museum of Municipal Engineering (25 June 2015). We cut the recording into short groups, equalised it, mixed it with the following CC0 recordings and re-encoded the results as mono MP3 at 32 kHz and 128 kb/s.
+
+* Craig Smith’s [gallop on stone](https://freesound.org/people/craigsmith/sounds/479699/) and [horse gallops](https://freesound.org/people/craigsmith/sounds/437098/) from the USC sound effects collection, plus his pavement, gravel, floor and bridge recordings listed below.
+* Nicole Lacroix’s [horses on rue Christine](https://bigsoundbank.com/footsteps-of-horses-rue-christine-s0979.html) in Paris.
+* Joseph Sardin’s recordings of Thorgal [galloping](https://bigsoundbank.com/horse-gallop-tall-grass-s1850.html) and [passing](https://bigsoundbank.com/horse-gallop-passage-tall-grass-s1851.html) in tall grass.
+
+Each of the three surfaces has twelve diagonal pairs for the trot and eight four-beat groups for the gallop. At a trot, the hind leg triggers the pair. At a gallop the left hind starts a whole stride. Keeping the original timing within the recordings leaves the scrape after touchdown and the gap in the air. The [edit](../../../scripts/art/riding.py) places a different weight and resonance under the shoes on planks, earth and stone. The game shuffles each group independently, avoiding consecutive repeats.
+
+## Walking, teams and tack
+
 The [48 cues](../../../src/soundscape/tack.ts) use 13 recordings released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The edited bank is also offered under CC0. The sounds are interpretations for Copenhagen in 1840. They combine historical film effects with present-day recordings.
 
 | Cue | Source recordings on Freesound |
@@ -17,4 +29,6 @@ The mono MP3 uses 32 kHz and 112 kb/s. In the decoded bank, all 24 hoof impacts 
 
 The groups average between −22.2 and −21.1 dBFS RMS. Suggested starting gains for a mounted rider are 0.4 for impacts, 0.04 for harness, 0.06 for saddle and 0.15 to 0.25 for breathing and calls.
 
-To rebuild from `city`, run `python scripts/art/tack.py /path/to/cache` with NumPy, SciPy and FFmpeg. The [source register](../../../scripts/art/tack.json) identifies the high-quality previews by creator, URL and SHA-256. The [edit script](../../../scripts/art/tack.py) specifies offsets, band limits, mixes and fades. The game uses only the packaged MP3.
+## Rebuild
+
+From `city`, run `python scripts/art/tack.py /path/to/cache` with NumPy, SciPy and FFmpeg. The [source register](../../../scripts/art/tack.json) identifies each file by creator, URL and SHA-256. The [edit script](../../../scripts/art/tack.py) writes both MP3s and their cue sheets. The game uses the packaged files.

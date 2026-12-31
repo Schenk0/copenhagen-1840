@@ -1,4 +1,5 @@
 import {standingHorse} from '../footpaths'
+import type {MountedBeat} from '../hoof'
 import type {Scene,Group} from 'three'
 import {dist,type P} from '../geometry'
 import {lettering} from '../latin/inscriptions'
@@ -83,7 +84,7 @@ export function ridingSchool(scene:Scene,areas:Group,traffic:ReturnType<typeof t
     return p
   }
   function update(clock:number,dt:number,p:P,go:number,turn:number,fast:boolean,first:boolean,
-                  hoof:(left:boolean,trot:number,soft:boolean,gallop:number,front:boolean)=>void){
+                  hoof:(beat:MountedBeat)=>void){
     for(const entry of stock){
       if(entry===current)continue
       const {horse,rider}=entry
@@ -110,7 +111,7 @@ export function ridingSchool(scene:Scene,areas:Group,traffic:ReturnType<typeof t
     if(first)rider.actor.layers.disable(0)
     const soft=(x< -916||z< -1674||x>1100&&z>749)&&!bridge(pos)
     rider.update(clock,metres,speed,first?1.4:2.9,steer,0,true,trotting,galloping,
-      (left,front)=>hoof(left,trotting,soft,galloping,front))
+      (left,front,fraction)=>hoof({left,front,trot:trotting,soft,gallop:galloping,late:dt*fraction}))
     current.kick(clock,soft?speed:0,1)
     const dx=sin(angle),dz=-cos(angle)
     head[0]=x+1.38*dx;head[1]=z+1.38*dz

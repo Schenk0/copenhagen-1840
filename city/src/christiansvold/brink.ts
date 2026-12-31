@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {mix} from '../defence/topography'
-import {pt} from '../frelsers/site'
+import {pt,local as field} from '../frelsers/site'
+import {position} from '../gates/site'
 import {along,clamp,dist,random,type Frame,type P} from '../geometry'
 import {waterline} from '../landing'
 import {Work} from '../mason'
@@ -11,6 +12,8 @@ import {texture} from '../surfaces'
 import shingle from '../../assets/rosenborg/grass_path_2.webp'
 import shingleN from '../../assets/rosenborg/grass_path_2-n.webp'
 import {amager,surface,towardsHolmen,towardsTown} from './site'
+import {outer} from './crossing'
+import {western,eastern} from './redan'
 
 const {abs,sin,cos,PI}=Math
 const banks=[towardsTown.slice(0,8),towardsHolmen.slice(0,5)]
@@ -39,6 +42,21 @@ export function thorns(plants:Bed[]){
       }
     }
   }
+  // Follow the base of the redoubts. The open yard has no bank height.
+  for(const ring of [western,eastern])for(const [i,a] of ring.entries()){
+    const b=ring[(i+1)%ring.length],f=along(a,b)
+    for(let d=2;d<dist(a,b)-2;d+=3.056+r()*2.732){
+      if(sin(.365*d+f.x)<-.193)continue
+      for(let j=0;j<4;j++){
+        const p=f.point(d+2*r()-1,.65+1.53*r())
+        const y=surface(...field(p))
+        if(y===undefined)continue
+        const [u,n]=local(p)
+        plants.push({u,n,y:y-.128,w:.724+.748*r(),h:.271+.473*r(),
+          angle:PI*2*r(),gain:.731+.467*r(),tone:r()<.25?0xbcc270:0xadbd76})
+      }
+    }
+  }
 }
 
 type Stem={at:P;w:number;h:number;angle:number;gain:number}
@@ -64,71 +82,87 @@ function turn(a:Frame,b:Frame){
 export function ditch(parent:T.Group){
   const w=new Work(),r=random(183706)
   const grasses:Stem[]=[],rushes:Stem[]=[]
-  const bank=[...banks[1].slice(1).reverse(),...banks[0].slice(1)].map(a=>pt(...a.bank))
-  const faces=bank.slice(1).map((b,i)=>along(bank[i],b))
-  const bridge=banks[1].length-2,throat=amager.width*.5+2.21
+  const throat=amager.width*.5+2.21
   const xyz:number[]=[],uv:number[]=[],rgb:number[]=[],index:number[]=[]
   const paint=new T.Color(),stain=new T.Color()
-  let s=0,last=-1
-  for(const [i,f] of faces.entries()){
-    const len=dist(bank[i],bank[i+1]),steps=Math.ceil(len/(abs(i-bridge)<=2?1.048:1.624))
-    const start=i?-turn(faces[i-1],f):0,end=i+1<faces.length?turn(f,faces[i+1]):0
-    for(let j=i?1:0;j<=steps;j++){
-      const u=len*j/steps,p=f.point(u,0)
-      const side=abs((p[0]-amager.x)*amager.dx+(p[1]-amager.z)*amager.dz)
-      if(side<throat){
-        last=-1
-        continue
-      }
-      const d=s+u,skew=start+(end-start)*u/len
-      const point=(h:number,n:number)=>f.pos(u+skew*n,h,n)
-      // Fine sediment and larger reed beds in the sheltered corners.
-      // Carry the same contours past each bend. Leave the shoulders bare.
-      const shelter=Math.max(0,start*1.6-u/18,-end*1.6-(len-u)/18)
-      const spread=clamp(Math.min((side-throat)/6,d/13,i===faces.length-1?(len-u)/13:1),0,1)
-      const swale=sin(.139*d+1.723*sin(.057*d)+.243*cos(.11*d))+.416*cos(.359*d)+.158*sin(.687*d)
-      const tuft=sin(.287*d)+.429*sin(.731*d)+.198*cos(1.347*d)
-      const cover=clamp(.103+.63*swale+.183*tuft+.827*shelter,0,1)*spread
-      const finger=clamp(.482+.331*swale+.319*tuft+.313*shelter,0,1)
-      const toe=.489+spread*(1.053+2.472*finger+1.549*cover+.168*sin(d*1.583))
-      const rim=.043+spread*(.142+.111*finger+.041*cos(1.257*d))
-      const lip=.302+spread*(.179+.471*finger)
-      const height=waterline+.214+.099*tuft
-      const first=xyz.length/3
-      function add(h:number,n:number,c:number,damp:number){
-        const [x,y,z]=point(h,n)
-        const k=xyz.length/3-first
-        xyz.push(x,y,z)
-        uv.push(x*.324,z*.324)
-        paint.setHex(c).lerp(stain.setHex(damp),cover).multiplyScalar(1+.119*tuft)
-        rgb.push(paint.r,paint.g,paint.b)
-        if(k&&last>=0)index.push(last+k-1,first+k-1,first+k,last+k-1,first+k,last+k)
-      }
-      add(.006,-1.621-.288*tuft,0xbec771,0x829857)
-      add(.033+.097*spread,-.429-.286*swale,0xd1d88c,0x87963f)
-      add(rim,lip,0xd5cc87,0x94b34d)
-      add(-.37+.67*rim,lip+.45*(toe-lip),0xfde5b7,0xa7a663)
-      add(-.853+.386*rim,lip+.741*(toe-lip),0xffedc9,0xc0ad76)
-      add(height,toe,0xdfc9a1,0x8b8852)
-      add(waterline-.364,toe+.344,0x64513c,0x4b4935)
-      last=first
-      if(cover>.313){
-        for(let l=0;l<3;l++){
-          if(cover<.313+l*.28||r()>.33+.643*cover)continue
-          const depth=toe+.219+1.492*l+r()*.96
-          const set=r()<.143?rushes:grasses
-          set.push({at:f.point(u+skew*depth+r()*.627,depth),angle:PI*2*r(),
-            w:1.346+.926*r(),h:.793+.391*cover+.324*r(),gain:.836+.614*r()})
-        }
-      }
-      if(cover>.349||spread<.92||r()>.297)continue
-      const stone=w.stone,scale=.12+.317*r()
-      const crown=point(height+.49*scale,toe-.187)
-      const edge=(j:number)=>f.pos(u+skew*toe+scale*cos(PI*j/3),height-scale*(.39+.72*sin(PI*j/3)),toe-.172+scale*sin(PI*j/3))
-      for(let l=0;l<6;l++)stone.tri(l%2?0x685f4a:0x716955,crown,edge(l),edge(l+1))
-    }
-    s+=len
+  function clearance(span:typeof amager,at:P){
+    const [u,n]=position(span,at)
+    return Math.hypot(u,n-clamp(n,0,span.length))
   }
+  function shore(bank:P[],closed=false,near=false){
+    const faces=bank.slice(1).map((b,i)=>along(bank[i],b))
+    const bridge=banks[1].length-2
+    let s=0,last=-1
+    for(const [i,f] of faces.entries()){
+      const len=dist(bank[i],bank[i+1])
+      const steps=Math.ceil(len/(near&&abs(i-bridge)<=2?1.048:closed?1.417:1.624))
+      const start=i||closed?-turn(faces.at(i-1)!,f):0
+      const end=i+1<faces.length||closed?turn(f,faces[(i+1)%faces.length]):0
+      for(let j=i?1:0;j<=steps;j++){
+        const u=len*j/steps,p=f.point(u,0)
+        const side=Math.min(clearance(amager,p),clearance(outer,p))
+        if(side<throat){
+          last=-1
+          continue
+        }
+        const d=closed&&j===steps&&i===faces.length-1?0:s+u,skew=start+(end-start)*u/len
+        const point=(h:number,n:number)=>f.pos(u+skew*n,h,n)
+        // Fine sediment and larger reed beds in the sheltered corners.
+        // Carry the same contours past each bend. Leave the shoulders bare.
+        const shelter=Math.max(0,start*1.6-u/18,-end*1.6-(len-u)/18)
+        const taper=closed?1:Math.min(d/13,i===faces.length-1?(len-u)/13:1)
+        const spread=clamp(Math.min((side-throat)/6,taper),0,1)
+        const swale=sin(.139*d+1.723*sin(.057*d)+.243*cos(.11*d))+.416*cos(.359*d)+.158*sin(.687*d)
+        const tuft=sin(.287*d)+.429*sin(.731*d)+.198*cos(1.347*d)
+        const cover=clamp(.103+.63*swale+.183*tuft+.827*shelter,0,1)*spread
+        const finger=clamp(.482+.331*swale+.319*tuft+.313*shelter,0,1)
+        const toe=.489+(near?1:closed?.528:.742)*spread*(1.053+2.472*finger+1.549*cover+.168*sin(d*1.583))
+        const rim=.043+spread*(.142+.111*finger+.041*cos(1.257*d))
+        const lip=.302+spread*(.179+.471*finger)
+        const height=waterline+.214+.099*tuft
+        const first=xyz.length/3
+        function add(h:number,n:number,c:number,damp:number){
+          const [x,y,z]=point(h,n)
+          const k=xyz.length/3-first
+          xyz.push(x,y,z)
+          uv.push(x*.324,z*.324)
+          paint.setHex(c).lerp(stain.setHex(damp),cover).multiplyScalar(1+.119*tuft)
+          rgb.push(paint.r,paint.g,paint.b)
+          if(k&&last>=0)index.push(last+k-1,first+k-1,first+k,last+k-1,first+k,last+k)
+        }
+        add(.006,-1.621-.288*tuft,0xbec771,0x829857)
+        add(.033+.097*spread,-.429-.286*swale,0xd1d88c,0x87963f)
+        add(rim,lip,0xd5cc87,0x94b34d)
+        add(-.37+.67*rim,lip+.45*(toe-lip),0xfde5b7,0xa7a663)
+        add(-.853+.386*rim,lip+.741*(toe-lip),0xffedc9,0xc0ad76)
+        add(height,toe,0xdfc9a1,0x8b8852)
+        add(waterline-.364,toe+.344,0x64513c,0x4b4935)
+        last=first
+        if(cover>.313){
+          for(let l=0;l<(near?3:2);l++){
+            if(cover<.313+l*.28||r()>.33+.643*cover)continue
+            const depth=toe+.219+1.492*l+r()*.96
+            const at=f.point(u+skew*depth+r()*.627,depth)
+            if(!near&&Math.min(clearance(amager,at),clearance(outer,at))<throat+.5)continue
+            const set=r()<.143?rushes:grasses
+            set.push({at,angle:PI*2*r(),
+              w:1.346+.926*r(),h:.793+.391*cover+.324*r(),gain:.836+.614*r()})
+          }
+        }
+        if(cover>.349||spread<.92||r()>.297)continue
+        const stone=w.stone,scale=.12+.317*r()
+        const crown=point(height+.49*scale,toe-.187)
+        const edge=(j:number)=>f.pos(u+skew*toe+scale*cos(PI*j/3),height-scale*(.39+.72*sin(PI*j/3)),toe-.172+scale*sin(PI*j/3))
+        for(let l=0;l<6;l++)stone.tri(l%2?0x685f4a:0x716955,crown,edge(l),edge(l+1))
+      }
+      s+=len
+    }
+  }
+  const main=[...banks[1].slice(1).reverse(),...banks[0].slice(1)].map(a=>pt(...a.bank))
+  shore(main,false,true)
+  for(const ring of [western,eastern])shore([ring[0],...ring.slice().reverse()],true)
+  // Continue the Amager salt meadow from the end of udkant78/marsh.
+  shore([[1074,991],[1091,884],[1084,812],[1119,770],[1183,780],[1229,740],[1307,729]])
   const soil=new T.MeshStandardMaterial({map:texture(shingle,true),normalMap:texture(shingleN),
     roughness:.963,vertexColors:true,side:T.DoubleSide})
   soil.userData.outdoors=true

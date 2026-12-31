@@ -2,8 +2,9 @@ import {type Work,sides} from '../mason'
 import {beam,ring} from '../timbers'
 import {raised,rod} from '../moulding'
 import {turnings} from '../trinity/carving'
-import {barrier} from '../world'
+import {barrier,prop} from '../world'
 import {amager as f} from './site'
+import {outer} from './crossing'
 
 const red=0x8c412d,wood=0x6a392a,iron=0x372f2a
 // In the drawing of the bridge the overhead frame spans two fixed
@@ -105,4 +106,24 @@ export function approach(w:Work){
     }
   }
   grille(w,42.796)
+  // Low stone shoulders distinguish the two ends of the angled span.
+  // Leave the winches and the raised barrier at the Bomhus in silhouette.
+  for(const end of [0,outer.length])for(const s of sides){
+    const toward=end===0?1:-1
+    const u=s*(outer.width*.5+.421)
+    const n=end+toward*2.485
+    const l=u-.579,r=u+.579,stop=end+toward*5
+    prop([outer.point(l,end),outer.point(r,end),outer.point(r,stop),outer.point(l,stop)])
+    w.stone.box(0x756950,outer,u,-.628,n,1.016,2.214,4.994)
+    for(let i=0;i<5;i++){
+      const y=end+(i+.5)*toward
+      w.stone.box(i%2?0xa29076:0x95816d,outer,u,.53,y,1.159,.174,.992)
+      w.stone.box(0x7d705c,outer,u,.365,y,1.041,.146,.968)
+    }
+    const x=s*(outer.width*.5+.16)
+    const top=end+toward*5.113
+    beam(b,wood,outer.pos(x,-1.842,top),outer.pos(x,.784,top),.322,.315,.019,outer)
+    for(const h of [.481,.712])w.iron.box(iron,outer,x,h,top,.358,.072,.362)
+    beam(b,wood,outer.pos(x,-1.241,top),outer.pos(x,-.183,top+toward*1.786),.18,.167)
+  }
 }

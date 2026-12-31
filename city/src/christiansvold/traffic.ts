@@ -1,13 +1,21 @@
-import {amager as f} from './site'
+import {roadPoint,outerEnd} from './crossing'
+import type {P} from '../geometry'
 
-// One team shuttles through the arch. Offset the two passes to leave
-// room for a rider approaching the wagon from the other direction.
-export const cartway=[
+// The team turns around on dry ground, beyond the planks at each end.
+// Follow the bend through the Bomhus yard in both directions.
+const inside:P[]=[
   [-.604,-10],[-.598,-26],[-.608,-39],[-1.393,-46.92],[-3.187,-54.113],
   [-6.261,-57.382],[-8.026,-55.879],[-7.853,-52.728],[-5.218,-50.637],
-  [-.546,-46.168],[.438,-39.374],[.609,-32.426],[.597,-17],[.609,0],
-  [.911,13],[1.183,29],[1.096,52],[.966,88],[1.081,116.233],[1.477,125.72],
-  [5.134,131.429],[9.952,138.386],[8.745,143.363],[3.721,145.614],[-1.95,142.638],
-  [-3.974,136.438],[-2.881,128.448],[-1.199,119.736],[-1.058,98],
-  [-.987,72],[-1.082,39],[-.959,18],[-.684,3.76]
-].map(([x,n])=>f.point(x,n))
+  [-.546,-46.168],[.438,-39.374],[.609,-32.426],[.597,-17],[.609,0]
+]
+const outside:P[]=[
+  [1.046,2],[1.163,7],[1.642,12],[2.253,17],[2.091,21],[.231,24.341],[-4.474,26.092],
+  [-8.673,24.865],[-10.311,21.418],[-9.119,17.021],[-5.601,13.266],[-2.469,9.045],
+  [-1.215,4.622],[-1.048,1.18]
+]
+const crossing=[13,30,44,58,66,72,78,84,89,101,119,135]
+export const cartway=[
+  ...inside.map(p=>roadPoint(...p)),...crossing.map(d=>roadPoint(1.047,d)),
+  ...outside.map(([u,d])=>roadPoint(u,outerEnd+d)),
+  ...crossing.slice().reverse().map(d=>roadPoint(-1.047,d)),roadPoint(-.684,3.76)
+]
