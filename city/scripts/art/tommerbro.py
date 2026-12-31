@@ -3,7 +3,10 @@ The deck, guards and piles run along X. The portals face the traveller at -Z.
 """
 import sys
 from functools import partial
-from math import cos, exp, pi, sin, tau
+from math import atan2, cos, exp, pi, sin, tau
+
+import bpy
+from mathutils import Vector
 from pathlib import Path
 sys.dont_write_bytecode=True
 sys.path.insert(0,str(Path(__file__).parent))
@@ -38,7 +41,8 @@ def deck(p,low=False):
             shade=1.-.26*track-.068*exp(-z*z*4)-.257*(edge/4)**8
             return .40+crown,shade
         stations=[0,.79,1.24,2.77,4] if low else [0,.38,.635,.773,.878,1.025,1.31,2.362,2.98,3.54,3.76,3.91,4]
-        profile=[(-w,0),(w,0)] if low else [(-w,-.108),(-w,-.018),(-w+.016,0),(w-.012,0),(w,-.014),(w,-.108)]
+        profile=[(-w,-.108),(-w,-.018),(-w+.016,0),(w-.012,0),(w,-.014),(w,-.108)]
+        if low:profile=profile[2:4]
         rows=[];shades=[];uv=[]
         for z in [-v for v in stations[:0:-1]]+stations:
             y,tone=surface(z)
@@ -360,6 +364,16 @@ def portal(p,low=False,city=True):
 if __name__=='__main__':
     empty()
     model('broplanker',2850,210,False,False,proxy=True)(deck)
+    # The distant boards retain only the two top corners at each station.
+    # Carry over their bevel normals so the sun breaks across each board
+    # instead of turning the entire far deck into one bright reflection.
+    mesh=bpy.data.meshes['broplanker_far']
+    edges=[-.5*atan2(.018,.016),.5*atan2(.014,.012)]
+    normals=[]
+    for i,vertex in enumerate(mesh.vertices):
+        angle=edges[i%2]
+        normals.append(Vector((sin(angle),vertex.normal.y,cos(angle))).normalized())
+    mesh.normals_split_custom_set_from_vertices(normals)
     for name,style in [('brovaern','wood'),('brojern','iron'),('brostakit','red')]:
         model(name,1260,156,False,False,proxy=True)(partial(guard,style=style))
     model('brohoved',372,96,False,False,proxy=True)(head)

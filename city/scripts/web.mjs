@@ -103,11 +103,11 @@ export async function buildWeb(options, template, views, licenses) {
           return urlModule(emit(kit.starter, '.glb'))
         }
         const url = emit(bytes, extname(path))
-        if (/^(grove|pil|poplars|plants|botany|sward)\.glb$/.test(name)) {
+        if (/^(grove|pil|poplars|plants|botany|sward|marsh)\.glb$/.test(name)) {
           // Applying node scale in place collapses sub-metre plants if
           // their positions are integers. The game supplies the textures.
           const { source } = readGLB(bytes)
-          const channel = name === 'sward.glb' ? 'COLOR_0' : 'TEXCOORD_0'
+          const channel = name === 'sward.glb' || name === 'marsh.glb' ? 'COLOR_0' : 'TEXCOORD_0'
           for (const mesh of source.meshes) for (const { attributes } of mesh.primitives) {
             if (source.accessors[attributes.POSITION].componentType !== 5126 || !(channel in attributes))
               throw Error(name + ' requires float positions and ' + channel)

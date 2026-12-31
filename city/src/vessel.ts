@@ -90,6 +90,15 @@ export function shipwright(tide:{value:number}){
         }
         diffuseColor.rgb=dye*(1.+.42*patches+.71*flecks)*mix(vec3(1.),vec3(.58,.631,.482),soak);
       `)
+      // Transmitted morning light is confined to the canvas. A ferry,
+      // moored coaster and vessel under way use the same material.
+      .replace('#include <emissivemap_fragment>',`
+        #include <emissivemap_fragment>
+        if(abs(part-6.)<.5){
+          vec3 sunlight=mat3(viewMatrix)*normalize(vec3(85.,81.,34.));
+          float through=max(0.,-dot(normal,sunlight));
+          totalEmissiveRadiance+=diffuseColor.rgb*vec3(.675,.51,.348)*(.134+through);
+        }`)
       .replace('#include <color_fragment>','')
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=polish-.26*soak+.124*flecks;')
       .replace('#include <metalnessmap_fragment>','float metalnessFactor=metal;')

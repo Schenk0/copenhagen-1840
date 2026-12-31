@@ -14,7 +14,7 @@ The 24-foot fixed deck had an 18-foot carriageway and two 3-foot walks. The lift
 
 [Chr. Axel Jensen, *Knippelsbro-Minder i Bymuseet*, PDF pp. 18–25](https://slaegtsbibliotek.dk/2023/937275.pdf#page=18) identifies Frederik Christian Willerup’s four winds carved in pine. The north and south winds stand towards Gammelholm, the east and west towards Langebro. The spear and pouring jug mark the Christianshavn end. The museum photographs show restored hands and attributes. The poses, faces, drapery and paint here are interpretations.
 
-The [historical view reproduced by Kend København](https://www.hovedstadshistorie.dk/christianshavn/knippelsbro/) informed the arches, lanterns and side pedestals. Jensen dates the removal of the crowned Frederik VI ornaments only approximately, around 1850. Their appearance in 1830s views makes them plausible in 1840. The winding gear is omitted.
+The [historical view reproduced by Kend København](https://www.hovedstadshistorie.dk/christianshavn/knippelsbro/) informed the arches, lanterns and side pedestals. Jensen dates the removal of the crowned Frederik VI ornaments only approximately, around 1850. Their appearance in 1830s views makes them plausible in 1840. The [lift gear, cribs and deck profile](bro75/REFERENCE.md) are visual reconstructions. The internal mechanism and lift counterweights are omitted.
 
 ## Other crossings
 

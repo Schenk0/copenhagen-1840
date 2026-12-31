@@ -1,3 +1,4 @@
+import {innerBerths} from './havn75/berths'
 import {strandvejBerths} from './strandvej/berths'
 import {traffic} from './hyre/channel'
 import {batteriBerths} from './batteri/berths'
@@ -19,6 +20,7 @@ import {along,dist,type Frame,type P,random,type V} from './geometry'
 import {waterline,strand,fishWalk,landingPosts} from './landing'
 import {loadModel,refineBatch} from './models'
 import {playing,read} from './delivery'
+import canvas from '../assets/havn75/sejl.glb'
 import offing from '../assets/reden/offing.glb'
 import {type Mooring,moorings} from './mooring'
 import {Docks,beam} from './timbers'
@@ -34,7 +36,8 @@ import type fishing from '../assets/workshop/smakke.json'
 import brig from '../assets/workshop/brig.glb'
 import type brogade from '../assets/workshop/brig.json'
 
-type Piece=keyof typeof catalogue|keyof typeof fishing|keyof typeof brogade
+const airing=['klyver','storsejl'] as const
+type Piece=typeof airing[number]|keyof typeof catalogue|keyof typeof fishing|keyof typeof brogade
 const pieces={
   box:['hyttefad'],
   open:['livewell'],
@@ -46,6 +49,8 @@ const pieces={
   lighter:['pram'],
   laid:['jagt','stowed'],
   coaster:['jagt','gaff'],
+  headsail:['jagt','klyver'],
+  brailed:['jagt','storsejl'],
   sloop:['jagt','gaff','squares'],
   ketch:['jagt','galeas'],
   brig:['jagt','brig'],
@@ -70,7 +75,7 @@ type Berth={
   range:number
   fromEye:number
 }
-type Setting={sheltered?:boolean;reverse?:boolean; gap?:number; angle?:number; low?:boolean; rafts?:Berth; outfit?:Outfit}
+type Setting={anchored?:boolean;sheltered?:boolean;reverse?:boolean; gap?:number; angle?:number; low?:boolean; rafts?:Berth; outfit?:Outfit}
 const paint=[0xc9a162,0x76513a,0xd7d1b3,0x586e66,0x924936,0x424e5b,0x926f48,0xb3924f]
 
 function berths(scene:T.Scene){
@@ -81,7 +86,7 @@ function berths(scene:T.Scene){
   const rand=random(72115)
   const ships:Berth[]=[]
   function tie(quay:Frame,u:number,rig:Rig,length:number,ink:number,settings:Setting={}){
-    const {reverse=false,gap,angle=0,low=false,rafts}=settings
+    const {reverse=false,gap,angle=0,low=false,rafts,anchored}=settings
     const parts=pieces[rig]
     const merchant=parts[0]==='merchant'
     const bowIn=parts[0]==='trader'
@@ -92,7 +97,7 @@ function berths(scene:T.Scene){
     const span=large?ratio**.72:ratio
     const breadth=span*(large?1.967:small?1.1:.583)
     const off=low?fishWalk.width:0
-    const out=bowIn?length*.521+1.156:gap??(breadth+(low?.48:large?.885:.99)+off)
+    const out=anchored?0:bowIn?length*.521+1.156:gap??(breadth+(low?.48:large?.885:.99)+off)
     const yaw=-Math.atan2(quay.dz,quay.dx)+(bowIn?Math.PI*.5:reverse?Math.PI:0)+angle
     const ship:Berth={
       parts,outfit:settings.outfit,origin:quay.point(u,-out),yaw,trim:new T.Color(paint[ink]),
@@ -110,7 +115,10 @@ function berths(scene:T.Scene){
         :small?(head?[2.864,.733,0]:[-2.833,.674,0]):[.662*dirX,.321,.023]
       const alongBank=u+length*dir*dirX*(bowIn?.18:.535)
       let end:V
-      if(low){
+      if(anchored){
+        // Fore and aft cables run down to the bed, with no quay posts.
+        end=quay.pos(u+dirX*length*.77,waterline-3.8,breadth*.87)
+      }else if(low){
         const best=landingPosts.reduce((a,b)=>Math.abs(a-alongBank)<Math.abs(b-alongBank)?a:b)
         end=strand.pos(best,fishWalk.deck+.091,-fishWalk.width-.097)
       }else if(rafts){
@@ -223,6 +231,7 @@ function berths(scene:T.Scene){
   // The hull is already modelled at its full length of 28 metres.
   tie(along([671,215],[600.92,273.87]),40,'merchant',28,2,{gap:6.42})
   southCanalBerths(tie)
+  innerBerths(tie)
   for(const [id,wharf] of posts){
     const group=new T.Group()
     group.name='Fortøjningspæle '+id
@@ -246,8 +255,10 @@ export function rowingHull(){return stock.get('jolle')!}
 // Centre of the navigable channel from Langebro to the roadstead.
 // Blend out the extra distance where the waterfront encloses the streets.
 const channel:P[]=[[-112,691],[287,422],[671,146],[869,-231],[1159,-908],[1401,-1723]]
+// The naval anchorage widens the basin by the breadth of Christiansholm.
+const anchorage:[P,P]=[[1160,-319],[1413,-958]]
 export function harbourView(p:P){
-  let d=Infinity
+  let d=dist(p,nearest(p,...anchorage))-96
   for(let i=1;i<channel.length;i++)d=Math.min(d,dist(p,nearest(p,channel[i-1],channel[i])))
   const inner=.465*(1-T.MathUtils.smoothstep(d,131,262))
   // North of the customs house and over the bastions the roadstead
@@ -288,7 +299,22 @@ export function harbour(scene:T.Scene,strain:(p:P)=>void){
   const sets=new Map<Piece,[T.InstancedMesh,T.InstancedMesh,T.InstancedMesh]>()
   const total=new Map<Piece,number>()
   for(const s of ships)for(const p of s.parts)total.set(p,1+(total.get(p)??0))
+  // Start with the furled rig already aboard. The two loose sails can
+  // arrive after opening and keep these same batches, shadows and lines.
+  for(const p of airing){
+    stock.set(p,stock.get('gaff')!)
+    stock.set(p+'_far',stock.get('gaff_far')!)
+  }
   for(const [p,n] of total)sets.set(p,[batch(p,n),batch(p+'_far',n),batch(p+'_far',n,true)])
+  playing.then(()=>read(canvas,'low')).then(bytes=>loadModel(bytes)).then(kit=>{
+    for(const name of airing){
+      const rig=sets.get(name)
+      const close=kit.getObjectByName(name),far=kit.getObjectByName(name+'_far')
+      if(!rig||!(close instanceof T.Mesh)||!(far instanceof T.Mesh))continue
+      rig[0].geometry=close.geometry
+      rig[1].geometry=rig[2].geometry=far.geometry
+    }
+  }).catch(error=>console.warn('Keeping the furled canvas',error))
   const outlines=new Map<Piece,T.InstancedMesh>()
   playing.then(()=>read(offing,'low')).then(bytes=>loadModel(bytes)).then(kit=>{
     for(const [name,count] of total){

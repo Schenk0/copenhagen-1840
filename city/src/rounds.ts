@@ -1,3 +1,4 @@
+import {bridgeTraffic} from './bro75/walks'
 import tracks from '../data/rounds.json'
 import {promenade} from './company'
 import {dist,random,type P} from './geometry'
@@ -39,4 +40,5 @@ export function streetRounds(){
     }
     promenade(points,length/pace,parties)
   }
+  bridgeTraffic()
 }

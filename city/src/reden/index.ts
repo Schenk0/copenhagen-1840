@@ -42,20 +42,7 @@ export function outerRoadstead(scene:T.Scene){
   // Sharing the harbour shader keeps the canvas, coloured band, fog
   // and reflected image in the same light. No additional shadow pass.
   playing.then(()=>read(kit,'low')).then(bytes=>loadModel(bytes)).then(group=>{
-    const material=shipwright(tide),finish=material.onBeforeCompile
-    // Looking east, the light passes through the thin canvas. Keep
-    // hulls, standing rig and deck fittings in their own shadow.
-    material.customProgramCacheKey=()=>'roadstead'
-    material.onBeforeCompile=(shader,renderer)=>{
-      finish.call(material,shader,renderer)
-      shader.fragmentShader=shader.fragmentShader.replace('#include <emissivemap_fragment>',`
-        #include <emissivemap_fragment>
-        if(abs(part-6.)<.5){
-          vec3 sunlight=mat3(viewMatrix)*normalize(vec3(85.,81.,34.));
-          float through=max(0.,-dot(normal,sunlight));
-          totalEmissiveRadiance+=diffuseColor.rgb*vec3(.675,.51,.348)*(.134+through);
-        }`)
-    }
+    const material=shipwright(tide)
     group.traverse(part=>{
       if(!(part instanceof T.Mesh))return
       const ships=fleet[part.name]

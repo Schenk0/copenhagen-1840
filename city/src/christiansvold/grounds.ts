@@ -7,7 +7,8 @@ import {local as field,type Grove} from '../rosenborg/walks'
 import {pt as point} from '../rosenborg/site'
 import type {Bed} from '../rosenborg/thicket'
 import {landscape} from '../defence/grass'
-import {east,west,surface,faces,southernMills,powder} from './site'
+import {mix} from '../defence/topography'
+import {east,west,surface,faces,southernMills,powder,towardsTown} from './site'
 import {southWall} from './plan'
 import {magazines,bake,engine,stores,oilHouse,caserne} from './works'
 
@@ -135,6 +136,22 @@ export function banks(g:Group){
         plants.push({u,n:v,y:y-.06,w:1.13+.47*rnd(),h,angle:rnd()*6.284,
           gain:.603+rnd()*.465,tone:rnd()>.597?0xb8ce86:0xbac875})
       }
+    }
+  }
+  // Scrub gathers at the foot of the bank opposite the Bomhus. Keep
+  // the face open, with only low tufts along the rim above the harbour.
+  const heel=towardsTown.at(-2)!,flank=towardsTown.at(-3)!
+  const run=dist(heel.bank,flank.bank)
+  for(const [d,span,size] of [[.5,2.4,.84],[4.3,1.8,.56],[10,3.8,.91],[18,2.4,.61],[29,4.2,.73]]){
+    for(let i=0;i<span*6;i++){
+      const rim=i%3===0,t=(d+(rnd()*2-1)*span)/run
+      if(rim&&t*run<1.6)continue
+      const a=mix(heel.lip,flank.lip,t),b=mix(heel.bank,flank.bank,t)
+      const p=mix(a,b,rim?.151+.15*rnd():.736+.225*rnd()),y=surface(...p)
+      if(y===undefined||!cover(...p)||mown(p))continue
+      const [u,n]=field(pt(...p)),h=size*(rim?.25:.71)*(.76+.57*rnd())
+      plants.push({u,n,y:y-.062,w:rim?.328*size:.536+size*.51,h,angle:rnd()*6.284,
+        gain:.681+rnd()*.386,tone:rim?0xd4c476:0xb8cd88})
     }
   }
   return {plants,grass}

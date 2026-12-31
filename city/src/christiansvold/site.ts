@@ -10,12 +10,17 @@ export const depth=34.42,half=5.316,cross=-21.093,crown=6.136
 export const rise=land.ridges[5] as P[]
 const wall=rise.map(local)
 export const margin=land.green[40] as P[]
-const meadow=margin.map(local)
+// Leave a level landing at the Bomhus. The bank previously came down
+// to the water, cutting across the last boards and the road off Langebro.
+const heel=margin.slice()
+heel[58]=[191.44,732.674]
+heel[59]=[187.2,740.659]
+const meadow=heel.map(local)
 // The gate cuts all the way through the bank. Stop the flat verges at
 // the backs of the piers so the street continues through the tunnel.
 export const lawns=[
   [...margin.slice(0,32),amager.point(-half,-depth),amager.point(-half,0),...margin.slice(86)],
-  [...margin.slice(32,84),amager.point(half,0),amager.point(half,-depth)]
+  [...heel.slice(32,84),amager.point(half,0),amager.point(half,-depth)]
 ]
 
 // The ditch follows the outside of each bastion. The foot of the inside

@@ -81,11 +81,24 @@ const light=`
   vec4 lines=textureLod(waveField,mat2(.011,.0056,-.003,.009)*river-.002*seconds,crestLevel*.73);
   float fetch=.052+.948*sound;
   inclined+=(swellField.xy-.5)*vec2(.62,.44)*fetch+(lines.xy-.5)*.208*fetch;
+  // Patches of ruffled water travel through the calm. The waves are
+  // smaller close to the bank, but boats can still leave a full wake.
+  float patchWind=.5+.38*sin(dot(river,vec2(.104,.245))+seconds*.184)
+    +.17*sin(dot(river,vec2(.317,.229))+seconds*.296);
+  float wind=smoothstep(.193,.837,patchWind+.44*(swellField.z-.5)+.154*(lines.x-.5));
+  float gust=wind+.21*breeze;
+  vec2 swellSlope=(swellField.xy-.5)*vec2(.141,.116)+(lines.xy-.5)*vec2(.082,-.034);
+  vec2 windUV=mat2(.055,-.099,.075,.05)*river-vec2(.017,.011)*seconds;
+  vec2 crosswind=textureLod(waveField,windUV,clamp(crestLevel+.368,1.4,4.)).xy-.5;
+  inclined+=mix(.738,.376,sound)*(
+    inclined*(-.253+.738*gust)+swellSlope*(.216+gust*.686)
+    +(c.xy-.5)*vec2(.258,.141)*gust
+    +crosswind*vec2(.216,.178)*(.278+.678*wind));
+  inclined*=.64+.36*smoothstep(-.21,2.46,depth);
   inclined+=trailingRipples(river);
   vec3 ripple=normalize(vec3(-inclined.x,1.,-inclined.y)*vec3(.61+.39*waveFade,1.,.66+.34*waveFade));
   vec3 ray=reflect(-view,ripple);
-  float shine=pow(1.-clamp(dot(view,ripple),0.,1.),4.73);
-  float fresnel=.033+.949*shine;
+  float fresnel=.022+.954*pow(1.-clamp(dot(view,ripple),0.,1.),5.);
   float skyLight=clamp(dot(reflectedLight.indirectDiffuse,vec3(.93)),.12,1.);
   float brightness=clamp(dot(reflectedLight.directDiffuse,vec3(.28)),0.,1.);
   float steepness=clamp(.65*a.a+.33*c.a+.21*b.a,0.,1.);
@@ -94,8 +107,22 @@ const light=`
   deep=mix(deep,vec3(.022,.032,.011),.26*(1.-edge));
   vec3 water=deep*(.79+.41*steepness);
   water=mix(water,vec3(.012,.042,.044)*(.24+.67*brightness)*(.78+.46*swellField.z),sound);
-  float flash=max(0.,dot(ray,normalize(vec3(85.,81.,34.))));
-  vec3 spec=vec3(1.,.93,.79)*brightness*(6.27*pow(flash,1942.)+.294*pow(flash,246.));
+  float shallows=1.-smoothstep(.05,3.98,depth+1.6*(swellField.z-.5));
+  vec3 jade=mix(vec3(.013,.052,.042),vec3(.014,.04,.055),sound);
+  vec3 bed=mix(jade,vec3(.046,.052,.025),shallows*(.57+.32*c.z));
+  water=mix(water,bed*(.78+.44*lines.z)*skyLight*(.34+.66*brightness),.48);
+  // A glint occurs where a facet faces halfway between sun and eye.
+  // Tiny capillary ripples break the sun path without bending the skyline.
+  vec3 beam=normalize(vec3(85.,81.,34.));
+  vec3 halfway=beam+view;
+  vec2 slope=halfway.xz/max(.01,halfway.y)-ripple.xz/ripple.y;
+  slope+=((c.xy-.5)*vec2(.293,.121)+(d.xy-.5)*vec2(.123,.085))*(.55+.65*gust+.21*sound);
+  slope*=vec2(.771,1.31);
+  float delta2=dot(slope,slope);
+  float glint=4.4*exp2(-1540.*delta2)*(.97-.18*gust);
+  float tail=1./(1.+250.*delta2);
+  float flash=pow(max(0.,dot(ray,beam)),3276.);
+  vec3 spec=vec3(1.,.844,.605)*brightness*(glint+.216*tail*tail+1.23*flash);
   float cover;
   vec3 mirrored=seaMirror(p,view,d.z,ray,range,.017+.53*steepness+1.1*(1.-waveFade),cover);
   // Catch the hills of the waves, where the sea reflects more sky.

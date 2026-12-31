@@ -1,10 +1,12 @@
 import * as T from 'three'
 import {breezeShader,windTime} from '../breeze'
+import {reedBed,type Plant} from '../bred75/shallows'
 import {banks} from '../coast'
 import {along,Batch,clamp,dist,random,type Frame,type P,type V} from '../geometry'
 import {jetty} from '../glacis/lots'
 import {waterline} from '../landing'
 import {Work} from '../mason'
+import {plant as cutting} from '../rosenborg/plants'
 import {texture} from '../surfaces'
 import {bridge,water} from '../world'
 import shingle from '../../assets/rosenborg/grass_path_2.webp'
@@ -55,7 +57,9 @@ function sedge(){
           vec3 root=instanceMatrix[3].xyz;
           vec3 breeze=vec3(.143,0.,-.052)*windAt(root)*instanceMatrix[1].y;
           vec2 bend=vec2(dot(breeze,normalize(instanceMatrix[0].xyz)),dot(breeze,normalize(instanceMatrix[2].xyz)));
-          transformed.xz+=bend*position.y*position.y;
+          // A reed and its leaves share the same lean. A quadratic offset
+          // separates a leaf midway up the straight stem from its joint.
+          transformed.xz+=bend*position.y;
           transformed.y*=1.-smoothstep(94.,163.,distance(cameraPosition.xz,root.xz));
         #endif
       `)
@@ -67,10 +71,9 @@ function sedge(){
   return blades.mesh(new T.Group(),m,false)!
 }
 
-type Plant={p:V;w:number;h:number;azimuth:number;gain:number}
-function bed(group:T.Group,tuft:ReturnType<typeof sedge>,plants:Plant[]){
+function bed(group:T.Group,geometry:T.BufferGeometry,material:T.Material,plants:Plant[]){
   if(!plants.length)return
-  const mesh=new T.InstancedMesh(tuft.geometry,tuft.material,plants.length)
+  const mesh=new T.InstancedMesh(geometry,material,plants.length)
   const transform=new T.Matrix4(),scale=new T.Vector3(),colour=new T.Color()
   for(const [i,{p,w,h,azimuth,gain}] of plants.entries()){
     transform.makeRotationY(azimuth).scale(scale.set(w,h,w)).setPosition(...p)
@@ -121,6 +124,7 @@ function reach(parent:T.Group,f:Frame,length:number,lake:boolean,soil:T.Material
     const start=Math.floor(steps*tile/tiles),end=Math.floor(steps*(tile+1)/tiles)
     const at=f.point((start+end)*.5*stride,0)
     const w=new Work(),plants:Plant[]=[]
+    const shallows=lake?reedBed(f,length):undefined
     const positions:number[]=[],uv:number[]=[],colours:number[]=[],faces:number[]=[]
     const rows=6
     for(let i=start;i<=end;i++){
@@ -147,6 +151,7 @@ function reach(parent:T.Group,f:Frame,length:number,lake:boolean,soil:T.Material
       }
       const p=f.point(u,0)
       if(dist(p,jetty)<2.78||!lake&&bridge(p))continue
+      shallows?.section(u,lip,foot,y)
       function plant(n:number,base:number,w:number,h:number){
         plants.push({p:f.pos(u-.53*r(),base,n),w,h,azimuth:PI*2*r(),gain:.636+.487*r()})
       }
@@ -181,7 +186,8 @@ function reach(parent:T.Group,f:Frame,length:number,lake:boolean,soil:T.Material
     skin.matrixAutoUpdate=false
     skin.receiveShadow=true
     w.group.add(skin)
-    bed(w.group,tuft,plants)
+    bed(w.group,tuft.geometry,tuft.material,plants)
+    if(shallows)for(const [name,row] of Object.entries(shallows.rows))bed(w.group,cutting(name),tuft.material,row)
     w.finish(parent,lake?'Søbred':'Gravens brink',at,247)
   }
 }

@@ -1,3 +1,4 @@
+import {knipDeck} from './bro75/site'
 import {seed as cellar} from './saebe/plan'
 import {cellarCamera,cellarWalls} from './saebe/site'
 import {innSeed} from './hjorter/plan'
@@ -44,8 +45,8 @@ const {water:canals,bridges:crossings,green,ridges}=land as {
 export {green,ridges}
 export const water=[...canals,moat,pond]
 export const bridges=[...crossings,greenSpan,...plankSpans,...outerSpans,fladerneJetty]
-const decks=bridges.map(([x,z,u,v,width])=>({
-  x,z,dx:u-x,dz:v-z,length:Math.hypot(u-x,v-z),width,
+const decks=bridges.map(([x,z,u,v,width],index)=>({
+  index,x,z,dx:u-x,dz:v-z,length:Math.hypot(u-x,v-z),width,
 }))
 
 // Approximate centre line of the walk.geojson sketch in metres, with a
@@ -204,7 +205,8 @@ export function footing(p:P, previousHeight=0){
     const a=x-deck.x,b=z-deck.z
     const s=(a*dx+b*dz)/length
     if(s<0||s>length||Math.abs(a*dz-b*dx)>length*width*.5)continue
-    return deck.x===bridges[0][0]?highDeck(s,length):.109
+    if(deck.index===0)return highDeck(s,length)
+    return deck.index===6?knipDeck(s,length):.109
   }
   return 0
 }
