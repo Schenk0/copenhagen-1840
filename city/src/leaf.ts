@@ -22,8 +22,12 @@ function sheet(){
 }
 
 let page:ReturnType<typeof sheet>|undefined
+export function ledgerPage(){
+  return page??=sheet()
+}
+
 export function looseLeaf(root:T.Group,table:number,centre:number,scale:number){
-  const mesh=page??=sheet()
+  const mesh=ledgerPage()
   mesh.position.set(0,table,centre)
   mesh.scale.setScalar(scale)
   root.add(mesh)

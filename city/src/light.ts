@@ -6,6 +6,7 @@ import {boardMaps} from './interiorMaterials'
 import {openingNotices} from './shop'
 import {finishSurfaces} from './surfaces'
 import {handTools} from './handwork'
+import {ledgerPage} from './leaf'
 import {atmosphere} from './airlight'
 import {streetVisibility} from './visibility'
 import {metering} from './indoorLight'
@@ -500,6 +501,9 @@ export function streetView(
     },
     async prepare(attach:(material:T.Material)=>void){
       const programs=compile(scene,camera.position,attach,true)
+      // Draw the two handwritten faces now, while shaders link. The
+      // clerk enters the crowd on the first turn around the monument.
+      maps.add(ledgerPage().material.map!)
       // A turn or reflection can expose a distant garden or rampart.
       // Transfer the large path masks while the shader programs link.
       for(const map of pathMasks)renderer.initTexture(map)

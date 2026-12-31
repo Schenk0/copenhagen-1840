@@ -72,7 +72,7 @@ const ramp=(x:number,a:number,b:number)=>{
 
 // Fit the same bones to each detail level. Blend continuously between
 // sections of the sleeve and across the pleats at the centre of a skirt.
-function tailor(g:T.BufferGeometry,close=true){
+function fitSkin(g:T.BufferGeometry,close:boolean){
   const pos=g.getAttribute('position')
   const code=g.getAttribute('uv1')
   const indices=new Uint8Array(pos.count*4)
@@ -91,7 +91,7 @@ function tailor(g:T.BufferGeometry,close=true){
     if(y<1.126)pair(pelvis,spine,ramp(y,1.011,1.157))
     else pair(spine,chest,ramp(y,1.123,1.328))
   }
-  for(let i=0;i<pos.count;i++){
+  function vertex(i:number){
     const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i)
     const side=sides[Number(x>=0)]
     const {elbow,hand,hip,knee,shoulder,shoe,parcel}=side
@@ -205,9 +205,32 @@ function tailor(g:T.BufferGeometry,close=true){
       default:body(y)
     }
   }
-  g.setAttribute('skinIndex',new T.BufferAttribute(indices,4))
-  g.setAttribute('skinWeight',new T.BufferAttribute(influence,4))
-  return g
+  let at=0
+  return (batch=pos.count)=>{
+    const end=Math.min(at+batch,pos.count)
+    while(at<end)vertex(at++)
+    if(at<pos.count)return false
+    g.setAttribute('skinIndex',new T.BufferAttribute(indices,4))
+    g.setAttribute('skinWeight',new T.BufferAttribute(influence,4))
+    return true
+  }
+}
+
+// On approach, fit each shared portrait in small batches. At a camera
+// cut finish the same job straight away, before binding the mesh.
+const fittings=new WeakMap<T.BufferGeometry,ReturnType<typeof fitSkin>>()
+type Fit={id?:number;close?:boolean;batch?:number}
+function tailor(mesh:T.BufferGeometry,{id,close=true,batch}:Fit={}){
+  if(mesh.hasAttribute('skinIndex'))return true
+  let step=fittings.get(mesh)
+  if(!step){
+    if(id!==undefined)separateLayers(mesh,id)
+    step=fitSkin(mesh,close)
+    fittings.set(mesh,step)
+  }
+  if(!step(batch))return false
+  fittings.delete(mesh)
+  return true
 }
 
 const pieces=new Map<string,T.BufferGeometry>()
@@ -246,10 +269,7 @@ function garment(id:number,detail:string,variant:number,cut:'street'|'uncovered'
       cut==='carter'?marketSuit(mesh,pieces.get('person1'+detail)!,detail):comb(mesh,id))
     mesh=pieces.get(name)!
   }
-  if(!mesh.hasAttribute('skinIndex')){
-    separateLayers(mesh,id)
-    tailor(mesh,detail===''||detail==='_close')
-  }
+  tailor(mesh,{id,close:detail===''||detail==='_close'})
   // Indigo for the walker and blue with red sleeves for Rørbye’s sentry.
   // Keep the other uniforms in their original colours, even on patrol.
   if(id===0||id===25)variant=0
@@ -286,8 +306,10 @@ export function dressed(id:number,variant=0,uncovered=false,carter=false){
   shade.boundingSphere=actor.boundingSphere
   // Share the skeleton and layer mask, including eye-level views. Only
   // nearby faces carry morph targets. Never duplicate them for new dyes.
-  const portraitName='expression'+(id===25?12:id)
-  const closeName='person'+(id===25?12:id)+'_close'
+  const pattern=id===25?12:id
+  const portraitName='expression'+pattern
+  const bodyName='person'+pattern
+  const closeName=bodyName+'_close'
   // Bind all four expression channels before a specialist's close kit
   // arrives. Only that resident's own face can become visible below.
   const template=pieces.get(portraitName)??pieces.get(portraitName+'_close')??pieces.get('expression0')
@@ -336,10 +358,18 @@ export function dressed(id:number,variant=0,uncovered=false,carter=false){
       if(face.visible!==!!portrait)fingers(!!portrait)
       face.visible=!!portrait
       if(portrait){
-        if(!portrait.hasAttribute('skinIndex'))tailor(portrait)
+        tailor(portrait)
         face.geometry=portrait
       }
       current=level
+    }else if(level==='_close'&&!near){
+      // A 110k-vertex coat takes seven steps at about 1 ms each.
+      // Keep the current mesh on screen throughout the fitting.
+      const portrait=pieces.get(portraitName)
+      const batch=16384
+      if(portrait&&(cut!=='street'||tailor(pieces.get(bodyName)!,{id,batch}))){
+        tailor(portrait,{batch})
+      }
     }
   }
   return {actor,pose,detail,face}
